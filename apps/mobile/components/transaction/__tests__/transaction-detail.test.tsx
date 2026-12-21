@@ -176,6 +176,24 @@ afterEach(async () => {
 });
 
 describe('Transaction detail', () => {
+  it("shows the bank alert it came from, in the alert's own words", async () => {
+    mockRaw = {
+      metadata: {
+        source: 'notification',
+        alert: { text: 'TEOH BENG KEAT: RM12.00 has been deducted', amountMinor: 1200, currency: 'MYR', key: 'k1' },
+      },
+    };
+    await render(<TransactionDetailScreen />);
+    expect(screen.getByTestId('txn.alert')).toHaveTextContent(
+      'Bank alert“TEOH BENG KEAT: RM12.00 has been deducted”',
+    );
+  });
+
+  it('shows no alert for a payment typed in', async () => {
+    await render(<TransactionDetailScreen />);
+    expect(screen.queryByTestId('txn.alert')).toBeNull();
+  });
+
   it('puts Split in the pinned bar of a payment you made, and Split asks which of two ways', async () => {
     await render(<TransactionDetailScreen />);
     await fireEvent.press(screen.getByTestId('txn.split'));

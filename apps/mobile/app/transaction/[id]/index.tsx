@@ -72,7 +72,7 @@ import {
 } from '@/lib/transactions/type-change';
 import { showToast } from '@/lib/toast/toast-store';
 import { captureSourceLabel } from '@/lib/proposals/capture-source';
-import { transactionPairing } from '@/lib/transactions/alert';
+import { transactionAlert, transactionPairing } from '@/lib/transactions/alert';
 import { resolveTransactionIcon } from '@/lib/transactions/icon';
 import {
   canSplitBill,
@@ -227,6 +227,7 @@ function Detail({ transaction: tx }: { transaction: FinanceTransaction }) {
   const transfer = tx.type === 'transfer';
   const alert = source === 'notification' && tx.merchant !== null;
   const counted = transactionPairing(raw?.metadata)?.absorbed ?? null;
+  const bankAlert = transactionAlert(raw?.metadata);
   const correction = tx.balanceCorrection;
   const title = correction
     ? BALANCE_CORRECTION_TITLE
@@ -698,6 +699,24 @@ function Detail({ transaction: tx }: { transaction: FinanceTransaction }) {
           <DetailTiles tiles={tiles} />
 
           {budget ? <BudgetLine budget={budget} /> : null}
+
+          {bankAlert?.text ? (
+            <View
+              testID={tid('txn', 'alert')}
+              accessible
+              className="gap-1 rounded-card bg-card px-[18px] py-3"
+            >
+              <Text
+                variant="meta"
+                className="text-muted"
+              >
+                Bank alert
+              </Text>
+              <Text className="text-[14px] leading-[20px] text-ink-2">
+                {`“${bankAlert.text}”`}
+              </Text>
+            </View>
+          ) : null}
 
           {counted ? (
             <View
