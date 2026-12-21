@@ -102,13 +102,7 @@ jest.mock('@/lib/haptics', () => ({
 jest.mock('@/lib/sounds', () => ({ playCue: jest.fn() }));
 jest.mock('@/lib/store', () => {
   const { observable } = jest.requireActual('@legendapp/state');
-  const viewPrefs$ = observable({});
   return {
-    viewPrefs$,
-    store: {
-      viewPref: (key: string) => viewPrefs$[key].get(),
-      setViewPref: jest.fn((key: string, value: unknown) => viewPrefs$[key].set(value)),
-    },
     wallets$: observable({}),
     transactions$: observable({}),
     categories$: observable({}),
@@ -825,53 +819,16 @@ describe('Review deck', () => {
       await show(<ReviewScreen />);
 
       expect(screen.queryByTestId('review.place')).toBeNull();
-      expect(screen.queryByTestId('review.map-toggle')).toBeNull();
+      expect(screen.queryByTestId('review.map', { includeHiddenElements: true })).toBeNull();
     });
 
-    describe('the map', () => {
-      const { store: prefs, viewPrefs$ } = jest.requireMock('@/lib/store') as {
-        store: { setViewPref: jest.Mock };
-        viewPrefs$: Observable<Record<string, unknown>>;
-      };
-      beforeEach(() => {
-        viewPrefs$.set({});
-        prefs.setViewPref.mockClear();
-      });
+    it('shows a Google map of the spot and no longer quotes the alert', async () => {
+      saveProposalLocationSnapshot('p1', spot('Jaya Grocer, Jalan Ampang, Kuala Lumpur, Wilayah Persekutuan'));
+      seed('p1', { notification_body: 'You paid RM 12.50 to GRAB' });
+      await show(<ReviewScreen />);
 
-      it('opens a Google map in place of the quote, and remembers it on the account', async () => {
-        saveProposalLocationSnapshot('p1', spot('Jaya Grocer, Jalan Ampang, Kuala Lumpur, Wilayah Persekutuan'));
-        seed('p1', { notification_body: 'You paid RM 12.50 to GRAB' });
-        await show(<ReviewScreen />);
-
-        const toggle = screen.getByTestId('review.map-toggle');
-        expect(toggle.props.accessibilityLabel).toBe(
-          'Show map of Jaya Grocer, Kuala Lumpur',
-        );
-        expect(screen.getByText('“You paid RM 12.50 to GRAB”')).toBeOnTheScreen();
-        expect(screen.queryByTestId('review.map', { includeHiddenElements: true })).toBeNull();
-
-        await fireEvent.press(toggle);
-
-        expect(prefs.setViewPref).toHaveBeenCalledWith('review_map', 'shown');
-        expect(screen.getByTestId('review.map', { includeHiddenElements: true })).toBeOnTheScreen();
-        expect(screen.queryByText('“You paid RM 12.50 to GRAB”')).toBeNull();
-        expect(screen.getByTestId('review.map-toggle').props.accessibilityLabel).toBe('Hide map');
-
-        await fireEvent.press(screen.getByTestId('review.map-toggle'));
-
-        expect(prefs.setViewPref).toHaveBeenLastCalledWith('review_map', 'hidden');
-        expect(screen.queryByTestId('review.map', { includeHiddenElements: true })).toBeNull();
-        expect(screen.getByText('“You paid RM 12.50 to GRAB”')).toBeOnTheScreen();
-      });
-
-      it('opens on the map when the account last chose it', async () => {
-        viewPrefs$.set({ review_map: 'shown' });
-        saveProposalLocationSnapshot('p1', spot('Jaya Grocer, Jalan Ampang, Kuala Lumpur, Wilayah Persekutuan'));
-        seed('p1');
-        await show(<ReviewScreen />);
-
-        expect(screen.getByTestId('review.map', { includeHiddenElements: true })).toBeOnTheScreen();
-      });
+      expect(screen.getByTestId('review.map', { includeHiddenElements: true })).toBeOnTheScreen();
+      expect(screen.queryByText('“You paid RM 12.50 to GRAB”')).toBeNull();
     });
   });
 
@@ -1401,8 +1358,6 @@ describe('Review deck', () => {
       StyleSheet.flatten(
         screen.getByTestId('review.body').props.style,
       ).height;
-    const quoteLines = (text: string) =>
-      screen.getByText(`“${text}”`).props.numberOfLines as number;
 
     it('is 560 for a short card and for the fullest one', async () => {
       seed('short', {
@@ -1412,7 +1367,6 @@ describe('Review deck', () => {
       });
       await show(<ReviewScreen />);
       expect(cardHeight()).toBe(560);
-      expect(quoteLines('Lunch')).toBe(3);
 
       await act(() => {
         store.proposedTransactions$.set({});
@@ -1453,14 +1407,13 @@ describe('Review deck', () => {
 
       expect(cardHeight()).toBe(560);
       expect(screen.getByText(LONG_NAME).props.numberOfLines).toBe(1);
-      expect(quoteLines(LONG_QUOTE)).toBe(2);
       expect(
         screen.getByTestId('review.not-same-payment'),
       ).toBeTruthy();
       expect(screen.getByTestId('review.similar')).toBeTruthy();
     });
 
-    it('clamps to a short deck, where the quote gives way before any control', async () => {
+    it('clamps to a short deck and keeps every control', async () => {
       seed('p1', { notification_body: LONG_QUOTE });
       await render(<ReviewScreen />);
       await act(async () => {});
@@ -1469,7 +1422,6 @@ describe('Review deck', () => {
       });
 
       expect(cardHeight()).toBe(422);
-      expect(screen.queryByText(`“${LONG_QUOTE}”`)).toBeNull();
       expect(screen.getByTestId('review.similar')).toBeTruthy();
       expect(screen.getByTestId('review.wallet')).toBeTruthy();
     });

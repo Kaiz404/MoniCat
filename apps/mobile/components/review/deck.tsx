@@ -1009,12 +1009,6 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
             ledger,
           ),
         }),
-        quote:
-          proposal.sourceType === 'notification'
-            ? proposal.notificationBody
-            : proposal.sourceType === 'text'
-              ? proposal.sourceText
-              : null,
         merchant: displayName(proposal, own, lookups),
         amountMinor,
         category: category ? { name: category.name, icon: category.icon, color: category.color } : null,

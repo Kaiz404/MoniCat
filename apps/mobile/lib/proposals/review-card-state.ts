@@ -152,8 +152,7 @@ export const CARD_HEIGHT = 560;
 /** The parts a card may have that its height can't always hold. */
 export type CardParts = {
   place: boolean;
-  quote: boolean;
-  /** The map is open in the quote's slot, so the quote doesn't count. */
+  /** The capture has a spot and this build can draw Google maps, so the map shows under the source. */
   map: boolean;
   evidence: boolean;
   pair: boolean;
@@ -162,8 +161,8 @@ export type CardParts = {
   ago?: boolean;
 };
 
-/** How much of those parts the card shows. The pair control always shows. `mapHeight` is 0 while the map is closed. */
-export type CardFit = { quoteLines: number; evidenceLines: number; similar: boolean; mapHeight: number };
+/** How much of those parts the card shows. The pair control always shows. `mapHeight` is 0 with no map. */
+export type CardFit = { evidenceLines: number; similar: boolean; mapHeight: number };
 
 type FooterFit = Omit<CardFit, 'mapHeight'>;
 
@@ -172,21 +171,18 @@ export const MAP_MAX = 160;
 /** On a card too short for MAP_MIN even with the footer gone, the map shrinks to fit, down to this. */
 const MAP_FLOOR = 48;
 
-/** Fullest first. The quote gives way first, then the evidence, and the checkbox only after both. */
+/** Fullest first. The evidence gives way first, and the checkbox only after it. */
 const CARD_FITS: FooterFit[] = [
-  { quoteLines: 3, evidenceLines: 2, similar: true },
-  { quoteLines: 2, evidenceLines: 2, similar: true },
-  { quoteLines: 1, evidenceLines: 2, similar: true },
-  { quoteLines: 0, evidenceLines: 2, similar: true },
-  { quoteLines: 0, evidenceLines: 1, similar: true },
-  { quoteLines: 0, evidenceLines: 0, similar: true },
-  { quoteLines: 0, evidenceLines: 0, similar: false },
+  { evidenceLines: 2, similar: true },
+  { evidenceLines: 1, similar: true },
+  { evidenceLines: 0, similar: true },
+  { evidenceLines: 0, similar: false },
 ];
 
 /**
  * The card's column in px, with text at the phone's font scale: padding, source row (with its place
- * line), the merchant
- * field open over the amount (the tallest the middle gets), three 48 rows and their hairlines.
+ * line), the smallest map, the merchant field open over the amount (the tallest the middle gets),
+ * three 48 rows and their hairlines.
  */
 function heightNeeded(parts: CardParts, fit: FooterFit, fontScale: number): number {
   const gap = 12;
@@ -195,11 +191,7 @@ function heightNeeded(parts: CardParts, fit: FooterFit, fontScale: number): numb
   const source = ((parts.place ? 56 : 38) + (parts.ago ? 16 : 0)) * fontScale;
   const middle = 52 + 50 * fontScale;
   const rows = 3 * 48 + 2;
-  const quote = parts.map
-    ? gap + MAP_MIN
-    : parts.quote && fit.quoteLines > 0
-      ? gap + 16 + fit.quoteLines * 20 * fontScale
-      : 0;
+  const map = parts.map ? gap + MAP_MIN : 0;
   const footer = [
     parts.evidence ? fit.evidenceLines * 18 * fontScale : 0,
     parts.pair ? 40 : 0,
@@ -208,18 +200,17 @@ function heightNeeded(parts: CardParts, fit: FooterFit, fontScale: number): numb
   const footerHeight = footer.length
     ? gap + footer.reduce((sum, part) => sum + part, 0) + (footer.length - 1) * footerGap
     : 0;
-  return padding + source + gap + middle + gap + rows + quote + footerHeight;
+  return padding + source + gap + middle + gap + rows + map + footerHeight;
 }
 
 /**
- * The fullest version of the card that its height holds, so nothing is ever clipped. An open map
- * takes all the spare height, between its smallest and largest.
+ * The fullest version of the card that its height holds, so nothing is ever clipped. The map takes
+ * all the spare height, between its smallest and largest.
  */
 export function cardFit(parts: CardParts, height: number, fontScale: number): CardFit {
-  const fits = parts.map ? CARD_FITS.filter((fit) => fit.quoteLines === 0) : CARD_FITS;
   const fit =
-    fits.find((candidate) => heightNeeded(parts, candidate, fontScale) <= height) ??
-    fits[fits.length - 1];
+    CARD_FITS.find((candidate) => heightNeeded(parts, candidate, fontScale) <= height) ??
+    CARD_FITS[CARD_FITS.length - 1];
   const spare = height - heightNeeded(parts, fit, fontScale);
   return {
     ...fit,

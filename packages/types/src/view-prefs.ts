@@ -35,7 +35,6 @@ export const viewPrefsSchema = z.object({
     .object({ key: activitySortKeySchema, dir: z.enum(['asc', 'desc']) })
     .catch({ key: 'date', dir: 'desc' }),
   merchants_sort: z.enum(['payments', 'name']).catch('payments'),
-  review_map: z.enum(['hidden', 'shown']).catch('hidden'),
 });
 
 export type ViewPrefs = z.infer<typeof viewPrefsSchema>;
