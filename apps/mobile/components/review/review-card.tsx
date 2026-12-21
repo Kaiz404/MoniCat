@@ -1,12 +1,15 @@
 import type { MinorAmount, ProposedTransaction, TransactionType } from '@repo/types';
-import { memo } from 'react';
+import { memo, useState } from 'react';
 import {
   useWindowDimensions,
   View,
   type AccessibilityActionEvent,
 } from 'react-native';
+import Animated, { FadeIn, FadeOut, LayoutAnimationConfig } from 'react-native-reanimated';
 
 import { MoniGlyph } from '@/components/brand/mascot';
+import { mapsAvailable } from '@/components/map/maps-available';
+import { CaptureMap } from '@/components/review/capture-map';
 import { FieldRow, FieldRows } from '@/components/review/field-row';
 import type { ChipLook } from '@/components/review/picker-chip';
 import { StatusText } from '@/components/ui/status-text';
@@ -19,12 +22,15 @@ import { InPlaceField, InPlaceGroup } from '@/components/ui/in-place-field';
 import { Press } from '@/components/ui/press';
 import { Text } from '@/components/ui/text';
 import { useThemeTokens } from '@/hooks/use-theme-tokens';
+import * as haptics from '@/lib/haptics';
+import type { CapturePlace } from '@/lib/proposals/capture-place';
 import {
   cardFit,
   type EditField as EditFieldName,
   type ReviewDecision,
 } from '@/lib/proposals/review-card-state';
 import type { ReviewStatus } from '@repo/core';
+import { useViewPref } from '@/lib/store/view-prefs';
 import { tid } from '@/lib/test-ids';
 import { resolveTransactionIcon } from '@/lib/transactions/icon';
 import { TRANSACTION_TYPE_COPY } from '@/lib/transactions/type-change';
@@ -45,7 +51,7 @@ export type ReviewCardModel = {
   /** "3 days ago" beside the time, for a capture older than yesterday. */
   ago: string | null;
   /** Where the capture happened, on its own line under the time. Null when no place was saved. */
-  place: string | null;
+  place: CapturePlace | null;
   status: ReviewStatus | null;
   quote: string | null;
   merchant: string;
@@ -129,6 +135,9 @@ const PAIR_ICON: Record<NonNullable<ReviewCardModel['pair']>['kind'], IconSymbol
   attach: 'receipt-text-outline',
 };
 
+const SWAP_IN = FadeIn.duration(180);
+const SWAP_OUT = FadeOut.duration(120);
+
 function moneyDirection(type: TransactionType | null) {
   return type === 'income' || type === 'transfer' ? type : 'expense';
 }
@@ -155,10 +164,20 @@ export const ReviewCard = memo(function ReviewCard({
   const typeLabel = TRANSACTION_TYPE_COPY[direction].label;
   const amountText = formatSignedMoney(direction, model.amountMinor, proposal.currency);
   const transfer = model.type === 'transfer';
+  const [hasMap] = useState(mapsAvailable);
+  const [mapPref, setMapPref] = useViewPref('review_map');
+  const mappable = hasMap ? model.place : null;
+  const mapOpen = !!mappable && mapPref === 'shown';
+  const toggleMap = () => {
+    if (mapOpen) haptics.toggleOff();
+    else haptics.toggleOn();
+    setMapPref(mapOpen ? 'hidden' : 'shown');
+  };
   const fit = cardFit(
     {
       place: !!model.place,
       quote: !!model.quote,
+      map: mapOpen,
       evidence: !!model.evidence,
       pair: !!model.pair,
       similar: model.similar !== null,
@@ -195,7 +214,7 @@ export const ReviewCard = memo(function ReviewCard({
         accessible
         accessibilityLabel={[
           `${model.merchant}, ${amountText}, from ${model.sourceLabel}, ${model.time}${model.ago ? `, ${model.ago}` : ''}`,
-          ...(model.place ? [`At ${model.place}`] : []),
+          ...(model.place ? [`At ${model.place.line}`] : []),
           ...(model.status ? [model.status.label] : []),
         ].join('. ')}
         accessibilityActions={decisions}
@@ -219,7 +238,38 @@ export const ReviewCard = memo(function ReviewCard({
               <Text className="font-display-semibold text-ink-2">{`, ${model.ago}`}</Text>
             ) : null}
           </Text>
-          {model.place ? (
+          {mappable ? (
+            <Press
+              testID={tid('review', 'map-toggle')}
+              onPress={toggleMap}
+              accessibilityRole="button"
+              accessibilityLabel={mapOpen ? 'Hide map' : `Show map of ${mappable.line}`}
+              accessibilityState={{ expanded: mapOpen }}
+              pressedScale={1}
+              radius={{ rest: 8, pressed: 8 }}
+              hitSlop={{ top: 8, bottom: 8 }}
+              className="flex-row items-center gap-1"
+            >
+              <IconSymbol
+                name="map-marker-outline"
+                size={14}
+                color={tokens.muted}
+              />
+              <Text
+                testID={tid('review', 'place')}
+                variant="meta"
+                className="min-w-0 shrink text-muted"
+                numberOfLines={1}
+              >
+                {mappable.line}
+              </Text>
+              <IconSymbol
+                name={mapOpen ? 'chevron-up' : 'chevron-down'}
+                size={14}
+                color={tokens.muted}
+              />
+            </Press>
+          ) : model.place ? (
             <View className="flex-row items-center gap-1">
               <IconSymbol
                 name="map-marker-outline"
@@ -232,7 +282,7 @@ export const ReviewCard = memo(function ReviewCard({
                 className="min-w-0 flex-1 text-muted"
                 numberOfLines={1}
               >
-                {model.place}
+                {model.place.line}
               </Text>
             </View>
           ) : null}
@@ -245,16 +295,35 @@ export const ReviewCard = memo(function ReviewCard({
         ) : null}
       </View>
 
-      {model.quote && fit.quoteLines > 0 ? (
-        <View className="rounded-field bg-sand-light px-3 py-2">
-          <Text
-            className="text-[14px] leading-[20px] text-ink-2"
-            numberOfLines={fit.quoteLines}
+      <LayoutAnimationConfig skipEntering>
+        {mappable && mapOpen ? (
+          <Animated.View
+            key="map"
+            entering={SWAP_IN}
+            exiting={SWAP_OUT}
           >
-            {`“${model.quote}”`}
-          </Text>
-        </View>
-      ) : null}
+            <CaptureMap
+              place={mappable}
+              category={transfer ? null : model.category}
+              height={fit.mapHeight}
+            />
+          </Animated.View>
+        ) : model.quote && fit.quoteLines > 0 ? (
+          <Animated.View
+            key="quote"
+            entering={SWAP_IN}
+            exiting={SWAP_OUT}
+            className="rounded-field bg-sand-light px-3 py-2"
+          >
+            <Text
+              className="text-[14px] leading-[20px] text-ink-2"
+              numberOfLines={fit.quoteLines}
+            >
+              {`“${model.quote}”`}
+            </Text>
+          </Animated.View>
+        ) : null}
+      </LayoutAnimationConfig>
 
       <View className="min-h-0 flex-1 justify-center">
         <InPlaceGroup

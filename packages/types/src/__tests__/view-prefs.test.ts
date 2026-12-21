@@ -16,6 +16,7 @@ describe('viewPrefsSchema', () => {
       activity_show: 'table',
       activity_sort: { key: 'date', dir: 'desc' },
       merchants_sort: 'payments',
+      review_map: 'hidden',
     });
   });
 
@@ -28,12 +29,14 @@ describe('viewPrefsSchema', () => {
       activity_sort: { key: 'amount', dir: 'sideways' },
       merchants_sort: 'name',
       places_sort: null,
+      review_map: 'shown',
     });
     expect(read).toEqual({
       ...VIEW_PREF_DEFAULTS,
       home_ring: 'today',
       budget_view: 'calendar',
       merchants_sort: 'name',
+      review_map: 'shown',
     });
   });
 });

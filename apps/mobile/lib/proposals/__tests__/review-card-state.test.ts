@@ -272,29 +272,80 @@ describe('decisions and results', () => {
 });
 
 describe('cardFit', () => {
-  const FULLEST = { place: false, quote: true, evidence: true, pair: true, similar: true };
-  const ALERT = { place: false, quote: true, evidence: false, pair: false, similar: true };
-  const DUPLICATE = { place: false, quote: true, evidence: true, pair: true, similar: false };
+  const FULLEST = { place: false, quote: true, map: false, evidence: true, pair: true, similar: true };
+  const ALERT = { place: false, quote: true, map: false, evidence: false, pair: false, similar: true };
+  const DUPLICATE = { place: false, quote: true, map: false, evidence: true, pair: true, similar: false };
   const PLACED = { ...FULLEST, place: true };
 
   it.each([
-    ['the 560 card', FULLEST, 560, 1, { quoteLines: 2, evidenceLines: 2, similar: true }],
-    ['the 560 card', ALERT, 560, 1, { quoteLines: 3, evidenceLines: 2, similar: true }],
-    ['the 560 card', DUPLICATE, 560, 1, { quoteLines: 3, evidenceLines: 2, similar: true }],
-    ['the 560 card', PLACED, 560, 1, { quoteLines: 1, evidenceLines: 2, similar: true }],
-    ['the 560 card', { ...ALERT, place: true }, 560, 1, { quoteLines: 3, evidenceLines: 2, similar: true }],
-    ['a 360x800 deck', FULLEST, 534, 1, { quoteLines: 0, evidenceLines: 2, similar: true }],
-    ['a 360x800 deck', ALERT, 534, 1, { quoteLines: 3, evidenceLines: 2, similar: true }],
-    ['a 360x640 deck', FULLEST, 422, 1, { quoteLines: 0, evidenceLines: 0, similar: false }],
-    ['a 360x640 deck', ALERT, 422, 1, { quoteLines: 0, evidenceLines: 2, similar: true }],
-    ['a 360x640 deck', DUPLICATE, 422, 1, { quoteLines: 0, evidenceLines: 1, similar: true }],
-    ['large text', FULLEST, 560, 1.3, { quoteLines: 0, evidenceLines: 2, similar: true }],
-    ['large text', ALERT, 560, 1.3, { quoteLines: 3, evidenceLines: 2, similar: true }],
+    ['the 560 card', FULLEST, 560, 1, { quoteLines: 2, evidenceLines: 2, similar: true, mapHeight: 0 }],
+    ['the 560 card', ALERT, 560, 1, { quoteLines: 3, evidenceLines: 2, similar: true, mapHeight: 0 }],
+    ['the 560 card', DUPLICATE, 560, 1, { quoteLines: 3, evidenceLines: 2, similar: true, mapHeight: 0 }],
+    ['the 560 card', PLACED, 560, 1, { quoteLines: 1, evidenceLines: 2, similar: true, mapHeight: 0 }],
+    ['the 560 card', { ...ALERT, place: true }, 560, 1, { quoteLines: 3, evidenceLines: 2, similar: true, mapHeight: 0 }],
+    ['a 360x800 deck', FULLEST, 534, 1, { quoteLines: 0, evidenceLines: 2, similar: true, mapHeight: 0 }],
+    ['a 360x800 deck', ALERT, 534, 1, { quoteLines: 3, evidenceLines: 2, similar: true, mapHeight: 0 }],
+    ['a 360x640 deck', FULLEST, 422, 1, { quoteLines: 0, evidenceLines: 0, similar: false, mapHeight: 0 }],
+    ['a 360x640 deck', ALERT, 422, 1, { quoteLines: 0, evidenceLines: 2, similar: true, mapHeight: 0 }],
+    ['a 360x640 deck', DUPLICATE, 422, 1, { quoteLines: 0, evidenceLines: 1, similar: true, mapHeight: 0 }],
+    ['large text', FULLEST, 560, 1.3, { quoteLines: 0, evidenceLines: 2, similar: true, mapHeight: 0 }],
+    ['large text', ALERT, 560, 1.3, { quoteLines: 3, evidenceLines: 2, similar: true, mapHeight: 0 }],
   ])('on %s gives way in order: %j at %i, scale %d', (_name, parts, height, scale, fit) => {
     expect(cardFit(parts, height, scale)).toEqual(fit);
   });
 
+  describe("with the map open in the quote's slot", () => {
+    const OWNER = { place: true, quote: true, map: true, evidence: false, pair: false, similar: true, ago: true };
+
+    it('gives the map all the spare height, up to its largest', () => {
+      expect(cardFit({ ...ALERT, map: true }, 560, 1)).toEqual({
+        quoteLines: 0,
+        evidenceLines: 2,
+        similar: true,
+        mapHeight: 146,
+      });
+      expect(cardFit({ ...ALERT, map: true }, 700, 1)).toEqual({
+        quoteLines: 0,
+        evidenceLines: 2,
+        similar: true,
+        mapHeight: 160,
+      });
+    });
+
+    it("keeps the checkbox on the owner's phone", () => {
+      expect(cardFit(OWNER, 540, 1)).toEqual({
+        quoteLines: 0,
+        evidenceLines: 2,
+        similar: true,
+        mapHeight: 92,
+      });
+    });
+
+    it('drops the footer only when even the smallest map does not fit', () => {
+      expect(cardFit({ ...FULLEST, map: true }, 534, 1)).toEqual({
+        quoteLines: 0,
+        evidenceLines: 0,
+        similar: false,
+        mapHeight: 124,
+      });
+    });
+
+    it('shrinks the map on a 360 by 640 phone, where even the smallest map leaves no room', () => {
+      expect(cardFit({ ...ALERT, map: true }, 422, 1)).toEqual({
+        quoteLines: 0,
+        evidenceLines: 0,
+        similar: false,
+        mapHeight: 64,
+      });
+    });
+  });
+
   it('keeps the plainest fit on a deck too short for anything', () => {
-    expect(cardFit(FULLEST, 100, 1)).toEqual({ quoteLines: 0, evidenceLines: 0, similar: false });
+    expect(cardFit(FULLEST, 100, 1)).toEqual({
+      quoteLines: 0,
+      evidenceLines: 0,
+      similar: false,
+      mapHeight: 0,
+    });
   });
 });

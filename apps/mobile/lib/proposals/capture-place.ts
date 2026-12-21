@@ -24,7 +24,10 @@ export function capturePlaceLine(
   return geocoded === undefined && !snapshot.name ? 'Finding the street' : 'Pinned place';
 }
 
-/** The place line for each card the deck shows, naming a spot saved with coordinates only. */
+/** Where a capture happened: the line the card reads, and the spot its map centres on. */
+export type CapturePlace = { line: string; latitude: number; longitude: number };
+
+/** The place for each card the deck shows, naming a spot saved with coordinates only. */
 export function useCapturePlaces(shown: readonly (ProposedTransaction | undefined)[]) {
   const [named, setNamed] = useState<Named>({});
   const asked = useRef(new Set<string>());
@@ -40,8 +43,13 @@ export function useCapturePlaces(shown: readonly (ProposedTransaction | undefine
   }, [ids]);
 
   return useCallback(
-    (proposal: ProposedTransaction) =>
-      capturePlaceLine(getProposalLocationSnapshot(proposal.id), named[proposal.id]),
+    (proposal: ProposedTransaction): CapturePlace | null => {
+      const snapshot = getProposalLocationSnapshot(proposal.id);
+      const line = capturePlaceLine(snapshot, named[proposal.id]);
+      return snapshot && line
+        ? { line, latitude: snapshot.latitude, longitude: snapshot.longitude }
+        : null;
+    },
     [named],
   );
 }

@@ -153,6 +153,8 @@ export const CARD_HEIGHT = 560;
 export type CardParts = {
   place: boolean;
   quote: boolean;
+  /** The map is open in the quote's slot, so the quote doesn't count. */
+  map: boolean;
   evidence: boolean;
   pair: boolean;
   similar: boolean;
@@ -160,11 +162,18 @@ export type CardParts = {
   ago?: boolean;
 };
 
-/** How much of those parts the card shows. The pair control always shows. */
-export type CardFit = { quoteLines: number; evidenceLines: number; similar: boolean };
+/** How much of those parts the card shows. The pair control always shows. `mapHeight` is 0 while the map is closed. */
+export type CardFit = { quoteLines: number; evidenceLines: number; similar: boolean; mapHeight: number };
+
+type FooterFit = Omit<CardFit, 'mapHeight'>;
+
+export const MAP_MIN = 88;
+export const MAP_MAX = 160;
+/** On a card too short for MAP_MIN even with the footer gone, the map shrinks to fit, down to this. */
+const MAP_FLOOR = 48;
 
 /** Fullest first. The quote gives way first, then the evidence, and the checkbox only after both. */
-const CARD_FITS: CardFit[] = [
+const CARD_FITS: FooterFit[] = [
   { quoteLines: 3, evidenceLines: 2, similar: true },
   { quoteLines: 2, evidenceLines: 2, similar: true },
   { quoteLines: 1, evidenceLines: 2, similar: true },
@@ -179,15 +188,18 @@ const CARD_FITS: CardFit[] = [
  * line), the merchant
  * field open over the amount (the tallest the middle gets), three 48 rows and their hairlines.
  */
-function heightNeeded(parts: CardParts, fit: CardFit, fontScale: number): number {
+function heightNeeded(parts: CardParts, fit: FooterFit, fontScale: number): number {
   const gap = 12;
   const footerGap = 6;
   const padding = 36;
   const source = ((parts.place ? 56 : 38) + (parts.ago ? 16 : 0)) * fontScale;
   const middle = 52 + 50 * fontScale;
   const rows = 3 * 48 + 2;
-  const quote =
-    parts.quote && fit.quoteLines > 0 ? gap + 16 + fit.quoteLines * 20 * fontScale : 0;
+  const quote = parts.map
+    ? gap + MAP_MIN
+    : parts.quote && fit.quoteLines > 0
+      ? gap + 16 + fit.quoteLines * 20 * fontScale
+      : 0;
   const footer = [
     parts.evidence ? fit.evidenceLines * 18 * fontScale : 0,
     parts.pair ? 40 : 0,
@@ -199,12 +211,20 @@ function heightNeeded(parts: CardParts, fit: CardFit, fontScale: number): number
   return padding + source + gap + middle + gap + rows + quote + footerHeight;
 }
 
-/** The fullest version of the card that its height holds, so nothing is ever clipped. */
+/**
+ * The fullest version of the card that its height holds, so nothing is ever clipped. An open map
+ * takes all the spare height, between its smallest and largest.
+ */
 export function cardFit(parts: CardParts, height: number, fontScale: number): CardFit {
-  return (
-    CARD_FITS.find((fit) => heightNeeded(parts, fit, fontScale) <= height) ??
-    CARD_FITS[CARD_FITS.length - 1]
-  );
+  const fits = parts.map ? CARD_FITS.filter((fit) => fit.quoteLines === 0) : CARD_FITS;
+  const fit =
+    fits.find((candidate) => heightNeeded(parts, candidate, fontScale) <= height) ??
+    fits[fits.length - 1];
+  const spare = height - heightNeeded(parts, fit, fontScale);
+  return {
+    ...fit,
+    mapHeight: parts.map ? Math.min(MAP_MAX, Math.max(MAP_FLOOR, MAP_MIN + spare)) : 0,
+  };
 }
 
 /** The `CG-Guide` Review card rows, one member each. */
