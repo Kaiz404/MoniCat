@@ -24,7 +24,7 @@ npx supabase db query --remote --yes -f supabase/tests/onboarding_steps.sql   # 
 
 ## Local stack
 
-`supabase start` (from the repo root) runs the stack in Docker with every migration, the storage buckets and the Edge Functions, on MoniCat's own ports so it runs beside other projects' stacks: API and functions `http://127.0.0.1:55421`, Postgres `55422`, Studio `55423`, Mailpit `55424`. `supabase status -o env` prints the URL and the local demo keys (`PUBLISHABLE_KEY`, `SECRET_KEY`); `supabase stop` stops only this stack. Local tokens are ES256 with a JWKS at `/auth/v1/.well-known/jwks.json`, as on the hosted project.
+`supabase start` (from the repo root) runs the stack in Docker with every migration, the storage buckets and the Edge Functions, on MoniCat's own ports so it runs beside other projects' stacks: API and functions `http://127.0.0.1:55421`, Postgres `55422`, Studio `55423`, Mailpit `55424`. `supabase status -o env` prints the URL and the local demo keys (`PUBLISHABLE_KEY`, `SECRET_KEY`); `supabase stop` stops only this stack. `supabase start` marks its containers to restart with Docker; web-verify's start turns that off (`docker update --restart=no`), so the stack runs only when something starts it. After a manual `supabase start`, run `docker update --restart=no $(docker ps -aq --filter name=supabase_.*_monicat)` for the same. Local tokens are ES256 with a JWKS at `/auth/v1/.well-known/jwks.json`, as on the hosted project.
 
 Automated checks use it so their traffic stays off the hosted project's free log quota:
 

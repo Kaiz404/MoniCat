@@ -31,5 +31,15 @@ export function localSupabase() {
   }
   console.log('starting the local Supabase stack (supabase start)');
   execFileSync('supabase', ['start'], { cwd: REPO, stdio: ['ignore', 'ignore', 'inherit'] });
+  keepStopped();
   return status();
+}
+
+/**
+ * `supabase start` makes its containers `unless-stopped`, so Docker Desktop brings the stack back
+ * every time it opens. The stack runs only when a check or the owner starts it.
+ */
+function keepStopped() {
+  const names = execFileSync('docker', ['ps', '-aq', '--filter', 'name=supabase_.*_monicat'], { encoding: 'utf8' }).split('\n').filter(Boolean);
+  if (names.length) execFileSync('docker', ['update', '--restart=no', ...names], { stdio: 'ignore' });
 }
