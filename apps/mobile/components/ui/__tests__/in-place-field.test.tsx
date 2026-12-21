@@ -4,6 +4,7 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
 } from '@testing-library/react-native';
 import { useState } from 'react';
 import { Keyboard, TextInput, View } from 'react-native';
@@ -689,19 +690,21 @@ describe('InPlaceField and Android focus', () => {
   let focused: Input | null;
   let mounted: Input[];
   let focusMoves: (string | undefined)[];
+  let refuseAutoFocus: boolean;
 
   // Android, when a focused input leaves the screen, focuses the next one and keeps the keyboard up.
   beforeEach(() => {
     focused = null;
     mounted = [];
     focusMoves = [];
+    refuseAutoFocus = false;
     const proto = TextInput.prototype as unknown as Record<
       string,
       unknown
     >;
     proto.componentDidMount = function (this: Input) {
       mounted.push(this);
-      if (this.props.autoFocus) focused = this;
+      if (this.props.autoFocus && !refuseAutoFocus) focused = this;
     };
     proto.componentWillUnmount = function (this: Input) {
       mounted = mounted.filter((input) => input !== this);
@@ -713,6 +716,11 @@ describe('InPlaceField and Android focus', () => {
       .spyOn(TextInput.prototype, 'isFocused')
       .mockImplementation(function (this: Input) {
         return focused === this;
+      });
+    jest
+      .spyOn(TextInput.prototype, 'focus')
+      .mockImplementation(function (this: Input) {
+        focused = this;
       });
     jest
       .spyOn(TextInput.prototype, 'blur')
@@ -751,6 +759,13 @@ describe('InPlaceField and Android focus', () => {
     await fireEvent.press(screen.getByTestId('txn.amount.save'));
     expect(focusMoves).toEqual([]);
     expect(focused).toBeNull();
+  });
+
+  it('focuses the input itself when Android refuses autoFocus as it attaches', async () => {
+    refuseAutoFocus = true;
+    await render(<WithNote />);
+    await fireEvent.press(screen.getByTestId('txn.amount.edit'));
+    await waitFor(() => expect(focused?.props.testID).toBe('txn.amount.input'));
   });
 
   it('leaves no field focused after a cancel', async () => {

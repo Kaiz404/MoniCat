@@ -624,6 +624,17 @@ function Editor({
   useCancelOnDismiss(cancel);
   const { controls, onControlsLayout } = useClearKeyboard(refitRef);
 
+  // Android's autoFocus asks once, as the input attaches; refused then, as on the Review card, no keyboard comes.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const input = inputRef.current;
+      if (!input || input.isFocused()) return;
+      console.log('[InPlaceField] autoFocus missed, focusing', testID);
+      input.focus();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [testID]);
+
   const onDraftChange =
     field.kind === 'amount' ? field.onDraftChange : undefined;
   useEffect(() => {
