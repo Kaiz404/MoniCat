@@ -10,7 +10,7 @@ The phone app is built to the Redesign v2 design on the claude.ai design canvas.
 4. [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) holds the principles under the design and the component kit.
 5. The owner's taste, in the owner's words, is [`.claude/skills/moni-taste/SKILL.md`](../.claude/skills/moni-taste/SKILL.md).
 
-Where the app differs from a board on purpose, [Where the app differs from a board](#where-the-app-differs-from-a-board) says so and the app wins. If a board contradicts this file in any other way, ask the owner instead of guessing.
+Where the app differs from a board on purpose, [Decided rules](#decided-rules) and each screen's section say so, and the app wins. If a board contradicts this file in any other way, ask the owner instead of guessing.
 
 ## Read the canvas
 

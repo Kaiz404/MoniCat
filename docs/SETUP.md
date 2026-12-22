@@ -185,7 +185,7 @@ sdkmanager --licenses
 sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;27.1.12297006" "cmake;3.31.6"
 ```
 
-For a USB phone, install [usbipd-win](https://learn.microsoft.com/en-us/windows/wsl/connect-usb) on Windows and run `usbipd attach --wsl --busid <ID>` each session. Add the udev rule in WSL once:
+For a USB phone, install [usbipd-win](https://learn.microsoft.com/en-us/windows/wsl/connect-usb) on Windows, run `usbipd list` and `usbipd bind --busid <ID>` once from an admin PowerShell, then `usbipd attach --wsl --busid <ID>` each session. Add the udev rule in WSL once:
 
 ```bash
 sudo tee /etc/udev/rules.d/51-android.rules << 'EOF'
@@ -198,7 +198,7 @@ sudo udevadm control --reload-rules && sudo udevadm trigger
 
 ### Phone over Tailscale
 
-The device scripts in `apps/mobile/scripts/device/` reach the phone over Tailscale. Day-to-day use: [apps/mobile/README.md](../apps/mobile/README.md#drive-the-phone-over-tailscale). Agents follow the `moni-device` skill (`.claude/skills/moni-device/SKILL.md`).
+The device scripts in `apps/mobile/scripts/device/` reach the phone over Tailscale. Day-to-day use: [apps/mobile/README.md](../apps/mobile/README.md#the-phone-and-its-builds). Agents follow the `moni-device` skill (`.claude/skills/moni-device/SKILL.md`).
 
 In WSL, install these tools:
 

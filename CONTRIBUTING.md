@@ -57,6 +57,10 @@ You rarely need it: the web and the phone use the deployed backend. To run it, y
 
 `apps/web/eslint-suppressions.json` and `apps/mobile/eslint-suppressions.json` hold the lint errors that predate a rule, so the rule fails every new violation without blocking on old ones. Never add to them. When a change fixes a suppressed violation, lint fails until you shrink the file: run `pnpm exec eslint --prune-suppressions <the lint script's paths>` in that app and commit the result.
 
+### Dead code
+
+knip runs twice in the gate. The first pass fails on an unused file, export or dependency. The second, `knip --production`, fails on a module that only tests reach: put a test-only helper under `__tests__/`, and land a new module together with its first production caller.
+
 Agents follow [moni-verify](.claude/skills/moni-verify/SKILL.md) for the full verification contract and [moni-taste](.claude/skills/moni-taste/SKILL.md) before any change a user sees.
 
 ## Ship
@@ -70,15 +74,15 @@ git commit -m "feat(web): ..."
 git push origin main
 ```
 
-`.github/workflows/ci.yml` then runs, in this order:
+`.github/workflows/ci.yml` then runs the gate. After it passes, Supabase and the backend deploy side by side; web and mobile wait for Supabase only:
 
 1. **Gate.** The same `scripts/verify/gate.sh`. If it fails, nothing below runs.
 2. **Deploy Supabase.** Applies new migrations in `supabase/migrations/` and redeploys the Edge Functions. Web and mobile wait for it, so they never ship ahead of their schema.
-3. **Deploy backend.** When `apps/backend` differs from the commit the live image was built from, builds it and deploys it to the Cloud Run service `moni-ai-backend` ([apps/backend/README.md](apps/backend/README.md#deploy-google-cloud-run)).
+3. **Deploy backend.** When `apps/backend` differs from the commit the live image was built from, builds it and deploys it to the Cloud Run service `moni-ai-backend` ([apps/backend/README.md](apps/backend/README.md#deploy-google-cloud-run)). The clients do not wait for it, so a backend change must keep working with the web and phone builds already out.
 4. **Deploy web.** A production deploy of the Vercel project `moni-web`, live on https://monicat.app.
 5. **Deploy mobile.** An over-the-air update to the Play build and the owner's daily app, which testers get on their second launch. When the change touches native code (a new native module, a config plugin, a native setting in `app.json`), CI instead builds, signs and releases a new version to Play's internal track, which takes about 25 minutes.
 
-Watch it with `gh run list -L 3` or in the repository's Actions tab. If two pushes land close together, the later run ships both.
+Watch it with `gh run list -L 3` or in the repository's Actions tab. If two pushes land close together, the later run ships both. To retry a failed deploy, rerun the newest run on `main`: an older run checks out its own commit and would ship older code.
 
 The same workflow also has an **Android debug build** job (Expo prebuild and Gradle `assembleDebug`, 17 to 28 minutes) that runs only on a manual run (**Actions › CI › Run workflow**) or an `android/v*` tag pushed by hand, and uploads `app-debug.apk` for seven days. The `Supabase usage` workflow checks the project's daily request count every morning ([supabase/README.md](supabase/README.md#usage)).
 

@@ -27,6 +27,9 @@ project/ # canvas artifact files
 artifact-files/ # canvas mirror board sources
 tools/ # canvas mirror tools
 v2/sample-data.json # canvas mirror sample data
+r2/ # canvas web board renders that web-verify pairs against
+r3/ # canvas web board renders that web-verify pairs against
+land/ # canvas landing board renders that web-verify pairs against
 renders/ # canvas mirror screenshots
 boards/ # web canvas board generators
 surface-r5/ # canvas mirror generators

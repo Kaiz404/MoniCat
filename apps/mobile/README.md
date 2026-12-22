@@ -10,7 +10,7 @@ pnpm --filter moni dev      # Metro, with adb reverse and APP_VARIANT=e2e
 ```
 
 - Copy `.env.example` to `.env` (Supabase publishable key, AI backend URL, Google web client ID, Maps key), or run `pnpm env:pull` from the repo root. Details: [docs/SETUP.md](../../docs/SETUP.md).
-- Expo Go does not work: the app uses native modules. Build a dev client with `npx expo run:android` from `apps/mobile`. CI also builds a debug APK on a manual run or an `android/v*` tag ([docs/SETUP.md](../../docs/SETUP.md#cicd)).
+- Expo Go does not work: the app uses native modules. Build and install the dev client with `pnpm --filter moni android` from the repo root, which sets `APP_VARIANT=e2e`; a bare `npx expo run:android` builds the daily app's package. CI also builds a debug APK on a manual run or an `android/v*` tag ([docs/SETUP.md](../../docs/SETUP.md#cicd)).
 - Rebuild the dev client after a change to `app.json` plugins, native dependencies, `plugins/`, or a local module in `modules/` (`moni-android-apps`, `moni-document-scanner`, `moni-theme-reveal`).
 - Format with `pnpm format` from the repo root. The root `.prettierrc` wraps TSX files at 70 characters and TS files at 100.
 - `package.json` turns off Reanimated's `FORCE_REACT_RENDER_FOR_SETTLED_ANIMATIONS`. With it on, Reanimated drops a finished animation's last values on a busy JS thread, and the view jumps back to its first frame. It is a native flag, so changing it takes a new build.
@@ -18,8 +18,8 @@ pnpm --filter moni dev      # Metro, with adb reverse and APP_VARIANT=e2e
 ### On Windows (WSL)
 
 - Clone and build on the WSL Linux filesystem, never under `/mnt/c`: Windows paths break Gradle autolinking. Toolchain: [docs/SETUP.md § WSL Android toolchain](../../docs/SETUP.md#wsl-android-toolchain).
-- Never mix a Windows and a WSL `expo prebuild` or Gradle run. After switching, run `rm -rf android && npx expo prebuild --platform android --clean`.
-- USB: attach the phone with `usbipd` from an admin PowerShell, then check `adb devices`. On Xiaomi phones, turn on **Install via USB**.
+- Never mix a Windows and a WSL `expo prebuild` or Gradle run. After switching, run `rm -rf android && APP_VARIANT=e2e npx expo prebuild --platform android --clean` from `apps/mobile`.
+- USB: in an admin PowerShell, run `usbipd list`, then `usbipd bind --busid <ID>` once; each session, run `usbipd attach --wsl --busid <ID>`, then check `adb devices` in WSL. On Xiaomi phones, turn on **Install via USB**.
 - The phone can't reach the WSL IP, so `pnpm dev` runs `adb reverse tcp:8081 tcp:8081` and Metro on localhost. If the dev client shows a stale LAN URL, force-quit it, run `node scripts/adb-reverse.mjs`, and reopen.
 - Over Tailscale with no cable, follow the `moni-device` skill and [docs/SETUP.md § Phone over Tailscale](../../docs/SETUP.md#phone-over-tailscale).
 

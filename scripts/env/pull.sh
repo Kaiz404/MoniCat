@@ -21,8 +21,16 @@ write() {
     echo "kept    $file (it exists; pnpm env:pull --force replaces it)"
     return
   fi
-  gh variable list --repo "$repo" --json name,value \
-    --jq ".[] | select(.name | startswith(\"$prefix\")) | \"\(.name)=\(.value)\"" >"$root/$file"
+  local tmp
+  tmp=$(mktemp)
+  # A failed or empty pull leaves the old file alone, so the next run does not keep an empty one.
+  if ! gh variable list --repo "$repo" --json name,value \
+    --jq ".[] | select(.name | startswith(\"$prefix\")) | \"\(.name)=\(.value)\"" >"$tmp" || [[ ! -s $tmp ]]; then
+    rm -f "$tmp"
+    echo "failed  $file (no $prefix variables; check gh auth status and repository access)" >&2
+    return 1
+  fi
+  mv "$tmp" "$root/$file"
   echo "wrote   $file ($(wc -l <"$root/$file") values)"
 }
 

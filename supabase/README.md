@@ -9,7 +9,7 @@ npx supabase link --project-ref yucjcjquwpwkgowzthhn   # once, for gen:db-types 
 npx supabase migration new <name>
 ```
 
-Push the migration to `main`, and CI's Deploy Supabase job applies it with `supabase db push` before the web and the phone ship ([CONTRIBUTING.md](../CONTRIBUTING.md#ship)). Migrations are append-only. Synced tables need `created_at`/`updated_at`, a `deleted` soft-delete flag, RLS, and realtime publication (see `migrations/20260707000000_legend_state_prep.sql` and [docs/DATABASE.md](../docs/DATABASE.md#sync-related-columns)).
+Then apply it to the dev project with `npx supabase db push`, run `pnpm gen:db-types` (it reads the linked project's schema), and commit the migration and the types together. CI's Deploy Supabase job runs `supabase db push` again before the web and the phone ship, so a migration that was not pushed by hand still lands first ([CONTRIBUTING.md](../CONTRIBUTING.md#ship)). Migrations are append-only. Synced tables need `created_at`/`updated_at`, a `deleted` soft-delete flag, RLS, and realtime publication (see `migrations/20260707000000_legend_state_prep.sql` and [docs/DATABASE.md](../docs/DATABASE.md#sync-related-columns)).
 
 ## Tests
 
@@ -111,4 +111,4 @@ The live check reads `apps/mobile/.env.e2e`, the AI gateway URL from `apps/mobil
 
 System categories (`user_id IS NULL`, 25 active). A trigger creates the profile row on signup.
 
-The linked project `yucjcjquwpwkgowzthhn` is the dev project. It also holds the e2e user (`E2E_EMAIL` in `apps/mobile/.env.e2e`), whose rows `apps/mobile/scripts/e2e/seed.mjs` resets. See [apps/mobile/README.md § E2E data](../apps/mobile/README.md#e2e-data).
+The linked project `yucjcjquwpwkgowzthhn` is the dev project. It also holds the e2e user (`E2E_EMAIL` in `apps/mobile/.env.e2e`), whose rows `apps/mobile/scripts/e2e/seed.mjs` resets. See [apps/mobile/README.md § The e2e build and its data](../apps/mobile/README.md#the-e2e-build-and-its-data).

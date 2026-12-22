@@ -172,7 +172,7 @@ All under `apps/mobile/scripts/device/` unless named otherwise, each with usage 
 - `apps/mobile/scripts/e2e/seed.mjs --reset --profile <full|empty>` and `--query <name>`.
 - `taildrop.sh <file>` sends a file to the phone when adb is down.
 
-`bash apps/mobile/scripts/device/test/device-scripts.test.sh` tests these scripts with stubs and no phone. The full reference is `apps/mobile/README.md`, sections "Drive the phone over Tailscale" through "Maestro flows".
+`bash apps/mobile/scripts/device/test/device-scripts.test.sh` tests these scripts with stubs and no phone. The full reference, every script with its flags and exit codes, is [reference.md](reference.md).
 
 ## Feature map
 

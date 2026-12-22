@@ -58,7 +58,7 @@ test('tokens that are not repo paths are not checked', () => {
   const doc = [
     '`@repo/types`, `text/plain`, `https://example.com/a.json`, `~/.config/moni/signing/moni.jks`,',
     '`/home/places`, `project/<Board>.dc.html`, `renders/r6/all/*.png`, `pnpm --filter web build`,',
-    '`$HOME/x/y.txt`, `owner/repo`, `a/b/...`, `lib/finance/`, [site](https://moni.app/x.md), [top](#keys)',
+    '`$HOME/x/y.txt`, `owner/repo`, `a/b/...`, `lib/finance/`, [site](https://moni.app/x.md)',
     '```bash',
     'node scripts/missing/thing.mjs `lib/gone.ts`',
     '```',
@@ -126,6 +126,7 @@ test('scope covers the docs agents follow and skips research, legal, launch, mar
     '.cursor/rules/backend-go.mdc',
     '.claude/skills/moni-taste/SKILL.md',
     '.claude/skills/web-verify/SKILL.md',
+    '.claude/skills/moni-device/reference.md',
     '.claude/skills/how/SKILL.md',
     'apps/mobile/notes.md',
   ];
@@ -138,6 +139,7 @@ test('scope covers the docs agents follow and skips research, legal, launch, mar
     '.cursor/rules/backend-go.mdc',
     '.claude/skills/moni-taste/SKILL.md',
     '.claude/skills/web-verify/SKILL.md',
+    '.claude/skills/moni-device/reference.md',
   ]);
 });
 
@@ -147,4 +149,26 @@ test('every allow list entry carries a reason', () => {
     .split('\n')
     .filter((line) => line.trim() && !line.startsWith('#') && !/\s#\s*\S/.test(line));
   assert.deepEqual(bare, []);
+});
+
+test('a link to a heading that is gone fails, in another doc or the same one', () => {
+  const readme = '# Mobile\n\n## The phone and its builds\n\n## The phone and its builds\n\n### `build-apk.sh` flags\n';
+  const read = (file) => (file === 'apps/mobile/README.md' ? readme : null);
+  const text = [
+    '[ok](../apps/mobile/README.md#the-phone-and-its-builds)',
+    '[repeat](../apps/mobile/README.md#the-phone-and-its-builds-1)',
+    '[code](../apps/mobile/README.md#build-apksh-flags)',
+    '[gone](../apps/mobile/README.md#drive-the-phone-over-tailscale)',
+    '[self](#setup)',
+    '[self gone](#e2e-data)',
+    '',
+    '## Setup',
+  ].join('\n');
+  assert.deepEqual(
+    checkDoc('docs/SETUP.md', text, TREE, [], read).map(({ line, message }) => `${line}: ${message.split(';')[0]}`),
+    [
+      '4: #drive-the-phone-over-tailscale is not a heading in apps/mobile/README.md',
+      '6: #e2e-data is not a heading in docs/SETUP.md',
+    ],
+  );
 });

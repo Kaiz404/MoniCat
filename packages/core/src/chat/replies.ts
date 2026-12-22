@@ -22,6 +22,7 @@ type RecordedSplit = { currency: string; people: readonly { key: string; name: s
  */
 export function recordedLine(split: RecordedSplit, categoryName: string | null, noCategory: 'spending' | 'share'): string {
   const mine = formatMoney(split.people.find((person) => person.key === ME)?.amountMinor ?? 0, split.currency);
+  // planSplitRecord writes no debt for a zero share, so those people are not in Debts.
   const owing = split.people.filter((person) => person.key !== ME && person.amountMinor > 0).map((person) => person.name);
   const counts = categoryName
     ? `${categoryName} now counts your ${mine}.`

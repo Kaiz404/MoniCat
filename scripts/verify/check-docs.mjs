@@ -18,7 +18,7 @@ export function inScope(file) {
     return true;
   if (['CONTRIBUTING.md', 'AGENTS.md', 'CLAUDE.md'].includes(file)) return true;
   if (/^\.cursor\/rules\/[^/]+\.mdc$/.test(file)) return true;
-  return /^\.claude\/skills\/(moni-[^/]+|web-verify)\/SKILL\.md$/.test(file);
+  return /^\.claude\/skills\/(moni-[^/]+|web-verify)\/.+\.md$/.test(file);
 }
 
 // Prose lines with their 1-based numbers, fenced code blocks and frontmatter blanked out: commands and
@@ -46,6 +46,11 @@ function proseLines(text) {
 }
 
 const SCHEME = /^[a-z][a-z0-9+.-]*:/i;
+
+function anchorOf(raw) {
+  const hash = raw.trim().replace(/^<(.*)>$/, '$1').replace(/\s+["'(].*$/, '').indexOf('#');
+  return hash < 0 ? null : raw.trim().replace(/^<(.*)>$/, '$1').replace(/\s+["'(].*$/, '').slice(hash + 1) || null;
+}
 
 function cleanTarget(raw) {
   let target = raw.trim().replace(/^<(.*)>$/, '$1');
@@ -78,9 +83,14 @@ export function references(text) {
     });
     for (const m of prose.matchAll(/!?\[[^\]]*\]\(([^)\s]+(?:\s+"[^"]*")?)\)/g)) {
       const raw = m[1];
-      if (SCHEME.test(raw) || raw.startsWith('#') || raw.startsWith('/')) continue;
+      if (SCHEME.test(raw) || raw.startsWith('/')) continue;
+      const anchor = anchorOf(raw);
+      if (raw.startsWith('#')) {
+        if (anchor) refs.push({ line: i + 1, target: null, anchor, kind: 'link' });
+        continue;
+      }
       const target = cleanTarget(raw);
-      if (target) refs.push({ line: i + 1, target, kind: 'link' });
+      if (target) refs.push({ line: i + 1, target, anchor, kind: 'link' });
     }
     for (const token of code) {
       if (!looksLikePath(token)) continue;
@@ -150,6 +160,35 @@ function bases(doc, tree) {
 // A backticked path whose first folder is not at the repo root (`capture/occurred-at.ts`, `ui/`) is
 // often written under a folder the sentence named earlier, so it also passes when any path in the tree
 // ends with it. A path that starts at the root, and any link, must resolve from a base.
+// The file a link lands on, for checking its #anchor.
+function linkedFile(ref, doc, tree) {
+  const path = ref.target.replace(/\/$/, '');
+  for (const base of bases(doc, tree)) {
+    const full = posix.normalize(posix.join(base, path));
+    if (!full.startsWith('..') && tree.files.has(full)) return full;
+  }
+  return null;
+}
+
+// The anchors GitHub gives a markdown file: each heading's slug (lower case, punctuation dropped, each
+// space a hyphen, a repeat suffixed -1, -2), plus any explicit id="…".
+export function anchorsOf(text) {
+  const seen = new Map();
+  const out = new Set();
+  for (const line of proseLines(text)) {
+    const heading = line.match(/^\s{0,3}#{1,6}\s+(.*?)\s*#*\s*$/);
+    if (heading) {
+      const plain = heading[1].replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/<[^>]+>/g, '');
+      const base = plain.toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/ /g, '-');
+      const n = seen.get(base) ?? 0;
+      seen.set(base, n + 1);
+      out.add(n ? `${base}-${n}` : base);
+    }
+    for (const m of line.matchAll(/\bid=["']([^"']+)["']/g)) out.add(m[1]);
+  }
+  return out;
+}
+
 function resolves(ref, doc, tree) {
   const path = ref.target.replace(/\/$/, '');
   const fromBase = bases(doc, tree).some((base) => {
@@ -178,9 +217,20 @@ export function buildTree(paths) {
   return { files, dirs, packageRoots, workspaces, topLevel, suffixable };
 }
 
-export function checkDoc(doc, text, tree, allow = []) {
+export function checkDoc(doc, text, tree, allow = [], read = () => null) {
   const findings = [];
   for (const ref of references(text)) {
+    if (ref.anchor) {
+      const file = ref.target === null ? doc : linkedFile(ref, doc, tree);
+      const target = file && /\.mdc?$/.test(file) ? (file === doc ? text : read(file)) : null;
+      if (target !== null && !anchorsOf(target).has(decodeURIComponent(ref.anchor).toLowerCase()))
+        findings.push({
+          file: doc,
+          line: ref.line,
+          message: `#${ref.anchor} is not a heading in ${file}; link the heading that holds this now`,
+        });
+    }
+    if (ref.target === null) continue;
     if (allowed(ref.target, allow) || resolves(ref, doc, tree)) continue;
     const shown = ref.kind === 'link' ? `link ${ref.target}` : `\`${ref.target}\``;
     findings.push({
@@ -219,7 +269,13 @@ export function checkDocs(root = ROOT) {
       } catch {
         return [];
       }
-      return checkDoc(doc, text, tree, allow);
+      return checkDoc(doc, text, tree, allow, (file) => {
+        try {
+          return readFileSync(join(root, file), 'utf8');
+        } catch {
+          return null;
+        }
+      });
     });
 }
 
