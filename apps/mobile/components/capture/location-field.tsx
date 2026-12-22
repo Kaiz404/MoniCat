@@ -22,7 +22,7 @@ const ACCEPT_IN = ZoomIn.springify()
   .damping(springs.control.damping);
 
 /** A shop the user paid at near here, offered until they type a shop or pick a place. */
-export type LocationOffer = {
+type LocationOffer = {
   merchant: string;
   categoryName: string | null;
   onAccept: () => void;

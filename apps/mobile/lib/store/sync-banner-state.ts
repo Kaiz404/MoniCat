@@ -1,7 +1,7 @@
 import type { NetworkState } from 'expo-network';
 
 /** What the banner under a tab root's header says (V2F-States, Offline and sync). */
-export type SyncBannerState =
+type SyncBannerState =
   | { kind: 'offline' }
   | { kind: 'syncError'; pending: number; retry: boolean }
   | null;

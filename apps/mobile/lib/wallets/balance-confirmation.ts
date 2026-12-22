@@ -14,7 +14,7 @@ import { preferencesMMKV } from '@/lib/mmkv/preferences';
 import { deviceCalendar } from '@/lib/dates/device-calendar';
 
 export const BALANCE_CONFIRMATION_DISMISSED_KEY = 'balance-confirmation-dismissed-until';
-export const BALANCE_CONFIRMATION_SNOOZE_DAYS = 7;
+const BALANCE_CONFIRMATION_SNOOZE_DAYS = 7;
 
 const dismissedUntil$ = observable(
   Date.parse(preferencesMMKV.getString(BALANCE_CONFIRMATION_DISMISSED_KEY) ?? '') || 0,

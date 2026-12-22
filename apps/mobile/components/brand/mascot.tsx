@@ -29,9 +29,8 @@ export {
   MASCOT_ACTS,
   type MascotAct,
 } from '@/components/brand/mascot-behaviour';
-export type { GazePoint } from '@/components/brand/mascot-rig';
 
-export type MascotVariant = 'tile' | 'light' | 'dark' | 'mono';
+type MascotVariant = 'tile' | 'light' | 'dark' | 'mono';
 
 type MascotProps = {
   mood?: MascotMood;

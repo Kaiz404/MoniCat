@@ -57,7 +57,7 @@ export function pressAmountKey(typed: string, key: AmountKey, currency: string):
 /** The line under an amount; `over` reads in Over text. */
 export type AmountSentence = { text: string; tone: 'plain' | 'over' };
 
-export type AmountReading = {
+type AmountReading = {
   /** Thousands commas, and the typed decimals as typed: `1,250.5`. Empty input reads `0`. */
   display: string;
   value: number;

@@ -7,7 +7,7 @@ import { profilePreferences$ } from '@/lib/store';
 import { listRecurringOverrides } from '@/lib/supabase/recurring-overrides';
 import { exportHistoryForApi } from './messages';
 
-export type AnalyzeFinancesResult = { ok: true; reply: string } | { ok: false; reason: string };
+type AnalyzeFinancesResult = { ok: true; reply: string } | { ok: false; reason: string };
 
 /** `chatId`: the chat asked in, whose earlier answers go along as history. */
 export async function analyzeUserFinances(message: string, chatId: string): Promise<AnalyzeFinancesResult> {

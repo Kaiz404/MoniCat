@@ -11,9 +11,9 @@ import {
   type NotificationListenerPermission,
 } from '@/lib/notifications/permission';
 
-export type PermissionStatus = NotificationListenerPermission;
+type PermissionStatus = NotificationListenerPermission;
 
-export type CapturedNotification = {
+type CapturedNotification = {
   id: string;
   receivedAt: string;
   prefilterPassed?: boolean;

@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { Canvas, DashPathEffect, Line } from '@shopify/react-native-skia';
 import Animated, {
-  FadeIn,
   useAnimatedStyle,
   useDerivedValue,
   useSharedValue,
@@ -16,7 +15,6 @@ import { xAt, yAt, type Frame, type Zoom } from './zoom';
 
 /** Labels and lines fade over this long as they arrive or leave, sliding with the zoom throughout. */
 const TICK_SWAP_MS = 150;
-export const LABEL_IN = FadeIn.duration(TICK_SWAP_MS);
 
 /**
  * A y value the axis marks: its gridline (`line`) and its label (`text`), either of which may be

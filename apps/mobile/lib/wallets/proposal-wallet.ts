@@ -5,12 +5,12 @@ import { resolveDefaultWalletId } from '@/lib/wallets/default-wallet';
 /** Matches @repo/types wallet default when no wallet is resolved yet. */
 export const FALLBACK_CURRENCY = 'USD';
 
-export type ProposalWallet = {
+type ProposalWallet = {
   id: string;
   currency?: string | null;
 };
 
-export function currencyForWallet(
+function currencyForWallet(
   wallets: readonly ProposalWallet[],
   walletId: string | null | undefined,
 ): string | null {
@@ -26,7 +26,7 @@ function normalizeCurrency(code: string | null | undefined): string | null {
 }
 
 /** True when wallet and proposal currency match, or either side is unset. */
-export function currenciesAlign(
+function currenciesAlign(
   wallets: readonly ProposalWallet[],
   walletId: string | null | undefined,
   currency: string | null | undefined,

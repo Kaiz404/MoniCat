@@ -1,8 +1,9 @@
 import { act, render, screen } from '@testing-library/react-native';
-import type { ReactTestInstance } from 'react-test-renderer';
 
 import ChatScreen from '@/app/chat';
 import { appendMessage } from '@/lib/ai/chat/messages';
+
+type ReactTestInstance = ReturnType<typeof screen.getByTestId>;
 
 const BILL = '6f1c2a7e-3b4d-4e5f-8a9b-0c1d2e3f4a5b';
 

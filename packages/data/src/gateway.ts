@@ -11,7 +11,7 @@ export type Row = Record<string, unknown>;
 export type Failure = { ok: false; message: string; retryable: boolean; reauth?: true };
 export type RowResult = { ok: true; row: Row | undefined } | Failure;
 export type ListResult = { ok: true; rows: Row[] } | Failure;
-export type ChangesResult = { ok: true; tables: Partial<Record<SyncedTable, Row[]>> } | Failure;
+type ChangesResult = { ok: true; tables: Partial<Record<SyncedTable, Row[]>> } | Failure;
 
 const PULL_PAGE = 1000;
 /** The most rows `sync_changes` answers for one table; a table that fills it may hold more. */

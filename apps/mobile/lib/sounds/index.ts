@@ -5,7 +5,7 @@ import { profilePreferences$ } from '@/lib/store';
 import MoniAndroidApps, { type RingerMode } from '@/modules/moni-android-apps';
 
 /** `chime` closes a moment (All caught up), `milestone` marks a bigger one, `pop` lands a deck swipe. */
-export type Cue = 'chime' | 'milestone' | 'pop';
+type Cue = 'chime' | 'milestone' | 'pop';
 
 const SOURCES: Record<Cue, number> = {
   chime: require('@/assets/sounds/chime.wav'),

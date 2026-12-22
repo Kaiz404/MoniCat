@@ -1,7 +1,7 @@
 /** The wait before a failed guide read is tried again the first time. */
 export const RETRY_START_MS = 15_000;
 /** The longest wait between tries. */
-export const RETRY_CAP_MS = 300_000;
+const RETRY_CAP_MS = 300_000;
 
 /**
  * How long to wait after `failures` failed reads in a row (1 for the first): 15 s, doubling, never past

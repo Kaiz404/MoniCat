@@ -25,14 +25,14 @@ import type { ToolContext } from './types';
 /** The most rows any tool sends the model. */
 export const MAX_ROWS = 20;
 
-export const dayKeySchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+const dayKeySchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 export const monthKeySchema = z.string().regex(/^\d{4}-\d{2}$/);
 export const currencySchema = z
   .string()
   .regex(/^[A-Z]{3}$/)
   .describe('Three-letter ISO code. Default: the main currency.');
 
-export const PERIODS = [
+const PERIODS = [
   'today',
   'yesterday',
   'this_week',
@@ -48,7 +48,7 @@ export const PERIODS = [
   'last_year',
 ] as const;
 
-export const periodSchema = z
+const periodSchema = z
   .union([z.enum(PERIODS), monthKeySchema])
   .describe(
     "A named period, or a month as YYYY-MM. Weeks run Monday to Sunday; this_* periods end today. A weekend is Saturday and Sunday: this_weekend is this week's (on a Sunday, yesterday and today), last_weekend the one before.",
@@ -99,8 +99,8 @@ export const rowFilterFields = {
 
 export const txFilterSchema = z.strictObject({ ...rangeFields, ...rowFilterFields });
 export type TxFilter = z.infer<typeof txFilterSchema>;
-export type RowFilter = Omit<TxFilter, keyof typeof rangeFields>;
-export type Period = z.infer<typeof periodSchema>;
+type RowFilter = Omit<TxFilter, keyof typeof rangeFields>;
+type Period = z.infer<typeof periodSchema>;
 
 /** Local days, both ends included; null ends are open. */
 export type DayRange = { from: DayKey | null; to: DayKey | null };
@@ -218,7 +218,7 @@ export function shortHash(text: string): string {
   return (hash >>> 0).toString(36);
 }
 
-export function clip(text: string, max: number): string {
+function clip(text: string, max: number): string {
   return text.length > max ? `${text.slice(0, max - 1)}…` : text;
 }
 
@@ -319,7 +319,7 @@ export function typeTotals(
   );
 }
 
-export type OtherCurrency = { currency: string; count: number; total?: string } & Partial<
+type OtherCurrency = { currency: string; count: number; total?: string } & Partial<
   Record<keyof typeof TYPE_TOTALS, string>
 >;
 
@@ -436,7 +436,7 @@ export function rowView(ledger: AgentLedger, tx: FinanceTransaction) {
   return view satisfies RowShape;
 }
 
-export type Dimension = 'category' | 'merchant' | 'wallet' | 'day' | 'week' | 'month' | 'weekday';
+type Dimension = 'category' | 'merchant' | 'wallet' | 'day' | 'week' | 'month' | 'weekday';
 export const DIMENSIONS = [
   'category',
   'merchant',

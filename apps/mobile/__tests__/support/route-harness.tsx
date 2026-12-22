@@ -285,8 +285,8 @@ export function discoverRouteFiles(dir = APP_DIR): string[] {
   );
 }
 
-export type Visit = { href: string; text: string };
-export type RouteSpec = {
+type Visit = { href: string; text: string };
+type RouteSpec = {
   /** Mounted before the first pull lands, so one mount walks an undefined store, then rows. */
   seeded: Visit;
   /** A new account: system categories only, no wallets. */
@@ -297,10 +297,10 @@ export type RouteSpec = {
 export const WALLET = id('wallet', 'maybank');
 export const MEI = id('debt', 'mei');
 export const FOOD = systemCategoryId('Food & Dining');
-export const BANGSAR = '3.1300,101.6710';
-export const NETFLIX = encodeURIComponent('MYR|expense|netflix');
+const BANGSAR = '3.1300,101.6710';
+const NETFLIX = encodeURIComponent('MYR|expense|netflix');
 export const SALARY = id('transaction', 'sample-1');
-export const MAMAK = id('transaction', 'sample-2');
+const MAMAK = id('transaction', 'sample-2');
 const same = (
   href: string,
   text: string,

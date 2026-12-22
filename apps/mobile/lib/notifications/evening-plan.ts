@@ -14,7 +14,7 @@ import {
 } from '@repo/core';
 
 /** Evenings planned ahead; each app open and each capture plans them again. */
-export const EVENING_AHEAD_DAYS = 15;
+const EVENING_AHEAD_DAYS = 15;
 export const EVENING_ID_PREFIX = 'evening:';
 
 export type EveningAction = {
@@ -45,7 +45,7 @@ export type EveningNotification = {
   data: EveningData;
 };
 
-export type TodayFacts = {
+type TodayFacts = {
   spentMinor: number;
   currency: string;
   topCategory: string | null;
@@ -54,7 +54,7 @@ export type TodayFacts = {
 };
 
 /** "Yes, lunch RM12" for the first guess, "Coffee RM8" after it. */
-export function guessTitle(guess: HabitGuess, first: boolean): string {
+function guessTitle(guess: HabitGuess, first: boolean): string {
   return first ? `Yes, ${guess.label.toLowerCase()} ${guessAmount(guess)}` : `${guess.label} ${guessAmount(guess)}`;
 }
 

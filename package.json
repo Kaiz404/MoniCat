@@ -10,9 +10,11 @@
     "format:check": "prettier --check \"**/*.{ts,tsx,md,css}\"",
     "check-types": "turbo run check-types",
     "test": "turbo run test",
-    "gen:db-types": "pnpm --filter @repo/types gen:db-types"
+    "gen:db-types": "pnpm --filter @repo/types gen:db-types",
+    "knip": "knip && knip --production --include files"
   },
   "devDependencies": {
+    "knip": "^5.88.1",
     "prettier": "^3.7.4",
     "turbo": "^2.8.3",
     "typescript": "5.9.2"

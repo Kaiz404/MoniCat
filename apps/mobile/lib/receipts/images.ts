@@ -9,7 +9,7 @@ import { supabase } from '@/lib/supabase/client';
  * ML Kit scans are normalized to this size in `normalize-scan.ts` before save/upload;
  * this resize is a defensive fallback for any other caller.
  */
-export const VISION_MAX_EDGE_PX = 1024;
+const VISION_MAX_EDGE_PX = 1024;
 
 /** Avoid spamming the console when the Supabase project has no `receipts` bucket yet. */
 let receiptsBucketMissingLogged = false;

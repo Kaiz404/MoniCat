@@ -9,13 +9,13 @@ import { nextThemeCommit } from '@/lib/theme/theme-commit';
  * The new theme opens from the button over 650 ms on an ease-in: it starts as a small, slow
  * circle, then gathers speed and sweeps the screen (owner's direction, 12 Nov 2026).
  */
-export const REVEAL_MS = 650;
-export const REVEAL_CURVE = [0.5, 0, 0.75, 0] as const;
+const REVEAL_MS = 650;
+const REVEAL_CURVE = [0.5, 0, 0.75, 0] as const;
 /** Longest wait for the new theme to commit before the circle opens anyway. */
 const COMMIT_WAIT_MS = 500;
 
 /** A point in window dp, as `measureInWindow` reports it. */
-export type RevealOrigin = { x: number; y: number };
+type RevealOrigin = { x: number; y: number };
 
 type ShownTheme = 'light' | 'dark';
 

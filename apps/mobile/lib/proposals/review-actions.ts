@@ -125,7 +125,7 @@ export async function approve(
   }
 }
 
-export type ApprovedOutcome = Extract<ReviewOutcome, { action: 'approve' }>;
+type ApprovedOutcome = Extract<ReviewOutcome, { action: 'approve' }>;
 
 /** "Don't ask about similar" after Approve, from the Approved notification. */
 export async function dontAskAboutSimilar(outcome: ApprovedOutcome): Promise<ApprovedOutcome> {

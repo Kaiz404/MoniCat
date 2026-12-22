@@ -183,7 +183,7 @@ type EditableOptions = {
   accessibilityLabel?: string;
 };
 
-export type InPlaceSlots = {
+type InPlaceSlots = {
   /** The value with the pencil 8 after it. Pressing either opens the field. */
   editable: (
     value: ReactNode,
@@ -212,7 +212,7 @@ type Common = {
   children: ReactNode | ((slots: InPlaceSlots) => ReactNode);
 };
 
-export type AmountFieldProps = Common & {
+type AmountFieldProps = Common & {
   kind: 'amount';
   value: MinorAmount | null;
   /** A currency with no decimals, such as yen, edits whole amounts. */
@@ -230,7 +230,7 @@ export type AmountFieldProps = Common & {
   onSave: Save<MinorAmount>;
 };
 
-export type TextFieldProps = Common & {
+type TextFieldProps = Common & {
   kind: 'text';
   value: string;
   required?: boolean;
@@ -241,7 +241,7 @@ export type TextFieldProps = Common & {
   onSave: Save<string>;
 };
 
-export type InPlaceFieldProps = AmountFieldProps | TextFieldProps;
+type InPlaceFieldProps = AmountFieldProps | TextFieldProps;
 
 function typedAmount(
   draft: string,

@@ -41,7 +41,7 @@ export function receiptFlies(
 
 type Phase = 'flying' | 'landing' | 'done';
 
-export type ReceiptFlight = {
+type ReceiptFlight = {
   /** True while the receipt is in the air: the header photo stays hidden and the fields wait. */
   flying: boolean;
   /** Spread onto the header photo, which reports where the receipt lands. */

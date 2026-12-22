@@ -1,6 +1,6 @@
 // The QR sign-in rules, free of Supabase and the network so the tests can call them directly.
 
-export const CODE_TTL_MS = 60_000;
+const CODE_TTL_MS = 60_000;
 export const REQUEST_TTL_MS = 10 * 60_000;
 // A web page that rotates its code every minute starts about one request per visit; ten in a
 // request's lifetime leaves room for a few tabs behind one address.
@@ -15,7 +15,7 @@ export type QrRequest = {
   tokenHash: string | null;
 };
 
-export type PollStep =
+type PollStep =
   | { kind: 'expired' }
   | { kind: 'approved'; tokenHash: string }
   | { kind: 'rotate'; staleCode: string; nextCodeExpiresAt: Date }
@@ -31,7 +31,7 @@ export function pollStep(request: QrRequest | null, now: Date): PollStep {
   return { kind: 'waiting', code: request.code, codeExpiresAt: request.codeExpiresAt };
 }
 
-export type ApproveCheck =
+type ApproveCheck =
   | { ok: true; browser: string }
   | { ok: false; reason: 'expired' | 'used' };
 

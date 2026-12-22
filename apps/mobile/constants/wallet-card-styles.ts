@@ -8,7 +8,7 @@ import { WALLET_COLOURS } from '@repo/core';
 
 import type { BubbleTint } from '@/components/ui/nav-row';
 
-export type WalletCardStyle = {
+type WalletCardStyle = {
   id: string;
   label: string;
   /** The hex `wallets.color` stores for this colour. */

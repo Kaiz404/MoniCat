@@ -8,13 +8,13 @@ import type { FinanceAssistantToolSnapshot } from '@repo/types';
 import { buildBenchSnapshot, type BenchFixture } from './fixture';
 import { checkGrounding, citedNumbers, matches } from './grounding';
 
-export type BenchFact = {
+type BenchFact = {
   currency: string;
   path: string;
   value: number | string | boolean | null;
 };
 
-export type ChatBenchCase = {
+type ChatBenchCase = {
   id: string;
   fixture?: BenchFixture;
   question: string;

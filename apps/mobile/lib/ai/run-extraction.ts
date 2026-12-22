@@ -64,13 +64,13 @@ import {
   finalizeProposalWallet,
 } from '@/lib/wallets/proposal-wallet';
 
-export type TraceEvent = {
+type TraceEvent = {
   stage: 'extraction' | 'extractor' | 'creator';
   event: string;
   details?: Record<string, unknown>;
 };
 
-export type TraceLogger = (event: TraceEvent) => void;
+type TraceLogger = (event: TraceEvent) => void;
 
 /** Neither `created` nor `skipped`: the backend or the store failed, and the capture stays queued. */
 export type RunExtractionResult = {

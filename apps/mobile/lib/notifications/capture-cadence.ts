@@ -12,7 +12,7 @@ const RECENT_GAPS = 30;
 /** Nothing from any app for this long means the listener stopped, not that the phone was quiet. */
 const LISTENER_SILENT_DAYS = 2;
 
-export type SourceCadence =
+type SourceCadence =
   | { kind: 'learning' }
   | { kind: 'steady' | 'quiet'; usualGapDays: number; silentDays: number };
 

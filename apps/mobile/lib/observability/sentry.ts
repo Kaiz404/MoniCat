@@ -28,7 +28,7 @@ function quietly<T>(call: (sdk: typeof SentrySdk) => T): T | undefined {
   }
 }
 
-export function sentryOptions(config: SentryRuntimeConfig): SentrySdk.ReactNativeOptions {
+function sentryOptions(config: SentryRuntimeConfig): SentrySdk.ReactNativeOptions {
   return {
     dsn: config.dsn,
     environment: config.environment,

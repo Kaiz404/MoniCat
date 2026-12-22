@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # The static gate every change to this repo passes before it lands: types, lint and tests for every
 # workspace (the backend's lint is Go vet), the mobile custom lints, the web copy lint, the MoniCat rename
-# check (scripts/codemods/rebrand-monicat.mjs --check), and a production web build. Prints one PASS or FAIL
-# line per check and exits non-zero if any failed. --fast skips the web build and the test suites.
+# check (scripts/codemods/rebrand-monicat.mjs --check), knip for dead code (knip.jsonc), and a production web
+# build. Prints one PASS or FAIL line per check and exits non-zero if any failed. --fast skips the web build
+# and the test suites.
 set -uo pipefail
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 cd "$root"
@@ -21,7 +22,7 @@ run() {
 }
 
 moni_lints=(lint:tokens lint:copy lint:taste lint:test-ids lint:flow-ids lint:unreferenced)
-checks=(no-conflict-markers check-types lint "${moni_lints[@]/#/moni-}" web-lint:copy rebrand-monicat)
+checks=(no-conflict-markers check-types lint knip "${moni_lints[@]/#/moni-}" web-lint:copy rebrand-monicat)
 $fast || checks+=(test verify-scripts web-build)
 
 # The checks run at once and report in the fixed order above. Everything but the tests runs niced, so on a
@@ -35,6 +36,7 @@ run no-conflict-markers nice bash -c '! git grep -nE "^(<<<<<<<|>>>>>>>)( |$)|^=
   $fast || run web-build nice pnpm --filter web build
 } &
 run lint nice pnpm turbo lint --output-logs=errors-only &
+run knip nice pnpm knip &
 {
   for l in "${moni_lints[@]}"; do
     run "moni-$l" nice pnpm --filter moni "$l"

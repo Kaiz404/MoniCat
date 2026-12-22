@@ -31,8 +31,8 @@ import {
   walletTint,
 } from '@repo/core';
 
-export const WALLET_EDIT_CARD_HEIGHT = 214;
-export const WALLET_NAME_MAX = 30;
+const WALLET_EDIT_CARD_HEIGHT = 214;
+const WALLET_NAME_MAX = 30;
 
 /** Edit wallet shows the balance; New wallet types its starting balance on the card. */
 export type CardBalance =

@@ -3,7 +3,7 @@ import type { CheckIn } from '../_shared/sentry-cron.ts';
 
 const OLDER_THAN_DAYS = 25;
 
-export type SweepEnv = {
+type SweepEnv = {
   /** `LANGFUSE_SWEEP_SECRET`, the bearer token pg_cron sends. */
   secret: string | undefined;
   langfuse: Langfuse | null;
@@ -12,7 +12,7 @@ export type SweepEnv = {
   timeoutMs?: number;
 };
 
-export type SweepAnswer = { status: number; body: { requested: number; error?: string } | { error: string } };
+type SweepAnswer = { status: number; body: { requested: number; error?: string } | { error: string } };
 
 /**
  * One sweep for the bearer token `given`. Only a caller holding the secret reaches Langfuse or Sentry; the

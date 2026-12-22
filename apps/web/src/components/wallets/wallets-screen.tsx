@@ -91,7 +91,7 @@ function WalletsBlocks({ ledger }: { ledger: Ledger }) {
   );
 }
 
-export function WalletGroupBlocks() {
+function WalletGroupBlocks() {
   return (
     <section className="card wallet-group" aria-label="Wallets">
       <div className="wallet-group-head" data-block="wallet-group-head">

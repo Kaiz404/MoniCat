@@ -2,9 +2,9 @@ import { Fragment, type ReactNode } from 'react';
 import { View } from 'react-native';
 
 /** A field in the grid. `name` is the field's own name, such as `category` or `wallet`. */
-export type GridField = { name: string; node: ReactNode };
+type GridField = { name: string; node: ReactNode };
 
-export type FieldRow<T> = readonly [T] | readonly [T, T];
+type FieldRow<T> = readonly [T] | readonly [T, T];
 
 /**
  * The fields' rows, as FL-Fields option D draws them (owner, 11 Dec 2026): the category takes a

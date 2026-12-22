@@ -43,7 +43,7 @@ export function toolResultContent(result: unknown): string {
 }
 
 /** Today and the week before it in the user's zone, each with its weekday. */
-export function assistantCalendar(now: Date, calendar: Calendar): AssistantCalendar {
+function assistantCalendar(now: Date, calendar: Calendar): AssistantCalendar {
   const today = calendar.dayKey(now);
   const day = (key: string) => `${weekdayShort(key)} ${key}`;
   return {

@@ -116,8 +116,6 @@ export type ChatMessage = Base &
       }
   );
 
-export type ChatMessageKind = ChatMessage['kind'];
-
 /** One conversation with Moni, started by the user; history groups chats under the day they began. */
 export type Chat = {
   id: string;
@@ -209,7 +207,7 @@ export function readChat(id: string): Chat | null {
 }
 
 /** The chats begun on one local day, newest first. */
-export type ChatDay = { day: string; chats: Chat[] };
+type ChatDay = { day: string; chats: Chat[] };
 
 /** Every chat that has a message, under the day it began, newest day and chat first. */
 export function listChats(): ChatDay[] {

@@ -23,7 +23,7 @@ export function configureGoogleSignIn(): void {
   });
 }
 
-export type GoogleSignInResult = {
+type GoogleSignInResult = {
   error: Error | null;
   cancelled?: boolean;
 };

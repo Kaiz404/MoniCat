@@ -7,7 +7,7 @@ function channel(v: number) {
 }
 
 /** WCAG relative luminance of a #RRGGBB colour. */
-export function luminance(hex: string) {
+function luminance(hex: string) {
   const n = parseInt(hex.slice(1, 7), 16);
   return 0.2126 * channel((n >> 16) & 255) + 0.7152 * channel((n >> 8) & 255) + 0.0722 * channel(n & 255);
 }

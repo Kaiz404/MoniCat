@@ -80,7 +80,7 @@ export function localDay(at: Date): string {
 }
 
 /** The local YYYY-MM-DD a chat began on, which groups it in the chat list. */
-export function chatDay(chat: Chat): string | null {
+function chatDay(chat: Chat): string | null {
   const first = chat.messages[0];
   return first ? localDay(new Date(first.at)) : null;
 }

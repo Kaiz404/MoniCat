@@ -11,7 +11,7 @@ import { sampleFoodBudget, sampleSpend } from '@/lib/finance/samples';
 
 type Starter = { title: string; meta: string; send: string; icon: IconSymbolName };
 
-export function chatStarters(currency: string): Starter[] {
+function chatStarters(currency: string): Starter[] {
   const spend = sampleSpend(currency);
   const food = sampleFoodBudget(currency);
   return [

@@ -45,7 +45,7 @@ function ownRow(userId: string, seriesKey: string): RecurringOverrideRow | undef
 }
 
 /** Confirm or dismiss a series, reusing its row (revived if it was cleared) when this device has one. */
-export async function setRecurringOverride(input: SetRecurringOverrideInput): Promise<void> {
+async function setRecurringOverride(input: SetRecurringOverrideInput): Promise<void> {
   const userId = await getUserId();
   if (!userId) throw new Error('Not authenticated');
   const data = setRecurringOverrideInputSchema.parse(input);

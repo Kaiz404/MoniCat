@@ -10,7 +10,7 @@ import { authReady$, store, whenStoreSynced } from '@/lib/store';
 import { supabase } from '@/lib/supabase/client';
 
 /** Bounds the wait for Supabase to accept the writes before a headless task ends. */
-export const SYNC_WAIT_MS = 10_000;
+const SYNC_WAIT_MS = 10_000;
 const POLL_MS = 100;
 
 let starting: Promise<boolean> | null = null;

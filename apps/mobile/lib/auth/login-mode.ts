@@ -19,13 +19,13 @@ export type LoginStatus =
 
 export type LoginState = { mode: LoginMode; status: LoginStatus };
 
-export type LoginDetails = {
+type LoginDetails = {
   name: string;
   email: string;
   password: string;
 };
 
-export type LoginEvent =
+type LoginEvent =
   | { type: 'edited' }
   | { type: 'started'; via: LoginVia }
   | { type: 'rejected'; status: LoginStatus }

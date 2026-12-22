@@ -39,7 +39,7 @@ import {
 } from './evening-plan';
 import { ACCENT } from './review-notification.core.js';
 
-export const EVENING_CHANNEL = 'evening';
+const EVENING_CHANNEL = 'evening';
 
 /** Whether any wallet reads a banking app's alerts: Moni catches this user's spending. */
 export function hasLinkedAlerts(): boolean {

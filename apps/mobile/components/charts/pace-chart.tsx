@@ -30,7 +30,6 @@ import {
 import { scrubPoints, Tip, useChartScrub } from './scrub';
 import type { Frame } from './zoom';
 
-export type { DaySeries, PaceChartMode } from './pace-geometry';
 
 type Tokens = ReturnType<typeof useThemeTokens>;
 
@@ -41,7 +40,7 @@ const DEFAULT_WIDTH = 314;
 const BAR_STAGGER_MS = 14;
 const PIXELS: Frame = { left: 0, right: 1, top: 0, base: 0 };
 
-export type PaceChartProps = {
+type PaceChartProps = {
   screen: Screen;
   /** `pace` spent against budget, `daily` one bar a day. */
   mode: PaceChartMode;

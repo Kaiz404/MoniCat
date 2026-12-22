@@ -160,7 +160,7 @@ export function FieldGlyph({ name }: { name: IconSymbolName }) {
 }
 
 /** The field's label 12/16 Ink 2 over its 15/20 600 value. */
-export function FieldText({
+function FieldText({
   label,
   value,
   muted = false,

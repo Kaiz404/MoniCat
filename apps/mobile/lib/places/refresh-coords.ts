@@ -9,13 +9,13 @@ import { deviceCalendar } from '@/lib/dates/device-calendar';
 
 const DAY_MS = 86_400_000;
 /** Google's coordinates are refreshed from this age, leaving five days of daily retries. */
-export const REFRESH_AFTER_DAYS = 25;
+const REFRESH_AFTER_DAYS = 25;
 /** Google allows keeping Places coordinates this long. */
-export const KEEP_DAYS = 30;
-export const RUN_LIMIT = 20;
+const KEEP_DAYS = 30;
+const RUN_LIMIT = 20;
 const REFRESHED_ON_KEY = 'place-coords-refreshed-on';
 
-export type GoogleCoordsRow = { id: string; placeId: string; placeCoordsAt: string };
+type GoogleCoordsRow = { id: string; placeId: string; placeCoordsAt: string };
 
 type StoredRow = {
   id: string;

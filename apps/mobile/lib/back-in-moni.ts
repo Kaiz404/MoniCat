@@ -1,7 +1,7 @@
 import { AppState } from 'react-native';
 
 /** How long Android gets to open its settings page before Moni stops waiting for the user to come back. */
-export const LEAVE_MS = 3_000;
+const LEAVE_MS = 3_000;
 
 /**
  * Resolves once Moni is back in front after leaving, such as after Android's settings. Call it

@@ -34,7 +34,7 @@ type DebtRow = StoredRow<'debts'>;
 type ActivityRow = StoredRow<'debt_activities'>;
 
 
-export async function getDebts(): Promise<Debt[]> {
+async function getDebts(): Promise<Debt[]> {
   const userId = await getUserId();
   if (!userId) return [];
   return getRecordValues<DebtRow>(debts$)
@@ -46,7 +46,7 @@ export async function getDebtById(id: string): Promise<Debt | null> {
   return (await getDebts()).find((debt) => debt.id === id) ?? null;
 }
 
-export async function getDebtActivities(debtId?: string): Promise<DebtActivity[]> {
+async function getDebtActivities(debtId?: string): Promise<DebtActivity[]> {
   const userId = await getUserId();
   if (!userId) return [];
   return activitiesOf(userId, debtId);

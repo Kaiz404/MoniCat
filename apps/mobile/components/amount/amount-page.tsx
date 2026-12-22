@@ -18,7 +18,7 @@ import { tid, type Screen } from '@/lib/test-ids';
 import { currencySymbol, moneySign } from '@repo/core';
 
 /** The amount's sign and colour: expense `−` in ink, income `+` in deep mint, a transfer in Meta, a debt plain. */
-export type AmountDirection =
+type AmountDirection =
   | 'expense'
   | 'income'
   | 'transfer'

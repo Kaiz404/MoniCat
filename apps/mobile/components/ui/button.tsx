@@ -20,7 +20,7 @@ import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import { approve, notMine } from '@/lib/haptics';
 import type { TestId } from '@/lib/test-ids';
 
-export type ButtonVariant =
+type ButtonVariant =
   | 'primary'
   | 'secondary'
   | 'tertiary'
@@ -103,7 +103,7 @@ const looks: Record<ButtonVariant, Look> = {
   },
 };
 
-export type ButtonProps = {
+type ButtonProps = {
   testID: TestId;
   label: string;
   onPress: () => void;

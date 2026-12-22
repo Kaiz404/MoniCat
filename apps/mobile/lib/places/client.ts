@@ -6,7 +6,7 @@ import { AI_BACKEND_CONFIGURED, aiBackend } from '@/lib/ai/client/config';
 const UNAVAILABLE = { status: 'unavailable' } as const;
 
 /** A few real Kuala Lumpur places, so search works with no backend (dev, e2e). */
-export const MOCK_PLACES = [
+const MOCK_PLACES = [
   {
     placeId: 'mock-village-park',
     primaryText: 'Village Park Restaurant',
@@ -56,7 +56,7 @@ function later(signal?: AbortSignal): Promise<boolean> {
   });
 }
 
-export const mockPlacesClient: PlacesClient = {
+const mockPlacesClient: PlacesClient = {
   async autocomplete({ input, bias }, signal) {
     if (!(await later(signal))) return UNAVAILABLE;
     const q = input.trim().toLowerCase();

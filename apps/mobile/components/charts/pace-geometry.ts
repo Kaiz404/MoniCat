@@ -64,7 +64,7 @@ export const AXIS_WIDTH = 44;
 /** RM1,800 is wider than the axis. The board lets it overflow left into the card's padding, and numberOfLines would cut it. */
 export const AXIS_LABEL_OVERHANG = 16;
 const AXIS_LABEL_HEIGHT = 16;
-export const BAR_WIDTH = 12;
+const BAR_WIDTH = 12;
 const TOP = 44;
 const LINE_BASE = 142;
 const BAR_BASE = 141.2;

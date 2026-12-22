@@ -22,7 +22,7 @@ export type BillLook = {
 type DueTone = 'late' | 'soon' | 'plain';
 
 /** "Tomorrow", "8 days left": how far off a due date is, counted in local days. */
-export function dueLabel(
+function dueLabel(
   dueDate: string,
   now: Date,
 ): { text: string; tone: DueTone } {

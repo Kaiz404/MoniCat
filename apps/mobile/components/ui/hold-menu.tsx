@@ -34,8 +34,8 @@ import { holdCommit } from '@/lib/haptics';
 import { springs } from '@repo/design';
 import { tid, type Screen } from '@/lib/test-ids';
 
-export const HOLD_BLOOM_MS = 250;
-export const HOLD_COMMIT_MS = 500;
+const HOLD_BLOOM_MS = 250;
+const HOLD_COMMIT_MS = 500;
 const DRIFT_CANCEL_PX = 10;
 
 type Frame = { x: number; y: number; width: number; height: number };

@@ -26,7 +26,7 @@ export function currentRuntime(): CaptureRanIn {
  * Why an alert that entered the queue never became a row. The AI's own reason is free text that can
  * quote the alert, so only these fixed names leave the phone.
  */
-export type CaptureFailure =
+type CaptureFailure =
   | 'gave_up'
   | 'prefilter'
   | 'no_wallet'

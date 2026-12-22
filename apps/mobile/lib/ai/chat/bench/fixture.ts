@@ -19,9 +19,9 @@ import {
 } from '@repo/core';
 import { deviceCalendar } from '@/lib/dates/device-calendar';
 
-export const BENCH_NOW = new Date(2026, 9, 12, 10, 0);
+const BENCH_NOW = new Date(2026, 9, 12, 10, 0);
 
-export const BENCH_CATEGORIES: Record<string, string> = {
+const BENCH_CATEGORIES: Record<string, string> = {
   housing: 'Housing',
   groceries: 'Groceries',
   food: 'Food & Drink',
@@ -38,7 +38,7 @@ const WALLET_OF: Record<string, string> = { MYR: 'maybank', SGD: 'dbs', USD: 'wi
 
 const daysAgo = (days: number) => new Date(BENCH_NOW.getTime() - days * 86_400_000).toISOString();
 
-export const BENCH_WALLETS: FactsWallet[] = [
+const BENCH_WALLETS: FactsWallet[] = [
   {
     id: 'maybank',
     type: 'bank',
@@ -97,7 +97,7 @@ function tx(
   };
 }
 
-export const BENCH_TRANSACTIONS: FactsTransaction[] = [
+const BENCH_TRANSACTIONS: FactsTransaction[] = [
   tx([7, 1], 'MYR', 'expense', '1500', 'housing', 'Landlord'),
   tx([7, 10], 'MYR', 'expense', '55', 'entertainment', 'Netflix'),
   tx([7, 24], 'MYR', 'income', '4500', 'salary', 'Acme Sdn Bhd'),
@@ -128,13 +128,13 @@ export const BENCH_TRANSACTIONS: FactsTransaction[] = [
   tx([10, 2], 'USD', 'expense', '2.99', 'entertainment', 'iCloud'),
 ];
 
-export const BENCH_BUDGETS: BudgetForMetrics[] = [
+const BENCH_BUDGETS: BudgetForMetrics[] = [
   { categoryId: 'groceries', currency: 'MYR', amountMinor: decimalToMinor('600') },
   { categoryId: 'food', currency: 'MYR', amountMinor: decimalToMinor('300') },
   { categoryId: 'food', currency: 'SGD', amountMinor: decimalToMinor('100') },
 ];
 
-export const BENCH_PROPOSALS: ProposalForMetrics[] = [
+const BENCH_PROPOSALS: ProposalForMetrics[] = [
   { amountMinor: decimalToMinor('12'), currency: 'MYR', type: 'expense' },
 ];
 
@@ -212,7 +212,7 @@ const singleWallet = (id: string, type: string, initial: string, confirmedDay: n
   },
 ];
 
-export function salariedLedger(): Ledger {
+function salariedLedger(): Ledger {
   const b = ledgerBuilder('maybank', 25);
   let nextGrocery = 3;
   eachDay(new Date(2025, 9, 1), BENCH_NOW, (date) => {
@@ -244,7 +244,7 @@ export function salariedLedger(): Ledger {
   return { transactions: b.transactions, wallets: singleWallet('maybank', 'bank', '1200', 3) };
 }
 
-export function gigLedger(): Ledger {
+function gigLedger(): Ledger {
   const b = ledgerBuilder('tng', 7);
   eachDay(new Date(2026, 5, 1), BENCH_NOW, (date) => {
     const day = date.getDate();

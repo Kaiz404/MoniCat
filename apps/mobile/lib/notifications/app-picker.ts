@@ -5,7 +5,7 @@ import { isOwnNotification } from '@/lib/notifications/review-notification.core.
 
 import type { InstalledAppInfo } from './installed-apps';
 
-export type AppPickerRow = InstalledAppInfo & {
+type AppPickerRow = InstalledAppInfo & {
   /** A finance app Moni already knows, so it sorts first. Every other app stays in the list. */
   suggested: boolean;
   /** The app this wallet links, when the phone doesn't list it. */

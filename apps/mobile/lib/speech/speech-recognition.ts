@@ -10,7 +10,7 @@ import { categories$, wallets$ } from '@/lib/store';
 
 const TAG = '[Moni/Speech]';
 
-export const SPEECH_LOCALE = 'en-US';
+const SPEECH_LOCALE = 'en-US';
 
 const STATIC_CONTEXTUAL_STRINGS = [
   'transfer',
@@ -44,7 +44,7 @@ const STATIC_CONTEXTUAL_STRINGS = [
 ];
 
 /** Finance + user wallet/category names to bias the on-device recognizer. */
-export function getSpeechContextualStrings(): string[] {
+function getSpeechContextualStrings(): string[] {
   const dynamic: string[] = [];
 
   const wallets = wallets$.peek() as Record<string, { name?: string; deleted?: boolean }> | null;

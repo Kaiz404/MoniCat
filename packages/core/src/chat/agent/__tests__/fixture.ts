@@ -13,15 +13,15 @@ import { budget, byId, category, MYR, SGD, wallet } from '../../__tests__/chat-r
 import type { ToolContext } from '../types';
 
 export const USER = 'u1';
-export const KL = createCalendar('Asia/Kuala_Lumpur');
+const KL = createCalendar('Asia/Kuala_Lumpur');
 /** Sunday 6 December 2026, noon in Kuala Lumpur. */
-export const NOW = new Date('2026-12-06T12:00:00+08:00');
+const NOW = new Date('2026-12-06T12:00:00+08:00');
 
 export const FOOD = 'c-food';
 export const TRANSPORT = 'c-transport';
 export const GROCERIES = 'c-groceries';
-export const BILLS = 'c-bills';
-export const SALARY = 'c-salary';
+const BILLS = 'c-bills';
+const SALARY = 'c-salary';
 
 export const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 

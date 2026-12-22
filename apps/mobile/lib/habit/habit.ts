@@ -17,7 +17,7 @@ import { profilePreferences$ } from '@/lib/store';
 import { supabase } from '@/lib/supabase/client';
 import { listReviewed } from '@/lib/supabase/proposed-transactions';
 
-export type HabitSettings = { rhythm: HabitRhythm; reminderTime: string };
+type HabitSettings = { rhythm: HabitRhythm; reminderTime: string };
 
 export function habitSettings(preferences: UserPreferences | undefined): HabitSettings {
   return {

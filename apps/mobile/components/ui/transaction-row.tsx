@@ -17,9 +17,9 @@ import type { TransactionRowData } from '@/lib/transactions/row';
 import { dayLabel, formatMoney, formatSignedMoney, rowBill } from '@repo/core';
 import { deviceCalendar } from '@/lib/dates/device-calendar';
 
-export type MetaLead = 'category' | 'date';
+type MetaLead = 'category' | 'date';
 
-export type TransactionRowProps = {
+type TransactionRowProps = {
   testID: TestId;
   row: TransactionRowData;
   metaLead: MetaLead;

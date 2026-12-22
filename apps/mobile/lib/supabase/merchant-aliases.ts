@@ -8,8 +8,6 @@ import type { MerchantAlias } from '@repo/types';
 import { merchantAliases$ } from '@/lib/store';
 import { commit, planContext } from '@/lib/store/writes';
 
-export type { MerchantAliasRow };
-
 /** Every row, soft-deleted ones too: a plan revives a forgotten name rather than adding a second row. */
 function aliasRows(): MerchantAliasRow[] {
   return Object.values((merchantAliases$.peek() ?? {}) as Record<string, MerchantAliasRow | undefined>).filter(

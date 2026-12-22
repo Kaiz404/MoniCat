@@ -144,7 +144,6 @@ function passesNotificationTransactionPrefilter(notification) {
 
 module.exports = {
   MONEY_PATTERN,
-  TRANSFER_SIGNAL_PATTERN,
   groupedLines,
   isOneTimeCode,
   notificationText,

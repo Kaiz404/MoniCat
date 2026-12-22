@@ -10,7 +10,7 @@ export type PermissionKind = 'microphone' | 'camera' | 'notifications';
  * `not_now` when the user turned Moni's sheet down, so Android never asked. `denied` when Android
  * can still ask next time, `blocked` when only Settings can turn it on.
  */
-export type PermissionAsk = 'granted' | 'not_now' | 'denied' | 'blocked';
+type PermissionAsk = 'granted' | 'not_now' | 'denied' | 'blocked';
 
 type OsAnswer = { granted: boolean; canAskAgain: boolean };
 

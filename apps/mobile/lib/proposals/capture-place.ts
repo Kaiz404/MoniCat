@@ -26,7 +26,7 @@ type Fetched = Record<string, FetchedCoords | null>;
  * without a name reads "Finding the street" while the geocoder looks, then its name or "Pinned place".
  * Null when the capture has no place.
  */
-export function capturePlaceLine(
+function capturePlaceLine(
   snapshot: Pick<LocationSnapshot, 'name'> | null,
   geocoded: string | null | undefined,
 ): string | null {

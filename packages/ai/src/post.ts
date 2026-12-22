@@ -8,7 +8,7 @@ export type AiBackend = {
   getAccessToken: () => Promise<string | null>;
 };
 
-export type Reply = { ok: true; body: unknown } | { ok: false; reason: string };
+type Reply = { ok: true; body: unknown } | { ok: false; reason: string };
 
 /** The gateway has no such route: an older backend than the app. */
 export const ROUTE_MISSING_REASON = 'AI backend error (404)';

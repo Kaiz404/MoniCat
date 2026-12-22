@@ -7,7 +7,7 @@ import { SOURCE_LABELS } from './ledger/format';
  * a reload, a shared link or a resize keeps the filters and the page. List or Table and the sort are
  * the account's saved choice (`view_prefs`); the URL holds them only when a link asks for another.
  */
-export const SORT_KEYS = activitySortKeySchema.options;
+const SORT_KEYS = activitySortKeySchema.options;
 export type SortKey = ActivitySortKey;
 export const SOURCE_KEYS = ['manual', 'voice', 'moni', 'notification', 'camera', 'auto'] as const;
 export type SourceFilter = (typeof SOURCE_KEYS)[number];

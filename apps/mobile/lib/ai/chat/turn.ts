@@ -6,7 +6,7 @@ import { markFresh } from './fresh-replies';
 import { appendMessage, readMessage, replaceMessage, type ChatMessage } from './messages';
 
 /** Raw backend reasons stay in the log; the thread only ever shows these (V2F-States). */
-export function friendlyFailure(reason: string): string {
+function friendlyFailure(reason: string): string {
   console.warn('[chat] failed:', reason);
   if (reason === AI_UNAVAILABLE_REASON) return "Moni can't answer in this build yet. You can still add spends here.";
   if (/network request failed|failed to fetch|timed? ?out|keys are not loaded|backend error \(5\d\d\)/i.test(reason)) {

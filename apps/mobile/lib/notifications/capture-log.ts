@@ -15,7 +15,7 @@ export const CAPTURE_STATUS_LABELS = {
   ignored: 'Ignored',
 } as const satisfies Record<CapturedNotificationStatus, string>;
 
-export type CaptureStatusLabel = (typeof CAPTURE_STATUS_LABELS)[CapturedNotificationStatus];
+type CaptureStatusLabel = (typeof CAPTURE_STATUS_LABELS)[CapturedNotificationStatus];
 
 /** A capture log entry as stored on the phone; entries from before G3 carry no status. */
 export type StoredCaptureEntry = {
@@ -36,9 +36,9 @@ export type StoredCaptureEntry = {
   pairedProposalId?: string;
 };
 
-export const ONE_TIME_CODE_NOTE = 'One-time code. Moni did not keep it.';
+const ONE_TIME_CODE_NOTE = 'One-time code. Moni did not keep it.';
 
-export type CaptureLogItem = {
+type CaptureLogItem = {
   id: string;
   app: string;
   packageName: string | null;
@@ -56,7 +56,7 @@ export type CaptureLogItem = {
   note: string | null;
 };
 
-export type CaptureLogDay = {
+type CaptureLogDay = {
   /** Local `YYYY-MM-DD`. */
   key: string;
   label: string;

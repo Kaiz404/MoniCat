@@ -16,7 +16,7 @@ export type Frame = { left: number; right: number; top: number; base: number };
  * minor units; `shift` is subtracted from every value first (Home's line reads "spent since the
  * range start").
  */
-export type ZoomTarget = { from: number; to: number; low: number; high: number; shift: number };
+type ZoomTarget = { from: number; to: number; low: number; high: number; shift: number };
 
 export type Zoom = {
   from: SharedValue<number>;
@@ -30,7 +30,7 @@ export type Zoom = {
   fade: SharedValue<number>;
 };
 
-export const PLOT_LEFT = 54;
+const PLOT_LEFT = 54;
 const PLOT_RIGHT_INSET = 4;
 const REDUCED_FADE = { duration: 180 };
 
@@ -75,7 +75,7 @@ function valueAt(values: Float64Array, u: number): number {
   return values[day]! + (values[day + 1]! - values[day]!) * part;
 }
 
-export type LinePath = { d: string; startX: number; endX: number };
+type LinePath = { d: string; startX: number; endX: number };
 
 /**
  * The line through `values[k]` at day k, cut to the viewport (cut at `reveal` of the way across
