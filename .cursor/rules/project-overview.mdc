@@ -26,6 +26,8 @@ MoniCat is a worldwide general app, not a local one. Copy, sample data and marke
 - Auth: Supabase JWT Bearer tokens, ES256 asymmetric signing.
 - Error responses: `{ error: string; details?: any }`.
 - Money: `DECIMAL(12,2)` in Postgres, integer minor units (`MinorAmount`) in TypeScript, 3-letter ISO currency; UUID primary keys.
+- Comments state a non-obvious why the code can't show: a platform quirk, an invariant, a contract with another file. No what-it-does, history, issue numbers on their own, or section banners (the gate rejects banners). An empty block carries its reason.
+- Code agents copy is code the gate holds: dead code (knip), React Compiler rule breaks (each app's `eslint-suppressions.json` only shrinks), a hidden clock in `@repo/core`, and docs citing missing paths all fail it. Fix the cause; never widen a baseline or an allowlist to pass.
 - Designed for about 1,000 users at minimal cost (Supabase free tier, OpenRouter pay-per-token, Cloud Run scale-to-zero).
 
 ## AI development (Langfuse)
@@ -39,7 +41,7 @@ Langfuse (JP cloud, keys in `apps/backend/.env`) is how Moni's AI is observed an
 
 ## Phone design (v2)
 
-The phone app's design is kept on a claude.ai design canvas. Before building or changing any phone screen, read `docs/REDESIGN.md`: which canvas boards to build and which to ignore, the navigation (Home · Activity · + · Budget · Debts; Moni chat as a pushed page), the rules every screen follows, and the open owner decisions. Values and words: `docs/redesign/tokens.md`, `docs/redesign/glossary.md`.
+The phone app's design is kept on a claude.ai design canvas. Before building or changing any phone screen, read `docs/REDESIGN.md`: which canvas boards to build and which to ignore, the navigation (Home · Activity · + · Budget · Debts; Moni chat as a pushed page), the rules every screen follows, and the decided rules. Values and words: `docs/redesign/tokens.md`, `docs/redesign/glossary.md`.
 
 ## Owner's taste
 

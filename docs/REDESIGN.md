@@ -215,7 +215,7 @@ Android has no public intent for an app's location permission page, and an app c
 
 | Permission | Where | How |
 | --- | --- | --- |
-| Microphone | Say it, Moni chat's mic, Capture sources | Moni's sheet, then Android's prompt |
+| Microphone | Say it, Moni chat's mic, Capture sources | MoniCat's sheet, then Android's prompt |
 | Camera | Profile › Scan to sign in | In the page: "MoniCat needs the camera to read the code." with Allow the camera |
 | Camera, photos | Scan a receipt, Add a receipt | None: ML Kit's scanner and Android's photo picker run outside Moni |
 | Location while in use | Moni chat captures | Never asks; reads it only where allowed |
@@ -225,7 +225,7 @@ Android has no public intent for an app's location permission page, and an app c
 | Notification access | Wallets, Capture sources, onboarding | Let Moni read alerts? |
 | Battery exemption | Capture sources, onboarding | Catch every alert, then MoniCat's App info (Play allows a budgeting app no direct prompt, #193) |
 | Notifications | Evening reminder | "Remind you at 9:00 pm?" sheet |
-| Notifications | A bill's Remind me switch | Moni's notifications sheet |
+| Notifications | A bill's Remind me switch | MoniCat's notifications sheet |
 
 ## Decided rules
 

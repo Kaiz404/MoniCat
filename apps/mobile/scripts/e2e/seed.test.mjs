@@ -58,7 +58,7 @@ test('the Review deck gets one capture per source type, newest first, the chat o
   assert.deepEqual(proposals.map((p) => p.created_at), [...proposals.map((p) => p.created_at)].sort().reverse());
 });
 
-test('bills, aliases, and the auto-add rule use the keys lib/ai/routine.ts derives', () => {
+test('bills, aliases, and the auto-add rule use the keys merchantKey in @repo/core derives', () => {
   const { recurring_overrides: bills, merchant_aliases: aliases, auto_add_rules: rules } = full().rows;
   assert.deepEqual(
     bills.map((b) => [b.series_key, b.expected_day]),

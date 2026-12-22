@@ -148,7 +148,7 @@ function alertText(wallet, code, amount, day, time) {
     : `MAYBANK: You've spent ${money} at ${code} on ${day.slice(8)}/${day.slice(5, 7)} ${time}.`;
 }
 
-/** Mirrors `merchantKey` in lib/ai/routine.ts, which keys aliases, rules, and bill series. */
+/** Mirrors `merchantKey` in packages/core/src/read-model/merchants.ts, which keys aliases, rules, and bill series. */
 export function merchantKey(merchant) {
   const text = (merchant ?? '').toLowerCase();
   const star = text.indexOf('*');

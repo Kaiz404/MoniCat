@@ -10,6 +10,8 @@ android/ # expo prebuild output in apps/mobile
 apps/mobile/android/ # expo prebuild output
 .expo/ # expo's generated types
 credentials/ # EAS credentials download, deleted after setup
+apps/mobile/credentials/ # EAS credentials download, deleted after setup
+apps/mobile/credentials.json # EAS credentials download, deleted after setup
 .cache/ # evals/scripts/build-receipts.mjs output
 
 # Inside build or run output

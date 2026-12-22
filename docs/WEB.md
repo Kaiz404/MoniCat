@@ -26,7 +26,7 @@ Not on the web: Scan a receipt and Say it (Add offers Type it and Ask Moni), not
 1. **The canvas boards** listed under "Build these" are the spec for screens, layout, behaviour and copy.
 2. [redesign/tokens.md](redesign/tokens.md) and [redesign/glossary.md](redesign/glossary.md) hold the values and the words. They apply to the web unchanged, except where a web board states a desktop rule.
 3. [REDESIGN.md](REDESIGN.md) holds the phone app's rules. The web keeps them, except where "Phone rules the web bends" below says otherwise.
-4. Research behind the design: [research/web-features-2026-11.md](research/web-features-2026-11.md), [research/data-import-formats-2026-11.md](research/data-import-formats-2026-11.md), [research/import-ai-compliance-2026-11.md](research/import-ai-compliance-2026-11.md), [research/international-compliance-2026-11.md](research/international-compliance-2026-11.md).
+4. Research behind the design: [research/data-import-formats-2026-11.md](research/data-import-formats-2026-11.md), [research/import-ai-compliance-2026-11.md](research/import-ai-compliance-2026-11.md), [research/international-compliance-2026-11.md](research/international-compliance-2026-11.md).
 
 ## Reading the canvas
 

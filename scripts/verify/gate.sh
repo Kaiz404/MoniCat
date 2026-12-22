@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The static gate every change to this repo passes before it lands: types, lint and tests for every
 # workspace (the backend's lint is Go vet), the mobile custom lints, the web copy lint, the MoniCat rename
-# check (scripts/codemods/rebrand-monicat.mjs --check), knip for dead code (knip.jsonc), and a production web
+# check (scripts/codemods/rebrand-monicat.mjs --check), knip for dead code (knip.jsonc), a ban on section-banner comments, and a production web
 # build. check-docs (scripts/verify/check-docs.mjs) fails docs that cite missing paths or carry dated status logs.
 # Prints one PASS or FAIL line per check and exits non-zero if any failed. --fast skips the web build
 # and the test suites.
@@ -23,7 +23,7 @@ run() {
 }
 
 moni_lints=(lint:tokens lint:copy lint:taste lint:test-ids lint:flow-ids lint:unreferenced)
-checks=(no-conflict-markers check-types lint knip "${moni_lints[@]/#/moni-}" web-lint:copy rebrand-monicat check-docs)
+checks=(no-conflict-markers no-banner-comments check-types lint knip "${moni_lints[@]/#/moni-}" web-lint:copy rebrand-monicat check-docs)
 $fast || checks+=(test verify-scripts web-build)
 
 # The checks run at once and report in the fixed order above. Everything but the tests runs niced, so on a
@@ -31,6 +31,8 @@ $fast || checks+=(test verify-scripts web-build)
 $fast || run test pnpm turbo test --output-logs=errors-only --summarize &
 # A resolved conflict that left its markers behind type-checks fine in docs and YAML.
 run no-conflict-markers nice bash -c '! git grep -nE "^(<<<<<<<|>>>>>>>)( |$)|^=======$" -- . ":!*.lock"' &
+# Section banners in code (`// ─── Types ───`, `/* ---------- x ---------- */`) restate the layout; a file that needs them should split.
+run no-banner-comments nice bash -c '! git grep --untracked -nE "^\s*(//|/\*+|\{/\*)\s*[-─═=*]{3,}" -- apps/web/src apps/mobile/app apps/mobile/components apps/mobile/lib apps/mobile/hooks "packages/*/src"' &
 # next build rewrites .next/types, which the web check-types reads, so the build waits for it.
 {
   run check-types nice pnpm turbo check-types --output-logs=errors-only
