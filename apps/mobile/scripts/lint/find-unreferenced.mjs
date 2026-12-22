@@ -1,8 +1,7 @@
 #!/usr/bin/env node
 /**
- * Lists modules under components/, hooks/, constants/, lib/, and assets/ that no live
- * file reaches. Every file outside those folders (app/ routes, index.js, config,
- * plugins, scripts) is a root; tests are neither roots nor reported.
+ * Lists files under assets/ that no live file reaches. Every file outside assets/ is a
+ * root; tests are neither roots nor reported. Unused modules are knip's (pnpm knip).
  * Run: pnpm --filter moni lint:unreferenced
  */
 import {
@@ -18,9 +17,7 @@ const ROOT = resolve(
   dirname(fileURLToPath(import.meta.url)),
   '../..',
 );
-const SCANNED = ['components', 'hooks', 'constants', 'lib', 'assets'];
-// Reached only from a test that tests are not roots for: pnpm bench:chat.
-const TEST_ONLY = ['lib/ai/chat/bench/'];
+const SCANNED = ['assets'];
 const SKIP_DIRS = new Set([
   'node_modules',
   'android',
@@ -108,15 +105,11 @@ while (queue.length > 0) {
 }
 
 const unreferenced = files.filter(
-  (file) =>
-    isScanned(file) &&
-    !isTest(file) &&
-    !live.has(file) &&
-    !TEST_ONLY.some((dir) => file.startsWith(dir)),
+  (file) => isScanned(file) && !isTest(file) && !live.has(file),
 );
 
 for (const file of dynamic)
   console.log(`dynamic import or require, check by hand: ${file}`);
 for (const file of unreferenced.sort()) console.log(file);
-console.log(`${unreferenced.length} unreferenced modules`);
+console.log(`${unreferenced.length} unreferenced assets`);
 process.exit(unreferenced.length > 0 ? 1 : 0);

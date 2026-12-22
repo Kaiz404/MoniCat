@@ -1,0 +1,85 @@
+// Dead code check. `pnpm knip` runs it over everything, then for files in production mode, where tests are not
+// entry points, so a module only tests reach fails too. Patterns ending in ! count in production mode.
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  // Out of scope, like marketing/, .claude/ and .cursor/, which sit outside every workspace's project.
+  "ignoreWorkspaces": ["evals"],
+  // System tools and shell scripts the package scripts call by path, not npm binaries.
+  "ignoreBinaries": ["go", "ngrok", "python3", "scripts/env/pull.sh", "scripts/gen-db-types.sh"],
+  "workspaces": {
+    ".": {
+      "entry": [
+        "scripts/**/*.{js,mjs,cjs,ts}!",
+        "supabase/functions/*/index.ts!",
+        "supabase/functions/_check/*.mjs!",
+        "supabase/functions/**/*_test.ts"
+      ],
+      "project": ["scripts/**!", "supabase/functions/**!", "!supabase/functions/**/*_test.ts!"],
+      "ignoreDependencies": [
+        // Deno import specifiers (jsr:@std/..., npm:...) in the Edge Functions.
+        "jsr",
+        "npm",
+        // scripts/verify/render-dump/setup.cjs resolves these from apps/mobile, the Jest run it plugs into.
+        "uniwind",
+        "expo-router"
+      ]
+    },
+    "apps/backend": {
+      // Listed so Turborepo reruns the Go tests when a fixture in packages/types changes (apps/backend/README.md).
+      "ignoreDependencies": ["@repo/types"]
+    },
+    "apps/mobile": {
+      "entry": [
+        "app/**/*.{ts,tsx}!",
+        "scripts/**/*.{js,mjs,cjs,ts}!",
+        "plugins/**/*.js!",
+        "modules/*/index.ts!",
+        "modules/*/*.config.js!",
+        ".maestro/scripts/*.js!",
+        // Metro picks a platform file at bundle time; knip resolves only the bare name.
+        "**/*.{ios,android,web,native}.{ts,tsx}!",
+        // pnpm bench:charts passes its testMatch on the command line.
+        "**/*.bench.ts"
+      ],
+      "project": [
+        "**/*.{js,mjs,cjs,ts,tsx}!",
+        "!**/__tests__/**!",
+        "!**/*.test.*!",
+        "!jest.*!",
+        // The chat bench's harness, reached only from its test (pnpm bench:chat).
+        "!lib/ai/chat/bench/**!"
+      ],
+      "babel": { "config": ["babel.config.js"] },
+      // Imported by relative path, listed as a file: dependency so native autolinking finds the module.
+      "ignoreDependencies": ["moni-android-apps"],
+      // jest-expo brings babel-jest; Jest resolves the transform from there.
+      "ignoreUnresolved": ["babel-jest"]
+    },
+    "apps/web": {
+      "entry": ["scripts/**/*.{js,mjs,cjs}!"],
+      "project": ["**/*.{js,mjs,cjs,ts,tsx}!", "!**/__tests__/**!", "!**/*.test.*!"]
+    },
+    "packages/brand": {
+      "entry": ["scripts/**/*.ts!"],
+      "project": ["**/*.ts!", "!**/__tests__/**!", "!**/*.test.ts!"]
+    },
+    "packages/core": {
+      "entry": ["scripts/**/*.ts!"],
+      "project": ["**/*.ts!", "!**/__tests__/**!", "!**/*.test.ts!"]
+    },
+    "packages/data": {
+      "entry": ["scripts/**/*.ts!"],
+      "project": ["**/*.ts!", "!**/__tests__/**!", "!**/*.test.ts!"]
+    },
+    "packages/design": {
+      "entry": ["scripts/**/*.ts!"],
+      "project": ["**/*.ts!", "!**/__tests__/**!", "!**/*.test.ts!"],
+      // scripts/generate.ts reads the icon files from node_modules by path.
+      "ignoreDependencies": ["@phosphor-icons/core"]
+    },
+    "packages/typescript-config": {
+      // The TypeScript plugin name in nextjs.json, resolved from the Next.js app that extends it.
+      "ignoreUnresolved": ["next"]
+    }
+  }
+}
