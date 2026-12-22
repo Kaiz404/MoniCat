@@ -463,7 +463,6 @@ export function createMoniStore({ supabase, persist, uuid, platform }: CreateMon
 
   async function pullAll(options: { fullReset?: boolean }): Promise<void> {
     if (!authReady$.get()) return;
-    /** Turns one observable's sync on and says whether its next pull reads everything. */
     const opened = async (obs$: ObservableParam): Promise<boolean> => {
       const state$ = syncState(obs$);
       state$.assign({ isSyncEnabled: true, isPersistEnabled: true, error: undefined });
@@ -649,7 +648,6 @@ export function createMoniStore({ supabase, persist, uuid, platform }: CreateMon
     clearStore,
     watchSession,
     signOutEverywhere,
-    /** Records an onboarding step on this store's platform; see `recordOnboardingStep`. */
     recordOnboardingStep: (...mark: OnboardingMark) => recordOnboardingStep(supabase, platform, ...mark),
   };
 }

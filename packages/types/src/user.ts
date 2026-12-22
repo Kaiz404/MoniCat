@@ -13,7 +13,6 @@ export const clockTimeSchema = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 /** Days the summary was opened, newest kept; the chain reads them with the days the user logged or reviewed. */
 export const HABIT_DAYS_KEPT = 62;
 
-// User preferences schema
 export const userPreferencesSchema = z.object({
   /** Main currency: the one totals and the Budget tab count in. Absent until the first wallet sets it. */
   currency: z.string().length(3).optional(),
@@ -45,7 +44,6 @@ export const userPreferencesSchema = z.object({
   view_prefs: viewPrefsSchema.optional().catch(undefined),
 });
 
-// Auth schemas
 export const signUpSchema = z.object({
   email: z.string().email(),
   password: z.string().min(8).max(100),
@@ -57,5 +55,4 @@ export const signInSchema = z.object({
   password: z.string().min(8).max(100),
 });
 
-// Type inference
 export type UserPreferences = z.infer<typeof userPreferencesSchema>;

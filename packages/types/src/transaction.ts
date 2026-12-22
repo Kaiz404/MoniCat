@@ -1,7 +1,6 @@
 import { z } from 'zod';
 import { currencyCodeSchema, positiveMinorAmountSchema } from './money';
 
-// Transaction type enum
 export const transactionTypeSchema = z.enum(['income', 'expense', 'transfer']);
 
 /** How a ledger row was captured. Rows written before sources existed have none: show them as manual. */
@@ -20,7 +19,6 @@ export const transactionAlertSchema = z.object({
   currency: currencyCodeSchema,
   /** The delivery this alert came from, so a redelivered notification is recognised. */
   key: z.string().optional(),
-  /** The capture log entry it came from. */
   captureId: z.string().optional(),
 });
 export type TransactionAlert = z.infer<typeof transactionAlertSchema>;
@@ -42,7 +40,6 @@ export const receiptLineSchema = z.object({
  */
 export const receiptDetailsSchema = z.object({
   lines: z.array(receiptLineSchema).max(60),
-  /** The total the receipt prints. */
   totalMinor: positiveMinorAmountSchema,
   subtotalMinor: positiveMinorAmountSchema.nullable(),
   taxMinor: positiveMinorAmountSchema.nullable(),
@@ -53,7 +50,6 @@ export const receiptDetailsSchema = z.object({
 export type ReceiptLine = z.infer<typeof receiptLineSchema>;
 export type ReceiptDetails = z.infer<typeof receiptDetailsSchema>;
 
-// Transaction metadata schema
 export const transactionMetadataSchema = z
   .object({
     ai_suggested: z.boolean().optional(),
@@ -65,7 +61,7 @@ export const transactionMetadataSchema = z
     alert: transactionAlertSchema.optional(),
     receipt: receiptDetailsSchema.optional(),
   })
-  .passthrough(); // Allow additional properties for future use
+  .passthrough();
 
 const isBalanceCorrectionExcluded = (data: {
   analysisExcluded?: boolean;
@@ -76,7 +72,6 @@ const balanceCorrectionExcludedError = {
   path: ['analysisExcluded'],
 };
 
-// Transaction schema
 export const transactionSchema = z
   .object({
     id: z.string().uuid(),
@@ -88,22 +83,18 @@ export const transactionSchema = z
     type: transactionTypeSchema,
     categoryId: z.string().uuid().nullable(),
 
-    // Transfer fields
     transferToWalletId: z.string().uuid().nullable(),
     linkedTransactionId: z.string().uuid().nullable(),
     /** Cash movement is real, but should not be treated as personal spending. */
     analysisExcluded: z.boolean(),
     debtActivityId: z.string().uuid().nullable(),
 
-    // Details
     description: z.string().max(500).nullable(),
     merchant: z.string().max(200).nullable(),
     notes: z.string().max(1000).nullable(),
 
-    // Temporal
     transactionDate: z.string().datetime(),
 
-    // Location
     locationLatitude: z.number().min(-90).max(90).nullable(),
     locationLongitude: z.number().min(-180).max(180).nullable(),
     locationName: z.string().max(200).nullable(),
@@ -112,20 +103,16 @@ export const transactionSchema = z
     /** When the coordinates came from Google; null for the user's own. Google's must be refreshed or dropped within 30 days. */
     placeCoordsAt: z.string().datetime({ offset: true }).nullable(),
 
-    // Receipt
     /** The photo's path in the private `receipts` bucket; rows from before #72 hold its public URL. */
     receiptImageUrl: z.string().min(1).nullable(),
 
-    // Metadata
     metadata: transactionMetadataSchema,
 
-    // Timestamps
     createdAt: z.string().datetime(),
     updatedAt: z.string().datetime(),
   })
   .refine(isBalanceCorrectionExcluded, balanceCorrectionExcludedError);
 
-// Create transaction schema
 export const createTransactionSchema = z
   .object({
     walletId: z.string().uuid(),
@@ -153,7 +140,6 @@ export const createTransactionSchema = z
   })
   .refine(isBalanceCorrectionExcluded, balanceCorrectionExcludedError);
 
-// Update transaction schema
 export const updateTransactionSchema = z
   .object({
     walletId: z.string().uuid().optional(),
@@ -178,7 +164,6 @@ export const updateTransactionSchema = z
     path: ['transferToWalletId'],
   });
 
-// Type inference
 export type TransactionType = z.infer<typeof transactionTypeSchema>;
 export type TransactionSource = z.infer<typeof transactionSourceSchema>;
 export type Transaction = z.infer<typeof transactionSchema>;

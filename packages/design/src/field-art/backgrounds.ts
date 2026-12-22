@@ -479,7 +479,6 @@ export const backgroundSpecs: Record<BackgroundId, BackgroundSpec> = {
   stars: { markOpacity: 1, grain: 0.35, layers: stars },
 };
 
-/** `background` laid out on a field `w` wide and `h` tall. */
 export function fieldArt(background: BackgroundId, w: number, h: number): FieldArt {
   const spec = backgroundSpecs[background];
   return {
@@ -489,7 +488,6 @@ export function fieldArt(background: BackgroundId, w: number, h: number): FieldA
   };
 }
 
-/** Whether a layer has anything that moves. */
 export function layerMoves(layer: MarkLayer): boolean {
   switch (layer.kind) {
     case 'paths':

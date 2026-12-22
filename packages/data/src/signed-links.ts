@@ -1,6 +1,5 @@
 import type { MoniSupabase } from './supabase';
 
-/** How long a signed link works. */
 const SIGNED_SECONDS = 60 * 60;
 /** A link this close to expiring is signed again, so a screen never gets one that dies while it is open. */
 const RENEW_MS = 5 * 60 * 1000;

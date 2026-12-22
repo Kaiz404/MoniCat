@@ -2,7 +2,6 @@ import { z } from 'zod';
 import { hexColorSchema } from './color';
 import { currencyCodeSchema, minorAmountSchema } from './money';
 
-/** Android package name pattern (e.g. com.maybank2u.life). */
 export const androidPackageSchema = z
   .string()
   .regex(/^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$/, 'Invalid Android package name');
@@ -19,7 +18,6 @@ export function walletFinish(value: unknown): WalletFinish {
   return parsed.success ? parsed.data : DEFAULT_WALLET_FINISH;
 }
 
-// Wallet type enum
 export const walletTypeSchema = z.enum([
   'bank',
   'cash',
@@ -30,7 +28,6 @@ export const walletTypeSchema = z.enum([
   'other',
 ]);
 
-// Wallet schema
 export const walletSchema = z.object({
   id: z.string().uuid(),
   userId: z.string().uuid(),
@@ -58,7 +55,6 @@ export const walletSchema = z.object({
   updatedAt: z.string().datetime(),
 });
 
-// Create wallet schema
 export const createWalletSchema = z.object({
   name: z.string().min(1).max(100),
   type: walletTypeSchema,
@@ -73,7 +69,6 @@ export const createWalletSchema = z.object({
   notificationAccountHint: z.string().max(100).nullable().optional(),
 });
 
-// Update wallet schema
 export const updateWalletSchema = z.object({
   name: z.string().min(1).max(100).optional(),
   type: walletTypeSchema.optional(),
@@ -91,7 +86,6 @@ export const updateWalletSchema = z.object({
   recordLocation: z.boolean().optional(),
 });
 
-// Type inference
 export type WalletType = z.infer<typeof walletTypeSchema>;
 export type Wallet = z.infer<typeof walletSchema>;
 export type CreateWallet = z.infer<typeof createWalletSchema>;

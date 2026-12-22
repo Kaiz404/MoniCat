@@ -11,7 +11,6 @@ export const proposedTransactionSourceTypeSchema = z.enum(['notification', 'text
 
 /** What was captured and what Moni read from it, before any decision. */
 const capturedFieldsSchema = z.object({
-  // Source metadata
   sourceType: proposedTransactionSourceTypeSchema,
   sourceApp: z.string().nullable(),
   sourceText: z.string().nullable(),
@@ -20,11 +19,9 @@ const capturedFieldsSchema = z.object({
   notificationBody: z.string().nullable(),
   notificationReceivedAt: z.string().datetime({ offset: true }).nullable(),
 
-  // AI analysis
   aiReasoning: z.string().nullable(),
   aiConfidence: z.number().min(0).max(1).nullable(),
 
-  // Proposed transaction data (may be partial if AI isn't certain)
   walletId: z.string().uuid().nullable(),
   walletHint: z.string().nullable(),
   transferToWalletId: z.string().uuid().nullable(),

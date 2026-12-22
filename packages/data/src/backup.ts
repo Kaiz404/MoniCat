@@ -80,7 +80,6 @@ function makeSettle(store: Tables) {
   };
 }
 
-/** Works out again the status of each debt a restore added activity to. */
 function refreshDebtStatuses(store: Tables, debtIds: readonly string[]): void {
   const byId = <T extends { id: string }>(table: TableName, adapt: (row: RawRow) => T | null) =>
     Object.fromEntries(

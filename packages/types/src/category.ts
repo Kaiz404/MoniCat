@@ -121,7 +121,6 @@ export const customCategoryColorSchema = z.enum(customCategoryColors);
 export type CategoryIconName = z.infer<typeof categoryIconSchema>;
 export type CustomCategoryColor = z.infer<typeof customCategoryColorSchema>;
 
-// Category schema
 export const categorySchema = z.object({
   id: z.string().uuid(),
   userId: z.string().uuid().nullable(),
@@ -165,7 +164,6 @@ export const categoryPrefSchema = z.object({
   updatedAt: z.string().datetime(),
 });
 
-// Type inference
 export type Category = z.infer<typeof categorySchema>;
 export type CreateCategory = z.infer<typeof createCategorySchema>;
 export type UpdateCategory = z.infer<typeof updateCategorySchema>;

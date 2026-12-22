@@ -100,7 +100,6 @@ export const extractedTransactionSchema = z.object({
   /** Resolved source wallet id when the backend is confident. */
   walletId: z.string().nullable(),
   transferToWalletHint: z.string().nullable(),
-  /** Resolved destination wallet id for transfers. */
   transferToWalletId: z.string().nullable(),
   confidence: z.number(),
   reasoning: z.string(),

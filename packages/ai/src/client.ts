@@ -58,7 +58,6 @@ async function call<T>(
     : { status: 'unavailable', reason: 'Unexpected AI backend response' };
 }
 
-/** The client for the Go gateway. */
 export function createAiClient({ encodeImage, ...backend }: AiClientOptions): AiClient {
   return {
     extractFromText: (req) => call(backend, '/v1/extract/text', req, extractResultSchema),
