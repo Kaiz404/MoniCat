@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { Platform } from 'react-native';
 
-import { approve, chartStep, keypadTap, notMine, scrubStep } from '@/lib/haptics';
+import { approve, chartStep, glidePickUp, keypadTap, notMine, scrubStep, toggleOn } from '@/lib/haptics';
 
 jest.mock('expo-haptics', () => ({
   ...jest.requireActual('expo-haptics'),
@@ -13,11 +13,13 @@ jest.mock('expo-haptics', () => ({
 
 const haptics = jest.mocked(Haptics);
 
-function onPlatform(os: 'android' | 'ios') {
+function onPlatform(os: 'android' | 'ios', version = 36) {
   jest.replaceProperty(Platform, 'OS', os);
+  jest.spyOn(Platform, 'Version', 'get').mockReturnValue(version);
 }
 
 beforeEach(() => jest.clearAllMocks());
+afterEach(() => jest.restoreAllMocks());
 
 describe('haptics on Android', () => {
   beforeEach(() => onPlatform('android'));
@@ -70,68 +72,48 @@ describe('haptics on iOS', () => {
   });
 });
 
+
 describe('on an Android older than a haptic type', () => {
-  beforeEach(() => onPlatform('android'));
-
-  function freshHaptics(): typeof import('@/lib/haptics') {
-    let mod!: typeof import('@/lib/haptics');
-    jest.isolateModules(() => {
-      mod = require('@/lib/haptics');
-    });
-    return mod;
-  }
-
-  function lacks(...types: string[]) {
-    haptics.performAndroidHapticsAsync.mockImplementation((type) =>
-      types.includes(type)
-        ? Promise.reject(new Error(`This device doesn't support the selected haptic type: ${type}`))
-        : Promise.resolve(),
-    );
-  }
-
-  const flush = () => new Promise((resolve) => setImmediate(resolve));
-
-  afterEach(() => haptics.performAndroidHapticsAsync.mockImplementation(() => Promise.resolve()));
-
-  it('plays the nearest older type, and skips the missing one from then on', async () => {
-    lacks('segment-tick');
-    const { scrubStep: step } = freshHaptics();
-
-    step();
-    await flush();
-    step();
-    await flush();
+  it('Android 11 plays the nearest older tick, click and press for the Android 14 types', () => {
+    onPlatform('android', 30);
+    scrubStep();
+    chartStep(true);
+    toggleOn();
+    glidePickUp();
+    approve();
 
     expect(haptics.performAndroidHapticsAsync.mock.calls).toEqual([
-      ['segment-tick'],
       ['clock-tick'],
-      ['clock-tick'],
-    ]);
-  });
-
-  it('walks down the chain until a type plays', async () => {
-    lacks('segment-frequent-tick', 'text-handle-move');
-    const { chartStep: step } = freshHaptics();
-
-    step(true);
-    await flush();
-
-    expect(haptics.performAndroidHapticsAsync.mock.calls).toEqual([
-      ['segment-frequent-tick'],
       ['text-handle-move'],
-      ['clock-tick'],
+      ['context-click'],
+      ['long-press'],
+      ['confirm'],
     ]);
   });
 
-  it('plays nothing, and throws nothing, when no type in the chain plays', async () => {
-    lacks('keyboard-tap');
-    const { keypadTap: tap } = freshHaptics();
+  it('Android 8 walks down to types every phone has, and keeps approve and not mine apart', () => {
+    onPlatform('android', 26);
+    chartStep(true);
+    approve();
+    notMine();
 
-    tap();
-    await flush();
-    tap();
-    await flush();
+    expect(haptics.performAndroidHapticsAsync.mock.calls).toEqual([
+      ['clock-tick'],
+      ['long-press'],
+      ['virtual-key'],
+    ]);
+  });
 
-    expect(haptics.performAndroidHapticsAsync.mock.calls).toEqual([['keyboard-tap']]);
+  it('a haptic the phone refuses anyway does not surface as an unhandled rejection', async () => {
+    onPlatform('android', 30);
+    haptics.performAndroidHapticsAsync.mockRejectedValueOnce(new Error('no activity'));
+    const unhandled = jest.fn();
+    process.on('unhandledRejection', unhandled);
+
+    keypadTap();
+    await new Promise((resolve) => setImmediate(resolve));
+
+    process.off('unhandledRejection', unhandled);
+    expect(unhandled).not.toHaveBeenCalled();
   });
 });
