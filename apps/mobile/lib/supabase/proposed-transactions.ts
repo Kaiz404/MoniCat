@@ -62,7 +62,7 @@ export function proposalSource(sourceType: ProposedTransactionSourceType): Trans
 }
 
 const DAY_MS = 86_400_000;
-export const REVIEW_RETENTION_DAYS = 90;
+const REVIEW_RETENTION_DAYS = 90;
 
 function isReviewableRow(row: ProposedTransactionRow): boolean {
   if (row.amount == null || !row.type) return false;
@@ -73,7 +73,7 @@ function isReviewableRow(row: ProposedTransactionRow): boolean {
   }
 }
 
-export function isUnreviewed(proposal: Pick<ProposedTransaction, 'status'>): boolean {
+function isUnreviewed(proposal: Pick<ProposedTransaction, 'status'>): boolean {
   return proposal.status === 'pending';
 }
 

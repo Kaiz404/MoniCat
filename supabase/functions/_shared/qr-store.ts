@@ -13,7 +13,7 @@ type QrRow = {
   token_hash: string | null;
 };
 
-export type StoredQrRequest = QrRequest & { id: string };
+type StoredQrRequest = QrRequest & { id: string };
 
 function parse(row: QrRow): StoredQrRequest {
   return {

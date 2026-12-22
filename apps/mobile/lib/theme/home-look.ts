@@ -16,7 +16,7 @@ export const HOME_THEME_KEY = 'home-theme';
 export const HOME_BACKGROUND_KEY = 'home-background';
 
 /** Home's look on this phone: the theme that colours the field and the accent, and the field's texture. */
-export type HomeLook = { theme: ThemeId; background: BackgroundId };
+type HomeLook = { theme: ThemeId; background: BackgroundId };
 
 function read(): HomeLook {
   const theme = preferencesMMKV.getString(HOME_THEME_KEY);

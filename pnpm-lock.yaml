@@ -424,9 +424,6 @@ importers:
 
   packages/ai:
     dependencies:
-      '@repo/core':
-        specifier: workspace:*
-        version: link:../core
       '@repo/types':
         specifier: workspace:*
         version: link:../types
@@ -523,9 +520,6 @@ importers:
       eslint:
         specifier: ^9.39.1
         version: 9.39.1(jiti@2.6.1)
-      react:
-        specifier: 19.3.0
-        version: 19.3.0
       typescript:
         specifier: 5.9.2
         version: 5.9.2

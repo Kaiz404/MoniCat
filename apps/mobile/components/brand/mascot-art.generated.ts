@@ -65,15 +65,4 @@ export const BRAND_COLORS = {
   "peach": "#F5BE98"
 } as const;
 
-/** Lockup ratios of the tile height H, and the wordmark's i-dot as shares of its font size. */
-export const BRAND_LOCKUP = {
-  "h_word": 0.84,
-  "h_gap": 0.3,
-  "h_nudge": -0.06,
-  "s_word": 0.44,
-  "s_gap": 0.16,
-  "clear": 0.25,
-  "min_tile": 24
-} as const;
-
 export const WORDMARK = { tracking: -0.035, dot: 0.17, dotTop: 0.13 } as const;

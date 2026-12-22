@@ -2,8 +2,8 @@ import type { MinorAmount } from '@repo/types';
 
 import { type BudgetProgress, formatMoney } from '@repo/core';
 
-export type BudgetTone = 'onTrack' | 'near' | 'over' | 'review';
-export type BudgetLine = { tone: BudgetTone; text: string };
+type BudgetTone = 'onTrack' | 'near' | 'over' | 'review';
+type BudgetLine = { tone: BudgetTone; text: string };
 
 /**
  * What approving does to the category's month, as `XA-Review` words it: "Food & Dining: RM76

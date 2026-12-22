@@ -5,7 +5,7 @@ import { isOffline } from '@/lib/network/offline';
 import { keepScannedReceipt } from '@/lib/receipts/upload-queue';
 import { commit, ledgerView, planContext } from '@/lib/store/writes';
 
-export type BillReceiptRead = { ok: true; items: number } | { ok: false; reason: string };
+type BillReceiptRead = { ok: true; items: number } | { ok: false; reason: string };
 
 /**
  * A photo sent with one bill attached is that bill's receipt (#215): its lines go on the bill and

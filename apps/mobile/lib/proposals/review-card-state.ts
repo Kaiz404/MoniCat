@@ -24,10 +24,10 @@ export function swipeRoom(startX: number, screenWidth: number): SwipeRoom {
 }
 
 /** A frame of the drag: the finger's sideways offset in px, against the card's width. */
-export type SwipeOffset = { dx: number; width: number; room: SwipeRoom };
+type SwipeOffset = { dx: number; width: number; room: SwipeRoom };
 
 /** The travel at release, with the velocity in px/s. */
-export type Swipe = {
+type Swipe = {
   dx: number;
   dy: number;
   vx: number;
@@ -43,23 +43,23 @@ export type SwipeSelection = { side: SwipeSide; engaged: boolean } | null;
 export type SwipeIntent = ReviewDecision | 'needsWallet' | null;
 
 /** A resting finger wobbles a few px, so no side leans inside this and the cues hold still. */
-export const SWIPE_LEAN_PX = 16;
+const SWIPE_LEAN_PX = 16;
 /** Under the lean distance, so a finger resting on that edge can't turn a side on and off. */
-export const SWIPE_UNLEAN_PX = 8;
+const SWIPE_UNLEAN_PX = 8;
 /** Share of the card an option takes to engage, when the finger has the room to go that far. */
 export const SWIPE_ENGAGE_SHARE = 0.45;
 /** Share of the room left to the screen's edge, so a finger starting near that edge still gets there. */
-export const SWIPE_ROOM_SHARE = 0.6;
+const SWIPE_ROOM_SHARE = 0.6;
 /** A twitch beside the edge never engages. Under the 24 between card and edge, so it stays reachable. */
-export const SWIPE_ENGAGE_FLOOR_PX = 20;
+const SWIPE_ENGAGE_FLOOR_PX = 20;
 /** An engaged option holds down to this share of its engage distance: 35% of the card at full distance. */
-export const SWIPE_RELEASE_RATIO = 7 / 9;
+const SWIPE_RELEASE_RATIO = 7 / 9;
 /** Wider than tremor: the narrowest the release band ever gets. */
-export const SWIPE_MIN_BAND_PX = 12;
+const SWIPE_MIN_BAND_PX = 12;
 /** Px/s. Under Shuffle's 1100 so a thumb flick counts; the old projection committed near 270. */
-export const FLING_MIN_SPEED = 800;
+const FLING_MIN_SPEED = 800;
 /** A fling still has to move the card, so a twitch during a tap never decides anything. */
-export const FLING_MIN_TRAVEL_SHARE = 0.12;
+const FLING_MIN_TRAVEL_SHARE = 0.12;
 
 function travelToward(side: SwipeSide, dx: number): number {
   'worklet';
@@ -147,7 +147,7 @@ export function releasedSelection(selection: SwipeSelection, intent: SwipeIntent
 }
 
 /** A bank card stood upright (85.6 by 54 mm), the same whatever it holds (`RV-B`, map as in `RV-C`). */
-export const CARD_RATIO = 1.586;
+const CARD_RATIO = 1.586;
 
 /** The card's height: a bank card's proportions at this width, clamped to the room the deck has. */
 export function cardHeightFor(width: number, room: number): number {
@@ -158,7 +158,7 @@ export function cardHeightFor(width: number, room: number): number {
 export const MAP_DELTA = 0.006;
 
 /** The parts a card may have that its height can't always hold. */
-export type CardParts = {
+type CardParts = {
   place: boolean;
   /** The capture has a spot and this build can draw Google maps, so the map runs across the card's top. */
   map: boolean;
@@ -170,12 +170,12 @@ export type CardParts = {
 };
 
 /** How much of those parts the card shows. The pair control always shows. `mapHeight` is 0 with no map. */
-export type CardFit = { evidenceLines: number; similar: boolean; mapHeight: number };
+type CardFit = { evidenceLines: number; similar: boolean; mapHeight: number };
 
 type FooterFit = Omit<CardFit, 'mapHeight'>;
 
-export const MAP_MIN = 88;
-export const MAP_MAX = 160;
+const MAP_MIN = 88;
+const MAP_MAX = 160;
 /** On a card too short for MAP_MIN even with the footer gone, the map shrinks to fit, down to this. */
 const MAP_FLOOR = 48;
 

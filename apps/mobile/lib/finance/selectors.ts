@@ -98,9 +98,7 @@ export function walletBalanceMinor$(walletId: string): Observable<MinorAmount> {
 }
 
 const walletBalancesCache = new Map<string, Observable<Record<string, MinorAmount>>>();
-export function walletBalancesMinor$(
-  userId: string | null,
-): Observable<Record<string, MinorAmount>> {
+function walletBalancesMinor$(userId: string | null): Observable<Record<string, MinorAmount>> {
   return cacheComputed(walletBalancesCache, userId ?? 'anonymous', () => {
     const wallets = walletsForUser$(userId).get();
     const output: Record<string, MinorAmount> = {};
@@ -130,7 +128,7 @@ export function transactionById$(transactionId: string): Observable<FinanceTrans
 }
 
 const categoryMapCache = new Map<string, Observable<Record<string, string>>>();
-export function categoryNameMap$(userId: string | null): Observable<Record<string, string>> {
+function categoryNameMap$(userId: string | null): Observable<Record<string, string>> {
   return cacheComputed(categoryMapCache, userId ?? 'anonymous', () =>
     categoryNameMap(financeProjection$.categoriesById.get(), userId),
   );

@@ -8,7 +8,7 @@ import { openSheet } from '@/lib/sheet/sheet-store';
  * Where location stands after asking: all the time, so a capture that arrives while Moni is closed
  * gets its place; only while Moni is open; or off.
  */
-export type LocationAccess = 'always' | 'in_use' | 'off';
+type LocationAccess = 'always' | 'in_use' | 'off';
 
 /**
  * Where Allow all the time is, and so what Where you pay tells the user to do next.

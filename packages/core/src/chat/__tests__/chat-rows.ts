@@ -15,7 +15,7 @@ const sen = (ringgit: number) => Math.round(ringgit * 100) as MinorAmount;
 const pad = (value: number) => String(value).padStart(2, '0');
 
 /** Noon in Kuala Lumpur on a day of 2026. */
-export const noon = (month: number, day: number) =>
+const noon = (month: number, day: number) =>
   new Date(`2026-${pad(month)}-${pad(day)}T12:00:00+08:00`).toISOString();
 
 let nextId = 1;

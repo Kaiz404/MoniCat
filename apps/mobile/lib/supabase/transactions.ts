@@ -40,7 +40,7 @@ export async function getTransactions(walletId?: string, limit: number = 100) {
   ).slice(0, limit);
 }
 
-export async function getTransactionById(id: string) {
+async function getTransactionById(id: string) {
   const row = getRecordValues<TransactionRow>(transactions$).find((item) => item.id === id);
   return row ? toFinanceTransaction(row) : null;
 }

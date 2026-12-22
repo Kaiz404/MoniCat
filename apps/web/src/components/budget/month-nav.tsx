@@ -6,7 +6,7 @@ import { MonthField } from '@/components/controls/date-picker';
 import { Glyph } from '@/components/ledger/glyph';
 import { Block } from '@/components/states/skeleton';
 
-export type BudgetView = ViewPrefs['budget_view'];
+type BudgetView = ViewPrefs['budget_view'];
 
 /** The month stepper. `month` is null for the one render before the clock is read, so the server's HTML holds no date. */
 export function MonthNav({

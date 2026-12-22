@@ -66,7 +66,6 @@ function allCuratedProbePackages() {
 }
 
 module.exports = {
-  CURATED_PACKAGE_GROUPS,
   allCuratedProbePackages,
   canonicalNotificationPackage,
   curatedPackagesEquivalent,

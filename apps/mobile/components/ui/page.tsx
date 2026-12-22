@@ -26,7 +26,7 @@ import { tid, type Screen } from '@/lib/test-ids';
 import { holdToastFloor } from '@/lib/toast/toast-store';
 import { springs } from '@repo/design';
 
-export type PageHeader =
+type PageHeader =
   | {
       kind: 'home';
       initial: string;
@@ -64,7 +64,7 @@ export type PageHeader =
   /** No header row, content still from y 104 (sign-in). */
   | { kind: 'bare' };
 
-export type PageProps = PageHeader & {
+type PageProps = PageHeader & {
   /** Prefixes the header controls' testIDs: `<screen>.back`, `<screen>.avatar`. */
   screen: Screen;
   /**

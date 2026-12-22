@@ -1,11 +1,4 @@
-import type {
-  ScanOptions,
-  ScanResult,
-  ScannedPage,
-  ScannerMode,
-} from './MoniDocumentScanner.nitro';
-
-export type { ScanOptions, ScanResult, ScannedPage, ScannerMode };
+import type { ScanOptions, ScanResult } from './MoniDocumentScanner.nitro';
 
 /** iOS/web stub — Android-only module. */
 export function scanDocument(_options: ScanOptions = {}): Promise<ScanResult> {

@@ -31,7 +31,7 @@ import Animated, {
 import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import { withAlpha } from '@/lib/theme/glyph-on';
 
-export const SKELETON_DELAY_MS = 300;
+const SKELETON_DELAY_MS = 300;
 
 /** How long loaded content takes to fade in over its skeleton. */
 export const HANDOFF_FADE_MS = 250;

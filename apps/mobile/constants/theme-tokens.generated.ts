@@ -106,7 +106,7 @@ export const themeTokenNames = [
   'moni-card-pressed',
 ] as const;
 
-export type ThemeTokenName = (typeof themeTokenNames)[number];
+type ThemeTokenName = (typeof themeTokenNames)[number];
 
 export const lightThemeTokens: Record<ThemeTokenName, string> = {
   background: '#f6f2e9',

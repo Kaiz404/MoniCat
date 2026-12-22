@@ -45,7 +45,7 @@ type Lookups = RowLookups & {
 };
 
 /** `gone`: approved, but its ledger row has since been deleted, so there is nothing to open. */
-export type HistoryRow =
+type HistoryRow =
   | { kind: 'approved'; id: string; transactionId: string; row: TransactionRowData; meta: string }
   | { kind: 'gone'; id: string; title: string; meta: string; amount: string }
   | {
@@ -57,7 +57,7 @@ export type HistoryRow =
       amount: string;
     };
 
-export type HistoryGroup = { key: string; label: string; rows: HistoryRow[] };
+type HistoryGroup = { key: string; label: string; rows: HistoryRow[] };
 
 const FROM: Record<TransactionSource, string> = {
   notification: 'from a notification',
@@ -87,7 +87,7 @@ function historyRow(proposal: ReviewedProposal, lookups: Lookups, now: Date): Hi
     : { kind: 'gone', ...shown };
 }
 
-export function historyGroups(
+function historyGroups(
   reviewed: readonly ReviewedProposal[],
   lookups: Lookups,
   now: Date,

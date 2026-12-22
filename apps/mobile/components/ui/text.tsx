@@ -46,7 +46,7 @@ const variantStyles = Object.fromEntries(
   ]),
 ) as Record<TypeVariant, TextStyle>;
 
-export type TextVariant = TypeVariant;
+type TextVariant = TypeVariant;
 
 const capsVariants = new Set(
   (Object.entries(typeScale) as [string, TypeStyle][])
@@ -62,7 +62,7 @@ function capitalised(children: ReactNode): ReactNode {
   );
 }
 
-export type TextProps = RNTextProps & { variant?: TextVariant };
+type TextProps = RNTextProps & { variant?: TextVariant };
 
 const familyClass = /(^|\s)font-display(-semibold|-bold)?(\s|$)/;
 

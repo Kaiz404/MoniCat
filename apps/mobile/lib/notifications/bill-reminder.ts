@@ -6,7 +6,7 @@ import { addDays, formatMoney, parseDayKey } from '@repo/core';
 import { askForPermission } from '@/lib/permissions/ask-for-permission';
 import { deviceCalendar } from '@/lib/dates/device-calendar';
 
-export const REMINDER_HOUR = 9;
+const REMINDER_HOUR = 9;
 
 /** 9:00 am local on the day before a `YYYY-MM-DD` due date. */
 export function reminderAt(dueDate: string): Date | null {
@@ -17,7 +17,7 @@ export function reminderAt(dueDate: string): Date | null {
   return at;
 }
 
-export type BillReminder = {
+type BillReminder = {
   /** One reminder per bill, so rescheduling replaces it. */
   id: string;
   at: Date;
@@ -54,12 +54,12 @@ export function billReminders(
   return [...soonest.values()];
 }
 
-export const BILL_REMINDER_CHANNEL = 'bill-reminders';
+const BILL_REMINDER_CHANNEL = 'bill-reminders';
 const ID_PREFIX = 'bill:';
 
-export type ScheduledBillReminder = { id: string; at: string | null; title: string; body: string };
+type ScheduledBillReminder = { id: string; at: string | null; title: string; body: string };
 
-export function billReminderChanges(
+function billReminderChanges(
   wanted: readonly BillReminder[],
   scheduled: readonly ScheduledBillReminder[],
 ): { cancel: string[]; schedule: BillReminder[] } {

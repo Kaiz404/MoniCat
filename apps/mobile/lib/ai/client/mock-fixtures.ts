@@ -36,7 +36,7 @@ function extraction(
   };
 }
 
-export const TEXT_FIXTURES: { said: string[]; extraction: ExtractedTransaction }[] = [
+const TEXT_FIXTURES: { said: string[]; extraction: ExtractedTransaction }[] = [
   {
     said: [
       'paid 6 ringgit parking at klcc',
@@ -57,7 +57,7 @@ export const TEXT_FIXTURES: { said: string[]; extraction: ExtractedTransaction }
  * Every scanned image reads as `.maestro/fixtures/receipt-mamak.png`. The scanner re-encodes
  * what it captures, so no byte hash survives from the fixture file to the request.
  */
-export const IMAGE_FIXTURE = extraction({
+const IMAGE_FIXTURE = extraction({
   amount: 15.3,
   merchant: 'Restoran Nasi Kandar Ali',
   categoryHint: 'Food & Dining',
@@ -73,7 +73,7 @@ const ALERT_CATEGORIES: Record<string, string> = {
   'JAYA GROCER': 'Groceries',
 };
 
-export const CHAT_FIXTURES: { asked: RegExp; reply: string }[] = [
+const CHAT_FIXTURES: { asked: RegExp; reply: string }[] = [
   {
     asked: /^how much (?:on|for) transport this month$/,
     reply: 'Most of your Transport this month went on Grab rides and petrol.',
@@ -85,7 +85,7 @@ export const CHAT_FIXTURES: { asked: RegExp; reply: string }[] = [
   },
 ];
 
-export function normalizeSaid(text: string): string {
+function normalizeSaid(text: string): string {
   return text
     .toLowerCase()
     .replace(/[.!?,]+$/g, '')

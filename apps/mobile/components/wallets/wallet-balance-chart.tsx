@@ -39,7 +39,7 @@ const LAST: Record<Exclude<ChartRange, '1m'>, string> = {
 };
 
 /** What went in, out of, and between this wallet from `first` to `last`, local `YYYY-MM-DD` days. */
-export function walletFlows(
+function walletFlows(
   walletId: string,
   transactions: readonly FinanceTransaction[],
   first: string,

@@ -26,7 +26,7 @@ const SHADOW = {
   shadowOffset: { width: 0, height: 12 },
 };
 
-export type HeaderMenuItem<A extends string> = {
+type HeaderMenuItem<A extends string> = {
   action: A;
   label: string;
   icon: IconSymbolName;

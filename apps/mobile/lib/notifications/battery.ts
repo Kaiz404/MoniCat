@@ -36,7 +36,7 @@ export async function openBatterySettings(): Promise<boolean> {
 }
 
 /** `done` when Moni ends up exempt; `skipped` covers Not now, leaving it on Optimized, and phones that can't tell. */
-export type BatteryAsk = 'done' | 'skipped';
+type BatteryAsk = 'done' | 'skipped';
 
 /**
  * The "Catch every alert" sheet, then MoniCat's App info. Skips the sheet when Moni is already exempt,
@@ -82,7 +82,7 @@ export function autostartFallbackMessage(opened: AutostartOpened): string | null
   }
 }
 
-export async function openAutostart(): Promise<void> {
+async function openAutostart(): Promise<void> {
   const fallback = autostartFallbackMessage(await MoniAndroidApps.openAutostartSettingsAsync());
   if (fallback) showToast({ text: fallback });
 }

@@ -2,13 +2,13 @@
 export type TickKind = 'data' | 'quiet';
 
 /** `strong` is the normal tick, `light` the lighter one made for fast runs, null is silence. */
-export type TickPlay = 'strong' | 'light' | null;
+type TickPlay = 'strong' | 'light' | null;
 
 /**
  * Ticks closer than this blur into a buzz on a phone's motor, so a glide plays at most about
  * 22 a second, however many days it crosses.
  */
-export const TICK_GAP_MS = 45;
+const TICK_GAP_MS = 45;
 
 /**
  * Spaces a scrub's ticks so a fast glide never buzzes. A quiet day inside the gap is dropped; a

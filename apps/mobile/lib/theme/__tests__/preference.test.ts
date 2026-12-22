@@ -19,7 +19,7 @@ jest.mock('uniwind', () => {
 });
 const { Uniwind } = require('uniwind') as typeof import('uniwind');
 const { preferencesMMKV } = require('@/lib/mmkv/preferences') as typeof import('@/lib/mmkv/preferences');
-const { THEME_PREFERENCE_KEY, applyStoredThemePreference, getThemePreference, setThemePreference } =
+const { applyStoredThemePreference, getThemePreference, setThemePreference } =
   require('@/lib/theme/preference') as typeof import('@/lib/theme/preference');
 
 function phoneSwitchesTo(scheme: 'light' | 'dark') {
@@ -29,7 +29,7 @@ function phoneSwitchesTo(scheme: 'light' | 'dark') {
 
 function startApp(stored: string | null, scheme: 'light' | 'dark') {
   preferencesMMKV.clearAll();
-  if (stored !== null) preferencesMMKV.set(THEME_PREFERENCE_KEY, stored);
+  if (stored !== null) preferencesMMKV.set('theme-preference', stored);
   phone.scheme = scheme;
   applyStoredThemePreference();
 }
@@ -58,7 +58,7 @@ describe('theme preference', () => {
     setThemePreference('dark');
     phoneSwitchesTo('light');
     expect(Uniwind.currentTheme).toBe('dark');
-    expect(preferencesMMKV.getString(THEME_PREFERENCE_KEY)).toBe('dark');
+    expect(preferencesMMKV.getString('theme-preference')).toBe('dark');
   });
 
   it('keeps a picked light on a dark phone across a restart', () => {

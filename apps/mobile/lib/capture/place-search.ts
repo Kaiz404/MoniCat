@@ -34,7 +34,7 @@ export type PastPlaceInput = {
 
 const LIMIT = 5;
 /** "Near you" reaches about a short walk from the map's centre. */
-export const NEAR_M = 500;
+const NEAR_M = 500;
 
 /**
  * Where a past place's position came from. The anchor (its earliest row) may hold Google's

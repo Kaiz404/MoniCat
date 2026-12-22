@@ -29,7 +29,7 @@ import { mixHex, withAlpha } from '@/lib/theme/glyph-on';
 const INK = '#17181a';
 
 /** A CSS linear-gradient's line for `degrees` over a `w` by `h` box at `x`, `y`. */
-export function cssGradientLine(degrees: number, w: number, h: number, x = 0, y = 0) {
+function cssGradientLine(degrees: number, w: number, h: number, x = 0, y = 0) {
   'worklet';
   const a = (degrees * Math.PI) / 180;
   const dx = Math.sin(a);
@@ -40,7 +40,7 @@ export function cssGradientLine(degrees: number, w: number, h: number, x = 0, y 
   return { start: { x: cx - dx * half, y: cy - dy * half }, end: { x: cx + dx * half, y: cy + dy * half } };
 }
 
-export type FinishArtProps = {
+type FinishArtProps = {
   finish: WalletFinish;
   /** The wallet's own colour, #RRGGBB. */
   color: string;

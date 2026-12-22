@@ -52,7 +52,7 @@ function normalized(text: string): string {
 }
 
 /** `phrase` as whole words, lowercase with one space between them. */
-export function textNamesPhrase(text: string | null | undefined, phrase: string): boolean {
+function textNamesPhrase(text: string | null | undefined, phrase: string): boolean {
   return !!text && normalized(text).includes(` ${phrase} `);
 }
 

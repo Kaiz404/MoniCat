@@ -6,7 +6,7 @@
  * incorrect ids still seen on devices / in old wallet links.
  */
 
-export type NotificationAppOption = {
+type NotificationAppOption = {
   packageName: string;
   label: string;
   aliases?: string[];

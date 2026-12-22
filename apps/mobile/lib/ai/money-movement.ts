@@ -15,14 +15,14 @@ import {
   type MoneySide,
 } from './institutions';
 
-export type MovementKind = 'reload' | 'card_bill';
+type MovementKind = 'reload' | 'card_bill';
 
 export type MovementWallet = InstitutionWallet & {
   currency?: string | null;
   notificationAccountHint?: string | null;
 };
 
-export type MovementAlert = {
+type MovementAlert = {
   /** Title and body as the app sent them. */
   text: string;
   walletId: string | null;
@@ -31,7 +31,7 @@ export type MovementAlert = {
   type: 'income' | 'expense' | 'transfer' | null;
 };
 
-export type Movement = {
+type Movement = {
   kind: MovementKind;
   /** Null where the alert doesn't say; Review asks. */
   fromWalletId: string | null;
@@ -48,7 +48,7 @@ export type Movement = {
  * The money has nowhere to go in the user's wallets, so a transfer can't record it. Staying an
  * expense keeps the only trace of that money, and the card says what would change it.
  */
-export type UntrackedMovement = {
+type UntrackedMovement = {
   kind: MovementKind;
   untracked: true;
   reason: string;

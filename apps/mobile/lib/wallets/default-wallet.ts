@@ -3,7 +3,7 @@ import { moveDefaultWallet, updateProfilePreferences } from '@repo/data';
 import { supabase } from '@/lib/supabase/client';
 import { getProfilePreferences } from '@/lib/supabase/profile';
 
-export const DEFAULT_WALLET_ID_KEY = 'default-wallet-id';
+const DEFAULT_WALLET_ID_KEY = 'default-wallet-id';
 
 /** Local cache for fast reads (background extraction). Source of truth is profiles.preferences. */
 export function cacheDefaultWalletId(walletId: string | null): void {

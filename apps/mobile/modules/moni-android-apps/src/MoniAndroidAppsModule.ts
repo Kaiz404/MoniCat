@@ -40,7 +40,7 @@ const stub = {
   startQueueRunTask: undefined as (() => boolean) | undefined,
 };
 
-export type MoniAndroidAppsModule = typeof stub;
+type MoniAndroidAppsModule = typeof stub;
 
 let nativeAvailable = false;
 

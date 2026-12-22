@@ -35,7 +35,7 @@ export type SplitCardView = {
   extras: boolean;
 };
 
-export function billName(tx: FinanceTransaction, aliases: Aliases): string {
+function billName(tx: FinanceTransaction, aliases: Aliases): string {
   return merchantName(tx.merchant, aliases) ?? tx.description ?? 'No merchant';
 }
 

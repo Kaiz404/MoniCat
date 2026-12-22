@@ -18,7 +18,7 @@ export type LinkedWallet = {
 };
 
 /** An app linked to one or more wallets; its alerts become captures. */
-export type LinkedApp = {
+type LinkedApp = {
   packageName: string;
   label: string;
   wallets: LinkedWallet[];

@@ -5,7 +5,7 @@
  */
 import type { FinanceAssistantToolSnapshot } from '@repo/types';
 
-export type GroundingIssue = {
+type GroundingIssue = {
   value: number;
   currency: string | null;
   kind: 'ungrounded' | 'cross_currency';
@@ -71,7 +71,7 @@ function derivable(leaves: number[]): number[] {
   return out;
 }
 
-export type CitedNumber = { value: number; currency: string | null; percent: boolean };
+type CitedNumber = { value: number; currency: string | null; percent: boolean };
 
 export function citedNumbers(reply: string): CitedNumber[] {
   const text = reply.replace(DATE_LIKE, ' ');

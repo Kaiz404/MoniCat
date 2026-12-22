@@ -41,7 +41,7 @@ import {
 import { billsLine, splitTotals } from './split-card';
 import { startTurn, type Turn } from './turn';
 
-export type SendChatInput = {
+type SendChatInput = {
   /** The chat it goes in; a new id starts that chat. */
   chatId: string;
   text: string;

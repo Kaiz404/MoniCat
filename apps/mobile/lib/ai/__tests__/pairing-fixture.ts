@@ -15,7 +15,6 @@ export const MAYBANK = '00000000-0000-4000-8000-00000000000a';
 export const TNG = '00000000-0000-4000-8000-00000000000b';
 export const GRABPAY = '00000000-0000-4000-8000-00000000000c';
 export const VISA = '00000000-0000-4000-8000-00000000000d';
-export const CIMB = '00000000-0000-4000-8000-00000000000e';
 export const SHOPPING = '00000000-0000-4000-8000-0000000000f1';
 
 export const MAYBANK_APP = 'com.maybank2u.life';
@@ -26,7 +25,7 @@ export const GRAB_APP = 'com.grabtaxi.passenger';
 export const T0 = Date.parse('2026-10-14T04:41:00.000Z');
 export const MINUTE = 60_000;
 
-export type Read = { amount: number; type: 'income' | 'expense'; merchant: string | null };
+type Read = { amount: number; type: 'income' | 'expense'; merchant: string | null };
 
 export function wallet(
   id: string,

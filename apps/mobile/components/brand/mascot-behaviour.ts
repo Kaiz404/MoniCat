@@ -12,7 +12,7 @@ export type MascotMove = MascotAct | 'twitch' | 'blink';
 /** The wait in ms between two of the same idle move, picked at random in this range. */
 export type Every = readonly [number, number];
 
-export type Idle = {
+type Idle = {
   /** One full breath, in and out. */
   readonly breathMs: number;
   /** Null when the eyes are shut or hidden. */

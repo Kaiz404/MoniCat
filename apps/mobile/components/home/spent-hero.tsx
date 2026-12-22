@@ -68,10 +68,10 @@ let sweptThisSession = false;
 /** How long a change held while Home was covered waits after Home is back, for the page above to slide away. */
 const REFOCUS_MS = 380;
 
-export type HeroPart = CategoryLook & { amountMinor: number };
+type HeroPart = CategoryLook & { amountMinor: number };
 
 /** The hero for a period: the rings from `@repo/core` (#266), each slice with its look. */
-export type Hero = { totalMinor: number; rings: HeroRings; parts: readonly HeroPart[] };
+type Hero = { totalMinor: number; rings: HeroRings; parts: readonly HeroPart[] };
 
 export function spentHero(
   amounts: readonly CategoryAmount[],

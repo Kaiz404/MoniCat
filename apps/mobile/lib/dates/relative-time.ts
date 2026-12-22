@@ -1,10 +1,9 @@
 const MS_SECOND = 1_000;
 const MS_MINUTE = 60_000;
-const MS_HOUR = 3_600_000;
 
-export type TimeAgoInput = string | number | Date | null | undefined;
+type TimeAgoInput = string | number | Date | null | undefined;
 
-export type FormatTimeAgoOptions = {
+type FormatTimeAgoOptions = {
   now?: number;
   fallback?: string;
   style?: 'short' | 'long';
@@ -12,7 +11,7 @@ export type FormatTimeAgoOptions = {
   includeSeconds?: boolean;
 };
 
-export function getElapsedMs(value: TimeAgoInput, now = Date.now()): number | null {
+function getElapsedMs(value: TimeAgoInput, now = Date.now()): number | null {
   if (value == null || value === '') return null;
   const timestamp = typeof value === 'number' ? value : new Date(value).getTime();
   if (Number.isNaN(timestamp)) return null;
@@ -59,5 +58,3 @@ export function formatTimeAgo(value: TimeAgoInput, options: FormatTimeAgoOptions
   }
   return `${days} ${pluralize(days, 'day')} ago`;
 }
-
-export { MS_HOUR, MS_MINUTE };

@@ -12,7 +12,7 @@ import {
 } from '@repo/core';
 import { deviceCalendar } from '@/lib/dates/device-calendar';
 
-export type PlaceSuggestion = {
+type PlaceSuggestion = {
   merchant: string;
   categoryId: string | null;
 };

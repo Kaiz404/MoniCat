@@ -34,7 +34,7 @@ export type WalletOption = {
   cardStyleId: string | null;
 };
 
-export type NotificationApp = { packageName: string; label: string };
+type NotificationApp = { packageName: string; label: string };
 
 /** What a report is about: the app, or one of Moni chat's AI answers with the question it answered. */
 export type ReportSubject =

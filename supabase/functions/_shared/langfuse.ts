@@ -8,7 +8,7 @@ export type Langfuse = {
 };
 
 /** How many traces Langfuse was asked to delete, and why it stopped short if it did. */
-export type TraceDeletion = { requested: number; error?: string };
+type TraceDeletion = { requested: number; error?: string };
 
 /** Langfuse from the function's secrets, or null when they are not set. */
 export function langfuseFromEnv(): Langfuse | null {

@@ -1,7 +1,7 @@
 import { buildProfile, fixtureId, SAMPLE_TODAY } from '../../scripts/e2e/fixtures.mjs';
 
 /** The network is the boundary: real supabase-js and real Legend-State sync talk to this. */
-export const USER_ID = '11111111-1111-4111-8111-111111111111';
+const USER_ID = '11111111-1111-4111-8111-111111111111';
 const STAMP = '2026-10-01T00:00:00.000Z';
 
 const SYSTEM_CATEGORIES: [name: string, type: string, icon: string, color: string][] = [
@@ -82,7 +82,7 @@ function json(body: unknown, status = 200): Response {
 }
 
 /** The one account this backend has: the signed-in user's, and the one Continue with email finds. */
-export const ACCOUNT_EMAIL = 'kai@example.com';
+const ACCOUNT_EMAIL = 'kai@example.com';
 
 /** PostgREST for the handful of verbs the app sends; anything else is empty, never an error. */
 export async function fakeFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {

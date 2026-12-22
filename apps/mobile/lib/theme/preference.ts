@@ -4,7 +4,7 @@ import { preferencesMMKV } from '@/lib/mmkv/preferences';
 import { applyStoredHomeTheme } from '@/lib/theme/home-look';
 import { markThemeRequested } from '@/lib/theme/theme-commit';
 
-export const THEME_PREFERENCE_KEY = 'theme-preference';
+const THEME_PREFERENCE_KEY = 'theme-preference';
 
 /** Appearance modes. Until the user picks light or dark, the theme follows the phone's setting. */
 export type ThemePreference = 'light' | 'dark' | 'system';

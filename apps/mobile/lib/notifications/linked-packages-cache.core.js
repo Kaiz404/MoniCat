@@ -50,5 +50,4 @@ module.exports = {
   isLocationRecordedForPackage,
   readLinkedPackages,
   writeLinkedPackages,
-  LINKED_PACKAGES_KEY,
 };

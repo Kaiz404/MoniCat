@@ -36,7 +36,7 @@ import {
 import { type FinanceWallet, fitTypedAmount, formChanged, formatMoney, parseTypedAmount, walletTint } from '@repo/core';
 import { DEFAULT_WALLET_FINISH, type WalletFinish } from '@repo/design';
 
-export type WalletFormValues = {
+type WalletFormValues = {
   name: string;
   type: WalletKind;
   currency: string;
@@ -50,7 +50,7 @@ export type WalletFormValues = {
  * Edit carries the live wallet and its alert link: its Alerts and Use as default save as they
  * change, so Save changes writes only the name, type, colour and finish.
  */
-export type WalletFormMode =
+type WalletFormMode =
   | { kind: 'new' }
   | {
       kind: 'edit';

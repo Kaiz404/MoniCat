@@ -4,7 +4,7 @@ import type { AmountSentence } from '@/lib/amount/amount-input';
 import { currencySymbol, formatMoney } from '@repo/core';
 
 
-export type AmountSentenceInput =
+type AmountSentenceInput =
   | {
       kind: 'expense';
       amountMinor: MinorAmount;

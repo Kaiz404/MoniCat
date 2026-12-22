@@ -10,7 +10,7 @@ export type GoogleSearch =
   | { status: 'unavailable'; query: string };
 
 export const GOOGLE_MIN_CHARS = 3;
-export const GOOGLE_DEBOUNCE_MS = 300;
+const GOOGLE_DEBOUNCE_MS = 300;
 
 type Bias = { latitude: number; longitude: number } | null;
 

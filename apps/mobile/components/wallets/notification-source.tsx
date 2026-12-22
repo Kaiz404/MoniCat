@@ -19,7 +19,7 @@ import {
   type NotificationListenerPermission,
 } from '@/lib/notifications/permission';
 
-export type AppListing =
+type AppListing =
   | { kind: 'not_android' }
   | { kind: 'needs_rebuild' }
   | { kind: 'loading' }

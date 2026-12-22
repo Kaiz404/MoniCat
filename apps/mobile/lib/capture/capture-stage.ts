@@ -37,7 +37,7 @@ export type CaptureStage =
       reason: string;
     };
 
-export type CaptureEvent =
+type CaptureEvent =
   | { type: 'captured'; quote: CaptureQuote }
   | { type: 'read'; result: ReadResult }
   | { type: 'edit'; patch: Partial<CaptureDraft> }

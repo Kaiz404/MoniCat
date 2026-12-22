@@ -22,7 +22,7 @@ import { deviceCalendar } from '@/lib/dates/device-calendar';
 
 export type NetWorthView = ViewPrefs['net_worth_view'];
 
-export type WalletLineStyle = { color: string; dash: number[] | undefined };
+type WalletLineStyle = { color: string; dash: number[] | undefined };
 
 /**
  * What one range and view shows, in data space: days from the index's first day across (today at

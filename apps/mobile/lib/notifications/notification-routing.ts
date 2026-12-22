@@ -11,12 +11,12 @@ export type WalletNotificationLink = {
   notificationAccountHint?: string | null;
 };
 
-export type NotificationCandidateResult = {
+type NotificationCandidateResult = {
   candidates: AiWalletContext[];
   lockedWalletId: string | null;
 };
 
-export function toAiWalletContext(wallet: WalletNotificationLink): AiWalletContext {
+function toAiWalletContext(wallet: WalletNotificationLink): AiWalletContext {
   return {
     id: wallet.id,
     name: wallet.name ?? '',

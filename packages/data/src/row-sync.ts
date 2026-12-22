@@ -26,7 +26,7 @@ function stamp(value: unknown): number {
   return Number.isNaN(at) ? -Infinity : at;
 }
 
-export type RowSyncOptions = {
+type RowSyncOptions = {
   /** Changes when the signed-in account does. A write handed over under one account is never sent under the next. */
   account: () => number;
   /** Asks for a fresh session after a 401, before the next attempt. */

@@ -240,7 +240,6 @@ module.exports = {
   APPROVED_ACTIONS,
   DECIDED_ACTIONS,
   isOwnNotification,
-  formatAmount,
   identifierFor,
   buildReviewNotification,
   buildApprovedNotification,

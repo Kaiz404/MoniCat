@@ -29,7 +29,7 @@ const PHONE_NOISE = 0.13 / 0.17;
  * is in the matrix because Skia applies a paint's opacity before its colour filter, and this matrix
  * ignores the alpha it is given: an `opacity` on the Rect or a Group has no effect.
  */
-export function noiseMatrix(hex: string, channel: 'r' | 'g', scale: number, gain: number, offset: number) {
+function noiseMatrix(hex: string, channel: 'r' | 'g', scale: number, gain: number, offset: number) {
   const n = parseInt(hex.slice(1, 7), 16);
   const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => v / 255);
   const k = gain * scale;
@@ -103,7 +103,7 @@ export function FieldMarks({ layers, transform, opacity, ...props }: MarksProps)
   );
 }
 
-export type FieldTextureProps = Motion & {
+type FieldTextureProps = Motion & {
   background: BackgroundId;
   tones: FieldTones;
   /** The drawing's size on screen; noise is laid out in it, so a grain keeps its size. */

@@ -23,7 +23,7 @@ export function useRemindedToday(): (debtId: string) => boolean {
   return (debtId) => preferencesMMKV.getString(KEY + debtId) === today;
 }
 
-export function reminderMessage(line: DebtLine, now = new Date()): string {
+function reminderMessage(line: DebtLine, now = new Date()): string {
   const { counterpartyName: name, note, dueDate, currency } = line.debt;
   const amount = formatMoney(line.balanceMinor, currency);
   const what = note ? `the ${amount} for ${note}` : `the ${amount} you owe me`;

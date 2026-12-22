@@ -67,8 +67,6 @@ import {
 } from './review-notification.core.js';
 import { deviceCalendar } from '@/lib/dates/device-calendar';
 
-export { REVIEW_TASK, isOwnNotification } from './review-notification.core.js';
-
 /** What every builder in the core returns. */
 type Payload = {
   identifier: string;

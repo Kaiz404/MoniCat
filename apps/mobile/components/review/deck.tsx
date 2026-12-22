@@ -275,7 +275,7 @@ export function useReviewSession(firstId: string | undefined) {
   return { queue, results, setLeaving, decide, remove, restore, reopen };
 }
 
-export type ReviewSession = ReturnType<typeof useReviewSession>;
+type ReviewSession = ReturnType<typeof useReviewSession>;
 
 type Category = Omit<FinanceCategory, 'displayOrder' | 'rank' | 'createdAt' | 'updatedAt'>;
 

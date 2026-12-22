@@ -14,7 +14,7 @@ type MaterialDesignIconName = ComponentProps<
   typeof MaterialDesignIcons
 >['name'];
 
-export type IconSymbolFamily =
+type IconSymbolFamily =
   | 'ionicons'
   | 'feather'
   | 'font-awesome-6'

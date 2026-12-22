@@ -234,7 +234,7 @@ export async function undoPairing(captureId: string): Promise<boolean> {
   return true;
 }
 
-export type ProcessedAlert = {
+type ProcessedAlert = {
   created: boolean;
   skipped: boolean;
   reason: string;

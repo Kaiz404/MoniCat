@@ -51,7 +51,7 @@ const REDUCED_FADE = { duration: 150, reduceMotion: ReduceMotion.Never };
 /** Clamped so the collapse ends the moment it arrives and the composer can take over. */
 const COLLAPSE = { ...springs.sheet, overshootClamping: true };
 
-export type MicGeometry = {
+type MicGeometry = {
   /** Slide at which the mic's centre meets the trash's. */
   trash: number;
   /** The furthest a held mic goes. */
@@ -110,7 +110,7 @@ type MicMotion = {
   gone: SharedValue<number>;
 };
 
-export type MicHold = { gesture: ComposedGesture; motion: MicMotion; geometry: MicGeometry; reduced: boolean };
+type MicHold = { gesture: ComposedGesture; motion: MicMotion; geometry: MicGeometry; reduced: boolean };
 
 /**
  * A tap, or a hold that slides on the UI thread. Letting go decides from the release's own position,
