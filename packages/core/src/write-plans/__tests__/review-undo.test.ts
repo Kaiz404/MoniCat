@@ -159,7 +159,10 @@ describe('planReview', () => {
         kind: 'approve',
         edits: { amountMinor: minor(600), merchant: ' Parking KLCC ', categoryId: 'c-car', walletId: 'w-2' },
         automatically: true,
-        place: { latitude: 3.1579, longitude: 101.7116, name: 'KLCC' },
+        place: {
+          saved: { latitude: 3.1579, longitude: 101.7116, name: 'KLCC', coords: { source: 'own', placeId: null } },
+          phone: { latitude: 3.1579, longitude: 101.7116 },
+        },
       },
       view,
       ctx(),
@@ -175,6 +178,46 @@ describe('planReview', () => {
       metadata: { source: 'moni', ai_suggested: true },
     });
     expect(plan.kind === 'writes' && plan.result.captureMarks).toEqual([]);
+  });
+
+  describe('a place picked on the card', () => {
+    const FETCHED = '2026-12-20T03:00:00.000Z';
+    const SHOP = { latitude: 3.1579, longitude: 101.7123, name: 'Village Park', coords: { source: 'google', placeId: 'ChIJvillage', fetchedAt: FETCHED } } as const;
+    const placed = (phone: { latitude: number; longitude: number } | null) => {
+      const plan = planReview(capture(), { kind: 'approve', place: { saved: SHOP, phone } }, view, ctx());
+      return plan.kind === 'writes' ? plan.writes.insert[0]!.row : null;
+    };
+
+    it("saves a Google shop at the phone's spot within 150 m, with its place ID and no fetch time", () => {
+      expect(placed({ latitude: 3.158, longitude: 101.7123 })).toMatchObject({
+        location_latitude: 3.158,
+        location_longitude: 101.7123,
+        location_name: 'Village Park',
+        place_id: 'ChIJvillage',
+        place_coords_at: null,
+      });
+    });
+
+    it("saves Google's spot with when it was fetched once the phone was farther", () => {
+      expect(placed({ latitude: 3.17, longitude: 101.7123 })).toMatchObject({
+        location_latitude: 3.1579,
+        location_longitude: 101.7123,
+        location_name: 'Village Park',
+        place_id: 'ChIJvillage',
+        place_coords_at: FETCHED,
+      });
+    });
+
+    it('saves no place when the user said No place', () => {
+      const plan = planReview(capture(), { kind: 'approve', place: null }, view, ctx());
+      expect(plan.kind === 'writes' && plan.writes.insert[0]!.row).toMatchObject({
+        location_latitude: null,
+        location_longitude: null,
+        location_name: null,
+        place_id: null,
+        place_coords_at: null,
+      });
+    });
   });
 
   it('keeps a receipt photo already in storage on the ledger row', () => {

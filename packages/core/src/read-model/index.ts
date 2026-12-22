@@ -13,6 +13,7 @@ export * from './list-scope';
 export * from './load-state';
 export * from './merchants';
 export * from './place-map';
+export * from './place-memories';
 export * from './places';
 export * from './projection';
 export * from './report';

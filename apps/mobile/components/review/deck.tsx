@@ -110,7 +110,7 @@ import {
 import {
   armedDecision,
   canDrag,
-  CARD_HEIGHT,
+  cardHeightFor,
   DECISION_SIDE,
   idle,
   nextSelection,
@@ -120,8 +120,10 @@ import {
   reviewCardReducer,
   selectionIntent,
   selectionReach,
+  startsOnMap,
   SWIPE_ENGAGE_SHARE,
   swipeRoom,
+  type CardRect,
   type EditField,
   type ReviewCardEvent,
   type ReviewCardState,
@@ -145,7 +147,7 @@ import {
   resolveInitialWalletId,
 } from '@/lib/wallets/proposal-wallet';
 import { deviceCalendar } from '@/lib/dates/device-calendar';
-import { useMerchantAliases } from '@/hooks/use-user-lists';
+import { useMerchantAliases, usePlaceMemories } from '@/hooks/use-user-lists';
 
 const UNDER_SCALE = 0.96;
 /** The next card waits unseen until the top card moves, which keeps its repeated ids out of a device test's view. */
@@ -170,6 +172,7 @@ const UNDER_HANDLERS: ReviewCardHandlers = {
   onPickCategory: ignore,
   onPickWallet: ignore,
   onPickDestination: ignore,
+  onPickPlace: ignore,
   onToggleSimilar: ignore,
   onPair: ignore,
   onDecide: ignore,
@@ -537,6 +540,7 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
   const categories = useValue(categoriesForUser$(userId));
   const ledger = useValue(transactions$({ userId }));
   const aliases = useMerchantAliases(userId);
+  const memories = usePlaceMemories(userId);
   const [timezone, setTimezone] = useState('UTC');
   const progress = useValue(budgetProgress$(userId, timezone));
   const lookups = useMemo<Lookups>(
@@ -588,6 +592,15 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
   const topId = useSharedValue<string | null>(top?.id ?? null);
   const held = useSharedValue(false);
   const arrive = useSharedValue(0);
+  /** Each card's map, in the card's coordinates: a drag that starts there is the map's. */
+  const mapRects = useSharedValue<Record<string, CardRect>>({});
+  const onMapRect = useCallback(
+    (id: string, rect: CardRect | null) => {
+      const { [id]: _gone, ...rest } = mapRects.get();
+      mapRects.set(rect ? { ...rest, [id]: rect } : rest);
+    },
+    [mapRects],
+  );
   const exit = useRef(noExit());
   const reduceMotion = useReducedMotion();
   const [arrival, setArrival] = useState<{
@@ -621,7 +634,11 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
     if (under) checkDuplicate(under);
   }, [under, checkDuplicate]);
 
-  const placeOf = useCapturePlaces([top, under]);
+  const picks = useMemo(
+    () => Object.fromEntries(Object.entries(edits).map(([id, own]) => [id, own.place])),
+    [edits],
+  );
+  const placeOf = useCapturePlaces([top, under], picks, memories);
 
   const ledgerById = useMemo(
     () => ({ transactionsById: Object.fromEntries(ledger.map((row: FinanceTransaction) => [row.id, row])) }),
@@ -637,7 +654,7 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
   const topWalletId = top ? walletIdOf(top, topEdits, wallets) : null;
   const canApprove = !!topWalletId;
   const cardWidth = Math.max(0, area.width - CARD_INSET * 2);
-  const cardHeight = Math.min(CARD_HEIGHT, Math.max(0, area.height - CARD_MARGIN * 2));
+  const cardHeight = cardHeightFor(cardWidth, area.height - CARD_MARGIN * 2);
   const screen = useWindowDimensions();
   const lift = useCardLift(x, selection, room, held, { width: cardWidth, canApprove });
 
@@ -723,6 +740,16 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
     });
     if (picked) setEdit(top.id, { categoryId: picked });
   }, [top, edits, categories, progress, mainCurrency, ledger, setEdit]);
+
+  const pickPlace = useCallback(async () => {
+    if (!top) return;
+    const picked = await openSheet({
+      kind: 'place',
+      start: placeOf(top)?.saved ?? null,
+      past: { transactions: ledger, currency: top.currency, aliases },
+    });
+    if (picked) setEdit(top.id, { place: picked });
+  }, [top, placeOf, ledger, aliases, setEdit]);
 
   const pickType = useCallback(async () => {
     if (!top) return;
@@ -824,7 +851,7 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
       const own = edits[proposal.id] ?? {};
       let result: ReviewResult;
       if (decision === 'approve') {
-        result = await approve(proposal, { ...own, walletId: walletIdOf(proposal, own, wallets) });
+        result = await approve(proposal, { ...own, walletId: walletIdOf(proposal, own, wallets) }, placeOf(proposal));
       } else {
         result = await notMine(proposal);
       }
@@ -840,7 +867,7 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
       snapBack();
       if (result.status === 'needsInput') void pickWallet(result.field);
     },
-    [top, edits, wallets, setLeaving, send, decide, toast, finishExit, snapBack, pickWallet],
+    [top, edits, wallets, placeOf, setLeaving, send, decide, toast, finishExit, snapBack, pickWallet],
   );
 
   const pair = useCallback(async () => {
@@ -925,6 +952,10 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
         .minDistance(6)
         .maxPointers(1)
         .withTestId(`review.pan.${id}`)
+        .onTouchesDown((e, manager) => {
+          const first = e.allTouches[0];
+          if (e.numberOfTouches === 1 && first && startsOnMap(first, mapRects.get()[id])) manager.fail();
+        })
         .onBegin((e) => {
           room.set(swipeRoom(e.absoluteX, screenWidth));
         })
@@ -971,7 +1002,7 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
         .onFinalize(() => {
           held.set(false);
         }),
-    [canApprove, cardWidth, cardHeight, screenWidth, x, y, startX, startY, room, selection, held, onIntent, onRelease, onFlown],
+    [canApprove, cardWidth, cardHeight, screenWidth, x, y, startX, startY, room, selection, held, mapRects, onIntent, onRelease, onFlown],
   );
 
   const onLayout = (event: LayoutChangeEvent) => {
@@ -1041,6 +1072,7 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
       onPickCategory: () => void pickCategory(),
       onPickWallet: () => void pickWallet('wallet'),
       onPickDestination: () => void pickWallet('destination'),
+      onPickPlace: () => void pickPlace(),
       onToggleSimilar: () => {
         const next = !edits[top.id]?.similar;
         if (next) haptics.toggleOn();
@@ -1050,7 +1082,7 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
       onPair: () => void pair(),
       onDecide: decideByAction,
     };
-  }, [top, edits, send, setEdit, pickType, pickCategory, pickWallet, pair, decideByAction]);
+  }, [top, edits, send, setEdit, pickType, pickCategory, pickWallet, pickPlace, pair, decideByAction]);
 
   if (!top) {
     const recentlyReviewed = (
@@ -1165,6 +1197,8 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
                   handlers={UNDER_HANDLERS}
                   canDecide={false}
                   height={cardHeight}
+                  interactive={false}
+                  onMapRect={onMapRect}
                 />
               </DeckSlot>
             ) : null}
@@ -1193,6 +1227,8 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
                   handlers={handlers}
                   canDecide={!locked}
                   height={cardHeight}
+                  interactive
+                  onMapRect={onMapRect}
                 />
               </DeckSlot>
             ) : null}

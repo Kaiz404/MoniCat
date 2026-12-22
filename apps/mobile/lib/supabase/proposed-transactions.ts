@@ -1,4 +1,5 @@
 import {
+  editedProposal,
   inboxOrder,
   planReview,
   reviewedLately,
@@ -42,6 +43,7 @@ import {
   clearProposalLocationSnapshot,
 } from '@/lib/ai/proposal-location-cache';
 import { emitProposedTransactionsChanged } from '@/lib/proposals/proposed-transactions-events';
+import { placeForCapture } from '@/lib/supabase/place-memories';
 import { markCaptureStatus } from '@/lib/notifications/capture-status';
 
 export type ProposedTransactionRow = StoredRow<'proposed_transactions'>;
@@ -213,12 +215,13 @@ export async function planDecision(
   proposal: ProposedTransaction,
   decision: ReviewDecision,
 ): Promise<Planned<ReviewChanges>> {
+  const ctx = await planContext();
   const at = decision.kind === 'approve' ? getProposalLocationSnapshot(proposal.id) : null;
   const placed: ReviewDecision =
     decision.kind === 'approve' && at && decision.place === undefined
-      ? { ...decision, place: { latitude: at.latitude, longitude: at.longitude, name: at.name ?? null } }
+      ? { ...decision, place: { saved: placeForCapture(ctx.userId, editedProposal(proposal, decision.edits ?? {}), at), phone: at } }
       : decision;
-  return planReview(proposal, placed, reviewView(), await planContext());
+  return planReview(proposal, placed, reviewView(), ctx);
 }
 
 /** Writes a planned decision, then the phone's own side: the capture log and the location snapshot. */

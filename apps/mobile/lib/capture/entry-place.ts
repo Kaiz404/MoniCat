@@ -1,5 +1,4 @@
-import { placeLabel } from '@repo/core';
-import { placeColumns, type PlaceColumns } from '@/lib/places/coords';
+import { placeColumns, placeLabel, type PlaceColumns } from '@repo/core';
 import type {
   EntryLocation,
   TransactionLocationSnapshot,

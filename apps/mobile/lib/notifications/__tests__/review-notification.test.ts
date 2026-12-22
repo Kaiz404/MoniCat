@@ -44,6 +44,7 @@ jest.mock('@/lib/store', () => {
     proposedTransactions$: observable({}),
     autoAddRules$: observable({}),
     merchantAliases$: observable({}),
+    placeMemories$: observable({}),
   };
   return {
     ...tables,

@@ -367,6 +367,7 @@ export function createMoniStore({ supabase, persist, uuid, platform }: CreateMon
     recurring_overrides: observable(syncTable('recurring_overrides')),
     auto_add_rules: observable(syncTable('auto_add_rules')),
     merchant_aliases: observable(syncTable('merchant_aliases')),
+    place_memories: observable(syncTable('place_memories')),
     user_category_prefs: observable(syncTable('user_category_prefs')),
     splits: observable(syncTable('splits')),
   } satisfies Record<SyncedTable, Observable<unknown>>;
@@ -624,6 +625,7 @@ export function createMoniStore({ supabase, persist, uuid, platform }: CreateMon
     recurringOverrides$: tables.recurring_overrides,
     autoAddRules$: tables.auto_add_rules,
     merchantAliases$: tables.merchant_aliases,
+    placeMemories$: tables.place_memories,
     categoryPrefs$: tables.user_category_prefs,
     splits$: tables.splits,
     profilePreferences$,

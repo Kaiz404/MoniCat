@@ -1,6 +1,6 @@
 import * as Location from 'expo-location';
 
-import { OWN_COORDS, type SavedPlace } from '@/lib/places/coords';
+import { OWN_COORDS, type SavedPlace } from '@repo/core';
 
 export type TransactionLocationSnapshot = SavedPlace;
 

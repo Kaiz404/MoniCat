@@ -14,6 +14,7 @@ export * from './bill';
 export * from './budget-suggest';
 export * from './auto-add-rule';
 export * from './merchant-alias';
+export * from './place-memory';
 export * from './captured-notification';
 export * from './account-functions';
 export * from './report';

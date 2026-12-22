@@ -8,8 +8,8 @@ import {
   type LatLng,
   type Place,
   type FinanceTransaction,
+  type PlaceCoords,
 } from '@repo/core';
-import type { PlaceCoords } from '@/lib/places/coords';
 import type { GoogleSearch } from '@/lib/places/place-search';
 import { deviceCalendar } from '@/lib/dates/device-calendar';
 

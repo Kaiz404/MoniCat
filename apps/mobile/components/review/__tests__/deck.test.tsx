@@ -114,6 +114,7 @@ jest.mock('@/lib/store', () => {
     proposedTransactions$: observable({}),
     autoAddRules$: observable({}),
     merchantAliases$: observable({}),
+    placeMemories$: observable({}),
     profilePreferences$: observable({ currency: 'MYR' }),
     recurringOverrides$: observable({}),
   };
@@ -822,6 +823,129 @@ describe('Review deck', () => {
       expect(screen.queryByTestId('review.map', { includeHiddenElements: true })).toBeNull();
     });
 
+    describe('picking the place', () => {
+      const { placeMemories$ } = jest.requireMock('@/lib/store') as { placeMemories$: Rows };
+      const FETCHED = '2026-12-22T03:00:00.000Z';
+      const PELITA = {
+        latitude: 3.1585,
+        longitude: 101.7175,
+        name: 'Nasi Kandar Pelita',
+        coords: { source: 'google', placeId: 'ChIJpelita', fetchedAt: FETCHED },
+      } as const;
+      const memories = () => Object.values(placeMemories$.peek());
+      afterEach(() => placeMemories$.set({}));
+
+      async function pickPlace(pick: unknown) {
+        await fireEvent.press(screen.getByTestId('review.place'));
+        const sheet = getOpenSheet();
+        if (sheet?.kind !== 'place') throw new Error('the place line opens the place sheet');
+        await act(async () => sheet.settle(pick as never));
+      }
+
+      it('opens the place sheet from the place line, at the spot the capture came from', async () => {
+        saveProposalLocationSnapshot('p1', spot('Jaya Grocer, Jalan Ampang, Kuala Lumpur, Wilayah Persekutuan'));
+        seed('p1');
+        await show(<ReviewScreen />);
+
+        await fireEvent.press(screen.getByTestId('review.place'));
+
+        const sheet = getOpenSheet();
+        expect(sheet?.kind).toBe('place');
+        expect(sheet?.kind === 'place' && sheet.request.start).toEqual({
+          latitude: 3.1579,
+          longitude: 101.7123,
+          name: 'Jaya Grocer, Jalan Ampang, Kuala Lumpur, Wilayah Persekutuan',
+          coords: { source: 'own', placeId: null },
+        });
+        await act(async () => dismissSheet());
+      });
+
+      it('names the place line with the pick, keeps the merchant, and saves and remembers it on Approve', async () => {
+        saveProposalLocationSnapshot('p1', spot(null));
+        seed('p1');
+        await show(<ReviewScreen />);
+
+        await pickPlace({ kind: 'chosen', place: PELITA, shop: 'Nasi Kandar Pelita' });
+
+        expect(screen.getByTestId('review.place')).toHaveTextContent('Nasi Kandar Pelita');
+        expect(screen.getByText('GRAB')).toBeTruthy();
+
+        await decide('approve');
+        await act(async () => {});
+
+        expect(ledger()).toHaveLength(1);
+        expect(ledger()[0]).toMatchObject({
+          merchant: 'GRAB',
+          location_latitude: 3.1585,
+          location_longitude: 101.7175,
+          location_name: 'Nasi Kandar Pelita',
+          place_id: 'ChIJpelita',
+          place_coords_at: FETCHED,
+        });
+        expect(memories()).toEqual([
+          expect.objectContaining({
+            merchant_key: 'grab',
+            latitude: 3.1579,
+            longitude: 101.7123,
+            name: 'Nasi Kandar Pelita',
+            place_latitude: null,
+            place_longitude: null,
+            place_id: 'ChIJpelita',
+          }),
+        ]);
+      });
+
+      it('saves no place after No place, and the line and map go', async () => {
+        saveProposalLocationSnapshot('p1', spot('Jaya Grocer, Jalan Ampang, Kuala Lumpur, Wilayah Persekutuan'));
+        seed('p1');
+        await show(<ReviewScreen />);
+
+        await pickPlace({ kind: 'off' });
+
+        expect(screen.queryByTestId('review.place')).toBeNull();
+        expect(screen.queryByTestId('review.map', { includeHiddenElements: true })).toBeNull();
+        await decide('approve');
+        expect(ledger()[0]).toMatchObject({ location_latitude: null, location_longitude: null, location_name: null });
+        expect(memories()).toEqual([]);
+      });
+
+      it('shows a place picked for this merchant near here before, and saves it without remembering it again', async () => {
+        placeMemories$.set({
+          m1: {
+            id: 'm1',
+            user_id: 'user-1',
+            merchant_key: 'grab',
+            latitude: 3.1581,
+            longitude: 101.7123,
+            name: 'Nasi Kandar Pelita',
+            place_latitude: 3.1585,
+            place_longitude: 101.7175,
+            place_id: null,
+            created_at: '2026-12-01T00:00:00.000Z',
+            updated_at: '2026-12-01T00:00:00.000Z',
+            deleted: false,
+          },
+        });
+        saveProposalLocationSnapshot('p1', spot('Jaya Grocer, Jalan Ampang, Kuala Lumpur, Wilayah Persekutuan'));
+        seed('p1');
+        await show(<ReviewScreen />);
+
+        expect(screen.getByTestId('review.place')).toHaveTextContent('Nasi Kandar Pelita');
+
+        await decide('approve');
+        await act(async () => {});
+
+        expect(ledger()[0]).toMatchObject({
+          location_latitude: 3.1585,
+          location_longitude: 101.7175,
+          location_name: 'Nasi Kandar Pelita',
+          place_coords_at: null,
+        });
+        expect(memories()).toHaveLength(1);
+        expect(memories()[0]).toMatchObject({ updated_at: '2026-12-01T00:00:00.000Z' });
+      });
+    });
+
     it('shows a Google map of the spot and no longer quotes the alert', async () => {
       saveProposalLocationSnapshot('p1', spot('Jaya Grocer, Jalan Ampang, Kuala Lumpur, Wilayah Persekutuan'));
       seed('p1', { notification_body: 'You paid RM 12.50 to GRAB' });
@@ -1359,14 +1483,14 @@ describe('Review deck', () => {
         screen.getByTestId('review.body').props.style,
       ).height;
 
-    it('fills the deck, the same for a short card and for the fullest one', async () => {
+    it('is a bank card stood upright, the same for a short card and for the fullest one', async () => {
       seed('short', {
         source_type: 'text',
         source_text: 'Lunch',
         notification_body: null,
       });
       await show(<ReviewScreen />);
-      expect(cardHeight()).toBe(624);
+      expect(cardHeight()).toBe(542);
 
       await act(() => {
         store.proposedTransactions$.set({});
@@ -1405,7 +1529,7 @@ describe('Review deck', () => {
       });
       await act(async () => {});
 
-      expect(cardHeight()).toBe(624);
+      expect(cardHeight()).toBe(542);
       expect(screen.getByText(LONG_NAME).props.numberOfLines).toBe(1);
       expect(
         screen.getByTestId('review.not-same-payment'),
@@ -1418,7 +1542,7 @@ describe('Review deck', () => {
       await render(<ReviewScreen />);
       await act(async () => {});
       await fireEvent(screen.getByTestId('review.deck'), 'layout', {
-        nativeEvent: { layout: { width: 312, height: 438 } },
+        nativeEvent: { layout: { width: 390, height: 438 } },
       });
 
       expect(cardHeight()).toBe(422);

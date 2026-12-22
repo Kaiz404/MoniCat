@@ -16,6 +16,7 @@ export const SYNCED_TABLES = [
   'recurring_overrides',
   'auto_add_rules',
   'merchant_aliases',
+  'place_memories',
   'user_category_prefs',
   'splits',
 ] as const;

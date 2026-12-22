@@ -6,6 +6,8 @@ export * from './debts';
 export * from './import';
 export * from './memory';
 export * from './merchant-names';
+export * from './place-columns';
+export * from './place-memories';
 export * from './review';
 export * from './splits';
 export * from './transactions';

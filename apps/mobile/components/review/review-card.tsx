@@ -1,5 +1,5 @@
 import type { MinorAmount, ProposedTransaction, TransactionType } from '@repo/types';
-import { memo, useState } from 'react';
+import { memo, useCallback, useState } from 'react';
 import {
   useWindowDimensions,
   View,
@@ -24,6 +24,7 @@ import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import type { CapturePlace } from '@/lib/proposals/capture-place';
 import {
   cardFit,
+  type CardRect,
   type EditField as EditFieldName,
   type ReviewDecision,
 } from '@/lib/proposals/review-card-state';
@@ -78,6 +79,7 @@ export type ReviewCardHandlers = {
   onPickCategory: () => void;
   onPickWallet: () => void;
   onPickDestination: () => void;
+  onPickPlace: () => void;
   onToggleSimilar: () => void;
   onPair: () => void;
   onDecide: (decision: ReviewDecision) => void;
@@ -142,6 +144,8 @@ export const ReviewCard = memo(function ReviewCard({
   handlers,
   canDecide,
   height,
+  interactive,
+  onMapRect,
 }: {
   model: ReviewCardModel;
   editing: EditFieldName | null;
@@ -149,6 +153,9 @@ export const ReviewCard = memo(function ReviewCard({
   /** Off while a field edits or a decision saves, and on the card waiting underneath. */
   canDecide: boolean;
   height: number;
+  /** The top card: its map pans and zooms. */
+  interactive: boolean;
+  onMapRect?: (id: string, rect: CardRect | null) => void;
 }) {
   const tokens = useThemeTokens();
   const { fontScale } = useWindowDimensions();
@@ -172,6 +179,11 @@ export const ReviewCard = memo(function ReviewCard({
     fontScale,
   );
   const evidence = fit.evidenceLines > 0 ? model.evidence : null;
+  const proposalId = proposal.id;
+  const onRect = useCallback(
+    (rect: CardRect | null) => onMapRect?.(proposalId, rect),
+    [onMapRect, proposalId],
+  );
   // A scanned receipt that is a payment already in the ledger: Confirm is this card's main action.
   const attach = model.pair?.kind === 'attach';
   const similar = fit.similar ? model.similar : null;
@@ -182,7 +194,10 @@ export const ReviewCard = memo(function ReviewCard({
         { name: 'notMine', label: 'Not mine. Nothing gets added' },
       ]
     : [];
+  // The summary reads as one element, so the place row inside it is reached as an action too.
+  const actions = canDecide && model.place ? [...decisions, { name: 'place', label: 'Change place' }] : decisions;
   const onDecisionAction = ({ nativeEvent }: AccessibilityActionEvent) => {
+    if (nativeEvent.actionName === 'place') return handlers.onPickPlace();
     const decision = decisions.find((d) => d.name === nativeEvent.actionName);
     if (decision) handlers.onDecide(decision.name);
   };
@@ -202,7 +217,7 @@ export const ReviewCard = memo(function ReviewCard({
           ...(model.place ? [`At ${model.place.line}`] : []),
           ...(model.status ? [model.status.label] : []),
         ].join('. ')}
-        accessibilityActions={decisions}
+        accessibilityActions={actions}
         onAccessibilityAction={onDecisionAction}
       >
         <SourceIcon proposal={proposal} />
@@ -224,21 +239,35 @@ export const ReviewCard = memo(function ReviewCard({
             ) : null}
           </Text>
           {model.place ? (
-            <View className="flex-row items-center gap-1">
+            <Press
+              testID={tid('review', 'place')}
+              onPress={handlers.onPickPlace}
+              disabled={!canDecide}
+              accessibilityLabel={`At ${model.place.line}. Change place`}
+              pressedScale={1}
+              hitSlop={{ top: 6, bottom: 6 }}
+              radius={{ rest: 8, pressed: 8 }}
+              pressedClassName="bg-sand"
+              className="-mx-1 flex-row items-center gap-1 px-1"
+            >
               <IconSymbol
                 name="map-marker-outline"
                 size={14}
                 color={tokens.muted}
               />
               <Text
-                testID={tid('review', 'place')}
                 variant="meta"
-                className="min-w-0 flex-1 text-muted"
+                className="min-w-0 flex-shrink text-muted"
                 numberOfLines={1}
               >
                 {model.place.line}
               </Text>
-            </View>
+              <IconSymbol
+                name="chevron-right"
+                size={14}
+                color={tokens.muted}
+              />
+            </Press>
           ) : null}
         </View>
         {model.status ? (
@@ -254,6 +283,8 @@ export const ReviewCard = memo(function ReviewCard({
           place={mapped}
           category={transfer ? null : model.category}
           height={fit.mapHeight}
+          interactive={interactive}
+          onRect={onRect}
         />
       ) : null}
 

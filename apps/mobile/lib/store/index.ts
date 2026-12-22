@@ -30,6 +30,7 @@ export const {
   recurringOverrides$,
   autoAddRules$,
   merchantAliases$,
+  placeMemories$,
   categoryPrefs$,
   splits$,
   profilePreferences$,

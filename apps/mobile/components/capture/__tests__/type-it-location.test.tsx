@@ -88,6 +88,7 @@ jest.mock('@/lib/store', () => {
     proposedTransactions$: observable({}),
     autoAddRules$: observable({}),
     merchantAliases$: observable({}),
+    placeMemories$: observable({}),
     profilePreferences$: observable({ currency: 'MYR' }),
     recurringOverrides$: observable({}),
   };

@@ -13,7 +13,9 @@ import {
 import { isFiled } from '../ledger';
 import { receiptPath } from '../receipts';
 import { merchantKey } from '../read-model/merchants';
+import type { LatLng } from '../read-model/places';
 import type { FinanceTransaction } from '../read-model/types';
+import { placeColumns, type SavedPlace } from './place-columns';
 import { checkTransfer, planReceiptDetails, planTransaction } from './transactions';
 import {
   planned,
@@ -172,8 +174,11 @@ export type ReviewDecision =
       edits?: ReviewEdits;
       similar?: boolean;
       automatically?: boolean;
-      /** Where the phone was when the capture arrived, which only the phone knows. */
-      place?: { latitude: number; longitude: number; name: string | null } | null;
+      /**
+       * The place saved with the payment, and where the phone was when the capture arrived, which only
+       * the phone knows. A Google place is saved as Type it saves one (`placeColumns`).
+       */
+      place?: { saved: SavedPlace; phone: LatLng | null } | null;
     }
   | { kind: 'notMine' }
   | { kind: 'attach'; transactionId: string };
@@ -306,9 +311,9 @@ function approve(
       description: next.description,
       merchant: next.merchant,
       transactionDate: next.transactionDate ?? ctx.now,
-      locationLatitude: decision.place?.latitude ?? null,
-      locationLongitude: decision.place?.longitude ?? null,
-      locationName: decision.place?.name ?? null,
+      ...(decision.place
+        ? placeColumns(decision.place.saved, { phone: decision.place.phone, note: decision.place.saved.name ?? '' })
+        : {}),
       metadata: {
         ...(alert ? { alert } : {}),
         ...(next.pairing ? { pairing: next.pairing } : {}),

@@ -1,6 +1,9 @@
 import {
   armedDecision,
   cardFit,
+  movedAway,
+  cardHeightFor,
+  startsOnMap,
   idle,
   nextSelection,
   OPEN_ROOM,
@@ -271,6 +274,31 @@ describe('decisions and results', () => {
   });
 });
 
+describe('cardHeightFor', () => {
+  it('stands a bank card upright, clamped to the deck', () => {
+    expect(cardHeightFor(342, 900)).toBe(542);
+    expect(cardHeightFor(342, 480)).toBe(480);
+    expect(cardHeightFor(342, -16)).toBe(0);
+  });
+});
+
+describe('startsOnMap', () => {
+  const MAP = { x: 18, y: 92, width: 306, height: 99 };
+
+  it('takes a touch inside the map, edges included', () => {
+    expect(startsOnMap({ x: 18, y: 92 }, MAP)).toBe(true);
+    expect(startsOnMap({ x: 170, y: 140 }, MAP)).toBe(true);
+    expect(startsOnMap({ x: 324, y: 191 }, MAP)).toBe(true);
+  });
+
+  it('leaves a touch elsewhere on the card to the deck', () => {
+    expect(startsOnMap({ x: 170, y: 60 }, MAP)).toBe(false);
+    expect(startsOnMap({ x: 170, y: 192 }, MAP)).toBe(false);
+    expect(startsOnMap({ x: 10, y: 140 }, MAP)).toBe(false);
+    expect(startsOnMap({ x: 170, y: 140 }, null)).toBe(false);
+  });
+});
+
 describe('cardFit', () => {
   const FULLEST = { place: false, map: false, evidence: true, pair: true, similar: true };
   const ALERT = { place: false, map: false, evidence: false, pair: false, similar: true };
@@ -291,8 +319,17 @@ describe('cardFit', () => {
 
     it('gives the map all the spare height, up to its largest', () => {
       expect(cardFit(MAPPED, 560, 1)).toEqual({ evidenceLines: 2, similar: true, mapHeight: 128 });
-      expect(cardFit(MAPPED, 680, 1)).toEqual({ evidenceLines: 2, similar: true, mapHeight: 248 });
-      expect(cardFit(MAPPED, 900, 1)).toEqual({ evidenceLines: 2, similar: true, mapHeight: 320 });
+      expect(cardFit(MAPPED, 680, 1)).toEqual({ evidenceLines: 2, similar: true, mapHeight: 160 });
+      expect(cardFit(MAPPED, 900, 1)).toEqual({ evidenceLines: 2, similar: true, mapHeight: 160 });
+    });
+
+    it('fits a strip of map on a bank-card shaped card 345 wide', () => {
+      expect(cardHeightFor(345, 600)).toBe(547);
+      expect(cardFit({ ...MAPPED, ago: true }, 547, 1)).toEqual({
+        evidenceLines: 2,
+        similar: true,
+        mapHeight: 99,
+      });
     });
 
     it("keeps the checkbox on the owner's phone", () => {
@@ -322,5 +359,25 @@ describe('cardFit', () => {
 
   it('keeps the plainest fit on a deck too short for anything', () => {
     expect(cardFit(FULLEST, 100, 1)).toEqual({ evidenceLines: 0, similar: false, mapHeight: 0 });
+  });
+});
+
+describe('movedAway', () => {
+  const PIN = { latitude: 3.1579, longitude: 101.7123 };
+  const at = (latitude: number, longitude: number, latitudeDelta = 0.006) => ({ latitude, longitude, latitudeDelta });
+
+  it('stays on the pin for a small nudge at the same zoom', () => {
+    expect(movedAway(at(3.1579, 101.7123), PIN)).toBe(false);
+    expect(movedAway(at(3.158, 101.7124), PIN)).toBe(false);
+  });
+
+  it('is away once the centre is more than 30 m off the pin', () => {
+    expect(movedAway(at(3.1583, 101.7123), PIN)).toBe(true);
+  });
+
+  it('is away once the zoom moves half a level', () => {
+    expect(movedAway(at(3.1579, 101.7123, 0.0045), PIN)).toBe(false);
+    expect(movedAway(at(3.1579, 101.7123, 0.004), PIN)).toBe(true);
+    expect(movedAway(at(3.1579, 101.7123, 0.009), PIN)).toBe(true);
   });
 });

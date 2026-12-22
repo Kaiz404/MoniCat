@@ -1,3 +1,4 @@
+import { distanceM, type LatLng } from '@repo/core';
 import { projectedPosition } from '@repo/design';
 import type { ReviewField, ReviewResult } from '@/lib/proposals/review-actions';
 
@@ -146,8 +147,39 @@ export function releasedSelection(selection: SwipeSelection, intent: SwipeIntent
   return selection ? { side: selection.side, engaged: false } : null;
 }
 
-/** A normal large card, the same whatever it holds. The deck clamps it to the room it has. */
-export const CARD_HEIGHT = 680;
+/** A bank card stood upright (85.6 by 54 mm), the same whatever it holds (`RV-B`). */
+export const CARD_RATIO = 1.586;
+
+/** The card's height: a bank card's proportions at this width, clamped to the room the deck has. */
+export function cardHeightFor(width: number, room: number): number {
+  return Math.max(0, Math.min(Math.round(width * CARD_RATIO), room));
+}
+
+/** Where the map sits on the card, in the card's own coordinates. */
+export type CardRect = { x: number; y: number; width: number; height: number };
+
+/** The span of the map at its first zoom, in degrees: a few streets around the pin. */
+export const MAP_DELTA = 0.006;
+/** The centre this far from the pin, or the zoom this far off, and the map shows its way back. */
+const AWAY_M = 30;
+const AWAY_ZOOM = 0.5;
+
+/** Whether the map was moved off the pin: panned past `AWAY_M`, or zoomed half a level or more. */
+export function movedAway(region: LatLng & { latitudeDelta: number }, pin: LatLng): boolean {
+  return distanceM(region, pin) > AWAY_M || Math.abs(Math.log2(region.latitudeDelta / MAP_DELTA)) >= AWAY_ZOOM;
+}
+
+/** A drag that starts on the map pans the map; anywhere else on the card it swipes the card. */
+export function startsOnMap(point: { x: number; y: number }, rect: CardRect | null | undefined): boolean {
+  'worklet';
+  if (!rect) return false;
+  return (
+    point.x >= rect.x &&
+    point.x <= rect.x + rect.width &&
+    point.y >= rect.y &&
+    point.y <= rect.y + rect.height
+  );
+}
 
 /** The parts a card may have that its height can't always hold. */
 export type CardParts = {
@@ -167,7 +199,7 @@ export type CardFit = { evidenceLines: number; similar: boolean; mapHeight: numb
 type FooterFit = Omit<CardFit, 'mapHeight'>;
 
 export const MAP_MIN = 88;
-export const MAP_MAX = 320;
+export const MAP_MAX = 160;
 /** On a card too short for MAP_MIN even with the footer gone, the map shrinks to fit, down to this. */
 const MAP_FLOOR = 48;
 

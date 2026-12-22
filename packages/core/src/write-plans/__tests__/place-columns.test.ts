@@ -1,4 +1,6 @@
-import { placeColumns, type SavedPlace } from '@/lib/places/coords';
+import { describe, expect, it } from 'vitest';
+
+import { placeColumns, type SavedPlace } from '../place-columns';
 
 const METRE_LAT = 1 / 111_320;
 const FETCHED = '2026-11-12T03:00:00.000Z';

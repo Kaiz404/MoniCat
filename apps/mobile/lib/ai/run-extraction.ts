@@ -29,6 +29,7 @@ import {
 import { classifyMovement, isTrackedMovement } from '@/lib/ai/money-movement';
 import { listAutoAddRules } from '@/lib/supabase/auto-add-rules';
 import { getUserId } from '@/lib/supabase/client';
+import { autoAddedPlaceColumns } from '@/lib/supabase/place-memories';
 import { getAiClient } from '@/lib/ai/client';
 import { type ProcessingQueueItem } from '@/lib/ai/processing-queue';
 import {
@@ -377,9 +378,7 @@ async function persistProposal(
           description: proposal.description,
           merchant: proposal.merchant,
           transactionDate: proposal.transactionDate ?? undefined,
-          locationLatitude: locationSnapshot?.latitude ?? null,
-          locationLongitude: locationSnapshot?.longitude ?? null,
-          locationName: locationSnapshot?.name ?? null,
+          ...autoAddedPlaceColumns(userId, proposal, locationSnapshot),
           metadata: {
             ai_suggested: true,
             ai_confidence: proposal.aiConfidence ?? undefined,

@@ -1,4 +1,4 @@
-import { distanceM, type LatLng } from '@repo/core';
+import { distanceM, type LatLng } from '../read-model/places';
 
 /**
  * Where a place's coordinates came from. `own` is the user's: the phone's position, a spot they

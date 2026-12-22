@@ -57,12 +57,11 @@ import {
   type PlaceOption,
   type PlaceRow,
 } from '@/lib/capture/place-search';
-import { placeLabel, type LatLng } from '@repo/core';
+import { OWN_COORDS, placeLabel, type LatLng, type SavedPlace } from '@repo/core';
 import { financeProjection$ } from '@/lib/finance/projection';
 import { scrubStep } from '@/lib/haptics';
 import { shopMapStyles, springs } from '@repo/design';
 import { getPlacesClient } from '@/lib/places/client';
-import { OWN_COORDS, type SavedPlace } from '@/lib/places/coords';
 import {
   createGoogleSearch,
   GOOGLE_MIN_CHARS,

@@ -3,6 +3,7 @@ import type { ProposedTransaction, TransactionType } from '@repo/types';
 import type { DuplicateMatch } from '@/lib/ai/duplicates';
 import {
   editedProposal,
+  merchantKey,
   planNotATransfer,
   planReopen,
   planSimilarRule,
@@ -12,12 +13,16 @@ import {
   type ReviewEdits as EditsOnCapture,
   type StoredRow,
 } from '@repo/core';
+import { getProposalLocationSnapshot } from '@/lib/ai/proposal-location-cache';
+import type { PlacePick } from '@/lib/capture/entry-place';
+import type { CapturePlace } from '@/lib/proposals/capture-place';
 import { pairCapture, toAbsorbedCapture, undoPairing } from '@/lib/proposals/pairing';
 import { emitProposedTransactionsChanged } from '@/lib/proposals/proposed-transactions-events';
 import { keepProposalReceipt, returnProposalReceipt } from '@/lib/receipts/upload-queue';
 import { proposedTransactions$ } from '@/lib/store';
 import { hasRow } from '@/lib/store/helpers';
 import { commit, planContext } from '@/lib/store/writes';
+import { rememberPlace } from '@/lib/supabase/place-memories';
 import {
   applyReview,
   findProposalDuplicate,
@@ -34,6 +39,8 @@ import {
 export type ReviewEdits = EditsOnCapture & {
   /** "Don't ask about similar": Approve also adds an auto-add rule for this app and merchant. */
   similar?: boolean;
+  /** The place the user picked on the card, or No place. */
+  place?: PlacePick;
 };
 
 /** The proposed_transactions row as stored, kept so Undo can put it back. */
@@ -78,14 +85,25 @@ export function reviewType(
   return edits.type ?? proposal.type;
 }
 
-/** Writes the ledger row. Nothing is written until every required field is present. */
+/**
+ * Writes the ledger row. Nothing is written until every required field is present. `place` is where
+ * the card says it happened (null for No place); left out, the phone's spot is saved. A place the user
+ * picked is remembered for the next capture from this merchant near this spot.
+ */
 export async function approve(
   proposal: ProposedTransaction,
   edits: ReviewEdits = {},
+  place?: CapturePlace | null,
 ): Promise<ReviewResult> {
-  const { similar, ...changes } = edits;
+  const { similar, place: _pick, ...changes } = edits;
   const row = openRow(proposal.id);
-  const plan = await planDecision(proposal, { kind: 'approve', edits: changes, similar });
+  const spot = getProposalLocationSnapshot(proposal.id);
+  const plan = await planDecision(proposal, {
+    kind: 'approve',
+    edits: changes,
+    similar,
+    ...(place === undefined ? {} : { place: place && { saved: place.saved, phone: spot } }),
+  });
   if (plan.kind === 'needsInput') return { status: 'needsInput', field: plan.field };
   if (plan.kind === 'error') return { status: 'error', message: plan.message };
   if (!row) return { status: 'error', message: 'This capture was already reviewed.' };
@@ -93,6 +111,11 @@ export async function approve(
     const { transactionId, rule } = applyReview(proposal.id, plan);
     const next = editedProposal(proposal, changes);
     keepProposalReceipt(next, transactionId!);
+    if (place?.from === 'picked' && spot && next.type !== 'transfer') {
+      void rememberPlace({ merchantKey: merchantKey(proposal.merchant), spot, place: place.saved }).catch((error) =>
+        console.warn('[review] place not remembered:', messageOf(error, 'unknown')),
+      );
+    }
     return {
       status: 'done',
       outcome: { action: 'approve', proposal: next, row, transactionId: transactionId!, rule },
