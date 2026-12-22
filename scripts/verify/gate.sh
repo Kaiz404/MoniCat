@@ -2,7 +2,8 @@
 # The static gate every change to this repo passes before it lands: types, lint and tests for every
 # workspace (the backend's lint is Go vet), the mobile custom lints, the web copy lint, the MoniCat rename
 # check (scripts/codemods/rebrand-monicat.mjs --check), knip for dead code (knip.jsonc), and a production web
-# build. Prints one PASS or FAIL line per check and exits non-zero if any failed. --fast skips the web build
+# build. check-docs (scripts/verify/check-docs.mjs) fails docs that cite missing paths or carry dated status logs.
+# Prints one PASS or FAIL line per check and exits non-zero if any failed. --fast skips the web build
 # and the test suites.
 set -uo pipefail
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
@@ -22,7 +23,7 @@ run() {
 }
 
 moni_lints=(lint:tokens lint:copy lint:taste lint:test-ids lint:flow-ids lint:unreferenced)
-checks=(no-conflict-markers check-types lint knip "${moni_lints[@]/#/moni-}" web-lint:copy rebrand-monicat)
+checks=(no-conflict-markers check-types lint knip "${moni_lints[@]/#/moni-}" web-lint:copy rebrand-monicat check-docs)
 $fast || checks+=(test verify-scripts web-build)
 
 # The checks run at once and report in the fixed order above. Everything but the tests runs niced, so on a
@@ -43,6 +44,7 @@ run knip nice pnpm knip &
   done
   run web-lint:copy nice pnpm --filter web lint:copy
   run rebrand-monicat nice node scripts/codemods/rebrand-monicat.mjs --check
+  run check-docs nice node scripts/verify/check-docs.mjs
   $fast || run verify-scripts nice node --test 'scripts/verify/**/*.test.mjs' 'scripts/release/*.test.mjs'
 } &
 wait

@@ -1,0 +1,32 @@
+# Paths docs cite on purpose that are not in git. An entry matches a cited path exactly, or as a prefix when
+# it ends in /. Text after # is the reason.
+
+# Gitignored, written on a collaborator's machine
+apps/mobile/.env.e2e # pnpm env:pull writes it
+apps/web/.env.local # copied from apps/web/.env.example
+apps/web/node_modules/ # installed packages; AGENTS.md points at ui-sdk's docs there
+docs/core.md # in apps/web/node_modules/@ui-sdk/react/docs, beside llms.txt (AGENTS.md)
+android/ # expo prebuild output in apps/mobile
+apps/mobile/android/ # expo prebuild output
+.expo/ # expo's generated types
+credentials/ # EAS credentials download, deleted after setup
+.cache/ # evals/scripts/build-receipts.mjs output
+
+# Inside build or run output
+base/assets/index.android.bundle # inside the AAB
+logs/ # a Maestro run's folder
+takeScreenshot/ # a Maestro run's folder
+diff/ # parity.sh output folder
+pairs/ # web-verify output folder
+parser/ # a dataset template_id prefix, not a path
+
+# The design canvas and its local mirror (~/.local/share/moni-canvas)
+project/ # canvas artifact files
+artifact-files/ # canvas mirror board sources
+tools/ # canvas mirror tools
+v2/sample-data.json # canvas mirror sample data
+renders/ # canvas mirror screenshots
+boards/ # web canvas board generators
+surface-r5/ # canvas mirror generators
+surface-r6/ # canvas mirror generators
+surface-r7/ # canvas mirror generators

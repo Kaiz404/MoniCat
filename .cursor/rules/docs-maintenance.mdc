@@ -33,4 +33,6 @@ Also keep in sync:
 - New/changed shared shapes → `packages/types` Zod schemas first, then consumers
 - If a cursor rule in `.cursor/rules/` states something this change makes false, fix the rule too
 
+**Current state only.** Docs, READMEs and rules say what is true now: no status logs, changelogs or narration of how it got there, since git keeps the history. Delete a plan or handoff once its work ships. `scripts/verify/check-docs.mjs` runs in the gate and fails paths that no longer exist and dated status leads.
+
 Never resurrect deleted docs (PROJECT_CONTEXT.md, docs/SETUP_GUIDE.md, etc.) — git history has them.
