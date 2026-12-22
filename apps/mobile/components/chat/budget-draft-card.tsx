@@ -18,7 +18,6 @@ import { ActionButton, DoneRow } from './draft-card';
 
 type BudgetDraftMessage = Extract<ChatMessage, { kind: 'assistant_budget_draft' }>;
 
-/** Moni's suggested budget (#139): the amount edits in place, Set budget saves it or hands it to Edit budgets. */
 export function BudgetDraftCard({ message }: { message: BudgetDraftMessage }) {
   const currency = useMainCurrency();
   const [busy, setBusy] = useState(false);

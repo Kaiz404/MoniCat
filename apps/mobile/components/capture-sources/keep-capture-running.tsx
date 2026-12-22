@@ -25,7 +25,6 @@ const BATTERY_ACCESS: Record<BatteryExemption | 'checking', AccessState> = {
   checking: 'checking',
 };
 
-/** The two phone settings that decide whether Android lets Moni keep reading alerts. */
 export function KeepCaptureRunning() {
   const tokens = useThemeTokens();
   const exemption = useBatteryExemption();

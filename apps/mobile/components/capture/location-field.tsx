@@ -21,19 +21,12 @@ const ACCEPT_IN = ZoomIn.springify()
   .stiffness(springs.control.stiffness)
   .damping(springs.control.damping);
 
-/** A shop the user paid at near here, offered until they type a shop or pick a place. */
 export type LocationOffer = {
   merchant: string;
   categoryName: string | null;
   onAccept: () => void;
 };
 
-/**
- * The capture pages' Location field, shaped like the `PickerField` beside it:
- * the place saved with the entry, and a tap opens the place sheet. Near a shop the user paid at
- * before, it reads "Been here?" with the shop and a check that fills it in. With a place set, an
- * X in the chevron's slot takes it off the entry, so the place name loses no room.
- */
 export function LocationField({
   state,
   offer = null,

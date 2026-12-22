@@ -12,7 +12,6 @@ import { compactWalletNames } from '@repo/core';
 import { buildMoneyMonth, moneyLedger, type MoneyMonth, type MonthKey } from '@repo/core';
 import { useMerchantAliases, useRecurringOverrides } from '@/hooks/use-user-lists';
 
-/** A clock that moves on when the screen comes back into focus, so "today" never goes stale. */
 export function useNow(): Date {
   const [now, setNow] = useState(() => new Date());
   useFocusEffect(
@@ -23,7 +22,6 @@ export function useNow(): Date {
   return now;
 }
 
-/** Everything the Budget screens read, in the main currency's terms. */
 export function useBudgetData() {
   const userId = useUserId();
   const now = useNow();

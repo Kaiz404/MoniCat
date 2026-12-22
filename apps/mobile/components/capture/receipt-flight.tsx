@@ -21,7 +21,6 @@ export type WindowFrame = {
   height: number;
 };
 
-/** Measures a view in the window once it lays out. */
 export function measureFrame(
   view: ViewInstance | null,
   onFrame: (frame: WindowFrame) => void,
@@ -31,7 +30,6 @@ export function measureFrame(
   });
 }
 
-/** The scanned receipt flies from where Moni read it into the check page's header, unless Reduce Motion is on. */
 export function receiptFlies(
   from: WindowFrame | null,
   reduceMotion: boolean,
@@ -42,19 +40,11 @@ export function receiptFlies(
 type Phase = 'flying' | 'landing' | 'done';
 
 export type ReceiptFlight = {
-  /** True while the receipt is in the air: the header photo stays hidden and the fields wait. */
   flying: boolean;
-  /** Spread onto the header photo, which reports where the receipt lands. */
   photo: { hidden: boolean; onFrame: (frame: WindowFrame) => void };
-  /** Wraps the check page, holding the receipt above it while it flies. */
   stage: (page: ReactNode) => ReactNode;
 };
 
-/**
- * The receipt Moni just read, carried from the reading page's viewfinder into the check page's
- * header (#123). It springs on `sheet` from the old box to the new one, then fades over the
- * header photo so the photo's expand button arrives with it. A new target retargets the spring.
- */
 export function useReceiptFlight(
   uri: string | null,
   from: WindowFrame | null,

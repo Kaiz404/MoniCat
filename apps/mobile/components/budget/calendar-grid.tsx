@@ -29,7 +29,6 @@ type CalendarGridProps = {
   onSelect: (date: number) => void;
 };
 
-/** The month as the category-fill grid (`SX7-111`, tokens.md § Budget calendar). */
 export function CalendarGrid({
   monthName,
   totalMinor,
@@ -232,7 +231,6 @@ function DayNumber({ date, className }: { date: number; className: string }) {
   );
 }
 
-/** Whole money on a Paper capsule, Coral over the pace; 7 + 6.4 a character wide. */
 function AmountPill({ label, over }: { label: string; over: boolean }) {
   return (
     <View

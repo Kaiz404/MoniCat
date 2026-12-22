@@ -66,7 +66,6 @@ type MascotRigProps = {
 const between = ([low, high]: Every) =>
   low + Math.random() * (high - low);
 
-/** The untiled cat in layers from `catRig`, each moved on the UI thread by Reanimated. */
 export function MascotRig({
   mood,
   size,

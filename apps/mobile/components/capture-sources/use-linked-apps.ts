@@ -17,7 +17,6 @@ export type LinkedWallet = {
   cardStyleId: string | null;
 };
 
-/** An app linked to one or more wallets; its alerts become captures. */
 export type LinkedApp = {
   packageName: string;
   label: string;
@@ -85,7 +84,6 @@ function linkedApps(wallets: readonly (LinkedWallet & { label: string | null })[
   return [...apps.values()];
 }
 
-/** The signed-in user's active wallets and the apps linked to them, live from the store. */
 export function useLinkedApps(): { wallets: LinkedWallet[]; apps: LinkedApp[] } {
   const userId = useUserId();
   return useValue(() => {

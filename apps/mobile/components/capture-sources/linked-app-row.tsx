@@ -32,7 +32,6 @@ export function AppBubble({ packageName }: { packageName: string }) {
   );
 }
 
-/** One linked app, how recently it produced a capture, and a way to say it missed one. */
 export function LinkedAppRow({
   label,
   packageName,
@@ -47,14 +46,11 @@ export function LinkedAppRow({
   label: string;
   packageName: string;
   source: CaptureSourceHealth;
-  /** "2 couldn't reach Moni", when any did. */
   unreached: string | null;
   quiet: boolean;
   onReportMissed: () => void;
   testID: TestId;
-  /** Notification access is off, so nothing from this app reaches Moni. */
   accessOff?: boolean;
-  /** Tapping the app itself: pick another one. */
   onChange: () => void;
 }) {
   const tokens = useThemeTokens();

@@ -40,12 +40,10 @@ import { deviceCalendar } from '@/lib/dates/device-calendar';
 
 type CardMessage = Extract<ChatMessage, { kind: 'assistant_card' }>;
 
-/** "31 Oct": the last day of the month `day` is in. */
 function monthEndLabel(day: DayKey): string {
   return shortDate(lastDayOf(monthOf(day)));
 }
 
-/** Spend per day this month in `currency`, for one category or all. */
 function useMonthDaily(createdAt: string, currency: string, categoryId: string | null) {
   const { user } = useAuth();
   const transactions = useValue(transactions$({ userId: user?.id ?? null }));
@@ -67,7 +65,6 @@ function useMonthDaily(createdAt: string, currency: string, categoryId: string |
   }, [transactions, createdAt, currency, categoryId]);
 }
 
-/** Spent of budget on an Ink card: Sand track, Ink 2 fill, or full Coral and "RMx over". */
 function Bar({ spent, budget, currency }: { spent: number; budget: number; currency: string }) {
   const over = spent > budget;
   const money = (minor: number) => formatMoney(minor, currency);
@@ -101,7 +98,6 @@ const PLOT_H = 84;
 const BASE_Y = 62;
 const BAR_MAX = 46;
 
-/** The money going out for the rest of the month: one bar per bill, the asked one in Lemon. */
 function BillTimeline({
   subject,
   ahead,
@@ -261,7 +257,6 @@ function LinkButton({
   );
 }
 
-/** A generative answer: Ink card, ledger numbers, the model's reply as its caption. */
 export function AnswerCard({ message, onReport }: { message: CardMessage; onReport?: () => void }) {
   if (message.card.kind === 'captures') return <CapturesCard proposalIds={message.card.proposalIds} />;
   return (

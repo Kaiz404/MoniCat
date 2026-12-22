@@ -30,11 +30,6 @@ type DuplicateSheetProps = {
   onChangeAmount: () => void;
 };
 
-/**
- * V2A-CaptureTypeDuplicate: the typed entry repeats a saved row or a capture
- * waiting in Review. It shows that row, timed when it is today's, and three
- * ways on; the row opens it too.
- */
 export function DuplicateSheet({
   hit,
   open,

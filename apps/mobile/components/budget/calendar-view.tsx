@@ -32,7 +32,6 @@ import {
 } from '@repo/core';
 import { withMerchantNames } from '@/lib/finance/named-rows';
 
-/** The picked day shows this many payments, then links to the rest. */
 const DAY_ROWS = 3;
 
 type CalendarViewProps = {
@@ -46,7 +45,6 @@ type CalendarViewProps = {
 
 type MonthTile = Exclude<CalendarTile, { kind: 'outside' }>;
 
-/** The Calendar side of the Budget tab: the category-fill grid and the picked day's payments. */
 export function CalendarView({
   month,
   transactions,

@@ -49,7 +49,6 @@ import { pickWallet } from './pick-wallet';
 
 type DraftMessage = Extract<ChatMessage, { kind: 'assistant_draft' }>;
 
-/** A chat capture as the compact Review card: edit in place, then Not mine or Approve. */
 export function DraftCard({ message }: { message: DraftMessage }) {
   const tokens = useThemeTokens();
   const userId = useUserId();
@@ -187,7 +186,6 @@ export function DraftCard({ message }: { message: DraftMessage }) {
       () => `Added ${amountText}`,
     );
   };
-
 
   return (
     <View

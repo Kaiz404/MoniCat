@@ -20,11 +20,6 @@ const STROKE = 4;
 const RADIUS = (BOX - STROKE) / 2;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
-/**
- * A category's bubble wearing its budget: a Sand track and an Ink 2 arc from
- * 12 o'clock for the share spent, on the `value` spring, a full Coral ring
- * over budget. A category with no budget shows its plain bubble.
- */
 export function BudgetRing({
   icon,
   color,

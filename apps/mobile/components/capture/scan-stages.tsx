@@ -19,13 +19,11 @@ import { tid } from '@/lib/test-ids';
 import { HeardQuote, ScanningReceipt } from './reading-motion';
 import type { WindowFrame } from './receipt-flight';
 
-/** V2A-CaptureScan `reading`: what the user gave Moni, centred and moving while Moni reads it. */
 export function CaptureReading({
   quote,
   onReceiptFrame,
 }: {
   quote: CaptureQuote;
-  /** Where the receipt sits while Moni reads it. */
   onReceiptFrame?: (frame: WindowFrame) => void;
 }) {
   const camera = quote.source === 'camera';
@@ -51,7 +49,6 @@ export function CaptureReading({
   );
 }
 
-/** V2A-CaptureScan `approved`: the happy cat, where it went, and two ways on, centred on the page. */
 export function CaptureAdded({
   categoryName,
   another,
@@ -120,7 +117,6 @@ const SCAN_TIPS: { icon: IconSymbolName; text: string }[] = [
   },
 ];
 
-/** V2A-CaptureScanFailed: nothing was added; tips, Try again, Type it instead. */
 export function CaptureFailed({
   quote,
   failure,

@@ -3,11 +3,6 @@ import { View } from 'react-native';
 import { Text } from '@/components/ui/text';
 import type { TestId } from '@/lib/test-ids';
 
-/**
- * "RM1,116.20" as Budget draws it: the symbol and the cents at 40% of the digits, raised by a
- * tenth of their size. `text` is a formatted amount; `className` colours all three parts. The
- * caller's own label carries it for a screen reader.
- */
 export function SplitAmount({
   testID,
   text,

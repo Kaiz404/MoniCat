@@ -33,7 +33,6 @@ import { Press } from '@/components/ui/press';
 import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import { tid } from '@/lib/test-ids';
 
-/** The check page's header height, shared by the receipt photo and the words heard. */
 export const HEADER_H = 188;
 const RADIUS = 22;
 const MAX_ZOOM = 4;
@@ -44,7 +43,6 @@ const EXPAND = { duration: 280, easing: Easing.out(Easing.cubic) };
 
 type Frame = WindowFrame;
 
-/** The scanned receipt across the top of the check page, cropped to its middle, where the items and total sit; a press opens it full screen. */
 export function ReceiptPhoto({
   uri,
   hidden = false,
@@ -53,7 +51,6 @@ export function ReceiptPhoto({
   uri: string;
   /** Kept invisible while the scanned receipt flies in to land here. */
   hidden?: boolean;
-  /** Where the photo sits in the window, once it lays out. */
   onFrame?: (frame: WindowFrame) => void;
 }) {
   const tokens = useThemeTokens();
@@ -110,10 +107,6 @@ export function ReceiptPhoto({
   );
 }
 
-/**
- * The receipt full screen on black. It expands out of the header it was pressed on and shrinks back
- * into it; pinch or double-tap zooms, a drag pans the zoomed photo, and × or Back closes it.
- */
 export function ReceiptViewer({
   uri,
   origin,

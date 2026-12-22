@@ -9,7 +9,6 @@ import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import type { TestId } from '@/lib/test-ids';
 import { resolveTransactionIcon } from '@/lib/transactions/icon';
 
-/** A line of the month's spending: bubble, name over meta, amount, chevron. */
 export function ReportRow({
   testID,
   icon,
@@ -25,7 +24,6 @@ export function ReportRow({
   testID: TestId;
   icon: string | null;
   color: string | null;
-  /** Takes the bubble's place, such as the category's budget ring. */
   lead?: ReactNode;
   title: string;
   meta?: string;

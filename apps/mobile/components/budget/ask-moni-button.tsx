@@ -7,7 +7,6 @@ import { Text } from '@/components/ui/text';
 import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import type { TestId } from '@/lib/test-ids';
 
-/** The Sand capsule that opens Ask Moni to suggest a budget. Optional help, never in the way. */
 export function AskMoniButton({
   testID,
   label,

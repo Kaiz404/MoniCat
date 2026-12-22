@@ -13,10 +13,8 @@ const SHOW_ANYWAY_MS = 1500;
 const SCREEN_WAIT_MS = 1800;
 
 /**
- * The native splash, drawn again where Android draws it: its cat centred in the whole window. It
- * mounts alone, so its cat is ready while JS is still idle, and the native splash is cut onto it
- * then; `onCovered` lets the root mount the app under it. It fades a frame after the screen the
- * start lands on has drawn (`markFirstScreenDrawn`), or once that has taken `SCREEN_WAIT_MS`.
+ * Redraws the native splash where Android draws it, centred in the whole window. It mounts alone so
+ * its cat is ready before the native splash is cut onto it; `onCovered` then mounts the app under it.
  */
 export function SplashVeil({ onCovered, appMounted }: { onCovered: () => void; appMounted: boolean }) {
   const gone = useSplashGone();

@@ -44,7 +44,6 @@ function failed(error: unknown) {
   showToast({ text: error instanceof Error ? error.message : "Couldn't do that. Try again.", tone: 'removed' });
 }
 
-/** A line in place of a card: a split a later one replaced (B3), or one whose bill is gone. */
 function FoldedLine({ text, id }: { text: string; id: string }) {
   return (
     <Animated.View
@@ -62,7 +61,6 @@ function FoldedLine({ text, id }: { text: string; id: string }) {
   );
 }
 
-/** A split whose bill's amount changed since Moni drew it: Ask again sends the question once more. */
 function ChangedLine({ message }: { message: SplitMessage }) {
   const [asked, setAsked] = useState(false);
   return (
@@ -161,7 +159,6 @@ function PersonRow({ person, currency, first }: { person: SplitCardView['people'
   );
 }
 
-/** C3: each person's part of each bill, a bill to a row. */
 function BillGrid({ view }: { view: SplitCardView }) {
   if (!view.grid) return null;
   const cell = 'w-[76px] items-end';
@@ -213,7 +210,6 @@ function BillGrid({ view }: { view: SplitCardView }) {
   );
 }
 
-/** Moni's split (B2, C3): the bills, one row per person, then Record and Edit; Recorded with Undo after (B5). */
 export function SplitCard({ message }: { message: SplitMessage }) {
   const tokens = useThemeTokens();
   const userId = useUserId();

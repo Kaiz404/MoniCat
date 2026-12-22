@@ -52,9 +52,7 @@ const REDUCED_FADE = { duration: 150, reduceMotion: ReduceMotion.Never };
 const COLLAPSE = { ...springs.sheet, overshootClamping: true };
 
 export type MicGeometry = {
-  /** Slide at which the mic's centre meets the trash's. */
   trash: number;
-  /** The furthest a held mic goes. */
   stop: number;
   cancelAt: number;
   rearmAt: number;
@@ -69,7 +67,6 @@ export function micGeometry(windowWidth: number): MicGeometry {
   return { trash, stop, cancelAt, rearmAt: cancelAt - REARM_PX, radius: windowWidth };
 }
 
-/** How far left of home the finger has taken the mic. */
 export function slideOf(translationX: number, stop: number): number {
   'worklet';
   return Math.min(Math.max(-translationX, 0), stop);
@@ -86,7 +83,6 @@ function unit(value: number): number {
   return Math.min(Math.max(value, 0), 1);
 }
 
-/** 0 at `from`, 1 at `to`, and held at those ends. */
 function ramp(value: number, from: number, to: number): number {
   'worklet';
   return unit((value - from) / (to - from));
@@ -102,11 +98,8 @@ type MicMotion = {
   reveal: SharedValue<number>;
   slide: SharedValue<number>;
   armed: SharedValue<boolean>;
-  /** Follows `armed`, and pulls the mic to the trash. */
   snap: SharedValue<number>;
-  /** 1 once a cancelled mic has reached the trash. */
   fly: SharedValue<number>;
-  /** 1 once a cancelled mic has vanished into the trash. */
   gone: SharedValue<number>;
 };
 
@@ -120,7 +113,6 @@ export function useMicHold(handlers: {
   onTap: () => void;
   onHoldStart: () => void;
   onRelease: (cancelled: boolean) => void;
-  /** The capsule has finished collapsing into the mic. */
   onSettled: () => void;
 }): MicHold {
   const { width } = useWindowDimensions();
@@ -209,7 +201,6 @@ export function useMicHold(handlers: {
   };
 }
 
-/** A ring behind the held mic, swelling with your voice. The outer one reaches further. */
 function MicRing({
   reach,
   level,
@@ -338,7 +329,6 @@ const GLYPH = 24;
 const LID_HEIGHT = 6;
 const LID_HINGE_X = 4;
 
-/** The can's own glyph cut in two along its lid, so the lid can tip open. */
 function TrashGlyph({
   color,
   lid,
@@ -372,7 +362,6 @@ function TrashGlyph({
   );
 }
 
-/** Grows, tints Coral and tips its lid as the mic comes near, and shuts on the mic it swallows. */
 function Trash({ hold }: { hold: MicHold }) {
   const tokens = useThemeTokens();
   const onInk = useOnInk();
@@ -424,9 +413,8 @@ function Trash({ hold }: { hold: MicHold }) {
 }
 
 /**
- * The black capsule, grown out of the mic: a circle under `overflow-hidden`, scaled from the mic's
- * size. Only a transform moves, so the composer under it never lays out again. It stays mounted so
- * that the sweep starts in the gesture's own frame, before React has heard about the hold.
+ * Only a transform moves, so the composer under it never lays out again. It stays mounted so the
+ * sweep starts in the gesture's own frame, before React has heard about the hold.
  */
 export function HeldCapsule({ hold, children }: { hold: MicHold; children: ReactNode }) {
   const { reveal, slide } = hold.motion;

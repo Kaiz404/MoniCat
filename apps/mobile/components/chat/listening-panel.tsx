@@ -5,10 +5,6 @@ import { Text } from '@/components/ui/text';
 import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import { tid } from '@/lib/test-ids';
 
-/**
- * While the user talks to Moni: the words heard so far, centred over the foot of the thread above
- * the listening composer. Touches pass through to the thread.
- */
 export function ListeningPanel({ transcript, hint }: { transcript: string; hint: string }) {
   const tokens = useThemeTokens();
   return (

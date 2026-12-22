@@ -23,7 +23,6 @@ type ChatInputBarProps = {
   inputRef?: Ref<TextInputInstance>;
   autoFocus: boolean;
   attachedImage: string | null;
-  /** The bills a question is about, shown as chips above the field. */
   attachments?: ReactNode;
   onRemoveImage: () => void;
   onOpenCamera: () => void;
@@ -32,7 +31,6 @@ type ChatInputBarProps = {
   onListen: () => void;
   onCancelListen: () => void;
   onDoneListen: () => void;
-  /** Holding the mic: talk while held. Letting go sends, or cancels after sliding left. */
   onHoldStart: () => void;
   onHoldEnd: (send: boolean) => void;
   /** Mic loudness from 0 to 1. */
@@ -40,7 +38,6 @@ type ChatInputBarProps = {
   bottomInset: number;
 };
 
-/** The composer: receipt camera, the system keyboard, and the mic (tap to talk, Done to send). */
 export function ChatInputBar({
   input,
   onChangeText,

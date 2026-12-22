@@ -81,7 +81,6 @@ const PIN = 40;
 const MAP_H = 220;
 const PLACE_ROW_H = 44;
 const GAP = 12;
-/** The map and the place row under it, which give way to the list while the user types. */
 const MAP_BLOCK_H = MAP_H + GAP;
 
 /** What the pin marks. `shop` is a shop the user picked by name; the pin alone names a street. */
@@ -140,10 +139,7 @@ function useGeocoded(query: string): PlaceOption[] {
   return found.query === q ? found.options : [];
 }
 
-/**
- * Google's predictions for the query. A billing session runs until a place's details end it;
- * `endSession` starts a new one, since Google bills a reused token as no session at all.
- */
+/** A Google session runs until a place's details end it; Google bills a reused token as no session. */
 function useGoogleSearch(
   query: string,
   bias: LatLng | null,
@@ -207,7 +203,6 @@ const ROW_MOVE = LinearTransition.springify()
   .stiffness(springs.sheet.stiffness)
   .damping(springs.sheet.damping);
 
-/** One fixed-height row of the list: a bubble, the place, and its meta or what went wrong. */
 function ListRow({
   id,
   leading,
@@ -310,14 +305,7 @@ type PlaceSheetProps = SheetFrameProps & {
   onPick: (pick: PlacePick) => void;
 };
 
-/**
- * The Location field's sheet: a map under a fixed centre pin, the picked place, search, then a
- * list. With no query the list is "Near you", the user's own places around the map's centre.
- * Typing lists the user's places, then Google's; the map folds away while search is in use. A
- * row, a shop tapped on the map, or a panned pin selects that place and moves the map to it;
- * only Confirm saves it.
- * Only the header drags the sheet, so the map keeps every gesture.
- */
+/** Only the header drags the sheet, so the map keeps every gesture. */
 export function PlaceSheet({
   request,
   onPick,
@@ -379,7 +367,6 @@ export function PlaceSheet({
   const moveTo = (at: LatLng) =>
     mapRef.current?.animateToRegion(regionAt(at), 300);
 
-  /** A list row or a map shop: it becomes the selected place, and the map shows it. */
   const select = (next: Spot) => {
     scrubStep();
     naming.current += 1;
@@ -425,7 +412,6 @@ export function PlaceSheet({
     });
   };
 
-  /** The pin landed somewhere new: name the street it is on. */
   const pinMoved = (at: LatLng) => {
     const ask = ++naming.current;
     setSpot({

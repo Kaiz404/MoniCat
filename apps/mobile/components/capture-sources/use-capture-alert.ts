@@ -62,10 +62,7 @@ export type CaptureAlertModel = CaptureAlertCopy & {
   dismiss: () => void;
 };
 
-/**
- * The one thing worth saying about capture right now, with its fix. Android only. 'checking' until
- * Android has answered for notification access and battery, so Home can hold its first draw.
- */
+/** Android only. 'checking' until Android answers for notification access and battery, so Home can hold its first draw. */
 export function useCaptureAlert(): CaptureAlertModel | null | 'checking' {
   const listener = useListenerState();
   const battery = useBatteryExemption();

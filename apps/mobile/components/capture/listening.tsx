@@ -29,7 +29,6 @@ function elapsed(seconds: number) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 }
 
-/** The red dot that says the mic is on, fading in and out beside the timer. */
 function RecordingDot() {
   const reduceMotion = useReducedMotion();
   const fade = useSharedValue(1);
@@ -54,11 +53,6 @@ function RecordingDot() {
   );
 }
 
-/**
- * V2A-CaptureSay: the timer, the live transcript, Done speaking and Type it
- * instead, plus Start over (owner's direction, 18 Nov 2026) for a misspoken
- * sentence: it clears the words and listens again.
- */
 export function Listening({
   seconds,
   transcript,
@@ -70,7 +64,6 @@ export function Listening({
 }: {
   /** False until the microphone is on: the timer and Listening wait, keeping their places. */
   live: boolean;
-  /** Off after the first-time page, which already showed how to say it. */
   hint?: boolean;
   seconds: number;
   transcript: string;
@@ -155,9 +148,8 @@ export function Listening({
 }
 
 /**
- * OB5-08: a new user's first Say it shows one line to copy before the mic starts, so Android's
- * record-audio prompt follows their own tap. The line has no currency mark because Moni reads the
- * amount in the main one, so its price is one that fits that currency (5, or 500 in yen).
+ * Shown before the mic starts so Android's record-audio prompt follows the user's own tap. No
+ * currency mark: Moni reads the amount in the main currency, so the price fits it (5, or 500 in yen).
  */
 export function SayFirstTime({ onStart }: { onStart: () => void }) {
   const currency = useMainCurrency();
@@ -207,7 +199,6 @@ export function SayFirstTime({ onStart }: { onStart: () => void }) {
   );
 }
 
-/** V2A-CaptureSayDenied: the microphone is off for Moni. */
 export function SayDenied({ onTurnOn }: { onTurnOn: () => void }) {
   const tokens = useThemeTokens();
   return (

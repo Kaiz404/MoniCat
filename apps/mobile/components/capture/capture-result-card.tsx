@@ -70,22 +70,12 @@ type CaptureResultProps = {
   /** The phone's position, which the entry follows until the user picks a place. */
   here: EntryLocation;
   onEdit: (patch: Partial<CaptureDraft>) => void;
-  /** Say again, or Retake. */
   again: { label: string; icon: IconSymbolName; onPress: () => void };
   onApprove: () => void;
   approving: boolean;
-  /** Where the receipt sat while Moni read it, so it can fly into the header from there. */
   receiptFrom?: WindowFrame | null;
 };
 
-
-/**
- * The check page after Say it or Scan a receipt (V2A-CaptureSayHeard,
- * V2A-CaptureScanAdded), laid out like Type it: the amount edits in place,
- * Paid with, Category, Date and Location sit in the same 2 × 2 grid of capture
- * fields, Shop or note is the same text tile, then one line of evidence, and
- * Approve adds it to the ledger.
- */
 export function CaptureResult({
   quote,
   draft,

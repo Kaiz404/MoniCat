@@ -33,11 +33,9 @@ type MessageBubbleProps = {
   /** The thread's last message: a budget question shows its choices only while it is. */
   open: boolean;
   onBudgetReply: (step: OpenBudgetStep, answer: string) => void;
-  /** Report this answer; only AI answers show it. */
   onReport: (message: ChatMessage) => void;
 };
 
-/** A 280-wide bubble with its time under it: the user's on the right, Moni's on the left. */
 function Bubble({
   mine,
   fill,
@@ -48,7 +46,6 @@ function Bubble({
   mine: boolean;
   fill: string;
   createdAt: string;
-  /** An AI answer: Report this answer sits beside the time. */
   onReport?: () => void;
   children: ReactNode;
 }) {
@@ -81,10 +78,7 @@ function Bubble({
   );
 }
 
-/**
- * A reply that just replaced the thinking bubble rises in on a spring. `typed`
- * replies leave settling to their RevealText, which needs to see them fresh.
- */
+/** `typed` replies leave settling to their RevealText, which needs to see them fresh. */
 function Arrive({ id, typed, children }: { id: string; typed: boolean; children: ReactNode }) {
   const reduceMotion = useReducedMotion();
   const [fresh] = useState(() => isFresh(id) && !reduceMotion);
@@ -98,7 +92,6 @@ function Arrive({ id, typed, children }: { id: string; typed: boolean; children:
   );
 }
 
-/** One thread item: the user's words on Sand, Moni's on its card colour, and Moni's cards. */
 export const MessageBubble = memo(function MessageBubble(props: MessageBubbleProps) {
   const { message } = props;
   if (message.role !== 'assistant' || message.kind === 'assistant_status') return <ThreadItem {...props} />;

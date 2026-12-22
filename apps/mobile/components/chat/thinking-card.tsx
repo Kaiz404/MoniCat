@@ -20,7 +20,6 @@ const RISE_MS = 300;
 const STAGGER_MS = 120;
 const RISE = 6;
 
-/** One coin, the one the cat holds, rising 6 and settling, each 120 ms after the last; still under Reduce Motion. */
 function Coin({ index, rim }: { index: number; rim: string }) {
   const reduceMotion = useReducedMotion();
   const y = useSharedValue(0);
@@ -50,7 +49,6 @@ function Coin({ index, rim }: { index: number; rim: string }) {
   );
 }
 
-/** Moni at work: an Ink bubble saying what it is doing (each tool's step fades in over the last), then three coins rising in turn; its answer replaces it in place. */
 export function ThinkingCard({ label }: { label: string }) {
   const tokens = useThemeTokens();
   const rim = tokens.moniCard;

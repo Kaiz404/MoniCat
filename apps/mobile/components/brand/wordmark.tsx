@@ -11,15 +11,12 @@ import { useThemeTokens } from '@/hooks/use-theme-tokens';
 type WordmarkProps = {
   /** Font size; the line box is the same height. */
   size: number;
-  /** The drawn round i-dot: Deep mint on light grounds, Mint key on dark ones. */
   dot?: boolean;
-  /** The word colour; defaults to the text colour. */
   color?: string;
-  /** The i-dot's colour where neither default shows, such as the theme's key on the Mint field. */
   dotColor?: string;
 };
 
-/** "monicat" in Funnel Display Bold, lowercase, left to right on a right-to-left phone too. The cat never goes inside it. */
+/** Left to right on a right-to-left phone too. The cat never goes inside it. */
 export function Wordmark({
   size,
   dot = true,

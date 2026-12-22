@@ -188,7 +188,6 @@ function CaptureRow({
   );
 }
 
-/** "Show my 3 captures": the waiting captures on an Ink card, each settled in place. */
 export function CapturesCard({ proposalIds }: { proposalIds: readonly string[] }) {
   const tokens = useThemeTokens();
   const currency = useMainCurrency();

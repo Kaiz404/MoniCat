@@ -30,7 +30,6 @@ const amountTone: Record<BudgetNote['tone'], string> = {
   over: 'text-over',
 };
 
-/** Every category spent in this month or budgeted, most spent first. */
 function categoryLines(
   spent: readonly ReportCategory[],
   budgeted: readonly CategorySpend[],
@@ -59,10 +58,6 @@ function categoryLines(
   ].sort((a, b) => b.spentMinor - a.spentMinor || a.name.localeCompare(b.name));
 }
 
-/**
- * "By category" on the Budget tab: one row per category, its bubble wearing
- * its budget ring, what is left of a budget or what was spent without one.
- */
 export function ByCategory({
   spent,
   budget,
@@ -70,7 +65,6 @@ export function ByCategory({
 }: {
   spent: readonly ReportCategory[];
   budget: MoneyMonth;
-  /** Why setting budgets helps, from the user's own months. */
   emptyBody: string;
 }) {
   const { currency, month } = budget;

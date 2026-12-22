@@ -15,7 +15,6 @@ import { type MerchantSpend, formatMoney } from '@repo/core';
 
 type MerchantListProps<M extends MerchantSpend> = {
   merchants: readonly M[];
-  /** Shown beside the title, such as "3 merchants". */
   note?: string;
   currency: string;
   walletNames: Record<string, string>;
@@ -24,14 +23,12 @@ type MerchantListProps<M extends MerchantSpend> = {
     color: string | null;
   };
   onOpen: (merchant: M) => void;
-  /** Makes the note a link to every merchant. */
   onSeeAll?: () => void;
   /** The merchant key of a bank code still to name, or null when the row is already a name. */
   codeKey?: (merchant: M) => string | null;
   onName?: (key: string, raw: string, name: string) => Promise<Saved | void>;
 };
 
-/** "Top merchants": who got the most of this spending, with payment counts. */
 export function MerchantList<M extends MerchantSpend>({
   merchants,
   note,
@@ -94,10 +91,6 @@ export function MerchantList<M extends MerchantSpend>({
   );
 }
 
-/**
- * One merchant's spending: bubble, name over "3 payments, wallet", amount, chevron. A bank code
- * still to name (`codeKey`) is named in place from its title; the amount side opens its payments.
- */
 export function MerchantSpendRow({
   screen,
   merchant,

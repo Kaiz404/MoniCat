@@ -1,4 +1,3 @@
-/** A point on the ring, for the icon at the middle of an arc. */
 export function ringPoint(centre: number, radius: number, angle: number) {
   'worklet';
   const radians = (angle * Math.PI) / 180;

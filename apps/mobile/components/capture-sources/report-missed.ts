@@ -12,7 +12,6 @@ function sourceParams(packageName: string, wallets: readonly LinkedWallet[]) {
   return { missedFrom: packageName, ...(wallet ? { walletId: wallet.id } : {}) };
 }
 
-/** Type it for one source: the wallet it feeds, ready for the amount. */
 export function reportMissedFrom(packageName: string, wallets: readonly LinkedWallet[]) {
   openTypeIt(sourceParams(packageName, wallets));
 }
