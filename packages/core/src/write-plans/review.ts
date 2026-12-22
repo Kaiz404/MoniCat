@@ -54,7 +54,6 @@ export function timesFiled(
   ).length;
 }
 
-/** The Review card's familiarity pill: "Usual for you" or "Seen before". */
 export function familiarity(times: number): Familiarity {
   return times >= USUAL_AFTER ? 'usual' : times >= 1 ? 'seen' : null;
 }
@@ -109,7 +108,6 @@ export function captureAlert(
   return parsed.success ? parsed.data : undefined;
 }
 
-/** The wallet picked for a capture before Approve ("Needs a wallet"). */
 export function planCaptureWallet(
   proposalId: string,
   walletId: string,

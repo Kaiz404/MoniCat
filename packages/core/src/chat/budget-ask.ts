@@ -18,7 +18,6 @@ export type BudgetAsk = {
 /** A budget step Moni waits on in the thread: which budget, or one of its questions. */
 export type BudgetStep = { kind: 'pick'; targets: readonly SuggestTarget[] } | { kind: 'question'; ask: BudgetAsk };
 
-/** What a reply to the open step leads to. */
 export type BudgetReply =
   /** A budget was picked: Moni asks its questions about it. */
   | { kind: 'ask'; target: SuggestTarget }

@@ -104,7 +104,6 @@ export function categoryLedger({
   return { today, firstSpend, days, todayBlocks, nowBlock: blockAt(now) };
 }
 
-/** Monday of the week holding `day`. */
 export function mondayOf(day: DayKey): DayKey {
   return addDays(day, -((weekday(day) + 6) % 7));
 }
@@ -180,7 +179,6 @@ export function shareLabel(amountMinor: number, totalMinor: number): string {
 
 export type BucketUnit = 'hours' | 'day' | 'week' | 'month' | 'year';
 
-/** One bar of the Spent by category card. */
 export type CategoryBucket = {
   unit: BucketUnit;
   start: DayKey;

@@ -35,7 +35,6 @@ export type ListParams = {
   categoryId?: string;
 };
 
-/** The params that open `/transactions` on `scope` under `title`. */
 export function listParams(title: string, scope: ListScope): ListParams {
   switch (scope.kind) {
     case 'bill':

@@ -32,7 +32,6 @@ export type BudgetProgress = {
   status: 'unbudgeted' | 'on_track' | 'near_limit' | 'over';
 };
 
-/** Category metadata is carried into charts rather than recreated in views. */
 export type CategoryExpense = {
   categoryId: string | null;
   name: string;
@@ -114,7 +113,6 @@ export function walletBalance(
   );
 }
 
-/** Each wallet's balance added up per currency. */
 export function balanceTotals(
   wallets: readonly FinanceWallet[],
   balancesByWallet: Record<string, MinorAmount>,
@@ -297,7 +295,6 @@ export function budgetProgress({
 }: {
   categoriesById: Record<string, FinanceCategory>;
   budgetsById: Record<string, FinanceBudget>;
-  /** The user's transactions. */
   transactions: readonly FinanceTransaction[];
   userId: string | null;
   calendar: Calendar;

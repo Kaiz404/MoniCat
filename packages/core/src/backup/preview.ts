@@ -4,7 +4,6 @@ import { merchantName } from '../read-model/merchants';
 import { readImportRows, type ColumnMapping, type DateOrder, type GenericTable } from './generic-csv';
 import { planGeneric, type GenericTarget, type StoreSnapshot } from './plan';
 
-/** How Moni reads one row of a CSV under the current column choices. */
 export type PreviewRead =
   | {
       kind: 'row';
@@ -21,7 +20,6 @@ export type PreviewRead =
     }
   | { kind: 'problem'; reason: string };
 
-/** One row of the file beside how Moni reads it, for a preview that redraws on every column change. */
 export type PreviewRow = { line: number; cells: readonly string[]; read: PreviewRead };
 
 export type PreviewContext = Omit<GenericTarget, 'wallet'> & {

@@ -26,7 +26,6 @@ export type AnswerCard =
       walletName?: string | null;
       /** Every bill still due this month from this one on, soonest first. */
       ahead?: BillLine[];
-      /** Money owed to people this month. */
       owed?: DebtDue[];
     }
   /** The captures waiting when the user asked; each row settles in place. */

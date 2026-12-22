@@ -25,7 +25,6 @@ export type ReadContext = {
   defaultWalletId: string | null;
 };
 
-/** What Moni filled in from what it heard, read or was told, for the user to check before adding. */
 export type ReadDraft = {
   kind: 'expense' | 'income';
   merchant: string;
@@ -130,7 +129,6 @@ function walletFor(extraction: ExtractedTransaction, context: ReadContext): { wa
   return { walletId: fallback, evidence: name ? `You didn't say a wallet. Moni picked ${name}.` : null };
 }
 
-/** Turns the reader's extraction into the draft the user checks, or says why it cannot. */
 export function draftFromExtraction(result: ExtractResult, context: ReadContext, capturedAt: Date): ReadDraftResult {
   if (result.status !== 'ok') {
     return {

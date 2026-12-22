@@ -37,7 +37,6 @@ export type SplitDraft = {
   turn: string | null;
 };
 
-/** A paid bill the split takes. */
 export type SplitBill = { id: string; totalMinor: number; receipt: ReceiptDetails | null };
 
 export const ME_PERSON: SplitPerson = { key: ME, name: 'Me' };

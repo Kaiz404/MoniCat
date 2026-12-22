@@ -24,7 +24,6 @@ type Aliases = readonly Pick<MerchantAlias, 'rawKey' | 'displayName'>[];
 /** Words a shop's name carries without telling it apart from the shop next door. */
 const GENERIC_WORDS = new Set(['sdn', 'bhd', 'berhad', 'plt', 'ltd', 'inc', 'co', 'the', 'and', 'enterprise', 'trading', 'kedai', 'restoran', 'restaurant', 'cafe', 'shop', 'store', 'mart']);
 
-/** The words that name a shop, from the bank's text and from the user's name for it. */
 function shopNames(raw: string | null, aliases: Aliases): string[][] {
   const keys = new Set([merchantKey(raw), merchantKey(merchantName(raw, aliases))]);
   return [...keys].flatMap((key) => {

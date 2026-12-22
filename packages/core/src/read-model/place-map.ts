@@ -55,7 +55,6 @@ function mergeCategories(a: readonly PlaceCategory[], b: readonly PlaceCategory[
     .sort((x, y) => y.totalMinor - x.totalMinor);
 }
 
-/** A pin with one member, as `clusterPins` returns it when nothing merges. */
 export function singlePin(place: Place): PinCluster {
   return { lead: place, members: [place], totalMinor: place.totalMinor, categories: place.categories };
 }

@@ -89,7 +89,6 @@ export type MoneyLedgerRows = {
   debts: readonly DebtWithBalance[];
 };
 
-/** One user's ledger, ready for any month. */
 export type MoneyLedger = {
   transactions: readonly FinanceTransaction[];
   /** The user's and the preset expense categories still in use. */
@@ -97,7 +96,6 @@ export type MoneyLedger = {
   budgets: readonly FinanceBudget[];
   /** The user's monthly total; null falls back to the sum of category budgets. */
   monthlyTotalMinor: MinorAmount | null;
-  /** This month's bills. */
   bills: readonly UpcomingBill[];
   overrides: readonly RecurringOverride[];
   debts: readonly DebtWithBalance[];

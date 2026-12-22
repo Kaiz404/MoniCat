@@ -7,7 +7,6 @@ import { isFiled } from '../ledger';
 import { merchantKey } from '../read-model/merchants';
 import type { RoutineHistoryTransaction } from './routine';
 
-/** What Moni knows about a capture when it guesses. */
 export type CategoryClues = {
   type: string | null;
   merchant: string | null;
@@ -30,7 +29,6 @@ type CapturedClues = {
   categoryHint: string | null;
 };
 
-/** A capture's clues, from a proposal or one about to become one. */
 export function captureClues(capture: CapturedClues): CategoryClues {
   const text = [capture.notificationTitle, capture.notificationBody, capture.sourceText, capture.description]
     .filter(Boolean)

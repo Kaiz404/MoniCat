@@ -47,7 +47,6 @@ export function canSplitBill(transaction: SplitCandidate, userId: string | null)
   return userId !== null && sourceRefusal(transaction, transaction.currency, transaction.splitId, { userId }) === null;
 }
 
-/** The amounts per person, once every bill passes. */
 function planFor(
   definition: SplitDefinition,
   view: Pick<LedgerView, 'transactionsById'>,

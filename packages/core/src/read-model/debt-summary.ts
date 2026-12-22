@@ -123,7 +123,6 @@ export function summarizeDebts(
   };
 }
 
-/** The Debts list's two status choices: still open, or settled and written off. */
 export type DebtStatusChoice = 'open' | 'closed';
 export const DEBT_SIDES = ['owed_to_me', 'i_owe'] as const satisfies readonly DebtSide[];
 export const DEBT_STATUS_CHOICES = ['open', 'closed'] as const satisfies readonly DebtStatusChoice[];

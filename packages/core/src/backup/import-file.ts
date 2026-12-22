@@ -19,7 +19,6 @@ export type GenericChoices = {
   wallet: { id: string; currency: string } | null;
 };
 
-/** A chosen file between Import data's steps: a MoniCat export to restore, or a CSV to match columns for. */
 export type ImportSession =
   | { kind: 'restore'; fileName: string; file: MoniFile }
   | { kind: 'generic'; fileName: string; table: GenericTable; choices: GenericChoices };
@@ -28,7 +27,6 @@ export type ReadFile = { kind: 'ok'; session: ImportSession } | { kind: 'problem
 
 const MAX_BYTES = 20 * 1024 * 1024;
 
-/** Sorts a file into a restore, a CSV to map with its guessed columns and date order, or the reason it is neither. */
 export function readImportFile(fileName: string, bytes: Uint8Array, userId: string): ReadFile {
   if (bytes.length > MAX_BYTES) return { kind: 'problem', reason: 'This file is over 20 MB.' };
   const decoded = decodeFile(bytes);

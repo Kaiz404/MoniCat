@@ -55,7 +55,6 @@ export type FinanceTransaction = {
   /** A wallet balance fix (metadata.kind balance_correction): kept out of budgets and spending. */
   balanceCorrection: boolean;
   receiptImageUrl: string | null;
-  /** The split this bill is in. */
   splitId: string | null;
   /** What the user's own part of a split bill is: spending counts it, the wallet still paid `amountMinor`. */
   myShareMinor: MinorAmount | null;

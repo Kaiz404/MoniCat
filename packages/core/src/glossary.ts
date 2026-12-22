@@ -159,7 +159,6 @@ const MONTH_NAMES = [
   'December',
 ];
 
-/** "October". */
 export function monthName(month: MonthKey): string {
   return MONTH_NAMES[Number(month.slice(5, 7)) - 1] ?? '';
 }
@@ -169,7 +168,6 @@ export function monthShort(month: MonthKey): string {
   return monthName(month).slice(0, 3);
 }
 
-/** "Fri". */
 export function weekdayShort(day: DayKey): string {
   return WEEKDAYS[weekday(day)] ?? '';
 }

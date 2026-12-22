@@ -45,7 +45,6 @@ export function parseDayKey(value: string): DayKey | null {
   return dayFromNumber(dayNumber(day)) === day ? day : null;
 }
 
-/** For a month that arrived as a route param. */
 export function isMonthKey(value: string | undefined): value is MonthKey {
   return value !== undefined && MONTH_PATTERN.test(value);
 }

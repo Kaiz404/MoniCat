@@ -38,7 +38,6 @@ export type CalendarBill = {
 export type CalendarTile =
   /** A day of the month before or after, drawn faint. */
   | { kind: 'outside'; day: DayKey; date: number }
-  /** A day still to come. */
   | { kind: 'ahead'; day: DayKey; date: number; bill: CalendarBill | null }
   | {
       kind: 'counted';

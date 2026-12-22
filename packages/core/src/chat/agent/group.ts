@@ -1,4 +1,3 @@
-/** One group of rows: its key and label along each dimension, and what its rows add up to. */
 export type Group = {
   key: string;
   labels: string[];
@@ -7,10 +6,7 @@ export type Group = {
   count: number;
 };
 
-/**
- * Rows grouped by one or more dimensions at once, in first-seen order. The generic group-by the
- * read models lack: any filter, any pair of dimensions.
- */
+/** Rows grouped by one or more dimensions at once, in first-seen order. */
 export function groupRows<T>(
   rows: readonly T[],
   dimensions: readonly ((row: T) => { key: string; label: string })[],

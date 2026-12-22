@@ -1,6 +1,3 @@
-/**
- * Deterministic finance metrics snapshot for chat analysis.
- */
 import {
   addMinor,
   minorToNumber,
