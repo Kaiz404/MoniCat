@@ -13,7 +13,6 @@ type FormFieldProps = Omit<TextInputProps, 'testID'> & {
   containerClassName?: string;
 };
 
-/** Accessible, roomy form field for auth and financial entry screens. */
 export const FormField = forwardRef<TextInputInstance, FormFieldProps>(
   function FormField(
     {

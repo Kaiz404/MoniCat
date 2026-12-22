@@ -8,7 +8,7 @@ import { Text } from '@/components/ui/text';
 import { useMainCurrency } from '@/lib/finance/main-currency';
 import { formatMoney } from '@repo/core';
 
-/** `XA-Review`: the card deck. `id` puts that capture first. */
+/** `id` puts that capture first. */
 export default function ReviewScreen() {
   const params = useLocalSearchParams<{ id?: string | string[] }>();
   const firstId = Array.isArray(params.id) ? params.id[0] : params.id;

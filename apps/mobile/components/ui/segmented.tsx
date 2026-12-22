@@ -26,7 +26,6 @@ import { tid, type Screen } from '@/lib/test-ids';
 
 const INSET = 4;
 const REDUCED_FADE = { duration: 180 };
-/** A hold this long lets the finger glide the pill in any direction. */
 const HOLD_MS = 220;
 /** Sideways travel that starts a glide straight away; more vertical travel leaves the page scrolling. */
 const SLIDE_START_PX = 8;
@@ -40,13 +39,11 @@ const MAGNET = 2.6;
 const HELD_GROWTH = 0.05;
 const MAX_STRETCH = 0.18;
 const STRETCH_SPEED = 2400;
-/** Seconds of the release velocity the landing carries forward. */
 const FLICK_CARRY_S = 0.02;
 
 type SegmentedProps<T extends string> = {
   screen: Screen;
   name: string;
-  /** An icon draws 18 before its label, 6 apart (V2H-Profile Appearance). */
   options: readonly {
     value: T;
     label: string;
@@ -56,9 +53,7 @@ type SegmentedProps<T extends string> = {
   onChange: (value: T) => void;
   accessibilityLabel: string;
   disabled?: boolean;
-  /** `medium` is the 48 track with 15/600 labels (V2H-Profile, V2H-Login). `compact` is 36 with 12/600 labels. */
   size?: 'default' | 'medium' | 'compact';
-  /** Fixed segment width, for a control that sits beside a title instead of filling its row (chart cards). */
   segmentWidth?: number;
 };
 
@@ -83,7 +78,6 @@ const sizes = {
   },
 } as const;
 
-/** Where a finger at `x` puts the pill, in segments: pulled toward the nearest option, and held hard at either end. */
 function positionAt(x: number, segment: number, last: number) {
   'worklet';
   const raw = (x - INSET - segment / 2) / segment;
@@ -94,13 +88,6 @@ function positionAt(x: number, segment: number, last: number) {
   return near + Math.sign(off) * 0.5 * Math.pow(Math.abs(off) * 2, MAGNET);
 }
 
-/**
- * One of a few options, on a Sand track with a sliding pill. Tap an option, or glide the pill:
- * slide sideways along the track, or hold it and move any way. The held pill grows a little and
- * stretches with the finger's speed, each label turns as the pill passes under it, and each
- * option it snaps to ticks and is picked at once. On release it springs to the option the finger
- * was heading for.
- */
 export function Segmented<T extends string>({
   screen,
   name,
@@ -114,8 +101,8 @@ export function Segmented<T extends string>({
 }: SegmentedProps<T>) {
   const look = sizes[size];
   const tokens = useThemeTokens();
-  // An animated view kept the old theme's colours through a live switch to dark or back, leaving a
-  // dark pill on a dark track (#244, #251), so the pill and the labels remount when the colours change.
+  // An animated view keeps the old theme's colours through a live theme switch, so the pill and the
+  // labels remount when the colours change.
   const paint = [tokens.primary, tokens.primaryForeground, tokens.foreground, tokens.muted, tokens.hairline].join();
   const last = options.length - 1;
   const index = Math.max(
@@ -139,7 +126,6 @@ export function Segmented<T extends string>({
     if (heading.current === next) return;
     heading.current = next;
     if (reduceMotion) {
-      // V2F-Motion: under Reduce Motion the pill cross-fades between options in 180.
       position.set(next);
       shown.set(0);
       shown.set(withTiming(1, REDUCED_FADE));
@@ -245,7 +231,6 @@ export function Segmented<T extends string>({
   const pill = useAnimatedStyle(() => {
     const grow = held.get() * HELD_GROWTH;
     const wide = segment * (1 + stretch.get());
-    // The pill never leaves the track: its stretched edges stop at the track's inner ends.
     const left = Math.min(
       Math.max(position.get() * segment - (wide - segment) / 2, 0),
       segment * options.length - wide,

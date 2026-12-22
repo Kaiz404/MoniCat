@@ -11,11 +11,6 @@ import { Text } from '@/components/ui/text';
 import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import type { TestId } from '@/lib/test-ids';
 
-/**
- * A tile leads with a glyph, or, at a loud edge of the app (Kit 3 section 4),
- * with Moni's 72 cat in one mood and its words centred under it. With neither,
- * its words sit centred alone, as while the guide bar's cat is on screen (rule V8).
- */
 type EmptyTileLead =
   | { icon: IconSymbolName; mood?: never }
   | { mood?: MascotMood; icon?: never };
@@ -29,12 +24,6 @@ type EmptyTileProps = EmptyTileLead & {
     icon?: IconSymbolName;
     onPress: () => void;
   };
-  /**
-   * `quiet` is the smaller tile for a section that fills in on its own, as
-   * V2H-HomeFirstRun draws Recent and bills: Hairline dashes, a 16/600 title.
-   * `notice` is a page's whole empty state on Hairline dashes, as
-   * V2A-NotifLogEmpty draws it: an 18/700 title, all parts 8 apart.
-   */
   tone?: 'default' | 'quiet' | 'notice';
   className?: string;
 };
@@ -45,7 +34,6 @@ const looks = {
     textGap: 10,
     title: 'cardTitle',
     body: 'text-[14px] leading-[20px]',
-    // The V2P boards pad an icon-led action 14 on the glyph side.
     action: 'pl-3.5 pr-[18px]',
     actionIcon: 20,
   },
@@ -130,11 +118,6 @@ export function EmptyTile({
   );
 }
 
-/**
- * A link to something that is gone (V2F-States "Not found"): a 72 Sand
- * circle, a 22/26 title and a 15/21 body, top-aligned under the header,
- * then the way out as a primary button 28 below. Back always works.
- */
 export function NotFound({
   icon,
   title,

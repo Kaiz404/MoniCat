@@ -53,11 +53,6 @@ import {
 const FIELD_GAP = 22;
 const DOTS = 7;
 
-/**
- * Today's summary (OB-C3, OB-C4): what the evening notification opens. Today's rings and Moni's
- * chain, then what Moni caught for a user with bank alerts, or one-tap guesses for one who types.
- * Opening it counts the day.
- */
 export default function SummaryScreen() {
   const userId = useUserId();
   const tokens = useThemeTokens();

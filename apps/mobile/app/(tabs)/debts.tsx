@@ -50,7 +50,6 @@ const isSide = (id: string): id is DebtSide =>
 const isStatus = (id: string): id is DebtStatusChoice =>
   DEBT_STATUS_CHOICES.some((status) => status === id);
 
-/** A filter trigger's words: the default when every choice is ticked, else the one ticked choice. */
 function ticked<T extends string>(
   picked: readonly T[],
   labels: Record<T, string>,
@@ -255,9 +254,8 @@ function RecordDebtCard() {
   );
 }
 
-/** V2P-DebtsEmpty: the dashed tile when there are no debts at all. */
 function NoDebtsTile() {
-  // The guide bar's cat is on screen during the tour; one cat per screen (rule V8).
+  // One cat per screen: the guide bar's cat is on screen during the tour.
   const guided = useGuideBar('debts') !== null;
   return (
     <EmptyTile

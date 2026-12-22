@@ -36,12 +36,8 @@ import {
   type SheetKind,
 } from '@/lib/sheet/sheet-store';
 
-/**
- * Sheets that drop away under the page they open (V2A-CaptureFlow-VA): the
- * tabs layout hosts them, so a pushed page slides in above the falling sheet.
- */
+/** The tabs layout hosts these, so a pushed page slides in above the falling sheet. */
 const UNDER_PAGES: ReadonlySet<SheetKind> = new Set(['chooser', 'appearance']);
-/** Sheets with no scrim: the page above them stays live, so touches outside the sheet reach it. */
 const PAGE_STAYS_LIVE: ReadonlySet<SheetKind> = new Set(['appearance']);
 
 function renderSheet(sheet: OpenSheet, frame: SheetFrameProps) {
@@ -258,11 +254,8 @@ function renderSheet(sheet: OpenSheet, frame: SheetFrameProps) {
 }
 
 /**
- * Renders the store's one open sheet. The `root` layer sits above the root
- * Stack, so its scrim covers every page and the tab bar; the `tabs` layer sits
- * above the tab bar but under pushed pages, and holds the UNDER_PAGES kinds. A
- * closed sheet stays mounted until its exit finishes; touches pass through to
- * the page meanwhile.
+ * The `root` layer sits above the root Stack, covering every page and the tab bar; the `tabs` layer
+ * sits above the tab bar but under pushed pages, and holds the UNDER_PAGES kinds.
  */
 export function SheetHost({
   layer = 'root',

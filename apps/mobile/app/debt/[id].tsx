@@ -87,7 +87,6 @@ function failed(error: unknown) {
   });
 }
 
-/** Saves one field in place and offers Undo back to what it was. */
 function saveField(
   id: string,
   patch: Parameters<typeof updateDebt>[1],
@@ -399,7 +398,6 @@ function DebtPage({
   );
 }
 
-/** The Note in the app's typed field: it saves when the keyboard leaves it, with Undo. */
 function NoteField({ id, note }: { id: string; note: string | null }) {
   const [draft, setDraft] = useState(note ?? '');
   return (

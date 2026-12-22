@@ -20,7 +20,6 @@ export type IconSymbolFamily =
   | 'font-awesome-6'
   | 'material-design';
 
-/** Icon names supported by Moni's installed React Native Vector Icons sets. */
 export type IconSymbolName =
   | IoniconName
   | FeatherIconName
@@ -31,7 +30,6 @@ type SharedIconSymbolProps = {
   size?: number;
   color: ColorValue;
   style?: StyleProp<TextStyle>;
-  /** Selects the Font Awesome 6 font face when that family is in use. */
   fontAwesomeStyle?: 'regular' | 'solid' | 'brand';
 };
 
@@ -58,10 +56,6 @@ const FontAwesomeIcon = FontAwesome6 as ComponentType<{
   iconStyle?: 'regular' | 'solid' | 'brand';
 }>;
 
-/**
- * Moni's single React Native Vector Icons boundary. Material Design Icons are
- * the default; use `family` only when another installed icon set is required.
- */
 export function IconSymbol({
   name,
   family = 'material-design',

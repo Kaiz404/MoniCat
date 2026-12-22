@@ -780,7 +780,6 @@ function Detail({ transaction: tx }: { transaction: FinanceTransaction }) {
   );
 }
 
-/** R1: once a bill is split, your share leads and the whole bill sits under it. */
 function ShareHero({ shareMinor, totalMinor, currency }: { shareMinor: number; totalMinor: number; currency: string }) {
   return (
     <View
@@ -807,7 +806,6 @@ function ShareHero({ shareMinor, totalMinor, currency }: { shareMinor: number; t
   );
 }
 
-/** Who owes you their part of this bill; each row opens that person's debt. */
 function OwesYou({ split, transactionId }: { split: SplitOfTransaction; transactionId: string }) {
   const tokens = useThemeTokens();
   const shares = split.plan?.perSource.find((source) => source.transactionId === transactionId)?.shares ?? {};

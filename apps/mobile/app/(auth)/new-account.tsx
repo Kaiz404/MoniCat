@@ -12,10 +12,6 @@ import { useAuth } from '@/lib/auth/auth-context';
 import { checkDetails, loginReducer } from '@/lib/auth/login-mode';
 import { tid } from '@/lib/test-ids';
 
-/**
- * An email Moni has no account for (#262): a name and a new password. With a session the guide
- * starts on Home; without one the email needs confirming first, so sign in takes over.
- */
 export default function NewAccountScreen() {
   const { signUp } = useAuth();
   const email = useLocalSearchParams<{ email: string }>().email ?? '';

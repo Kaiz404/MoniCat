@@ -11,7 +11,6 @@ const colours: Record<StatusTone, string> = {
   quiet: 'text-muted',
 };
 
-/** A status said by its colour and weight alone: no capsule, no dot (#85). */
 export function StatusText({ tone, label }: { tone: StatusTone; label: string }) {
   return (
     <Text

@@ -49,7 +49,6 @@ function displayName(user: User | null): string {
   return named?.trim() ?? user?.email?.split('@')[0] ?? '';
 }
 
-/** A bell off and the attention bubble when notification access is off. The title stays one line. */
 function captureSourcesTint(access: Record<PhoneAccessId, AccessState>): ProfileTint {
   switch (access.notifications) {
     case 'on':
@@ -84,10 +83,7 @@ function Section({
   );
 }
 
-/**
- * One round button flips light and dark, and the new theme opens as a circle from the finger. A plain
- * tap, not a sliding control: the screenshot under the circle never catches a control mid-slide.
- */
+/** A plain tap, not a sliding control, so the screenshot under the reveal circle never catches a control mid-slide. */
 function ThemeButton() {
   const { theme } = useUniwind();
   const dark = theme === 'dark';

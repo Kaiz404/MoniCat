@@ -103,17 +103,12 @@ function SectionLabel({ children }: { children: string }) {
   );
 }
 
-/** Reorder's save: a refusal (an older server, an offline sign-out) says why instead of failing silently. */
 function arrange(list: { id: string; hidden: boolean }[]) {
   arrangeCategories(list).catch((error: unknown) =>
     Alert.alert('Not saved', error instanceof Error ? error.message : 'Try again.'),
   );
 }
 
-/**
- * V2A-Categories: one flat list a type, in the user's order. Reorder in the header gives each row a
- * drag handle and an eye that hides it from pickers and filters, as Wallets' Reorder does (#170).
- */
 export default function CategoriesScreen() {
   const userId = useUserId();
   const tokens = useThemeTokens();

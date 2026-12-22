@@ -55,17 +55,14 @@ const FADE_IN = {
   easing: Easing.bezier(0.23, 1, 0.32, 1),
   reduceMotion: ReduceMotion.Never,
 };
-// Linear, against a strong ease-out coming in: what the two faces share, such as a label, barely dips.
+// Linear against the ease-out coming in, so what both faces share barely dips.
 const FADE_OUT = {
   duration: FADE_OUT_MS,
   easing: Easing.linear,
   reduceMotion: ReduceMotion.Never,
 };
 
-/**
- * Fades run under Reduce Motion. Travel does not: its spring keeps the System default, which jumps
- * to the end on the first frame.
- */
+/** Under Reduce Motion fades still run; travel keeps the System default, which jumps to the end. */
 function appear({
   scale = 1,
   x = 0,
@@ -121,11 +118,6 @@ type Group = {
 
 const GroupContext = createContext<Group | null>(null);
 
-/**
- * One field edits at a time inside a group, and every pencil in it hides while one does.
- * Pass `editing` and `onEditingChange` when the page opens a field itself or needs to know
- * which one is open, and `onDraftChanged` to learn whether the open field holds a typed change.
- */
 export function InPlaceGroup({
   editing: controlled,
   onEditingChange,
@@ -165,34 +157,22 @@ function useGroup(): Group {
   return group;
 }
 
-/** What a save hands back for the toast: Undo restores the old value. */
 export type Saved = { undo: () => void; text?: string };
 type Save<T> = (value: T) => Saved | void | Promise<Saved | void>;
 type Hint<T> = ReactNode | ((value: T | null) => ReactNode);
 
 type EditableOptions = {
-  /** Classes for the press that holds the value and the pencil, for a value that is a whole row. */
   className?: string;
-  /** False leaves the pencil off, for a value that already reads as an invitation. */
   pencil?: boolean;
-  /**
-   * The pressed fill for a value that fills a whole row, such as `bg-sand-light`; the row
-   * then squishes to 0.97 like any row. A bare value has no fill and no squish.
-   */
   pressedClassName?: string;
   accessibilityLabel?: string;
 };
 
 export type InPlaceSlots = {
-  /** The value with the pencil 8 after it. Pressing either opens the field. */
   editable: (
     value: ReactNode,
     options?: EditableOptions,
   ) => ReactElement;
-  /**
-   * The open field with cancel and save, or null at rest. What the render function returns is
-   * one face: when `editor` comes or goes the two faces cross-fade and the height springs between them.
-   */
   editor: ReactElement | null;
   open: () => void;
   draft: string;
@@ -205,27 +185,19 @@ type Common = {
   /** Sentence-case noun: TalkBack reads "Edit amount" and "Amount, editing"; the toast says "Amount saved". */
   label: string;
   onCancel?: () => void;
-  /**
-   * The value at rest. A node gets the pencil and gives way to the field. A function places
-   * `editable(value)` and `editor` itself, for a field that replaces a whole row or opens below one.
-   */
   children: ReactNode | ((slots: InPlaceSlots) => ReactNode);
 };
 
 export type AmountFieldProps = Common & {
   kind: 'amount';
   value: MinorAmount | null;
-  /** A currency with no decimals, such as yen, edits whole amounts. */
   currency: string;
-  /** Sign and currency symbol before the digits, 28/700 Meta. */
   prefix: string;
   whole?: boolean;
-  /** Zero and negative amounts are allowed, as on a wallet balance. */
   signed?: boolean;
-  /** Amounts must stay below this, in minor units. */
+  /** Exclusive, in minor units. */
   max?: number;
   hint?: Hint<MinorAmount>;
-  /** Reports the typed amount while the field is open, and null when it closes. Pass a state setter. */
   onDraftChange?: (value: MinorAmount | null) => void;
   onSave: Save<MinorAmount>;
 };
@@ -267,7 +239,6 @@ function initialDraft(props: InPlaceFieldProps): string {
 
 type Bound = {
   hint: ReactNode;
-  /** Null while the draft is not a value the field can take: save stays off. */
   commit: (() => ReturnType<Save<never>>) | null;
   typed: MinorAmount | null;
 };
@@ -308,13 +279,8 @@ function lowerFirst(text: string) {
 }
 
 /**
- * tokens.md "In-place edit": a 32 Sand pencil after the value; pressing it or the value grows
- * a Paper field with a 2 ink border out of it on the phone's own keyboard, then cancel and save. Back,
- * the keyboard closing, or a tap outside cancels. A save that hands back `{ undo }` shows the saved
- * toast with Undo; a save that throws shows its message.
- *
  * The frame's height is always a number once measured, so a face commits under the old height and
- * siblings reflow with the spring. It only clips while moving: at rest a value may reach outside it.
+ * siblings reflow with the spring. It clips only while moving: at rest a value may reach outside it.
  */
 export function InPlaceField(given: InPlaceFieldProps) {
   const props =
@@ -506,10 +472,7 @@ export function InPlaceField(given: InPlaceFieldProps) {
   );
 }
 
-/**
- * Back, or the keyboard closing after this field opened it, cancels. Moving from one field to
- * another can close and reopen the keyboard, so a hide before this field's own show does not count.
- */
+/** Moving between fields can close and reopen the keyboard, so a hide before this field's own show does not count. */
 function useCancelOnDismiss(cancel: () => void) {
   // Subscribed once per open field: a fresh subscription would forget the keyboard already shown.
   const latest = useRef(cancel);
@@ -539,14 +502,9 @@ function useCancelOnDismiss(cancel: () => void) {
   }, []);
 }
 
-/** The gap kept between an open field's controls and the top of the keyboard. */
 const KEYBOARD_GAP = 12;
 
-/**
- * Lifts the page while the keyboard would cover the open field's cancel and save. Measures again
- * when the height settles (`refitRef`). A measure can land mid-spring, so it asks where the controls
- * sit with no lift at all: repeating one never lifts further.
- */
+/** A measure can land mid-spring, so it asks where the controls sit with no lift: repeating one never lifts further. */
 function useClearKeyboard(refitRef: RefObject<(() => void) | null>) {
   const controls = useRef<ViewInstance>(null);
   const lift = usePageLift();

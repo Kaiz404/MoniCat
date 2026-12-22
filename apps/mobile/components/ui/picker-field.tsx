@@ -14,25 +14,16 @@ import type { TestId } from '@/lib/test-ids';
 type PickerFieldProps = {
   testID: TestId;
   label: string;
-  /** The current pick; empty shows `placeholder` in Meta. */
   value: string;
-  /** What the screen reader hears when `value` is shortened, such as the full wallet name. */
   spokenValue?: string;
   onPress: () => void;
-  /** Shown in Meta while `value` is empty, such as "Pick a date". */
   placeholder?: string;
-  /** The glyph in the field's Paper bubble while `leading` is empty. */
   icon: IconSymbolName;
-  /** A 32 bubble that stands for the pick, such as the wallet's or the category's tint. */
   leading?: ReactNode;
   className?: string;
   disabled?: boolean;
 };
 
-/**
- * The one field that opens a picker sheet, as Type it draws it (V2A-CaptureType): a `FieldTile`
- * on Sand with a 32 bubble and a chevron down.
- */
 export function PickerField({
   testID,
   label,
@@ -77,12 +68,7 @@ const SURFACES = {
   paper: { fill: 'bg-card', pressed: 'bg-sand-light' },
 } as const;
 
-/**
- * Every field tile: Type it's and Check and approve's picker fields and a transaction's detail
- * tiles. At least 60 tall, radius 22, 10 in (14 with no bubble), label 12/16 Ink 2 over a 15/20 600
- * value, a 20 Ink 2 chevron. Its content sits at the top, so when one value wraps, the tiles in its
- * row grow together and keep their labels level (I1).
- */
+/** Content sits at the top, so when one value wraps the tiles in its row grow together and keep their labels level. */
 export function FieldTile({
   label,
   value,
@@ -98,9 +84,7 @@ export function FieldTile({
   label: string;
   value: string;
   muted?: boolean;
-  /** The 32 bubble before the label and value. */
   leading?: ReactNode;
-  /** A glyph on the value's line, before it, such as a source's microphone. */
   glyph?: ReactNode;
   surface: keyof typeof SURFACES;
   chevron?: 'chevron-down' | 'chevron-right';
@@ -145,7 +129,6 @@ export function FieldTile({
   );
 }
 
-/** A glyph in the field's 32 Paper bubble. */
 export function FieldGlyph({ name }: { name: IconSymbolName }) {
   const tokens = useThemeTokens();
   return (
@@ -159,7 +142,6 @@ export function FieldGlyph({ name }: { name: IconSymbolName }) {
   );
 }
 
-/** The field's label 12/16 Ink 2 over its 15/20 600 value. */
 export function FieldText({
   label,
   value,
@@ -169,7 +151,6 @@ export function FieldText({
   label: string;
   value: string;
   muted?: boolean;
-  /** Before the value on its line. */
   glyph?: ReactNode;
 }) {
   return (

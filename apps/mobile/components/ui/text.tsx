@@ -69,12 +69,6 @@ const familyClass = /(^|\s)font-display(-semibold|-bold)?(\s|$)/;
 // React Native nested Text inherits its parent's style, so a default family here would override a bold parent.
 const InsideText = createContext(false);
 
-/**
- * Every app text renders in Funnel Display. `variant` sets family, size, line
- * height and tracking from the V2F-Bible type scale (−0.02em from 18 up,
- * −0.03em on the hero, +0.04em on caps); without one, the `font-display*`
- * class in `className` picks the weight and Regular is the default.
- */
 export function Text({
   variant,
   className,
@@ -108,24 +102,18 @@ export function Text({
   );
 }
 
-/** Larger than this and a name or title gets a second line: one line cut it short at the phone's large text sizes (C7). */
+/** Above this font scale a name or title gets a second line instead of being cut short. */
 const LARGE_TEXT = 1.1;
 
 /** The most a header control's text grows, so the tab title beside it keeps its full width (C7). */
 export const HEADER_CONTROL_SCALE = LARGE_TEXT;
 
-/** `lines` at the normal text size, one more at a large one, so a name wraps instead of ending in "…". */
 export function useNameLines(lines = 1): number {
   return useWindowDimensions().fontScale > LARGE_TEXT ? lines + 1 : lines;
 }
 
-/** A field's value type, 15/20 600, shared by `FieldValue` in a picker and a text tile's input. */
 export const fieldValueText = 'text-[15px] leading-[20px] font-display-semibold';
 
-/**
- * A field's or tile's value at one size, wrapping between words onto a second line and never
- * hyphenating or shrinking. A lone word stays on one line (C7).
- */
 export function FieldValue({
   children,
   ...props

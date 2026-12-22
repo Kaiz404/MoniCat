@@ -84,7 +84,6 @@ function errorText(error: unknown): string {
     : "Couldn't save that.";
 }
 
-/** `V2P-BillDetail`: one bill, its name and amount in place, its schedule, and its payments. */
 export default function BillScreen() {
   const tokens = useThemeTokens();
   const { seriesKey } = useLocalSearchParams<{ seriesKey: string }>();

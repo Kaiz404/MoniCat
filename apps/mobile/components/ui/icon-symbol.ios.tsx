@@ -5,10 +5,7 @@ import {
 } from 'expo-symbols';
 import { StyleProp, ViewStyle } from 'react-native';
 
-/**
- * Kept broad on iOS because Expo resolves this platform file at runtime while
- * shared screens use the Material-icon vocabulary from icon-symbol.tsx.
- */
+/** Broad because shared screens pass icon-symbol.tsx's Material names to this iOS file. */
 export type IconSymbolName = string;
 
 export function IconSymbol({

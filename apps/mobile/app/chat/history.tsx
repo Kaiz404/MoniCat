@@ -42,7 +42,6 @@ type Row = {
   searchText: string;
 };
 
-/** The bubble a chat wears: what its latest card was about, or Moni's cat on Lilac for plain talk. */
 function topicOf(messages: readonly ChatMessage[]): Topic {
   const projection = financeProjection$.peek();
   const categoryTopic = (
@@ -82,7 +81,6 @@ function topicOf(messages: readonly ChatMessage[]): Topic {
   return { icon: 'moni', tint: 'lilac' };
 }
 
-/** The latest thing said that a row can quote: words, a draft's merchant and amount, or its outcome. */
 function previewOf(messages: readonly ChatMessage[]): string {
   const projection = financeProjection$.peek();
   for (const message of [...messages].reverse()) {
@@ -154,7 +152,6 @@ function toRow(chat: Chat, today: string): Row {
   };
 }
 
-/** V2H-ChatHistory: every chat under the day it began, titled by its first question, with search and delete with Undo. */
 export default function ChatHistoryScreen() {
   const tokens = useThemeTokens();
   const [days, setDays] = useState(listChats);

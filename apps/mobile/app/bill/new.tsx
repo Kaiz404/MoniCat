@@ -52,7 +52,6 @@ type Prefill = {
   from: { seriesKey: string; walletId: string; categoryId: string | null };
 };
 
-/** A transaction's Make it a bill (#136): its merchant, amount, wallet and category, due on its day. */
 function prefillFrom(tx: FinanceTransaction, name: string): Prefill | null {
   const key = seriesKey(tx);
   if (!key || tx.type !== 'expense') return null;
@@ -65,10 +64,7 @@ function prefillFrom(tx: FinanceTransaction, name: string): Prefill | null {
   };
 }
 
-/**
- * "Add a bill" on the amount page (`V2P-AmountPage`, New bill): new money gets the keypad. With
- * `from`, a transaction's id, the form opens filled from that payment.
- */
+/** `from`, a transaction's id, opens the form filled from that payment. */
 export default function NewBillScreen() {
   const { from } = useLocalSearchParams<{ from?: string }>();
   const { user } = useAuth();

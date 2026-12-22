@@ -15,10 +15,6 @@ import { LayoutView } from '@/components/ui/layout-view';
 const EXIT_MS = 160;
 const EXIT = { duration: EXIT_MS, easing: Easing.bezier(0.23, 1, 0.32, 1) };
 
-/**
- * A row that leaves a list fades and shrinks toward 0.97 first. What stays waits for it, then
- * settles into the gap on the sheet spring. Reduce Motion keeps the fade and nothing moves.
- */
 export const listSettle = LinearTransition.springify()
   .stiffness(springs.sheet.stiffness)
   .damping(springs.sheet.damping)
@@ -38,7 +34,6 @@ function rowExit() {
 
 const rowFadeOut = FadeOut.duration(EXIT_MS).reduceMotion(ReduceMotion.Never);
 
-/** One item of a list whose items can be deleted: it animates out, and its neighbours settle. */
 export function ListItemMotion({ children }: { children: ReactNode }) {
   const reduceMotion = useReducedMotion();
   return (

@@ -26,11 +26,9 @@ import { springs, type SpringToken } from '@repo/design';
 
 const RISE = 8;
 const FADE = { duration: 200 };
-/** V2F-Motion "List first load": the first 6 rows rise, the rest are already in place. */
 const MAX_RISING = 6;
-/** Rows that mount later than this after their list (new data, a refresh) do not rise. */
 const FIRST_LOAD_WINDOW_MS = 600;
-/** Past the fade and every spring a list rises on; the row is then drawn at rest. */
+/** Outlasts the fade and every spring a list rises on. */
 const REST_AFTER_MS = 600;
 
 type Entrance = {
@@ -42,11 +40,6 @@ type Entrance = {
 
 const EntranceContext = createContext<Entrance | null>(null);
 
-/**
- * Wraps a list whose first rows rise 8 and fade in once, on first load:
- * rows 30 apart on the press spring (V2F-Motion), or the + chooser's 120
- * then 50 apart on control (V2F-Nav).
- */
 export function RiseInGroup({
   delay = 0,
   stagger = 30,
@@ -74,10 +67,7 @@ type Arrival = 'rise' | 'fade' | 'none';
 
 const RESTED: ViewStyle = { opacity: 1 };
 
-/**
- * Drops every style Reanimated hands it once `rested`. Reanimated's own copy of a finished style can
- * go missing or stay at its first frame, and a row must be visible either way.
- */
+/** Reanimated's copy of a finished style can go missing or stay at its first frame, so a rested row drops it. */
 function RowView({
   rested,
   style,
@@ -100,12 +90,6 @@ function RowView({
 
 const AnimatedRowView = Animated.createAnimatedComponent(RowView);
 
-/**
- * One row of a `RiseInGroup`. On first load the first 6 rise; a row that
- * arrives later (the next page, new data) fades in alone with no rise, as
- * V2F-States draws older spends arriving. Under Reduce Motion rows are
- * there at once. A row whose index changes keeps the entrance it began.
- */
 export function RiseIn({
   index,
   children,

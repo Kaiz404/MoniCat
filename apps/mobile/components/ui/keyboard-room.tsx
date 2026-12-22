@@ -5,14 +5,11 @@ import Animated, { useAnimatedStyle, withSpring } from 'react-native-reanimated'
 import { tid, type Screen } from '@/lib/test-ids';
 import { springs } from '@repo/design';
 
-/** The gap kept between a pinned button and the top of the keyboard. */
 const KEYBOARD_GAP = 12;
 
 /**
- * Room under a page's pinned button that opens while the keyboard is up, so the button rides just
- * above it (I10, L8). Android only pans the page far enough to show the caret, which leaves a
- * bottom button under the keyboard. Put it last on the page: its floor is the page's bottom, which
- * no spring moves, so measuring it mid-spring is safe.
+ * Android pans only far enough to show the caret, leaving a bottom button under the keyboard. Put this
+ * last on the page: its floor is the page's bottom, which no spring moves, so measuring mid-spring is safe.
  */
 export function KeyboardRoom({ screen, active = true }: { screen: Screen; active?: boolean }) {
   const [room, setRoom] = useState(0);

@@ -14,7 +14,6 @@ import { groupCaptureLog } from '@/lib/notifications/capture-log';
 import { linkedAppLabel } from '@/lib/notifications/linked-packages-cache';
 import { tid } from '@/lib/test-ids';
 
-/** Every stored alert, including Ignored and apps that are not linked to a wallet. */
 export default function DebugPage() {
   const { notifications, refresh } = useNotificationListener();
   const listing = useInstalledApps();

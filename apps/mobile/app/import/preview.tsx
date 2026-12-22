@@ -129,7 +129,6 @@ function RowList({
   );
 }
 
-/** "N new, M already here" before anything is written. */
 export default function ImportPreviewScreen() {
   const userId = useUserId();
   const session = getImportSession();

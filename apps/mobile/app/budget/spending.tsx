@@ -40,7 +40,6 @@ import {
 } from '@repo/core';
 import { deviceCalendar } from '@/lib/dates/device-calendar';
 
-/** A Budget row's payments, one page at a time. Sits under the Budget tab, not in Activity. */
 export default function SpendingScreen() {
   const params = useLocalSearchParams<SpendingParams>();
   const data = useBudgetData();

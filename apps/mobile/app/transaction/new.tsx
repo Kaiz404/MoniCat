@@ -109,7 +109,6 @@ function walletOption(wallet: FinanceWallet): WalletOption {
   };
 }
 
-/** V2A-CaptureType: Type it, the amount page for a new expense, income or transfer. */
 export default function TypeItScreen() {
   const userId = useUserId();
   const guide = useGuide();

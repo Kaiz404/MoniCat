@@ -12,7 +12,6 @@ const LOOKS = {
   profile: { box: 'h-14 w-14 rounded-[20px]', radius: 20, text: 'text-[24px] leading-[28px]' },
 } as const;
 
-/** The account's photo in its Mint rounded square, or its initial when there is none or it fails. */
 export function UserAvatar({
   initial,
   photoUrl,
@@ -22,7 +21,6 @@ export function UserAvatar({
   initial: string;
   photoUrl: string | null;
   size: keyof typeof LOOKS;
-  /** On Home's Mint field: a quiet tile of the field's text colour with the initial in it. */
   onField?: boolean;
 }) {
   const tokens = useThemeTokens();

@@ -77,7 +77,6 @@ const leftTone = {
   over: 'text-over',
 } as const;
 
-/** The one page per category (`SX8-03`): its month, its budget in place, its rows. */
 export default function CategoryBudgetScreen() {
   const params = useLocalSearchParams<{
     categoryId: string;

@@ -51,7 +51,6 @@ export function ToastHost() {
     return () => sub.remove();
   }, []);
 
-  // V2F-Components "Toast with Undo": 10 above the + ring on a tab root or a page's pinned actions, else 20 above the keyboard or the bottom edge.
   const rest = onTabRoot
     ? tabBarBottom(insets.bottom) + TAB_BAR_REACH + 10
     : floor > 0
@@ -111,7 +110,7 @@ function ToastCapsule({ toast }: { toast: ShownToast }) {
       className={`min-h-14 flex-row items-center gap-2.5 rounded-full bg-primary py-1.5 pl-[18px] ${toast.undo ? 'pr-1.5' : 'pr-[18px]'}`}
       style={[SHADOW, rise]}
     >
-      {/* Out of the accessibility tree: a screen reader has nothing to read, and its shrinking bounds keep UI Automator waiting for the screen to settle. */}
+      {/* Out of the accessibility tree: its shrinking bounds keep UI Automator waiting for the screen to settle. */}
       <View
         pointerEvents="none"
         importantForAccessibility="no-hide-descendants"

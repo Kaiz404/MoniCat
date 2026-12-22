@@ -35,15 +35,12 @@ type Look = {
   pressed: string;
   text: string;
   ink: (tokens: Tokens) => string;
-  /** The loading ring's track, a step off the fill. */
   track: (tokens: Tokens) => string;
   tall: boolean;
-  /** Side padding: 26 on Primary and Secondary, 22 on the icon-led capsules. */
   padding: string;
   haptic?: () => void;
 };
 
-// V2F-Components "Buttons": rest fill, pressed fill one step darker, text colour.
 const looks: Record<ButtonVariant, Look> = {
   primary: {
     fill: 'bg-primary',
@@ -110,24 +107,16 @@ export type ButtonProps = {
   variant?: ButtonVariant;
   icon?: IconSymbolName;
   loading?: boolean;
-  /** Replaces the label while loading, such as "Saving". */
   loadingLabel?: string;
   disabled?: boolean;
-  /** The choice already made, among a picker's options. */
   selected?: boolean;
   /** Layout only (margins, flex, width); the variant owns colour and size. */
   className?: string;
   accessibilityLabel?: string;
-  /** A sheet's pinned action is 56 tall. */
   pinned?: boolean;
-  /**
-   * The 44 capsule inside a card or tile (empty tiles, Lend more): 18 sides,
-   * 14 on the glyph side, 6 between glyph and label.
-   */
   compact?: boolean;
 };
 
-/** The v2 capsule: 52 tall (tertiary 44), 15/600 label, one variant per role. */
 export function Button({
   testID,
   label,
@@ -212,7 +201,6 @@ const RING = 18;
 const RING_RADIUS = 7;
 const RING_STROKE = 2.5;
 
-/** The V2F-Components loading glyph: a 14-long arc turning on its track. */
 function LoadingRing({
   color,
   track,

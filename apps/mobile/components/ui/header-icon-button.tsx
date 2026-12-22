@@ -8,10 +8,9 @@ import { Press } from '@/components/ui/press';
 import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import type { TestId } from '@/lib/test-ids';
 
-/** A 44 circle tightens to 16 corners under the finger (V2F-Components "Icon button"). */
 const PRESSED_CORNERS = { rest: 22, pressed: 16 };
 
-/** The 44 circle reaches the 48 dp Android touch target. */
+/** Brings the 44 circle to Android's 48 dp touch target. */
 const TOUCH_SLOP = 2;
 
 type HeaderIconButtonProps = {
@@ -20,17 +19,12 @@ type HeaderIconButtonProps = {
   accessibilityLabel: string;
   onPress: (event: GestureResponderEvent) => void;
   disabled?: boolean;
-  /** Selected, as V2F-Components draws it: Ink fill and edge, cream glyph (a toggled filter or the map's list view). */
   active?: boolean;
-  /** Back and close draw at 22; every other header glyph at 20. */
   glyphSize?: 20 | 22;
-  /** A card fill instead of the hairline, for a header on a coloured band (a wallet page). */
   filled?: boolean;
-  /** A soft cream fill on the Mint field, as Home's avatar sits (today's summary). */
   onField?: boolean;
 };
 
-/** The 44 hairline circle used for every header action. */
 export function HeaderIconButton({
   testID,
   icon,

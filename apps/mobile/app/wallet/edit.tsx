@@ -10,7 +10,6 @@ import { useAuth } from '@/lib/auth/auth-context';
 import { transactions$, walletById$ } from '@/lib/finance/selectors';
 import { useWalletAlertLink } from '@/lib/wallets/wallet-link';
 
-/** `/wallet/edit?id=<walletId>`: Edit wallet, pushed from the wallet page's ⋯ menu. It also holds the wallet's Alerts and Use as default. */
 export default function EditWalletScreen() {
   const { id = '' } = useLocalSearchParams<{ id?: string }>();
   const { user } = useAuth();

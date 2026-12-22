@@ -12,11 +12,6 @@ import { useCaptureFlow } from '@/components/capture/use-capture-flow';
 import { Page } from '@/components/ui/page';
 import { scanAndNormalizeReceipt } from '@/lib/receipts/scan-receipt';
 
-/**
- * Scan a receipt: the ML Kit document scanner is the camera stage (D11), then
- * Moni reads the image and the check page approves it straight to the ledger. The receipt
- * flies from the reading viewfinder into the check page's header (#123).
- */
 export default function ScanScreen() {
   const flow = useCaptureFlow('camera');
   const { stage, read, dispatch } = flow;

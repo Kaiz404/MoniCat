@@ -26,7 +26,7 @@ export type TransactionRowProps = {
   onPress: () => void;
   onHold?: (anchor: HoldAnchor) => void;
   now?: Date;
-  /** Activity's select mode (C1): ticked or not, or null for a row that can't be picked. */
+  /** Null for a row that can't be picked. */
   selected?: boolean | null;
 };
 
@@ -57,7 +57,6 @@ function billOf(row: TransactionRowData): string | null {
   return row.kind === 'pending' ? null : rowBill(row);
 }
 
-/** The pill a row shows first in its meta, read aloud with the row. */
 function rowPill(row: TransactionRowData): string | null {
   if (row.kind === 'pending') return 'To review';
   return row.autoAdded ? 'Auto' : null;
@@ -153,7 +152,6 @@ export function TransactionRowBody({
         >
           {row.title}
         </Text>
-        {/* A transfer's two wallets wrap to a second line rather than cut a name short (rule C7). */}
         <View className={row.kind === 'transfer' ? 'flex-row flex-wrap items-center gap-x-1.5' : 'flex-row items-center gap-1.5'}>
           {row.kind === 'pending' ? (
             <StatusPill
@@ -193,14 +191,13 @@ export function TransactionRowBody({
 const ROW_FRAME = 'min-h-[66px] flex-row items-center gap-3.5 px-[18px] py-3';
 const ROW_BLOCK = blockId('transaction-row');
 
-/** Widths vary so a blank list reads as rows, not a pattern (V2F-States). */
+/** Widths vary so a blank list reads as rows, not a pattern. */
 const BLANK_ROWS = [
   { title: '60%', meta: '40%', amount: 60 },
   { title: '48%', meta: '32%', amount: 48 },
   { title: '52%', meta: '38%', amount: 56 },
 ] as const;
 
-/** A row's frame before its transaction loads: the bubble, the two lines and the amount blank. */
 export function TransactionRowBlank({ index }: { index: number }) {
   const widths = BLANK_ROWS[index % BLANK_ROWS.length];
   return (
@@ -231,7 +228,6 @@ const HALF = { maxWidth: '50%' } as const;
 
 function RowAmount({ row, amount }: { row: TransactionRowData; amount: string }) {
   const bill = billOf(row);
-  // A huge amount shrinks to fit half the row, so the name beside it stays readable (#234).
   const text = (
     <Text
       variant="rowTitle"
@@ -263,7 +259,6 @@ function RowAmount({ row, amount }: { row: TransactionRowData; amount: string })
   );
 }
 
-/** Select mode's tick, growing in where the row starts. A row that can't be picked keeps the space. */
 function Tick({ on }: { on: boolean | null }) {
   const tokens = useThemeTokens();
   return (
@@ -283,10 +278,7 @@ function Tick({ on }: { on: boolean | null }) {
   );
 }
 
-/**
- * A transfer's meta: the two wallets with an arrow icon between them. The arrow stays with the
- * wallet it points to, so a long pair breaks before the arrow.
- */
+/** The arrow stays with the wallet it points to, so a long pair breaks before the arrow. */
 function TransferMeta({ from, to }: { from: string; to: string }) {
   const tokens = useThemeTokens();
   return (
@@ -341,7 +333,6 @@ function RowBubble({ row }: { row: TransactionRowData }) {
   );
 }
 
-/** Bubble diameter to glyph size: Home's legend 22 and breakdown 24, Type it fields 32, rows 42, picker tiles 44, detail heroes 52. */
 export const BUBBLE_GLYPH = {
   22: 14,
   24: 15,

@@ -25,10 +25,6 @@ const INK_OVER_EDGE = {
   bottom: -1.5,
 } as const;
 
-/**
- * The one switch (`V2H-Permissions`, `V2H-WalletDetail`, `V2P-BillDetail`): ink track when on, Sand with a Hairline edge when
- * off. The knob rides the control spring; the hit area is 56 × 44.
- */
 export function Toggle({
   testID,
   value,

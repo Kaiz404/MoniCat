@@ -10,11 +10,6 @@ import { Press } from '@/components/ui/press';
 import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import { tid, type TestId } from '@/lib/test-ids';
 
-/**
- * The 52 Paper capsule search field (the picker sheets, past days): magnify, the system
- * keyboard, and a clear button `<testID>.clear` once there is text. `compact` is
- * Activity's 48 field with 16 before the glyph (V2A-Activity).
- */
 export function SearchField({
   testID,
   accessibilityLabel,
@@ -36,7 +31,6 @@ export function SearchField({
   inputRef?: Ref<TextInputInstance>;
   onFocus?: () => void;
   onBlur?: () => void;
-  /** The clear button's action instead of emptying the text, such as leaving search with its results kept. */
   onClear?: () => void;
 }) {
   const tokens = useThemeTokens();
