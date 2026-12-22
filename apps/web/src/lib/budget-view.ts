@@ -51,8 +51,8 @@ function line(spend: CategorySpend, month: MoneyMonth, history: SpendByMonth): B
 }
 
 /**
- * The Budgets table from the money month and the months before it. `everyCategory` lists the
- * categories with neither budget nor spending too, for when the user sets budgets from scratch.
+ * `everyCategory` lists the categories with neither budget nor spending too, for when the user sets
+ * budgets from scratch.
  */
 export function budgetTable(
   month: MoneyMonth,

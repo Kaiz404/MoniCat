@@ -1,7 +1,7 @@
 import { createMoniStore, memoryPersist, type MoniStore, type MoniSupabase } from '@repo/data';
 import { createClient } from '@/lib/supabase/client';
 
-/** The web's adapters: the session in cookies through `@supabase/ssr`, and rows in memory (IndexedDB later). */
+/** The web's adapters: the session in cookies through `@supabase/ssr`, and rows in memory. */
 export function createWebStore(supabase: MoniSupabase): MoniStore {
   return createMoniStore({ supabase, persist: memoryPersist(), uuid: () => crypto.randomUUID(), platform: 'web' });
 }

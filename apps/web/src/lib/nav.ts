@@ -2,9 +2,9 @@ import type { IconName } from './icons';
 import { reviewHref } from './review-view';
 
 /**
- * Every place the shell can go. The sidebar, the rail, the phone tab bar, the Ctrl K palette, the
- * G-then-letter keys and the shortcuts dialog all read this one list. Review is not a page: it is the
- * drawer on Home (#104), so the palette and G R open Home with it.
+ * The sidebar, the rail, the phone tab bar, the Ctrl K palette, the G-then-letter keys and the
+ * shortcuts dialog all read this one list. Review is not a page: it is the drawer on Home, so the
+ * palette and G R open Home with it.
  */
 export type Destination = 'home' | 'activity' | 'budget' | 'debts' | 'wallets' | 'places' | 'review' | 'settings';
 

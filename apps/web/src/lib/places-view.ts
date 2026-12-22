@@ -54,7 +54,7 @@ export function hotSpot(places: readonly Place[]): string {
   return `${top.name} is your hot spot, ${sharePercent(top.totalMinor, placesTotal(places))}% of it.`;
 }
 
-/** The map's zoom and pan over its fitted art: 1 and no pan is Fit. */
+/** 1 and no pan is Fit. */
 export type MapView = { zoom: number; x: number; y: number };
 
 export const FIT: MapView = { zoom: 1, x: 0, y: 0 };
@@ -130,7 +130,7 @@ export function centreOn(point: Point, zoom: number, box: Box): MapView {
   return clampPan({ zoom, x: -(point.x - box.width / 2) * zoom, y: -(point.y - box.height / 2) * zoom }, box);
 }
 
-/** A control floating on the map, in the map's own pixels. */
+/** In the map's own pixels. */
 export type Float = { left: number; top: number; right: number; bottom: number };
 
 /**

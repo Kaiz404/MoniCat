@@ -13,7 +13,7 @@ import {
   type SyncedTable,
 } from '@repo/core';
 
-/** Import data's three steps (W2-Data's stepper). A MoniCat export skips Match columns. */
+/** A MoniCat export skips Match columns. */
 export type ImportStep = 'choose' | 'match' | 'check';
 
 export function columnLetter(index: number): string {

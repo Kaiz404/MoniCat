@@ -6,7 +6,6 @@ export type MerchantSort = ViewPrefs['merchants_sort'];
 
 const MERCHANTS_PER_PAGE = 25;
 
-/** The payments behind each merchant key, as the phone's merchant list reads them. */
 export function merchantTable(
   transactions: readonly FinanceTransaction[],
   aliases: readonly Pick<MerchantAlias, 'rawKey' | 'displayName'>[],

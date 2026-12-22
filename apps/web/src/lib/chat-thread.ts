@@ -15,8 +15,8 @@ import { destinationOf, navItem } from './nav';
 export type DraftState = { phase: 'open' } | { phase: 'done'; undo: () => void } | { phase: 'kept' };
 
 /**
- * A split card is open, or replaced when a follow-up changed it (B3). Whether it is recorded is read
- * from the ledger (`recordedSplit`), so a split recorded or undone anywhere shows on the card.
+ * Whether it is recorded is read from the ledger (`recordedSplit`), so a split recorded or undone
+ * anywhere shows on the card.
  */
 export type SplitState = { phase: 'open' } | { phase: 'replaced' };
 
@@ -61,8 +61,8 @@ export type ChatMessage = Base &
   );
 
 /**
- * One conversation with Moni, started by the user. The web keeps a tab's chats in the shell store, so a
- * resize or a section change keeps them; it began with its first message, and its first question names it.
+ * The web keeps a tab's chats in the shell store, so a resize or a section change keeps them; it began
+ * with its first message, and its first question names it.
  */
 export type Chat = { id: string; messages: readonly ChatMessage[] };
 
@@ -188,7 +188,7 @@ export function questionBefore(messages: readonly ChatMessage[], answerId: strin
   return null;
 }
 
-/** The thread only shows these; the gateway's reason stays in the console (the phone's `friendlyFailure`). */
+/** The thread only shows these; the gateway's reason stays in the console. */
 export function friendlyFailure(reason: string): string {
   if (reason === 'no AI gateway') return "Moni can't answer on this site yet. You can still add spends with Add.";
   if (/network request failed|failed to fetch|timed? ?out|keys are not loaded|backend error \(5\d\d\)/i.test(reason))

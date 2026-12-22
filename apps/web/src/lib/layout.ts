@@ -1,5 +1,5 @@
 /**
- * The shell's four layouts, chosen by the viewport (W2-Responsive): never by the device or the user agent.
+ * The shell's four layouts, chosen by the viewport: never by the device or the user agent.
  * The CSS that shows and hides each part is generated from this table, so the media queries and
  * `layoutFor` can't disagree.
  */
@@ -10,10 +10,7 @@ const ONE_COLUMN_MAX_WIDTH = 1024;
 const RAIL_MAX_WIDTH = 1360;
 const PHONE_MAX_HEIGHT = 500;
 
-/**
- * What a layout becomes while the user has folded the sidebar (#91). Only the sidebar folds; narrower
- * windows already show the rail.
- */
+/** Only the sidebar folds; narrower windows already show the rail. */
 export const FOLDS_TO: Partial<Record<LayoutKind, LayoutKind>> = { sidebar: 'rail' };
 
 /** On <html> while the sidebar is folded; the pre-paint script sets it from `NAV_FOLDED_KEY`. */

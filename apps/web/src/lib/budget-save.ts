@@ -9,8 +9,8 @@ import { updateProfilePreferences } from '@repo/data';
 import { decimalToMinor, minorToNumber, userPreferencesSchema, type MinorAmount } from '@repo/types';
 
 /**
- * Shows the monthly total at once, then writes `preferences.monthly_budget` in whole units, as the
- * phone's Edit budgets does; a refused write puts the old one back. Null goes back to the budgets' sum.
+ * Shows the monthly total at once, then writes `preferences.monthly_budget` in whole units; a refused
+ * write puts the old one back. Null goes back to the budgets' sum.
  */
 export async function saveMonthlyTotal(totalMinor: MinorAmount | null): Promise<boolean> {
   const store = moniStore();

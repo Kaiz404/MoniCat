@@ -15,7 +15,7 @@ export function categoryChoices(ledger: Pickable, type: 'expense' | 'income'): F
     .sort(byCategoryRank);
 }
 
-/** Up to three categories Moni guesses for a pick, best first, from `guessCategory` as the phone's sheet offers them. */
+/** Up to three categories Moni guesses for a pick, best first, from `guessCategory`. */
 export function suggestedCategories(ledger: Pickable & Pick<Ledger, 'transactions'>, clues: CategoryClues): readonly string[] {
   return guessCategory(clues, ledger.transactions, categoriesSeen(ledger)).suggestions;
 }

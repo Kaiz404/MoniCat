@@ -1,6 +1,5 @@
 import { looksLikeEmail, MIN_PASSWORD_LENGTH, SHORT_PASSWORD } from '@repo/core';
 
-/** The login page's states. The words match the phone's login page. */
 export type FormStatus =
   | { kind: 'idle' }
   | { kind: 'busy'; via: 'email' | 'password' | 'google' }

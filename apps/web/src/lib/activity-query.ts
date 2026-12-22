@@ -3,7 +3,7 @@ import { activitySortKeySchema, minorToNumber, type ActivitySortKey } from '@rep
 import { SOURCE_LABELS } from './ledger/format';
 
 /**
- * Activity's view of the ledger as the URL holds it (W2-Responsive: where you are lives in the URL), so
+ * Activity's view of the ledger as the URL holds it, so
  * a reload, a shared link or a resize keeps the filters and the page. List or Table and the sort are
  * the account's saved choice (`view_prefs`); the URL holds them only when a link asks for another.
  */
@@ -251,10 +251,7 @@ export function noMatchLine(
   return `No ${what}${paid}${matching} from ${dayRange(filters.from ?? range.from, filters.to ?? range.to)}.`;
 }
 
-/**
- * W2-Parts' delete confirm: what goes, and what it does to the month, with Undo in the toast after.
- * Only spending moves the month's total, so the line names it when there is some.
- */
+/** Only spending moves the month's total, so the line names it when there is some. */
 export function deleteWords(
   items: readonly Pick<ActivityItem, 'kind' | 'amountMinor' | 'currency' | 'day'>[],
   currency: string,

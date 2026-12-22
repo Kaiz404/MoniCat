@@ -24,7 +24,7 @@ export type BillRef = {
   categoryId: string | null;
 };
 
-/** The bills a message points at, as the line the agent reads. Bill names are merchants' words, so the line is marked as data. */
+/** Bill names are merchants' words, so the line is marked as data. */
 export function billsLine(bills: readonly BillRef[]): string | null {
   if (!bills.length) return null;
   const named = bills

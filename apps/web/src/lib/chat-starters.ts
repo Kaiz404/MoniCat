@@ -8,7 +8,7 @@ const ASK: ChatStarter = { icon: 'chat-question-outline', title: 'Ask Moni', wor
 const MOVE: ChatStarter = { icon: 'swap-horizontal', title: 'Move rows', words: 'Move my Grab rides to Transport' };
 
 /**
- * The empty chat's three starters (#151), led by one about the view beside it, so the first open
+ * The empty chat's three starters, led by one about the view beside it, so the first open
  * shows that Moni reads what the user is looking at. Each fills the box and waits for Enter.
  */
 export function chatStarters({ destination, ticked, category }: StarterView): ChatStarter[] {
