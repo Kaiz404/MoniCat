@@ -40,6 +40,7 @@ import {
 import type { CurrencyCode, MerchantAlias, MinorAmount } from '@repo/types';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useShellApi } from '@/components/shell/shell-context';
+import { browserZone } from '@/lib/browser-zone';
 import { moniStore } from '@/lib/moni-store';
 
 export type Ledger = {
@@ -162,10 +163,6 @@ function useNow(): Date | null {
     return () => clearInterval(timer);
   }, []);
   return now;
-}
-
-function browserZone(): string {
-  return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 }
 
 const LedgerContext = createContext<Ledger | null>(null);

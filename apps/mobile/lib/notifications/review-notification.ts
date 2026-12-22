@@ -61,7 +61,7 @@ import {
   buildNotMineNotification,
   identifierFor,
 } from './review-notification.core.js';
-import { deviceCalendar } from '@/lib/dates/device-calendar';
+import { deviceCalendar, deviceZone } from '@/lib/dates/device-calendar';
 
 
 type Payload = {
@@ -197,8 +197,7 @@ function budgetTextBefore(proposal: ProposedTransaction): string | null {
   const category = categoryOf(proposal);
   if (proposal.type !== 'expense' || !category?.name || !proposal.userId) return null;
   if (!Object.keys(financeProjection$.categoriesById.peek()).length) rehydrateFinanceProjection();
-  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const progress = budgetProgress$(proposal.userId, timezone)
+  const progress = budgetProgress$(proposal.userId, deviceZone())
     .peek()
     .find((p) => p.categoryId === category.id && p.currency === proposal.currency);
   return budgetLine(
@@ -249,9 +248,8 @@ function budgetTextAfter(row: TransactionRow): string | null {
   );
   if (row.type !== 'expense' || !category?.name || !row.user_id) return null;
   if (!Object.keys(financeProjection$.categoriesById.peek()).length) rehydrateFinanceProjection();
-  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const currency = row.currency ?? 'MYR';
-  const progress = budgetProgress$(row.user_id, timezone)
+  const progress = budgetProgress$(row.user_id, deviceZone())
     .peek()
     .find((p) => p.categoryId === category.id && p.currency === currency);
   return budgetLine(category.name, progress, 0 as MinorAmount, currency).text;

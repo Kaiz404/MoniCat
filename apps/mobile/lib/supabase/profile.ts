@@ -1,6 +1,7 @@
 import { syncState, when } from '@legendapp/state';
 import { fetchProfilePreferences, updateProfilePreferences } from '@repo/data';
 import type { UserPreferences } from '@repo/types';
+import { deviceZone } from '@/lib/dates/device-calendar';
 import { authReady$, profilePreferences$ } from '@/lib/store';
 import { supabase } from '@/lib/supabase/client';
 
@@ -22,7 +23,7 @@ export async function getProfilePreferences(): Promise<UserPreferences> {
 export async function ensureFinanceTimezone(): Promise<string> {
   const current = await getProfilePreferences();
   if (current.finance_timezone) return current.finance_timezone;
-  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+  const timezone = deviceZone();
   profilePreferences$.set(await updateProfilePreferences(supabase, { finance_timezone: timezone }));
   return timezone;
 }

@@ -5,6 +5,7 @@ import { backupTables, buildMoniExport, createCalendar, exportFileName } from '@
 import { readStoreSnapshot, storeHasPulled } from '@repo/data';
 import { useState } from 'react';
 import { Icon } from '@/components/icon';
+import { browserZone } from '@/lib/browser-zone';
 import { downloadCsv } from '@/lib/download';
 import { moniStore } from '@/lib/moni-store';
 
@@ -26,7 +27,7 @@ export function ExportDataButton({
   const save = () => {
     try {
       const now = new Date();
-      const calendar = createCalendar(zone ?? (Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'));
+      const calendar = createCalendar(zone ?? browserZone());
       const tables = backupTables(readStoreSnapshot(moniStore()), userId);
       downloadCsv(exportFileName(now, calendar), buildMoniExport(tables, userId, now, calendar));
       setFailed(false);
