@@ -2,7 +2,7 @@
 # it ends in /. Text after # is the reason.
 
 # Gitignored, written on a collaborator's machine
-apps/mobile/.env.e2e # pnpm env:pull writes it
+apps/mobile/.env.e2e # local only, copied from .env.e2e.example; holds the e2e secret key
 apps/web/.env.local # copied from apps/web/.env.example
 apps/web/node_modules/ # installed packages; AGENTS.md points at ui-sdk's docs there
 docs/core.md # in apps/web/node_modules/@ui-sdk/react/docs, beside llms.txt (AGENTS.md)

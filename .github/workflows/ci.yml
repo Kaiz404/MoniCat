@@ -203,6 +203,7 @@ jobs:
             echo "apps/backend unchanged since the live image ($sha)"
             echo changed=false >>"$GITHUB_OUTPUT"
           else
+            echo "apps/backend changed since the live image ($sha), or its tag is not a commit here; deploying"
             echo changed=true >>"$GITHUB_OUTPUT"
           fi
       - if: steps.plan.outputs.changed == 'true'
@@ -277,7 +278,8 @@ jobs:
         run: |
           runtime=$(scripts/release/runtime.sh apps/mobile production)
           tag=$(git tag -l 'android/*' --merged HEAD --sort=-creatordate | head -n 1)
-          released=$(git tag -l --format='%(contents)' "$tag" | node scripts/release/ota.mjs released-runtime)
+          released=''
+          [[ -z $tag ]] || released=$(git tag -l --format='%(contents)' "$tag" | node scripts/release/ota.mjs released-runtime)
           echo "runtime ${runtime:0:12}; $tag has ${released:0:12}"
           [[ $runtime == "$released" ]] && native=false || native=true
           echo "native=$native" >>"$GITHUB_OUTPUT"
