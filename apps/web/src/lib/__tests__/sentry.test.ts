@@ -1,16 +1,11 @@
 import type { ErrorEvent } from '@sentry/nextjs';
 import { describe, expect, it } from 'vitest';
 import { reportContext } from '../report-context';
-import { isNetworkNoise, keepBreadcrumb, scrubEvent, scrubUrl, sentryOptions } from '../sentry';
+import { isNetworkNoise, keepBreadcrumb, scrubEvent, sentryOptions } from '../sentry';
 
 const browser = { userAgent: 'Mozilla/5.0 Test' };
 
 describe('the privacy line', () => {
-  it('cuts query strings and fragments from URLs', () => {
-    expect(scrubUrl('https://moni.app/activity?q=grab%20food&month=2026-10#row-3')).toBe('https://moni.app/activity');
-    expect(scrubUrl('/home')).toBe('/home');
-  });
-
   it('keeps only the path, method and user agent of a request, and only the id of a user', () => {
     const event: ErrorEvent = {
       type: undefined,

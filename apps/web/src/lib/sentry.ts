@@ -1,4 +1,4 @@
-import { scrubErrorText } from '@repo/core/error-text';
+import { exceptionMatches, scrubErrorText, scrubUrl } from '@repo/core/error-text';
 import type { Breadcrumb, ErrorEvent, init } from '@sentry/nextjs';
 
 type SentryOptions = NonNullable<Parameters<typeof init>[0]>;
@@ -11,13 +11,9 @@ const DROPPED_BREADCRUMBS = new Set(['console', 'ui.click', 'ui.input', 'ui.keyp
 /** Page-load tracing runs even at a zero sample rate, and the culture context sends the time zone, a coarse location. */
 const DROPPED_INTEGRATIONS = new Set(['BrowserTracing', 'CultureContext']);
 
-const NETWORK_NOISE =
-  /Failed to fetch|NetworkError when attempting to fetch resource|Network request failed|Load failed|fetch failed|ChunkLoadError|Loading (CSS )?chunk [\w-]+ failed|AbortError|The operation was aborted|The user aborted a request/;
-
-/** A URL without its query string or fragment, where search words, tokens and codes travel. */
-export function scrubUrl(url: string): string {
-  return url.replace(/[?#].*$/, '');
-}
+const NETWORK_NOISE = [
+  /Failed to fetch|NetworkError when attempting to fetch resource|Network request failed|Load failed|fetch failed|ChunkLoadError|Loading (CSS )?chunk [\w-]+ failed|AbortError|The operation was aborted|The user aborted a request/,
+];
 
 /** Clicks and typing can carry what is on screen, and console lines anything; navigation and requests keep only their paths. */
 export function keepBreadcrumb(breadcrumb: Breadcrumb): Breadcrumb | null {
@@ -40,7 +36,7 @@ export function keepBreadcrumb(breadcrumb: Breadcrumb): Breadcrumb | null {
 /** Offline blips and dropped requests: the app already says so on screen, and they would eat the free quota. */
 export function isNetworkNoise(event: ErrorEvent, online: boolean): boolean {
   if (!online) return true;
-  return (event.exception?.values ?? []).some((value) => NETWORK_NOISE.test(`${value.type ?? ''}: ${value.value ?? ''}`));
+  return exceptionMatches(event.exception?.values, NETWORK_NOISE);
 }
 
 /**

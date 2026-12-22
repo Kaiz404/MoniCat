@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import { scrubErrorText } from '../error-text';
+import { exceptionMatches, scrubErrorText, scrubUrl } from '../error-text';
 
 describe('error text', () => {
   it('scrubs only the first 2000 characters, quickly, however the text is built', () => {
@@ -65,5 +65,23 @@ describe('error text', () => {
     const once = scrubErrorText('Key (a)=(RM 5) and \'x\' at 12.50');
     expect(scrubErrorText(once)).toBe(once);
     expect(once).toBe('Key (a)=([values]) and [text] at [n]');
+  });
+});
+
+describe('scrubUrl', () => {
+  it('cuts query strings and fragments from URLs', () => {
+    expect(scrubUrl('https://moni.app/activity?q=grab%20food&month=2026-10#row-3')).toBe('https://moni.app/activity');
+    expect(scrubUrl('/home')).toBe('/home');
+  });
+});
+
+describe('exceptionMatches', () => {
+  it('reads each exception as its type and value', () => {
+    const noise = [/^AbortError/, /failed to fetch/i];
+    expect(exceptionMatches([{ type: 'TypeError', value: 'Failed to fetch' }], noise)).toBe(true);
+    expect(exceptionMatches([{ type: 'Error', value: 'x' }, { type: 'AbortError', value: 'aborted' }], noise)).toBe(true);
+    expect(exceptionMatches([{ value: 'AbortError' }], noise)).toBe(false);
+    expect(exceptionMatches([{ type: 'TypeError', value: "Cannot read properties of undefined (reading 'id')" }], noise)).toBe(false);
+    expect(exceptionMatches(undefined, noise)).toBe(false);
   });
 });

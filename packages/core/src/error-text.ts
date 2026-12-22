@@ -24,3 +24,19 @@ export function scrubErrorText(text: string): string {
     .replace(QUOTED, (match, before: string | undefined) => `${before ?? ''}[text]`)
     .replace(NUMBER, '[n]');
 }
+
+/** A URL without its query string or fragment, where search words, tokens and codes travel. */
+export function scrubUrl(url: string): string {
+  return url.replace(/[?#].*$/, '');
+}
+
+/** Whether any exception, read as `type: value`, matches one of an app's noise patterns. */
+export function exceptionMatches(
+  exceptions: readonly { type?: string; value?: string }[] | undefined,
+  patterns: readonly RegExp[],
+): boolean {
+  return (exceptions ?? []).some((exception) => {
+    const line = `${exception.type ?? ''}: ${exception.value ?? ''}`;
+    return patterns.some((pattern) => pattern.test(line));
+  });
+}

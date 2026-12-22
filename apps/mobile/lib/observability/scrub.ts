@@ -1,4 +1,4 @@
-import { scrubErrorText } from '@repo/core';
+import { exceptionMatches, scrubErrorText, scrubUrl } from '@repo/core';
 import type { Breadcrumb, ErrorEvent, Event } from '@sentry/react-native';
 
 /**
@@ -9,10 +9,6 @@ import type { Breadcrumb, ErrorEvent, Event } from '@sentry/react-native';
  */
 
 const scrubOptional = (text: string | undefined) => (text === undefined ? undefined : scrubErrorText(text));
-
-function scrubUrl(url: string): string {
-  return url.replace(/[?#].*$/, '');
-}
 
 const KEPT_BREADCRUMB_DATA = ['method', 'status_code'] as const;
 
@@ -40,13 +36,6 @@ const NETWORK_NOISE = [
   /^AbortError/,
 ];
 
-function isNetworkNoise(event: ErrorEvent): boolean {
-  return (event.exception?.values ?? []).some((exception) => {
-    const line = `${exception.type ?? ''}: ${exception.value ?? ''}`;
-    return NETWORK_NOISE.some((pattern) => pattern.test(line));
-  });
-}
-
 /** What Sentry needs to group a crash by device, OS, build and engine, and to tie a span to its trace. */
 const KEPT_CONTEXTS = new Set(['app', 'device', 'os', 'runtime', 'trace']);
 
@@ -62,7 +51,7 @@ function keptContexts(contexts: Event['contexts']): Event['contexts'] {
 }
 
 export function scrubEvent(event: ErrorEvent): ErrorEvent | null {
-  if (isNetworkNoise(event)) return null;
+  if (exceptionMatches(event.exception?.values, NETWORK_NOISE)) return null;
   const id = event.user?.id;
   return {
     ...event,
