@@ -34,7 +34,6 @@ import { pluralGrouped } from '@/lib/plural';
 
 type Generic = Extract<ImportSession, { kind: 'generic' }>;
 
-/** Where Import data is: no file yet, a CSV's columns to match, or a file to check before it is added. */
 type Flow =
   | { step: 'choose'; problem: string | null }
   | { step: 'match'; session: Generic; focus: MappedField }
@@ -66,7 +65,6 @@ function Stepper({ step }: { step: ImportStep }) {
   );
 }
 
-/** W2-Data's picker, with the chosen column's letter in front. */
 function Picker({
   label,
   value,
@@ -144,12 +142,7 @@ function RowList({ title, rows, currency, today }: { title: string; rows: readon
   );
 }
 
-/**
- * Settings › Import and export (W2-Data): choose or drop a file, match a CSV's columns beside a live
- * preview of how Moni reads its first rows, then check the new and already-here rows before Add writes
- * them. A MoniCat export goes straight to Check the file. Nothing is written before Add, and the toast's
- * Undo soft-deletes exactly the rows it added.
- */
+/** Nothing is written before Add, and the toast's Undo soft-deletes exactly the rows it added. */
 export function ImportSection() {
   const { user } = useShellApi();
   const ledger = useLedger();

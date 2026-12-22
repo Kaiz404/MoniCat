@@ -29,12 +29,7 @@ type CardProps = SideProps & {
   onStep: (by: 1 | -1) => void;
 };
 
-/**
- * The card beside the map (W2-Places), as Google Maps' side panel: the places list, or a picked place in
- * its place, sliding over the list on the sheet spring while the map stays live. "‹ All places" and Esc
- * go back to the list where it was scrolled; the chevrons, J and K step through the places. The list
- * stays mounted under the place, so its scroll and filters wait for the way back.
- */
+/** The list stays mounted under a picked place, so its scroll and filters wait for the way back. */
 export function PlaceSide({ selected, onClose, onStep, ...props }: CardProps) {
   const [last, setLast] = useState(selected);
   if (selected && selected !== last) setLast(selected);
@@ -183,7 +178,6 @@ function PlacesList({ ledger, data, hoverId, onPick, onHover, onSort, categoryWo
   );
 }
 
-/** A place in the side card: what it cost, by day, what you bought and each payment. */
 function PlacePane({ ledger, data, place, categoryWords }: { ledger: Ledger; data: PlacesData; place: Place; categoryWords: string }) {
   const { places, days, range, query } = data;
   const { currency, calendar, now } = ledger;

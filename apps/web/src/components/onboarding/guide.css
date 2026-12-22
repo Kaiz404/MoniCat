@@ -1,5 +1,3 @@
-/* The onboarding guide (#164): the Lemon bar over the real app and the ring on the control it names. */
-
 .guide-slot {
   position: fixed;
   right: 32px;
@@ -188,7 +186,6 @@ html[data-layout='phone'] .guide-button:has(.guide-key) {
   color: var(--color-on-ink-meta);
 }
 
-/* The ring: the control the guide names glows in Lemon with a soft halo that breathes. */
 html[data-guide-glow='home.new-wallet'] [data-glow='home.new-wallet'],
 html[data-guide-glow='nav.plus'] [data-glow='nav.plus'],
 html[data-guide-glow='home.ask'] [data-glow='home.ask'] {

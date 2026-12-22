@@ -1,10 +1,5 @@
 @import '../ledger/ledger.css';
 
-/* Home under the locked look (#171, #172): the wallet strip, the hero in a Mint field panel beside Review,
-   Spent by category under them, then three equal columns (Recent, Next 14 days, Where you spend). The rail
-   puts Recent beside the other two, a narrow Home stacks everything, and the phone layout reads it as the
-   phone's Home does (SX7-21): the field behind the header, the hero, net worth and the strip. */
-
 .page-enter:has(> .home) {
   container: home / inline-size;
   position: relative;
@@ -18,7 +13,6 @@
   gap: 20px;
 }
 
-/* While the guide is on, Home is the hero, the wallets and Recent once it has a row (home-screen.tsx). */
 :root .home[data-guided] {
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas: 'strip' 'hero' 'grid';
@@ -125,8 +119,6 @@ html[data-layout='rail-one-column'] .home-grid .home-slot {
   min-height: 200px;
 }
 
-/* Moni chat, docked, narrows Home on the desktop, and the cards reflow as the
-   narrower layouts lay them out instead of squeezing. */
 @container home (max-width: 959.98px) {
   :root:is([data-layout='sidebar'], [data-layout='rail']) .home {
     grid-template-columns: minmax(0, 1fr) 380px;
@@ -164,8 +156,6 @@ html[data-layout='rail-one-column'] .home-grid .home-slot {
     min-height: 200px;
   }
 }
-
-/* ---------- the phone layout: SX7-21 card for card ---------- */
 
 html[data-layout='phone'] .home {
   display: flex;
@@ -305,7 +295,6 @@ html[data-layout='phone'] .home-hero > [data-on-field]:first-of-type {
     opacity var(--duration-value) var(--ease-value);
 }
 
-/* A ring that leaves keeps its slot, so it shrinks into the next one and fades instead of vanishing. */
 .ring-track[data-off] {
   opacity: 0;
 }
@@ -329,7 +318,6 @@ html[data-layout='phone'] .home-hero > [data-on-field]:first-of-type {
   opacity: 0;
 }
 
-/* The rings the pointer is not on, as Spent by category's bars fade. */
 .ring-arc[data-faded] {
   opacity: 0.28;
 }
@@ -393,7 +381,6 @@ html[data-layout='phone'] .home-hero > [data-on-field]:first-of-type {
   animation: rise var(--duration-sheet) var(--ease-sheet) both;
 }
 
-/* A long name (Bills & Utilities) wraps to a second line rather than losing its end on a phone (#184). */
 .hero-legend-name {
   flex: 1 1 auto;
   min-width: 0;
@@ -408,7 +395,6 @@ html[data-layout='phone'] .home-hero > [data-on-field]:first-of-type {
   color: var(--color-on-field-2);
 }
 
-/* A huge amount takes at most half the row and shrinks to fit it, so the name keeps its room (#234). */
 .hero-legend-amount {
   flex: 0 1 auto;
   max-width: 50%;
@@ -419,7 +405,6 @@ html[data-layout='phone'] .home-hero > [data-on-field]:first-of-type {
   color: var(--color-on-field);
 }
 
-/* The whole side opens every category in Spent by category (#266), its chevron beside Spent. */
 .hero-open {
   padding: 0;
   text-align: left;
@@ -479,8 +464,6 @@ html[data-layout='phone'] .home-hero > [data-on-field]:first-of-type {
   color: var(--color-on-field);
 }
 
-/* ---------- the period capsules and their menu ---------- */
-
 .period-pick {
   position: relative;
   flex: none;
@@ -504,7 +487,6 @@ html[data-layout='phone'] .home-hero > [data-on-field]:first-of-type {
   inset: -11px 0;
 }
 
-/* Today's summary under net worth on the phone layout: a 44 tall row of its own, as tall as it looks short. */
 .today-row {
   min-height: 44px;
   margin: -12px 0;
@@ -581,8 +563,6 @@ html[data-layout='phone'] .phone-head .period-pick {
   font-size: 16px;
   color: var(--color-ink-2);
 }
-
-/* ---------- Spent by category (tokens.md § Spent by category card) ---------- */
 
 .bars-card {
   container: bars / inline-size;
@@ -667,7 +647,6 @@ html[data-layout='phone'] .phone-head .period-pick {
   opacity: 0.28;
 }
 
-/* Dark: the bars not picked turn one neutral with no category colours (SX7-56 B). */
 [data-theme='dark'] .bars-svg[data-picked] .bars-bar:not([data-picked]) {
   opacity: 1;
 }
@@ -704,7 +683,6 @@ html[data-layout='phone'] .phone-head .period-pick {
   fill: var(--color-card);
 }
 
-/* A sideways drag walks the bars; up and down stays the page's scroll. */
 .bars-hits {
   position: absolute;
   inset: 0;
@@ -833,7 +811,6 @@ html[data-layout='phone'] .phone-head .period-pick {
   color: var(--color-muted);
 }
 
-/* Wide enough, the breakdown sits beside the bars instead of under them. */
 @container bars (min-width: 640px) {
   .bars-body {
     flex-direction: row;
@@ -852,8 +829,6 @@ html[data-layout='phone'] .phone-head .period-pick {
     padding-top: 0;
   }
 }
-
-/* ---------- captures to review ---------- */
 
 .review-card {
   background: var(--color-block-lilac);
@@ -980,8 +955,6 @@ html[data-layout='phone'] .phone-head .period-pick {
   gap: 6px;
 }
 
-/* ---------- Recent ---------- */
-
 .recent-card {
   padding: 6px 0 0;
 }
@@ -998,8 +971,6 @@ html[data-layout='phone'] .phone-head .period-pick {
 html[data-layout='phone'] .recent-rows .txn-row:nth-child(n + 4) {
   display: none;
 }
-
-/* ---------- Next 14 days ---------- */
 
 .next-card {
   padding: 12px 14px 10px 20px;
@@ -1133,8 +1104,6 @@ html[data-layout='phone'] .next-card .next-head {
   display: none;
 }
 
-/* ---------- Where you spend ---------- */
-
 .places-card {
   padding: 4px 14px 14px 20px;
   gap: 4px;
@@ -1189,7 +1158,6 @@ html[data-layout='phone'] .next-card .next-head {
   font-weight: 700;
 }
 
-/* A merged pin's member count, as the map page's capsules show it. */
 .map-pin .pin-count {
   min-width: 22px;
   height: 22px;
@@ -1207,8 +1175,6 @@ html[data-layout='phone'] .mini-map {
   height: 140px;
   flex: none;
 }
-
-/* ---------- Customise ---------- */
 
 .customise-btn {
   padding: 0 18px 0 14px;
@@ -1352,7 +1318,6 @@ html[data-layout='rail-one-column'] .customise-btn {
   }
 }
 
-/* On the phone layout Pace | Daily and the range keep a 44 hit area. */
 html[data-layout='phone'] .home :is(.toggle, .seg-tabs) button {
   position: relative;
 }
@@ -1367,7 +1332,6 @@ html[data-layout='phone'] .home :is(.toggle, .seg-tabs) button::before {
   transform: translate(-50%, -50%);
 }
 
-/* W2-States, offline: Review's card says it waits for a connection instead of offering Approve. */
 .review-offline {
   flex: 1 1 auto;
   border-radius: 18px;
@@ -1392,7 +1356,6 @@ html[data-layout='phone'] .home :is(.toggle, .seg-tabs) button::before {
   display: none;
 }
 
-/* W2-Responsive, Get the app: an Android phone's first visits, under the greeting. */
 .get-app {
   display: flex;
   flex-direction: column;
@@ -1439,8 +1402,6 @@ html[data-layout='phone'] .home :is(.toggle, .seg-tabs) button::before {
 .get-app .btn {
   margin-right: 6px;
 }
-
-/* ---------- wallet strip (#120, XW-WalletCardStyle-Final) ---------- */
 
 .wallet-strip {
   display: flex;
@@ -1600,8 +1561,6 @@ html[data-layout='phone'] .wallet-strip {
     scale: none;
   }
 }
-
-/* ---------- W2-States, first load: each card's blocks sit where its content lands ---------- */
 
 .hero-amount-sk {
   align-items: center;

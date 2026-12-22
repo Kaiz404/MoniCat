@@ -25,16 +25,10 @@ function current(): LayoutKind {
   return folded() ? (FOLDS_TO[kind] ?? kind) : kind;
 }
 
-/** The layout the viewport and the fold pick right now. The server renders every layout's parts and CSS shows one. */
 export function useLayout(): LayoutKind | null {
   return useSyncExternalStore(subscribe, current, () => null);
 }
 
-/**
- * Folds the sidebar to the rail or opens it again, remembered in this browser. The sidebar and the
- * rail morph into each other as one view-transition group, and the page slides with them; under
- * Reduce motion, or without view transitions, it swaps at once.
- */
 export function setNavFolded(next: boolean) {
   const apply = () => {
     const root = document.documentElement;

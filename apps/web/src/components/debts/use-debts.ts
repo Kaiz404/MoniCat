@@ -9,7 +9,6 @@ import {
 import { useMemo } from 'react';
 import type { Ledger } from '@/lib/ledger/use-ledger';
 
-/** The Debts tab from the read model: the main currency's summary, every line, and the wallets a debt can move. */
 export function useDebts(ledger: Ledger) {
   const { projection, userId, now, currency, calendar, wallets, walletNames, defaultWalletId: preferredId } = ledger;
   return useMemo(() => {

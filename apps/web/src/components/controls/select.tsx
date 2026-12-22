@@ -17,11 +17,9 @@ export type SelectOption<T extends string> = {
   value: T;
   label: string;
   lead?: ReactNode;
-  /** Shown at the row's end, as an amount or a budget left. */
   side?: ReactNode;
 };
 
-/** A pick a screen offers beside its options, as New category: it runs instead of choosing. */
 export type SelectAction = { label: string; lead: ReactNode; run: () => void };
 
 /** The action's value in the list, which no option's value starts with. */
@@ -32,11 +30,6 @@ function letter(event: KeyboardEvent) {
   return event.key.length === 1 && event.key !== ' ' && !event.ctrlKey && !event.metaKey && !event.altKey;
 }
 
-/**
- * Moni's dropdown: the whole trigger (chevron included) opens a listbox of full-width rows, the chosen
- * one ticked. The trigger takes the caller's shape through `className`; `children` replaces its
- * contents when a screen draws more than the chosen option.
- */
 export function Select<T extends string>({
   label,
   value,
@@ -62,13 +55,11 @@ export function Select<T extends string>({
   onChange: (value: T) => void;
   className: string;
   placeholder?: string;
-  /** The trigger's lead when the chosen option has none. */
   lead?: ReactNode;
   disabled?: boolean;
   side?: Side;
   align?: Align;
   listClassName?: string;
-  /** The trigger's accessible name, when its text alone would not say what it picks. */
   triggerLabel?: string;
   /** The trigger's words when they say more than the chosen option's label; a node needs a `triggerLabel`. */
   text?: ReactNode;

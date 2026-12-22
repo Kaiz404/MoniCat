@@ -9,7 +9,6 @@ const ROWS = [
   { icon: 'silverware-fork-knife', tone: 'coral', name: 'GRAB*FOOD', meta: 'Yesterday', amount: '−RM45.90' },
 ];
 
-/** The phone's Home: the month by category on the Mint field, the review pill and Recent. The rings sweep as the hero opens. */
 export function HeroPhone() {
   return (
     <div className="hero-ph">

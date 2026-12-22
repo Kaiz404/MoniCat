@@ -8,10 +8,7 @@ import type { Ledger } from '@/lib/ledger/use-ledger';
 import { forgetReceiptRead, readReceipt, useReceiptRead } from '@/lib/receipt-read';
 import './receipt.css';
 
-/**
- * Upload the receipt (#215): a photo from the files, or the camera on a phone browser, read the moment it is
- * picked. Only its lines are kept. `row` is the detail pane's Receipt row; `big` fills a split's Items view.
- */
+/** A photo is read the moment it is picked. Only its lines are kept. */
 export function ReceiptUpload({
   ledger,
   transaction,
@@ -23,7 +20,6 @@ export function ReceiptUpload({
   transaction: FinanceTransaction;
   look: 'row' | 'big';
   onRead?: (details: ReceiptDetails) => void;
-  /** The split's way out of a receipt Moni couldn't read. */
   onEvenly?: () => void;
 }) {
   const input = useRef<HTMLInputElement>(null);

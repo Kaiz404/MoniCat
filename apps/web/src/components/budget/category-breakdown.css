@@ -1,5 +1,3 @@
-/* ---------- the category pane's figures (W3-BudgetCategory, #154, #176) ---------- */
-
 .share-cols {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

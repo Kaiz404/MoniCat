@@ -45,11 +45,6 @@ const METHODS: { value: SplitMethod; label: string }[] = [
   { value: 'items', label: 'Items' },
 ];
 
-/**
- * Split it yourself (#209, #211, #215; boards A1 to A5 and C4) in the transaction's side panel, where the detail
- * was: the people with Add, Evenly, Amounts or Items for one bill, or one row a bill for several, and Your share
- * with Record pinned at the foot. A bill already split opens its split to edit.
- */
 export function SplitView({
   ledger,
   billIds,
@@ -184,7 +179,6 @@ function BillCard({ ledger, bill }: { ledger: Ledger; bill: FinanceTransaction }
   );
 }
 
-/** The people strip (A1): a face each, Add for Who was there (A5), and in Items a face starts "<name>'s turn". */
 function People({
   ledger,
   draft,
@@ -244,7 +238,6 @@ function People({
   );
 }
 
-/** A5: a name field, then names from your debts with ticks; ticking adds someone, unticking takes them out. */
 function WhoWasThere({
   ledger,
   anchor,
@@ -510,7 +503,6 @@ function Items({
   );
 }
 
-/** A3: who had an item, its name and amount to fix a misread, and Remove. */
 function ItemPicker({
   anchor,
   draft,
@@ -607,7 +599,6 @@ function NewItem({ currency, onAdd }: { currency: string; onAdd: (label: string,
   );
 }
 
-/** Each person's part, live: the web shows it beside the items instead of only in the pinned bar. */
 function Owes({ people, plan, money }: { people: readonly SplitPerson[]; plan: SplitPreview | null; money: (minor: number) => string }) {
   const owing = people.filter((person) => person.key !== ME && (plan?.totals[person.key] ?? 0) > 0);
   if (!plan || !owing.length) return null;

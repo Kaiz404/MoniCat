@@ -1,4 +1,4 @@
-/* Home's rings hero as a picture. The ground it sits on sets `--ss-quiet` for the label, names and tracks. */
+/* The ground it sits on sets `--ss-quiet` for the label, names and tracks. */
 
 .spent-sample {
   --ss-quiet: var(--color-muted);

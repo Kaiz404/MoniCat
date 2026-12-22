@@ -101,13 +101,12 @@ function BudgetLoaded({ ledger }: { ledger: Ledger }) {
     setParams({ category: categoryId }, categoryId && !selectedId ? 'push' : 'replace');
   };
   const close = useStepBack(Boolean(selected), () => select(null));
-  /** Picking the open category again closes its pane. */
   const pick = (categoryId: string) => select(categoryId === selectedId ? null : categoryId);
   const move = (by: 1 | -1) => {
     if (!lines.length) return;
     const next = index < 0 ? (by === 1 ? 0 : lines.length - 1) : Math.min(lines.length - 1, Math.max(0, index + by));
     select(lines[next]!.categoryId);
-  };  // A budget typed in the open category's pane and not saved yet asks before the pane closes or moves on (#264).
+  };
   const paneChanged = Boolean(selected && edit?.at === 'pane' && edit.categoryId === selected.categoryId && formChanged(wholeText(selected.budgetMinor), edit.draft));
   const leave = useDiscardGuard(paneChanged, close);
   const pickOrAsk = (categoryId: string) => leave.ask(() => pick(categoryId));
@@ -465,7 +464,6 @@ function BudgetGrid({
   onDraft: (draft: string) => void;
   onSave: () => void;
   onCancel: () => void;
-  /** The monthly total, edited in the Total row's Budget cell. */
   total: { draft: string | null; onEdit: () => void; onDraft: (draft: string) => void; onSave: () => void; onCancel: () => void };
 }) {
   const { table } = data;
@@ -611,7 +609,6 @@ function NoBudgets({ data, currency, onStart }: { data: BudgetData; currency: st
   );
 }
 
-/** The phone layout's By category (the mobile Budget tab): each bubble wears its budget ring, a tap opens its pane. */
 function ByCategory({
   lines,
   currency,
@@ -658,7 +655,6 @@ function ByCategory({
 const WEEK = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 const DAY_ROWS = 3;
 
-/** The Calendar view (`SX7-111`): the category-fill grid, then the picked day's payments. */
 function CalendarCard({ data, ledger }: { data: BudgetData; ledger: Ledger }) {
   const { money } = data;
   const { currency, calendar } = ledger;

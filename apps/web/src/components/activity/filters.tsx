@@ -27,7 +27,6 @@ function names(ids: readonly string[], lookup: (id: string) => string | undefine
 /** Where the All time preset starts: before any row Moni can hold. */
 const ALL_TIME_FROM = '2000-01-01';
 
-/** Dates: the span the list covers, with the presets and Moni's calendar. */
 export function DatesChip({
   ledger,
   filters,
@@ -73,7 +72,6 @@ export function DatesChip({
   );
 }
 
-/** A filter chip and its popover; the whole chip opens it. */
 export function FilterChip({
   label,
   value,
@@ -121,7 +119,6 @@ export function Check({ on, children, onToggle }: { on: boolean; children: React
   );
 }
 
-/** Dates, Type, Wallets, Category, Source and Amount, each a chip with its popover (W2-Activity). */
 export function FilterBar({
   ledger,
   filters,

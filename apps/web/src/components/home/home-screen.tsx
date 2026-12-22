@@ -58,7 +58,6 @@ function storeLayout(layout: HomeLayout) {
   }
 }
 
-/** A swap animates as a view transition (W2-Home: animate every swap); without one it just happens. */
 function animated(change: () => void) {
   const start = (document as Document & { startViewTransition?: (update: () => void) => unknown }).startViewTransition;
   if (!start || prefersReducedMotion()) return change();
@@ -70,7 +69,6 @@ function greeting(now: Date, zone: string): string {
   return hour < 12 ? 'Morning' : hour < 18 ? 'Afternoon' : 'Evening';
 }
 
-/** Which part of the ledger each card reads, so one that failed to load says so in its own place. */
 const CARD_PART: Record<HomeCard, { part: LedgerPart; what: string }> = {
   review: { part: 'captures', what: 'your captures' },
   recent: { part: 'transactions', what: 'your transactions' },
@@ -102,13 +100,6 @@ function cardFor(card: HomeCard, ledger: Ledger): ReactNode {
   }
 }
 
-/**
- * W2-Home under the locked look (#171, #172): the rings hero on the Mint field, the wallet strip, Review,
- * Spent by category, then Recent, Next 14 days and Where you spend in fixed slots that Customise swaps and
- * hides. One tree for every layout: CSS places it. The phone layout reads it top to bottom as the phone's
- * Home does (SX7-21), with the field behind the header, the hero, net worth and the strip; landscape puts
- * the hero in a field panel beside Review.
- */
 export function HomeScreen() {
   const ledger = useLedger();
   const { user, run, guide } = useShellApi();
@@ -145,7 +136,6 @@ export function HomeScreen() {
     [now, transactions, currency, calendar, projection.categoriesById],
   );
   const zone = ledger.calendar.zone;
-  // Until the first transaction Home welcomes the new account and its chart says what will draw there.
   const firstRun = loadState(ledger, ['transactions'], ledger.transactions.length === 0) === 'empty';
   const title = editing
     ? 'Customise Home'
@@ -280,7 +270,6 @@ export function HomeScreen() {
 
   function renderSlot(index: number) {
     const card = layout.slots[index]!;
-    // The guided Home is the hero, the wallets and the Ask box, and Recent once it has a row.
     if (guided && (card !== 'recent' || ledger.transactions.length === 0)) return null;
     const hidden = layout.hidden.includes(card);
     const label = HOME_CARD_LABELS[card];
@@ -336,7 +325,6 @@ export function HomeScreen() {
   }
 }
 
-/** Customise's cover over a card that keeps its place. */
 function SlotLock({ text }: { text: string }) {
   return (
     <div className="slot-edit slot-edit-locked">
@@ -348,7 +336,6 @@ function SlotLock({ text }: { text: string }) {
   );
 }
 
-/** W2-States, Couldn't load: the card that failed says so in its place and the rest of Home stays. */
 function CardError({ title, what }: { title: string; what: string }) {
   return (
     <section className="card card-error" aria-label={title}>

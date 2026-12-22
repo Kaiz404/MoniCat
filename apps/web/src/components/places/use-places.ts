@@ -46,7 +46,6 @@ function totalsBy(places: readonly Place[], key: (transaction: FinanceTransactio
   return totals;
 }
 
-/** Where you spend from the read model: the URL's filters over `groupPlaces` and the expenses with no place. */
 export function usePlaces(ledger: Ledger, params: URLSearchParams, saved: Pick<PlacesQuery, 'range' | 'sort'>): PlacesData {
   const { transactions, currency, calendar, now, projection, wallets } = ledger;
   const search = params.toString();

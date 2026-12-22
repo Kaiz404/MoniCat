@@ -11,7 +11,6 @@ export function Fact({ name, lang = 'en' }: { name: SiteFactName; lang?: Lang })
   );
 }
 
-/** The support address, a mailto link once confirmed. */
 export function SupportEmail({ className }: { className?: string }) {
   if (!SITE_FACTS.supportEmail.confirmed) return <Fact name="supportEmail" />;
   const email = factText('supportEmail');

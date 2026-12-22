@@ -1,7 +1,4 @@
-/*
- * The landing hero (W2-LandingL1's hero at 1440, W2-LandingFinalPhone's at 390). The window and the phone are
- * drawn at the board's pixel sizes; `--hero-z` zooms the scene to fit narrower screens.
- */
+/* The window and the phone are drawn at the board's pixel sizes; `--hero-z` zooms the scene to fit narrower screens. */
 
 .lp-hero {
   --hero-z: 1;
@@ -77,8 +74,6 @@
   margin-top: 20px;
   align-self: flex-end;
 }
-
-/* ---------- shared bits of both screens ---------- */
 
 .hx-card {
   height: 100%;
@@ -248,8 +243,6 @@
   font-size: 12px;
   font-weight: 700;
 }
-
-/* ---------- the window ---------- */
 
 .hero-win {
   border-radius: 22px;
@@ -594,8 +587,6 @@
   background: var(--color-card);
 }
 
-/* spent */
-
 .hw-spent {
   width: 648px;
   flex: none;
@@ -650,8 +641,6 @@
   font-weight: 700;
   color: var(--color-on-field);
 }
-
-/* review */
 
 .hw-review {
   width: 448px;
@@ -736,8 +725,6 @@
   padding: 0 12px 0 18px;
 }
 
-/* recent */
-
 .hw-recent {
   padding-top: 6px;
 }
@@ -763,8 +750,6 @@
 .hw-tamt[data-transfer] {
   color: var(--color-muted);
 }
-
-/* next 14 days */
 
 .hw-next {
   padding: 12px 14px 10px 20px;
@@ -901,8 +886,6 @@
   font-weight: 600;
 }
 
-/* where you spend */
-
 .hw-places {
   padding: 4px 14px 14px 20px;
   gap: 4px;
@@ -946,8 +929,6 @@
   font-size: 14px;
   font-weight: 700;
 }
-
-/* wallets */
 
 .hw-wallets {
   padding: 6px 12px 12px;
@@ -1033,8 +1014,6 @@
   line-height: 18px;
   color: var(--color-muted);
 }
-
-/* ---------- the phone ---------- */
 
 .hero-ph {
   --ph-w: 292px;
@@ -1196,8 +1175,6 @@
   font-weight: 600;
 }
 
-/* ---------- the opening ---------- */
-
 .moment[data-play='on'] .hero-win {
   animation: hero-rise-win 700ms var(--ease-sheet) 120ms both;
 }
@@ -1239,8 +1216,6 @@
     opacity: 0;
   }
 }
-
-/* ---------- widths ---------- */
 
 /* The phone hangs 80px left of the window, so the window needs 1312 * zoom of screen to stay whole. */
 @media (max-width: 1311px) {

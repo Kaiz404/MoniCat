@@ -4,7 +4,6 @@ import type { CSSProperties } from 'react';
 import { glyphPath, hasGlyph } from '@/lib/glyph-path';
 import './glyph.css';
 
-/** An MDI glyph by its name: a control's, or a wallet's. A category's icon is `CategoryGlyph`. */
 export function Glyph({ name, size = 20, className }: { name: string | null | undefined; size?: number; className?: string }) {
   const path = glyphPath(name);
   return (
@@ -36,11 +35,7 @@ export function CategoryGlyph({ name, onColour, size = 20 }: { name: string | nu
 /** Phosphor's lines fill less of their square than MDI's, so the smallest bubbles draw them larger. */
 const SMALL_BUBBLE_GLYPH: Readonly<Record<number, number>> = { 18: 12, 20: 13, 22: 14, 24: 15 };
 
-/**
- * A category bubble: the category's colour solid with an Ink glyph (tokens.md Lists and rows). No colour
- * is a transfer's Sand bubble; `dashed` is a capture still to review, its dashed ring in the category's colour. `mdi` says the icon is a
- * wallet's or a control's, whose names overlap the category catalogue.
- */
+/** No colour is a transfer's Sand bubble; `mdi` marks a wallet's or a control's icon, whose names overlap the category catalogue. */
 export function Bubble({
   icon,
   color,
@@ -71,7 +66,6 @@ export function Bubble({
   );
 }
 
-/** A person's rounded-square initial, coloured by who owes whom. */
 export function PersonTile({ name, owedToMe, size = 40 }: { name: string; owedToMe: boolean; size?: number }) {
   return (
     <span

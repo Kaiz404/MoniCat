@@ -6,7 +6,6 @@ import { Bubble } from '@/components/ledger/glyph';
 import type { Ledger } from '@/lib/ledger/use-ledger';
 import { billRefs, detachBill } from './ask';
 
-/** B1 and C2: the bills going with the next message, each with its amount, a receipt mark and ×. */
 export function BillChips({ ids, ledger }: { ids: readonly string[]; ledger: Ledger }) {
   const bills = billRefs(ledger, ids);
   if (!bills.length) return null;

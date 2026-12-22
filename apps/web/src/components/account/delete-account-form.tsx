@@ -14,7 +14,6 @@ import './account.css';
 
 const DONE_PATH = '/delete-account/done';
 
-/** W2-Parts' list of what goes, on the public page the Play listing links to. */
 export function WhatIsDeleted() {
   return (
     <section className="deleted-list" aria-labelledby="what-is-deleted">
@@ -35,17 +34,10 @@ export function WhatIsDeleted() {
 
 export const FOR_GOOD = "It goes at once and can't be undone. Copies in MoniCat's backups are gone within 7 days.";
 
-/** The one line the Settings dialog says about what goes, as the phone's sheet does. */
 const WHAT_GOES = 'Everything MoniCat keeps for you goes for good, on every device.';
 
-/** Cancel leaves for a page on the public site, or closes the dialog in Settings. */
 type Cancel = { href: string } | { close: () => void };
 
-/**
- * W2-Parts "Delete your account": Export data first, then DELETE typed in any letter case. The button
- * stays Sand until the word matches. Deleting calls the Edge Function with this browser's access token,
- * signs out the usual way and leaves the app for the done page.
- */
 export function DeleteAccountForm({ cancel, userId, zone }: { cancel: Cancel; userId: string; zone: string | null }) {
   const router = useRouter();
   const [typed, setTyped] = useState('');
@@ -119,11 +111,6 @@ export function DeleteAccountForm({ cancel, userId, zone }: { cancel: Cancel; us
   );
 }
 
-/**
- * Settings › Profile › Delete your account: a confirm dialog, like the phone's sheet, with one line on
- * what goes. It opens on the DELETE field, keeps Tab inside, and hands focus back to the opener when
- * Esc, a click outside or Cancel closes it.
- */
 export function DeleteAccountDialog({ userId, zone, onClose }: { userId: string; zone: string | null; onClose: () => void }) {
   const dialog = useRef<HTMLDivElement>(null);
   useEffect(() => {

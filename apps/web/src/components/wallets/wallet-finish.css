@@ -1,4 +1,4 @@
-/* Wallet finishes (canvas CU-Wallets), over `--finish-colour`. Keyframes carry a wf- prefix so no other sheet's name collides. */
+/* Keyframes carry a wf- prefix so no other sheet's name collides. */
 
 .finish {
   position: absolute;

@@ -47,10 +47,7 @@ function isLive(id: string): boolean {
   return row !== null && !row.deleted;
 }
 
-/**
- * Review on the web (W2-Review on W2-Home, #104): Home's review card opens it in the side panel (#106). `?review=` says what it shows, so the palette, G R, chat and
- * Budget's rows land on it. On the phone layout it is the pushed Review page, one capture at a time.
- */
+/** `?review=` says what it shows, so the palette, G R, chat and Budget's rows land on it. */
 export function ReviewDrawer({ ledger }: { ledger: Ledger }) {
   const [params, setParams] = useQueryParams();
   const view = parseReviewView(params.get('review'));
@@ -137,7 +134,6 @@ function ReviewBody({
       return next;
     });
 
-  /** After a decision the drawer moves on to the capture below the decided one, as the deck does. */
   const moveOn = (from: FinanceProposal | null, decided: ReadonlySet<string>) => {
     const rest = queue.filter((capture) => !decided.has(capture.id));
     const after = queue.slice(Math.max(0, from ? queue.indexOf(from) : 0)).find((capture) => !decided.has(capture.id));
@@ -191,9 +187,7 @@ function ReviewBody({
     moveOn(focus, new Set(ready.map((capture) => capture.id)));
   };
 
-  /** The payment the open capture's receipt is, when the user already has it; never while several are picked. */
   const payment = open && !picked.length ? alertForReceipt(projection, open, calendar, ledger.aliases) : null;
-  /** Confirm on "Looks like your Maybank payment": the receipt's lines go on that payment and nothing new is added. */
   const attach = (capture: FinanceProposal, to: FinanceTransaction) => {
     const row = storedRow(capture.id);
     const done = commit(

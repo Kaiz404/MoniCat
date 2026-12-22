@@ -10,7 +10,6 @@ import { commit, planContext } from '@/lib/ledger/commit';
 import { useLedger } from '@/lib/ledger/use-ledger';
 
 const ROW = 56;
-/** Name widths for the first load's block rows (W2-States). */
 const BLOCK_NAMES = [96, 128, 84, 112, 72, 140, 104, 90];
 const KINDS = [
   { key: 'expense', label: 'Expenses' },
@@ -20,11 +19,7 @@ const KINDS = [
 type Kind = (typeof KINDS)[number]['key'];
 type Drag = { id: string; from: number; y: number; offset: number; order: string[] };
 
-/**
- * Settings › Categories (#170, the phone's V2A-Categories): one flat list a type, in the user's order.
- * Reorder gives each row a drag handle and an eye; a hidden category leaves every pick and filter, and
- * rows filed under it keep it. Alt and an arrow moves the focused handle. Every change saves at once.
- */
+/** A hidden category leaves every pick and filter, and rows filed under it keep it. */
 export function CategoriesSection() {
   const ledger = useLedger();
   const [kind, setKind] = useState<Kind>('expense');

@@ -36,7 +36,6 @@ export function useStoredSize(name: string, span: Span): [number, (next: number 
   return [size, set];
 }
 
-/** Puts a pane's width on the root while it shows, where its CSS and its seam read it. */
 export function useRootWidth(variable: `--${string}`, width: number, shown: boolean) {
   useLayoutEffect(() => {
     if (!shown) return;
@@ -46,11 +45,6 @@ export function useRootWidth(variable: `--${string}`, width: number, shown: bool
   }, [variable, width, shown]);
 }
 
-/**
- * A seam the viewer drags (W2-Activity, #95): a pane's left edge or a column's right edge. It shows on
- * hover and focus, takes the arrows (Shift for bigger steps), Home, End, and Enter or a double click for
- * the default size.
- */
 export function ResizeHandle({
   label,
   span,

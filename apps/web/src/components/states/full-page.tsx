@@ -6,10 +6,6 @@ import { Glyph } from '@/components/ledger/glyph';
 import { SITE_FACTS, factText } from '@/lib/site-facts';
 import './states.css';
 
-/**
- * W2-States' full pages (404, 500, maintenance): no amounts, a 120 cat in one mood, a title, one plain
- * line and a way home, with Privacy policy, Terms and MoniCat status.
- */
 export function FullPage({ mood, title, line, children }: { mood: Mood; title: string; line: ReactNode; children: ReactNode }) {
   return (
     <div className="full-page">

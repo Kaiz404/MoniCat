@@ -1,6 +1,3 @@
-/* Parts Home and Activity share: cards, bubbles, rows, the Pace | Daily toggle, charts, popovers and
-   empty tiles (W2-Home, W2-Activity, W2-Empty). Every value comes from @repo/design's tokens.css. */
-
 .card {
   position: relative;
   box-sizing: border-box;
@@ -52,8 +49,6 @@
 .grow-space {
   flex: 1 1 auto;
 }
-
-/* ---------- buttons the screens add ---------- */
 
 .btn-out {
   box-shadow: inset 0 0 0 1.5px var(--color-hairline);
@@ -112,8 +107,6 @@ html:not([data-layout='phone']) .icon-round-key {
 .icon-round:disabled {
   opacity: 0.4;
 }
-
-/* ---------- bubbles and rows ---------- */
 
 .initial-bubble {
   width: 26px;
@@ -200,7 +193,6 @@ html:not([data-layout='phone']) .icon-round-key {
   text-align: right;
 }
 
-/* A split bill's whole amount, under the share the row shows (#241). */
 .amount-bill {
   display: block;
   font-weight: 400;
@@ -224,8 +216,6 @@ html:not([data-layout='phone']) .icon-round-key {
     transform: translateY(8px);
   }
 }
-
-/* ---------- Pace | Daily ---------- */
 
 .toggle {
   position: relative;
@@ -272,8 +262,6 @@ html:not([data-layout='phone']) .icon-round-key {
 .toggle-pill[data-at='table'] {
   transform: translateX(84px);
 }
-
-/* ---------- charts ---------- */
 
 .chart-area {
   position: absolute;
@@ -449,8 +437,6 @@ html:not([data-layout='phone']) .icon-round-key {
   }
 }
 
-/* ---------- W2-Empty tiles ---------- */
-
 .tile-empty {
   flex: 1 1 auto;
   margin: 0 18px 18px;
@@ -511,14 +497,12 @@ html:not([data-layout='phone']) .icon-round-key {
   }
 }
 
-/* The fields under a side panel's title: Activity's transaction, a Debts person. */
 .pane-fields {
   margin: 8px 0 0;
   display: flex;
   flex-direction: column;
 }
 
-/* In the side panel they are its row of key facts, each label over its value at one width (#106, #100). */
 html:not([data-layout='phone']) .side-panel .pane-fields {
   margin-top: 20px;
   display: grid;
@@ -539,8 +523,6 @@ html:not([data-layout='phone']) .side-panel .pane-fields > * > :is(dd, .pill-fie
   width: 100%;
   margin: 0;
 }
-
-/* ---------- checkboxes (Activity, Review) ---------- */
 
 .cbx {
   width: 22px;
@@ -568,8 +550,6 @@ html:not([data-layout='phone']) .side-panel .pane-fields > * > :is(dd, .pill-fie
   background: var(--color-primary);
   box-shadow: none;
 }
-
-/* ---------- the Ink bulk bar (Activity, Review) ---------- */
 
 .bulk-slot {
   position: fixed;
@@ -652,7 +632,6 @@ html:not([data-layout='phone']) .side-panel .pane-fields > * > :is(dd, .pill-fie
   box-shadow: var(--shadow-float);
 }
 
-/* Words beside every icon while the page beside a side panel or chat has room; icons with tooltips when it hasn't. */
 @container bulk-slot (width >= 880px) {
   .bulk-tip {
     display: none;
@@ -671,8 +650,6 @@ html:not([data-layout='phone']) .side-panel .pane-fields > * > :is(dd, .pill-fie
     display: none;
   }
 }
-
-/* ---------- numbered pages (Activity, a wallet, Merchant names) ---------- */
 
 .pager {
   display: flex;
@@ -710,7 +687,6 @@ html[data-layout='phone'] .pg {
   font-weight: 700;
 }
 
-/* Both names whole (rule C7): a long pair wraps after the arrow rather than cutting either name. */
 .from-to {
   display: inline-flex;
   flex-wrap: wrap;

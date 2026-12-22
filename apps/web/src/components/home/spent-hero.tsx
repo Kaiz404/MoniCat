@@ -22,10 +22,8 @@ import { useHeldPick } from '@/lib/held-pick';
 import { amountParts, categoryLook } from '@/lib/home-charts';
 
 const BOX = 148;
-/** The ranked list beside the rings stops here; the rest are on the rings and behind the side's click. */
 const LIST_ROWS = 3;
 
-/** The phone's digit sizes by how long the whole part runs, so a huge total stays on one line (#234). */
 function heroSize(totalMinor: number, whole: string): number {
   if (whole.length > 11) return 22;
   if (whole.length > 9) return 26;
@@ -33,12 +31,6 @@ function heroSize(totalMinor: number, whole: string): number {
   return totalMinor < 100_000 ? 46 : 38;
 }
 
-/**
- * The rings hero (#266, SX7-20): a ring for each category spent on in the period, up to six and thinner as
- * there are more, biggest outermost, each arc its share; from seven, the top five and Other. A pointer on a
- * ring shows its category and amount where Spent sits and fades the rest; a click holds it until a click
- * elsewhere or Escape (`useHeldPick`, G2, G3). Beside the rings, Spent, the amount and the top three; with `onOpen`, that whole side is a button that opens every category.
- */
 export function SpentHero({
   spend,
   period,
@@ -154,11 +146,6 @@ export function SpentHero({
   );
 }
 
-/**
- * The rings hero before the first pull: the Spent label and the rings' empty tracks at once, blocks where the
- * figure and legend rows land. `rings` is how many categories the hero usually shows: one for today, four over
- * any longer period.
- */
 export function SpentHeroBlocks({ rings }: { rings: 1 | 4 }) {
   const tracks = heroRingTracks(rings, BOX);
   return (

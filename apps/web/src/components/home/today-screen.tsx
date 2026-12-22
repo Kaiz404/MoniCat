@@ -58,11 +58,6 @@ function useRecordOpened(ledger: Ledger, today: string) {
   return preferences;
 }
 
-/**
- * Today's summary (OB-C3, OB-C4; #158): what the phone's evening notification opens, reached on the web
- * from Home. Today's rings, the chain, then what Moni caught for a user with bank alerts, or one-tap
- * guesses for a user who adds by hand. Opening it counts today.
- */
 export function TodayScreen() {
   const ledger = useLedger();
   const { run } = useShellApi();
@@ -183,7 +178,6 @@ function SheetBlocks() {
   );
 }
 
-/** OB-C3: today's auto-adds and the captures waiting, then Review N. */
 function Caught({ ledger, today }: { ledger: Ledger; today: string }) {
   const { transactions, waiting, projection, calendar, currency, walletNames } = ledger;
   const auto = transactions.filter((row) => row.autoAdded && calendar.dayKey(row.createdAt) === today);
@@ -236,7 +230,6 @@ function Caught({ ledger, today }: { ledger: Ledger; today: string }) {
   );
 }
 
-/** OB-C4: "Anything else today?" with up to four one-tap guesses, the typed add, and Done. */
 function Guesses({ ledger, today, onType }: { ledger: Ledger; today: string; onType: () => void }) {
   const { transactions, moneyRows, currency, calendar, projection, userId } = ledger;
   // Taken once, so a guess just added keeps its tick instead of leaving the grid.

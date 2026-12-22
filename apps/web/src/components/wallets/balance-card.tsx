@@ -7,11 +7,6 @@ import { Block } from '@/components/states/skeleton';
 import type { Ledger } from '@/lib/ledger/use-ledger';
 import { useViewPref } from '@/lib/view-prefs';
 
-/**
- * The balance over a range ending today, as a line: net worth on All wallets, one wallet's balance on
- * its page. `head` is the card's title block; the range sits beside it. A null `index` is the first load: the
- * grid and the dates draw, the axis values and the change wait in blocks.
- */
 /** A stand-in history long enough for every range but All, so the first load's dates match the chart that lands. */
 function waitingIndex({ now, calendar }: Pick<Ledger, 'now' | 'calendar'>): BalanceIndex {
   const createdAt = new Date(now.getTime() - 400 * 86_400_000).toISOString();
@@ -33,7 +28,6 @@ export function BalanceCard({
   currency: string;
   label: string;
   head: ReactNode;
-  /** Net worth's range or a wallet page's, each remembered on its own. */
   rangePref: 'net_worth_range' | 'wallet_range';
 }) {
   const [range, setRange] = useViewPref(rangePref);

@@ -18,7 +18,6 @@ const OUTCOME: Record<Exclude<Decision, 'draft'>, { icon: string; text: string }
   declined: { icon: mdiCloseCircleOutline, text: 'Not now. Nothing changed.' },
 };
 
-/** Moni chat drafting a rename. Approve and Not now are real buttons; Replay brings the draft back. */
 export function BentoChat() {
   const [decision, setDecision] = useState<Decision>('draft');
   const outcomeRef = useRef<HTMLParagraphElement>(null);

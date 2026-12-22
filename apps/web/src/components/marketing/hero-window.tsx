@@ -24,7 +24,6 @@ import { HeroBubble } from './hero-parts';
 import { MdiIcon } from './parts';
 import { SpentSample } from './spent-sample';
 
-/** The web app's Home in a browser window: W2-Home's first screen at 1440 x 900, drawn at 0.8. */
 export function HeroWindow() {
   return (
     <div className="hero-win">

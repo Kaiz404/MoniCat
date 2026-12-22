@@ -3,7 +3,6 @@ import type { ReactNode } from 'react';
 import { Cat, Wordmark } from '@/components/brand';
 import './account.css';
 
-/** The public site's page, as W2-Parts draws it: the logo, Privacy, Terms and Help, then one column. */
 export function SiteFrame({ children }: { children: ReactNode }) {
   return (
     <div className="site">

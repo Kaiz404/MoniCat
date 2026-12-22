@@ -27,12 +27,6 @@ function rowsOf(element: HTMLElement): HTMLElement[] {
   );
 }
 
-/**
- * A popover in the top layer, placed by ui-sdk beside its anchor (or at a click) so it stays on screen,
- * flipping side or edge when it must, and kept between `boundary`'s sides. It joins ui-sdk's layer
- * stack, so Esc and a press outside close the top popover first. Focus tabbing out closes it too, the
- * focus goes back to the anchor, and the arrow keys move through its rows.
- */
 export function Floating({
   anchor,
   point,
@@ -50,13 +44,10 @@ export function Floating({
   anchor: { readonly current: HTMLElement | null };
   /** A click in viewport pixels, for a menu that opens where the pointer is. */
   point?: { x: number; y: number };
-  /** The popover stays between this element's left and right edges too, as a row menu stays inside its table. */
   boundary?: { readonly current: HTMLElement | null };
   side?: Side;
   align?: Align;
-  /** At least as wide as the anchor, as a select's list is. */
   matchWidth?: boolean;
-  /** Off when the focus stays in a field outside, as the category cell's search does. */
   autoFocus?: boolean;
   role: 'listbox' | 'menu' | 'dialog';
   label: string;

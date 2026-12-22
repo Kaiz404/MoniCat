@@ -74,11 +74,7 @@ function Bar({
   );
 }
 
-/**
- * The web's onboarding guide (#164, canvas OB5 on the phone): the Lemon bar over the real app names the
- * step with Moni, rings the next control, and offers Later while the first entry waits. The web reads no
- * bank alerts, so it skips alerts and battery and never records them.
- */
+/** The web reads no bank alerts, so it skips alerts and battery and never records them. */
 export function GuideHost() {
   const { user, pane, guide: start } = useShellApi();
   const router = useRouter();
@@ -97,7 +93,6 @@ export function GuideHost() {
     return clearGuide;
   }, [user.id]);
 
-  // The paywall (#165) would stop here first; until it lands, finishing records the end at once.
   useEffect(() => {
     if (guide.kind === 'finishing') markGuideStep('finished');
   }, [guide.kind]);

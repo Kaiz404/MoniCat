@@ -39,7 +39,6 @@ function Typing() {
   );
 }
 
-/** `onReport`: an AI answer, with Report this answer under it. */
 function MoniTurn({
   id,
   mood = 'neutral',
@@ -185,7 +184,6 @@ function Message({ message, from, open, onReport }: { message: ChatMessage; from
 
 const said = (chat: Chat) => chat.messages.filter((message) => message.kind !== 'thinking').length;
 
-/** V2H-ChatHistory on the web: the tab's chats under the day each began, with search and delete with Undo. */
 function ChatList({ onOpen }: { onOpen: (id: string) => void }) {
   const { chat, chatId, chats } = useShell();
   const [query, setQuery] = useState('');
@@ -241,10 +239,7 @@ function ChatList({ onOpen }: { onOpen: (id: string) => void }) {
   );
 }
 
-/**
- * W2-Chat: Moni chat docked beside the current view, knowing what it shows. The thread and the
- * half-typed message live in the shell store, so crossing 700 wide (the pushed chat page) keeps both.
- */
+/** The thread and the half-typed message live in the shell store, so crossing 700 wide (the pushed chat page) keeps both. */
 export function ChatPane() {
   const { user, run } = useShellApi();
   const { chat, chatId, chatDraft, chatBills, chatFocus, ticked } = useShell();
@@ -292,7 +287,6 @@ export function ChatPane() {
     if (body) body.scrollTo({ top: body.scrollHeight, behavior: 'smooth' });
   }, [chat.length, chatId]);
 
-  // Opening chat goes on with today's chat; one from an earlier day leaves a blank chat.
   useEffect(() => {
     const first = getShell().chat[0];
     if (first && localDay(new Date(first.at)) !== localDay(new Date())) startNewChat();

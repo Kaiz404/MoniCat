@@ -24,10 +24,6 @@ function ChipBlocks({ label, icon, picked }: { label: string; icon: string; pick
   );
 }
 
-/**
- * Where you spend's first load (W2-States): the range, the pickers, Places' sort and the cards' titles at once; the map,
- * the totals, the places and the days' rows wait in blocks.
- */
 export function PlacesBlocks({ ledger }: { ledger: Ledger }) {
   const [params, setParams] = useQueryParams();
   const [savedRange, saveRange] = useViewPref('places_range');

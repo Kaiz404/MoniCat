@@ -9,7 +9,6 @@ import { useOnline } from '@/components/states/connection';
 import { useShellApi } from './shell-context';
 import { MeFace } from './me-face';
 
-/** W2-Parts "Full sidebar", 1360 and wider: the phone's Ink tab bar turned upright. */
 export function Sidebar() {
   const { user, run, hrefWithPane, pane } = useShellApi();
   const online = useOnline();
@@ -77,7 +76,6 @@ export function Sidebar() {
   );
 }
 
-/** W2-Parts "Rail", 700 to 1359: the sidebar folded, the same items in the same order, labelled. */
 export function Rail() {
   const { user, run, hrefWithPane, pane } = useShellApi();
   const current = destinationOf(usePathname());
@@ -133,7 +131,6 @@ export function Rail() {
   );
 }
 
-/** The phone layout's floating Ink tab bar: Home, Activity, +, Budget and Debts (docs/redesign/tokens.md). */
 export function TabBar() {
   const { run } = useShellApi();
   const pathname = usePathname();

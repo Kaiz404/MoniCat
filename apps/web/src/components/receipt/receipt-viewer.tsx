@@ -13,11 +13,6 @@ const FADE: KeyframeAnimationOptions = { duration: 180, easing: 'ease' };
 const DRAG_SLOP = 4;
 
 
-/**
- * The receipt full screen on black, as the phone's `ReceiptViewer`: it grows out of the thumbnail it was
- * opened from and shrinks back into it (a fade under Reduce motion). A click or the wheel zooms, a drag pans
- * the zoomed photo, and Esc, ×, or a click beside the photo closes it.
- */
 export function ReceiptViewer({
   src,
   alt,
@@ -56,7 +51,6 @@ export function ReceiptViewer({
     return () => window.removeEventListener('resize', measure);
   }, [measure]);
 
-  /** Where the photo sits at rest, whatever it is zoomed to now. */
   const restingBox = (img: HTMLImageElement) => {
     const box = img.getBoundingClientRect();
     return { x: box.left - view.x, y: box.top - view.y, width: box.width / view.scale, height: box.height / view.scale };

@@ -10,11 +10,6 @@ export function warnBeforeLeaving(event: BeforeUnloadEvent): void {
   event.returnValue = true;
 }
 
-/**
- * Leaving a form with unsaved changes asks first (#264): `ask` runs `close` (or `then`, such as J moving
- * to the next row) at once while nothing changed, and otherwise shows "Discard changes?" with Keep editing
- * and Discard. While `changed`, closing or reloading the tab asks too. A save calls `close` itself.
- */
 export function useDiscardGuard(changed: boolean, close: () => void): { ask: (then?: () => void) => void; dialog: ReactNode } {
   const [pending, setPending] = useState<(() => void) | null>(null);
 

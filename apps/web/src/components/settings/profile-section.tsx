@@ -15,7 +15,6 @@ import { useTheme } from '@/components/use-theme';
 import { moniStore } from '@/lib/moni-store';
 import { THEMES } from '@/lib/theme';
 
-/** The phone's Moni's tone sheet, as a row of three choices. */
 const TONES: Record<MoniTone, { title: string; meta: string }> = {
   friendly: { title: 'Friendly', meta: 'Warm and short, with a kind word' },
   direct: { title: 'Straight to the point', meta: 'Just the answer and its number' },
@@ -40,10 +39,6 @@ async function saveTone(tone: MoniTone): Promise<boolean> {
   }
 }
 
-/**
- * Settings › Profile: who you are, light or dark mode and Appearance, Moni's tone, Report a problem, the privacy policy and terms,
- * Sign out and Delete your account.
- */
 export function ProfileSection() {
   const { user, run } = useShellApi();
   const { pref, setTheme } = useTheme();

@@ -2,7 +2,6 @@ import { Icon } from '@/components/icon';
 import { SpentSample } from '@/components/marketing/spent-sample';
 import { PanelCat } from './auth-frame';
 
-/** The panel beside Create account and Check your email: what Moni does, drawn with sample figures. */
 export function PromoPanel() {
   return (
     <aside className="auth-panel" aria-label="About MoniCat">

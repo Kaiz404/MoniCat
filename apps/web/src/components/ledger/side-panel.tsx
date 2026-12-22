@@ -11,7 +11,6 @@ import { ResizeHandle, useRootWidth, useStoredSize } from './resize-handle';
 import './side-panel.css';
 import { prefersReducedMotion } from '@/lib/dom';
 
-/** The chevrons that step through the list beside the side panel, as J and K do. */
 type SidePanelSteps = {
   noun: string;
   position: string;
@@ -20,15 +19,6 @@ type SidePanelSteps = {
   last: boolean;
 };
 
-/**
- * The side panel every item without a page of its own opens in (#150): a transaction, a category, a person,
- * Home's Review and the wallet forms. It fills the shell's right slot, the one Moni chat docks in: on the
- * sidebar and the rail it slides in from the right and the page narrows beside it, still live, so picking
- * another row swaps `item` in place. On the one-column rail there is no room, so it covers the page with a
- * scrim and the page goes inert. "‹ <page>" and Esc close it, and the screen keeps what is open in the URL,
- * so Back and a shared link work. Its left edge drags it wider or narrower, kept per pane in this browser
- * (#95). On the phone layout it is the pushed page.
- */
 export function SidePanel({
   label,
   name,
@@ -43,13 +33,11 @@ export function SidePanel({
 }: {
   label: string;
   name: PaneName;
-  /** What the panel shows; a new one swaps in place with a short fade. */
   item?: string;
   /** Where "‹ <back>" and Esc go: the page beside, or a step inside the side panel with its own `onBack`. */
   back: string;
   onBack?: () => void;
   steps?: SidePanelSteps;
-  /** The item's own buttons at the top right, such as Write off. */
   actions?: ReactNode;
   open: boolean;
   onClose: () => void;
@@ -97,7 +85,6 @@ export function SidePanel({
     };
   }, [open]);
 
-  // Another row picked while it is open swaps the content in place: the panel stays, its body fades in anew.
   const lastItem = useRef(item);
   useLayoutEffect(() => {
     const before = lastItem.current;
@@ -174,7 +161,6 @@ function shown(pane: HTMLElement): boolean {
   return getComputedStyle(pane).display !== 'none';
 }
 
-/** Everything a keyboard or a reader could reach under a covering side panel: the page around it and the navs. */
 function pageBehind(pane: HTMLElement): HTMLElement[] {
   const behind: HTMLElement[] = [];
   for (let node: HTMLElement = pane; node.parentElement && !node.parentElement.classList.contains('shell'); node = node.parentElement) {

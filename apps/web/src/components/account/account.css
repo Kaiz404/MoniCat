@@ -1,5 +1,3 @@
-/* W2-Parts "Delete your account": the dialog in Settings, the public page and the done page. */
-
 .delete-account {
   display: flex;
   flex-direction: column;
@@ -44,7 +42,6 @@
   background: var(--color-sand-light);
 }
 
-/* On the phone layout Export data keeps a 44 hit area. */
 html[data-layout='phone'] .delete-export {
   position: relative;
 }
@@ -92,8 +89,6 @@ html[data-layout='phone'] .delete-export::before {
   background: var(--color-over);
   color: var(--color-card);
 }
-
-/* ---------- the public site ---------- */
 
 .site {
   min-height: 100dvh;
@@ -198,8 +193,6 @@ html[data-layout='phone'] .delete-export::before {
 .request-sent p {
   margin: 0;
 }
-
-/* ---------- done ---------- */
 
 .deleted {
   min-height: 100dvh;

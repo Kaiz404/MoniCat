@@ -29,7 +29,6 @@ const PLACES: readonly Place[] = [
   { name: 'TTDI', meta: '1 visit for Transport', amount: 'RM60.00', pinAmount: 'RM60', icon: 'car', tone: 'sky', x: 92.6, y: 216.5 },
 ];
 
-/** Places outside the top five: plain dots. */
 const SPOTS: readonly { x: number; y: number }[] = [
   { x: 705.8, y: 81 },
   { x: 515.8, y: 257 },
@@ -54,7 +53,6 @@ const PLAY: readonly [number, number | null][] = [
 
 const pct = (value: number, of: number) => `${(value / of) * 100}%`;
 
-/** The landing map: pointing at a place in the list, or at its pin, lights the pin and dims the rest. */
 export function MapPlaces() {
   const { playing } = useMoment();
   const [lit, setLit] = useState<number | null>(null);

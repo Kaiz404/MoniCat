@@ -18,12 +18,6 @@ function point(angle: number): [number, number] {
   return [SIZE / 2 + RING.radius * Math.sin(rad), SIZE / 2 - RING.radius * Math.cos(rad)];
 }
 
-/**
- * W2-Budget's ring, laid out as the phone's: the month's spending by category, biggest first, as
- * round-capped arcs a fixed gap apart, the smallest folded into one Other arc past eight, and each
- * arc's glyph on it. A pointer on an arc reads it in the middle and fades the rest; a click holds it and
- * opens its category, until a click on it again, the middle, elsewhere or Escape (`useHeldPick`, G3).
- */
 export function SpendRing({
   slices,
   spentMinor,

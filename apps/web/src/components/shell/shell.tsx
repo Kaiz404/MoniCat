@@ -31,11 +31,7 @@ function parsePane(value: string | null): Pane {
   return value === 'chat' || value === 'add' ? value : null;
 }
 
-/**
- * The app shell: one tree for every layout. The sidebar, rail and tab bar are all rendered and CSS shows
- * the one the viewport picks, so crossing a breakpoint never remounts the page or a half-typed field.
- * The route and `?pane=` say where you are; the shell store holds drafts and the open overlay.
- */
+/** The sidebar, rail and tab bar all render and CSS shows one, so crossing a breakpoint never remounts the page or a half-typed field. */
 export function Shell({ user, guide, children }: { user: ShellUser; guide: GuideSeed; children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -60,7 +56,6 @@ export function Shell({ user, guide, children }: { user: ShellUser; guide: Guide
     [pathname, router, searchParams],
   );
 
-  // Closing Add, however it closes, starts the next Add on the chooser with nothing typed.
   const lastPane = useRef(pane);
   const [addOpened, setAddOpened] = useState(EMPTY_ADD_FORM);
   useEffect(() => {
@@ -68,13 +63,11 @@ export function Shell({ user, guide, children }: { user: ShellUser; guide: Guide
     if (lastPane.current !== 'add' && pane === 'add') setAddOpened(getShell().addForm);
     lastPane.current = pane;
   }, [pane]);
-  // Type it, typed in or read by Moni and not added yet, asks before Add closes (#264).
   const leaveAdd = useDiscardGuard(pane === 'add' && formChanged(addOpened, addForm), () => setPane(null));
   const leaveRef = useRef(leaveAdd.ask);
   leaveRef.current = leaveAdd.ask;
   const leavePane = useCallback((then: () => void = () => setPane(null)) => (pane === 'add' ? leaveRef.current(then) : then()), [pane, setPane]);
 
-  // `askMoniAbout` asks for Moni chat from anywhere; the pane takes the focus once it is open.
   useEffect(() => {
     if (chatFocus && pane !== 'chat') setPane('chat');
   }, [chatFocus, pane, setPane]);
@@ -159,7 +152,6 @@ export function Shell({ user, guide, children }: { user: ShellUser; guide: Guide
     [closeOverlay, hrefWithPane, leavePane, openOverlay, overlay, pane, pathname, pref, router, setPane, setTheme],
   );
 
-  // A session that ends without Sign out (it expired, or another tab signed out) asks to sign in again over the page.
   useEffect(() => {
     const { data } = moniStore().supabase.auth.onAuthStateChange((event) => {
       if (event === 'SIGNED_OUT' && !isSigningOut()) setShell({ overlay: 'session' });

@@ -20,7 +20,6 @@ export type ShellUser = {
   currencyStored: boolean;
   /** The profile's finance timezone; null reads days in the browser's zone. */
   zone: string | null;
-  /** The account's view choices as the server read them, for the first render. */
   viewPrefs: ViewPrefs;
 };
 
@@ -30,9 +29,7 @@ export type ShellApi = {
   user: ShellUser;
   pane: Pane;
   run: (action: ShellAction, origin?: HTMLElement | null) => void;
-  /** A link to `href` that keeps the docked Moni chat open. */
   hrefWithPane: (href: string) => string;
-  /** Where the onboarding guide stood when the server rendered the page. */
   guide: GuideSeed;
 };
 

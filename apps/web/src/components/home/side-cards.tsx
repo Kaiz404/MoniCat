@@ -14,7 +14,6 @@ import { MAPS_KEY, staticCover, staticFrame, staticMapUrl } from '@/lib/google-m
 import { miniMapPins } from '@/lib/places-view';
 import type { Ledger } from '@/lib/ledger/use-ledger';
 
-/** "Next 14 days": a timeline strip of what's due, then each bill and debt (W2-Home). */
 export function NextDaysCard({ ledger }: { ledger: Ledger }) {
   const { money, projection, now, calendar, currency } = ledger;
   const next = useMemo(() => {
@@ -100,14 +99,9 @@ export function NextDaysCard({ ledger }: { ledger: Ledger }) {
   );
 }
 
-/** The Map unavailable label's band at the tile's foot, which the pins keep clear of. */
 const LABEL_ROOM = 44;
 
-/**
- * Where you spend: a Maps Static API image of this month's three biggest places with their pins drawn on
- * top, styled like the phone's mini map. It is one image, not a live map, because Home loads far more
- * often than the map page. The whole tile opens the map.
- */
+/** One Maps Static API image, not a live map, because Home loads far more often than the map page. */
 export function PlacesCard({ ledger }: { ledger: Ledger }) {
   const { transactions, currency, calendar, now, projection } = ledger;
   const places = useMemo(
@@ -189,7 +183,6 @@ export function PlacesCard({ ledger }: { ledger: Ledger }) {
   );
 }
 
-/** Next 14 days before the first pull: the title at once, blocks for the timeline and four rows (the phone layout's one line). */
 export function NextDaysCardBlocks() {
   return (
     <section aria-label="Next 14 days" aria-busy="true" className="card next-card" data-card="next">
@@ -218,7 +211,6 @@ export function NextDaysCardBlocks() {
   );
 }
 
-/** Where you spend before the first pull: the title and Open map at once, a block where the map lands. */
 export function PlacesCardBlocks() {
   return (
     <section aria-label="Where you spend" aria-busy="true" className="card places-card" data-card="map">

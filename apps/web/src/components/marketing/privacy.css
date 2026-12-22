@@ -1,8 +1,4 @@
-/*
- * The privacy block (W2-LandingFinal at 1440, W2-LandingFinalPhone at 390): the facts beside the live Your data
- * card on Deep mint. Below 1200 the card comes first, then the facts. Text on the block uses the tokens that
- * flip with Deep mint, so it stays dark on light in dark mode.
- */
+/* Text on the block uses the tokens that flip with Deep mint, so it stays dark on light in dark mode. */
 
 .pv-block {
   display: grid;
@@ -69,8 +65,6 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-
-/* ---------- Your data ---------- */
 
 .pv-card {
   grid-area: card;
@@ -180,8 +174,6 @@
 .pv-danger {
   color: var(--color-over);
 }
-
-/* ---------- tablet and phone: the card first, then the facts ---------- */
 
 @media (max-width: 1199px) {
   .pv-block {

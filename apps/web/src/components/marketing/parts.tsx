@@ -15,10 +15,6 @@ export function MdiIcon({ path, size = 22, className }: { path: string; size?: n
 /** Where "Use it on the web" goes: create account, since a signed-in visitor sees "Open MoniCat" instead. */
 export const WEB_APP_HREF = '/login';
 
-/**
- * The pill standing in for the official Google Play badge. Until the listing's link is confirmed it links
- * nowhere and carries the placeholder as its title, outlined in the placeholder's lemon.
- */
 export function StorePill({ tone = 'ink', full = false, height = 56 }: { tone?: 'ink' | 'paper'; full?: boolean; height?: number }) {
   const listed = SITE_FACTS.googlePlayUrl.confirmed;
   const className = ['lp-store', 'pr', tone === 'paper' && 'lp-store-paper', full && 'lp-full'].filter(Boolean).join(' ');
@@ -49,7 +45,6 @@ export function WebButton({ full = false, height = 56 }: { full?: boolean; heigh
   );
 }
 
-/** A landing section's H2: 56 on desktop, 40 at phone width (landing.css). */
 export function LandingH2({ id, children, onDeep = false }: { id: string; children: ReactNode; onDeep?: boolean }) {
   return (
     <h2 id={id} className={onDeep ? 'lp-h2 lp-h2-deep' : 'lp-h2'}>

@@ -7,11 +7,7 @@ import { signReceiptPhoto, useReceiptPhoto } from '@/lib/receipt-photo';
 import { ReceiptViewer } from './receipt-viewer';
 import './receipt.css';
 
-/**
- * A transaction's receipt as the phone's detail link: the photo as the bubble, "Receipt photo" over "Open the
- * slip" (or the items Moni read), opening the photo full screen. Nothing shows when no photo is uploaded: the web
- * reads a picked photo's lines but does not upload the photo.
- */
+/** Nothing shows when no photo is uploaded: the web reads a picked photo's lines but does not upload the photo. */
 export function ReceiptRow({ stored, name, items = null }: { stored: string | null; name: string; items?: number | null }) {
   const photo = useReceiptPhoto(stored);
   const thumb = useRef<HTMLSpanElement>(null);
@@ -47,7 +43,6 @@ export function ReceiptRow({ stored, name, items = null }: { stored: string | nu
   );
 }
 
-/** A receipt photo shown whole, as Review's source (the phone's check page header): a press opens it full screen. */
 export function ReceiptPhotoButton({ src, alt, className }: { src: string; alt: string; className?: string }) {
   const frame = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);

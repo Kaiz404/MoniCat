@@ -1,4 +1,4 @@
-/* The FAQ (W2-LandingFinal's "Questions"): <details>, so it opens without JS; the open and close animate where ::details-content is supported. */
+/* <details>, so it opens without JS; the open and close animate only where ::details-content is supported. */
 
 .lp-sec.fq-sec {
   flex-direction: row;

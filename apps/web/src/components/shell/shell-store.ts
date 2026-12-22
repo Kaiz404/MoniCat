@@ -6,28 +6,18 @@ import { EMPTY_ADD_FORM, type AddForm, type AddMode } from '@/lib/add-entry';
 import type { Chat, ChatMessage } from '@/lib/chat-thread';
 import { moniStore } from '@/lib/moni-store';
 
-/**
- * Shell state that must outlive any one view: the open overlay, the half-typed drafts, Moni chat's
- * chats and Activity's ticked rows (which Moni chat reads). Docked panes (Moni chat, Add) live in the
- * URL instead (`?pane=`), so a reload or a resize keeps them too.
- */
+/** Docked panes (Moni chat, Add) live in the URL (`?pane=`), not this store, so a reload or a resize keeps them. */
 export type Overlay = 'none' | 'palette' | 'shortcuts' | 'account' | 'session' | 'appearance';
 
 type ShellState = {
   overlay: Overlay;
-  /** Add's step: the chooser, Type it or Ask Moni. */
   addMode: AddMode;
-  /** Ask Moni's sentence. */
   addDraft: string;
-  /** Type it's fields, typed or filled by Ask Moni. */
   addForm: AddForm;
   chatDraft: string;
-  /** The open chat: its id and messages. */
   chatId: string;
   chat: readonly ChatMessage[];
-  /** The tab's other chats, for the chat list. */
   chats: readonly Chat[];
-  /** Bills attached to the next message, shown as chips above the composer (`askMoniAbout`). */
   chatBills: readonly string[];
   /** True until the shell has opened Moni chat and its composer has focus. */
   chatFocus: boolean;
@@ -36,10 +26,6 @@ type ShellState = {
   split: { billIds: readonly string[]; definition?: SplitDefinition; go: boolean } | null;
 };
 
-/**
- * W2-States' toast catalogue: done (a change with Undo, 4 s), undone (2 s, no button: an undo can't be
- * undone), error (stays until Try again or ×) and info (news, 4 s).
- */
 export type ToastTone = 'done' | 'undone' | 'error' | 'info';
 
 type Toast = {
@@ -49,7 +35,6 @@ type Toast = {
   undo?: () => void;
   /** The Undone toast's words; "Undone." by default. */
   undoneText?: string;
-  /** An error's Try again. */
   retry?: () => void;
 };
 
@@ -98,10 +83,6 @@ export function getShell(): ShellState {
   return state;
 }
 
-/**
- * The one way out of an account, for Sign out and after Delete your account: drops the half-typed drafts,
- * the synced ledger and the session.
- */
 export async function signOut(): Promise<void> {
   signingOut = true;
   await moniStore().signOutEverywhere({
@@ -118,7 +99,6 @@ export function useShell(): ShellState {
   return useSyncExternalStore(subscribe, () => state, () => state);
 }
 
-/** One toast at a time: a new one replaces the old (W2-Parts, Toasts and the tab). */
 export function showToast(next: Omit<Toast, 'id'>): number {
   toast = { ...next, id: nextToastId++ };
   if (next.undo) lastUndo = { undo: next.undo, undoneText: next.undoneText };
@@ -152,7 +132,6 @@ export function undoToast(): boolean {
   return true;
 }
 
-/** Forgets the latest change's Undo, when something else already took it back. */
 export function forgetUndo(undo: () => void) {
   if (lastUndo?.undo === undo) lastUndo = null;
 }

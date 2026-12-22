@@ -19,10 +19,6 @@ const SECTION_ICON: Record<SettingsSection, IconName> = {
   import: 'swap-vertical',
 };
 
-/**
- * W2-Data's Settings: the section nav beside every section. Under 700 wide the nav is the phone's
- * Profile rows on `/settings`, and each section is a page pushed over it with Back.
- */
 export function SettingsFrame({ children }: { children: ReactNode }) {
   const place = settingsPlace(usePathname());
   const toName = useMerchantNames().toName.length;

@@ -32,7 +32,6 @@ function useSignedIn(): boolean {
   return signedIn;
 }
 
-/** The landing page's top bar: the lockup, the section links, and Sign in or, once signed in, Open MoniCat. */
 export function SiteHeader() {
   const signedIn = useSignedIn();
   const [menuOpen, setMenuOpen] = useState(false);

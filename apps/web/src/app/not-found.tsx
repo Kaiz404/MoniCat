@@ -6,7 +6,6 @@ import { createClient } from '@/lib/supabase/server';
 
 export const metadata: Metadata = { title: "This page isn't here | MoniCat" };
 
-/** W2-States 404: thinking, because Moni is looking for the page. Signed out, the way home is the landing page. */
 export default async function NotFound() {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();

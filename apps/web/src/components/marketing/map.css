@@ -1,5 +1,3 @@
-/* The landing map (W2-LandingFinal's "See where the money went."): L3's map card, 796 by 480 beside Top places. */
-
 .lp-sec.mp-sec {
   align-items: center;
 }
@@ -36,8 +34,6 @@
   background: var(--color-sand);
   box-shadow: 0 0 0 1.5px var(--color-hairline);
 }
-
-/* ---------- the map ---------- */
 
 .mp-map {
   --land: color-mix(in srgb, var(--color-sand-light) 70%, var(--color-canvas));
@@ -209,8 +205,6 @@
 .mp-sky {
   background: var(--color-sky);
 }
-
-/* ---------- Top places ---------- */
 
 .mp-list {
   padding: 10px 0;

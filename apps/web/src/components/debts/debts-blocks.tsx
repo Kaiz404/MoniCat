@@ -11,10 +11,6 @@ import { readChoices, SIDE_LABEL, STATUS_LABEL, tickedLabel } from '@/lib/debts-
 const ROWS = [112, 84, 128, 96, 104];
 const ignore = () => {};
 
-/**
- * Debts' first load (W2-States): the header, the hero's side labels, Records with its pickers and column heads at once,
- * a block for every value. Record a debt already works: its form opens once the wallets it offers land.
- */
 export function DebtsBlocks() {
   const [params, setParams] = useQueryParams();
   const record = () => setParams({ record: 'debt', person: null }, 'push');

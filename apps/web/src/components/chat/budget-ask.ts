@@ -49,7 +49,6 @@ function fail(id: string, reason: string) {
   replace(id, { role: 'moni', kind: 'text', text: friendlyFailure(reason), tone: 'error', analysis: false });
 }
 
-/** Moni's questions about `target`. */
 async function askBudgetQuestions(target: SuggestTarget, ledger: Ledger): Promise<void> {
   const id = append({ role: 'moni', kind: 'thinking' });
   try {
@@ -89,7 +88,6 @@ async function suggestAmount(ask: BudgetAsk, ledger: Ledger) {
   }
 }
 
-/** Budget's "Ask Moni to suggest": the request starts a new chat, then Moni asks which budget. */
 export function startBudgetAsk(target: SuggestTarget | null, ledger: Ledger): void {
   startNewChat();
   const text = budgetRequestText(target);
@@ -111,7 +109,6 @@ export function startBudgetAsk(target: SuggestTarget | null, ledger: Ledger): vo
   });
 }
 
-/** The user's reply to the open pick or question, clicked or typed; the last answer gets the amount. */
 export async function answerBudgetStep(step: OpenBudgetStep, text: string, ledger: Ledger): Promise<void> {
   const words = text.trim();
   if (!words) return;
@@ -134,7 +131,6 @@ export async function answerBudgetStep(step: OpenBudgetStep, text: string, ledge
   }
 }
 
-/** The draft card's amount and Set budget's outcome live on its message. */
 export function updateBudgetDraft(id: string, patch: { amountMinor?: number; done?: boolean }): void {
   editMessages((messages) => messages.map((message) => (message.id === id && message.kind === 'budget_draft' ? { ...message, ...patch } : message)));
 }

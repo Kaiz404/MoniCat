@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import type { ShellUser } from './shell-context';
 
-/** What fills the account tile: the sign-in provider's photo, or the name's initial without one or when it fails to load. */
 export function MeFace({ user }: { user: ShellUser }) {
   const [failed, setFailed] = useState(false);
   if (!user.photoUrl || failed) return user.initial;

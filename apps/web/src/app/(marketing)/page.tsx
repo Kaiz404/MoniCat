@@ -19,7 +19,6 @@ export const metadata: Metadata = {
     'Type it, snap it, say it, or let Moni read your bank alerts. Moni files each payment by category. Android and the web.',
 };
 
-/** W2-LandingFinal: the public landing page, static, the same for everyone; a signed-in visitor gets Open MoniCat. */
 export default function LandingPage() {
   return (
     <div className="lp" id="top">

@@ -24,7 +24,6 @@ type WithoutProps = {
 };
 
 
-/** Without a place: the range's expenses with no location; tick some and Add a place pins them. */
 export function WithoutPlace({ ledger, loose, everywhere, picked, onPicked, choosing, onChoosing }: WithoutProps) {
   const { currency, now, calendar } = ledger;
   const ticked = picked.filter((id) => loose.some((transaction) => transaction.id === id));

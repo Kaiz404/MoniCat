@@ -3,10 +3,6 @@
 import { Select } from '@/components/controls/select';
 import { Glyph } from '@/components/ledger/glyph';
 
-/**
- * A period capsule with its menu (tokens.md § Home field and hero, Today dropdown): `field` is the hero's
- * on the Mint field, `sand` the Spent by category card's. The menu opens under its right edge.
- */
 export function PeriodPicker<T extends string>({
   label,
   value,

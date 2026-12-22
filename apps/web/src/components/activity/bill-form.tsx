@@ -16,11 +16,6 @@ const OFTEN = [
   { value: 'once', label: 'Just once' },
 ] as const;
 
-/**
- * Make it a bill (#153, the phone's #136): New bill in the side panel, filled from the payment with its merchant,
- * amount and currency, due on its day of the month next time. It saves under the payment's own series with its
- * wallet and category, through the same plan the phone writes with.
- */
 export function BillForm({
   ledger,
   transaction,

@@ -17,11 +17,9 @@ type GridProps = {
   litId: string | null;
   onPick: (id: string) => void;
   onHover: (id: string | null) => void;
-  /** The first load: the axis draws, the places wait in blocks. */
   waiting?: boolean;
 };
 
-/** Day by day: a row per place, a column per day, a dot sized by what was spent there that day. */
 export function DayGrid({ ledger, places, days, rangeLabel, emptyLine, litId, onPick, onHover, waiting = false }: GridProps) {
   const { currency, calendar } = ledger;
   const totals = useMemo(() => places.map((place) => placeByDay(place, calendar)), [places, calendar]);

@@ -6,7 +6,6 @@ const STROKE = 3;
 const RADIUS = (BOX - STROKE) / 2;
 const LENGTH = 2 * Math.PI * RADIUS;
 
-/** A category's bubble wearing its budget, as on the phone: Ink 2 arc for the share spent, full Coral over. */
 export function BudgetRing({
   icon,
   color,

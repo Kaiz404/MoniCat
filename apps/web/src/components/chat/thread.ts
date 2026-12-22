@@ -30,7 +30,6 @@ export function replace(id: string, next: DistributiveOmit<MoniMessage, 'id' | '
   editMessages((messages) => messages.map((message) => (message.id === id ? ({ ...next, id, at: now() } as ChatMessage) : message)));
 }
 
-/** One Moni turn as several messages in the place of `id`: one card a draft. */
 export function replaceWithAll(id: string, next: readonly DistributiveOmit<MoniMessage, 'id' | 'at'>[]) {
   const at = now();
   editMessages((messages) =>
@@ -40,7 +39,6 @@ export function replaceWithAll(id: string, next: readonly DistributiveOmit<MoniM
   );
 }
 
-/** The open chat joins the others once it has a message; `open` takes its place. */
 function swapIn(open: Chat): void {
   setShell((shell) => ({
     chatId: open.id,
@@ -52,7 +50,6 @@ function swapIn(open: Chat): void {
   }));
 }
 
-/** New chat: a blank chat with the composer focused; the next question goes with no history. */
 export function startNewChat(): void {
   if (getShell().chat.length) swapIn({ id: newId(), messages: [] });
   setShell({ chatFocus: true });
@@ -63,7 +60,6 @@ export function openChat(id: string): void {
   if (picked) swapIn(picked);
 }
 
-/** Takes a chat off the list; the open one leaves a blank chat behind. */
 export function deleteChat(id: string): Chat | null {
   const shell = getShell();
   if (id === shell.chatId) {
@@ -76,7 +72,6 @@ export function deleteChat(id: string): Chat | null {
   return chat;
 }
 
-/** Undo for deleteChat. */
 export function restoreChat(chat: Chat): void {
   setShell((shell) => ({ chats: [...shell.chats.filter((each) => each.id !== chat.id), chat] }));
 }

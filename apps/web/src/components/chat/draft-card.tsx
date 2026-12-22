@@ -28,10 +28,6 @@ function After({ line, currency }: { line: CategoryAfter; currency: string }) {
   );
 }
 
-/**
- * W2-Chat's draft for many rows: what moves, from and to, and each category's month after it, with
- * Not mine and Approve (Enter while the card has focus). The same rows light up in Activity behind.
- */
 export function DraftCard({ message, ledger }: { message: DraftMessage; ledger: Ledger }) {
   const card = useRef<HTMLDivElement>(null);
   const { draft, state } = message;

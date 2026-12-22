@@ -12,7 +12,6 @@ import { QrPanel } from './qr-panel';
 
 const RESEND_AFTER_MS = 60_000;
 
-/** W2-Auth "Reset your password": email in, a lilac "Link sent" note with a resend countdown out. */
 export function ForgotView({ initialEmail }: { initialEmail: string }) {
   const [email, setEmail] = useState(initialEmail);
   const [status, setStatus] = useState<FormStatus>({ kind: 'idle' });

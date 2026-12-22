@@ -25,13 +25,10 @@ import type { Ledger } from '@/lib/ledger/use-ledger';
 /** Months of history the category pane draws, this one included. */
 const HISTORY_MONTHS = 6;
 
-/** Merchants the category pane names before folding the rest into "2 more places" (W3-BudgetCategory). */
 const PANE_MERCHANTS = 5;
 
-/** How a wallet draws in the category pane: its name, its bubble's glyph and its colour. */
 export type WalletLook = { name: string; icon: string; color: string | null };
 
-/** Everything the Budget screen reads for one month, from `@repo/core`'s money month and read model. */
 export function useBudget(source: Ledger, requested: string | null, setup: boolean) {
   const { projection, userId, calendar, now, currency, money: ledger, walletNames, aliases, wallets } = source;
   const current = calendar.monthKey(now);

@@ -6,14 +6,9 @@ import { Floating } from '@/components/controls/floating';
 import { Glyph } from '@/components/ledger/glyph';
 import { SITE_FACTS, factText } from '@/lib/site-facts';
 
-/** The Play listing, null until it is confirmed. */
 export const PLAY_LINK = SITE_FACTS.googlePlayUrl.confirmed ? factText('googlePlayUrl') : null;
 
-/**
- * Where bank alerts come from, on a computer: the Play listing as a QR to point the phone at, and the
- * Play link. Nothing until `link` is confirmed, so the guide never offers a placeholder. The phone
- * layout leaves it to Home's Get the app banner after the guide.
- */
+/** Nothing until `link` is confirmed, so the guide never offers a placeholder. */
 export function GetTheApp({ link }: { link: string | null }) {
   const anchor = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
@@ -40,7 +35,6 @@ export function GetTheApp({ link }: { link: string | null }) {
   );
 }
 
-/** The popover's inside: the Play listing as a QR, and the Play badge. */
 export function GetTheAppCard({ link }: { link: string }) {
   return (
     <>

@@ -27,7 +27,6 @@ function Bubble({ category, size, glyph }: { category: Category; size: number; g
   );
 }
 
-/** A filed payment, as the fan cards and the receipt show it. */
 function MiniRow({ category, name, meta, amount }: { category: Category; name: string; meta: string; amount: string }) {
   return (
     <div className="bn-mini">

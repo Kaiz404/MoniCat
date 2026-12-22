@@ -41,10 +41,6 @@ function apply(pref: ThemePref) {
   listeners.forEach((listener) => listener());
 }
 
-/**
- * The theme preference and the theme it resolves to. `setTheme` opens the new theme as a circle from
- * `origin` (W2-Motion 14) where the browser has view transitions, and fades it in under Reduce motion.
- */
 export function useTheme() {
   const value = useSyncExternalStore(subscribe, snapshot, () => 'system:light');
   const [pref, system] = value.split(':') as [ThemePref, 'light' | 'dark'];

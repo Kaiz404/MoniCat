@@ -34,10 +34,8 @@ import { prefersReducedMotion } from '@/lib/dom';
 /** W2-Places' 40-tall capsules with a little air: closer than this up and down, they merge. */
 const PIN_ROW = 44;
 
-/** A press that moves less than this is a click, not a drag. */
 const DRAG_SLOP = 4;
 
-/** The fit's margin; `clearOfFloats` adds room for the controls floating on the map. */
 function insetsFor(layout: LayoutKind | null): Insets {
   return layout === 'phone' ? { top: 36, right: 64, bottom: 64, left: 64 } : { top: 96, right: 80, bottom: 88, left: 80 };
 }
@@ -135,13 +133,6 @@ type MapProps = {
   locationOff: boolean;
 };
 
-/**
- * The Google map with a pin per place by its coordinates. It moves the way Google's own map does: a mouse
- * drags it anywhere and a fling keeps it sliding, the wheel and a trackpad pinch zoom about the pointer, a
- * double click zooms in (Shift out), and on touch two fingers pan and pinch while one finger scrolls the
- * page, so the page below never traps a thumb. Gestures, Zoom and Fit move the map's camera and the pins
- * together; pins whose capsules touch at the current zoom merge into one with a count.
- */
 export function PlaceMap({ ledger, layout, everywhere, places, selectedId, hoverId, heat, move, onView, onPick, onHover, onHeat, satellite, onSatellite, emptyLine, locationOff }: MapProps) {
   const [ref, box] = useBox();
   const currency = ledger.currency as CurrencyCode;
@@ -264,8 +255,6 @@ export function PlaceMap({ ledger, layout, everywhere, places, selectedId, hover
   }, []);
 
   const ready = Boolean(fitted && box);
-  // A picked place (a pin, a row, J or K, Back) comes into view: the map stays put when its pin already
-  // sits well inside on its own, else it glides to centre it, zooming in until a merged pin comes apart.
   useEffect(() => {
     const place = places.find((each) => each.id === selectedId);
     if (!place || !fitted || !box) return;
@@ -491,7 +480,6 @@ export function PlaceMap({ ledger, layout, everywhere, places, selectedId, hover
   );
 }
 
-/** A pin's categories as overlapping bubbles, largest first, the last slot "+N" past three. */
 function PinBubbles({ ledger, categories }: { ledger: Ledger; categories: readonly PlaceCategory[] }) {
   const { shown, more } = pinMix(categories);
   return (

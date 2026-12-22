@@ -12,7 +12,6 @@ import { moniStore } from '@/lib/moni-store';
 import { reportContext } from '@/lib/report-context';
 import './report.css';
 
-/** What a report is about: the app, or one of Moni chat's AI answers with the question it answered. */
 export type ReportSubject =
   | { kind: 'problem' }
   | { kind: 'ai_answer'; answer: string; question: string | null; chatMessageId: string };
@@ -23,11 +22,6 @@ const REASONS: { id: AnswerReportReason; label: string }[] = [
   { id: 'other', label: 'Something else' },
 ];
 
-/**
- * The phone's report sheet as a dialog: Report this answer (a reason to pick, or none) and Report a
- * problem (what went wrong). Send keeps it open until the row lands; offline it says so and keeps
- * what was typed. The toast says it went.
- */
 export function ReportDialog({ subject, onClose }: { subject: ReportSubject; onClose: () => void }) {
   const route = usePathname();
   const [reason, setReason] = useState<AnswerReportReason | null>(null);

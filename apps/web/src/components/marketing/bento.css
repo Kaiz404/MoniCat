@@ -1,9 +1,4 @@
-/*
- * "Built for the minute after you pay." (W2-LandingFinal's bento, from W2-LandingL2). Each card is a Moment:
- * the markup rests at the moment's end, and under [data-play='on'] the animations play once from the start
- * state with the board's timings (fan 250ms, snap 150/1100ms, bars 150/1000ms, chat 200/1000ms, debt 250ms).
- * bn-move animates from --bn-from to the element's resting transform.
- */
+/* The markup rests at each moment's end; bn-move animates from --bn-from to the element's resting transform. */
 
 .bn-intro {
   display: flex;
@@ -103,8 +98,6 @@
   color: var(--color-on-category);
 }
 
-/* ---------- shared bits ---------- */
-
 .bn-mini {
   display: flex;
   align-items: center;
@@ -163,8 +156,6 @@
   font-size: 15px;
   font-weight: 700;
 }
-
-/* ---------- 1. four ways in ---------- */
 
 .bn-fan {
   --bn-gap: 21px;
@@ -331,8 +322,6 @@
   color: var(--color-foreground);
 }
 
-/* ---------- 2. snap a receipt ---------- */
-
 .bn-snap {
   position: relative;
   flex: 1 1 auto;
@@ -409,8 +398,6 @@
 .bn-snap-res .bn-mini {
   box-shadow: 0 16px 36px var(--bn-shadow-strong), 0 0 0 1.5px var(--color-sand-light);
 }
-
-/* ---------- 3. every month ---------- */
 
 .bn-chart {
   --plot: 280px;
@@ -512,8 +499,6 @@
   line-height: 16px;
   color: color-mix(in srgb, var(--color-on-tab-bar) 62%, transparent);
 }
-
-/* ---------- 4. ask Moni ---------- */
 
 .bn-chat {
   margin-top: auto;
@@ -728,8 +713,6 @@
   pointer-events: auto;
 }
 
-/* ---------- 5. who owes you ---------- */
-
 .bn-debts {
   margin-top: auto;
   display: flex;
@@ -837,8 +820,6 @@
   color: var(--color-deep-mint);
 }
 
-/* ---------- the moments ---------- */
-
 @keyframes bn-move {
   from {
     transform: var(--bn-from);
@@ -937,8 +918,6 @@
   animation: bn-lit 400ms ease 670ms both;
 }
 
-/* ---------- tablet ---------- */
-
 @media (max-width: 1199px) {
   .bn-intro {
     gap: 40px;
@@ -962,7 +941,6 @@
     grid-column: span 12;
   }
 
-  /* Two rows of two, so the cards keep the board's size and type. */
   .bn-fan {
     --bn-w: 268px;
     --bn-gap: 20px;
@@ -1038,8 +1016,6 @@
     --plot: 280px;
   }
 }
-
-/* ---------- phone ---------- */
 
 @media (max-width: 699px) {
   .bn-grid {
@@ -1138,8 +1114,6 @@
     flex: 1 1 0;
   }
 }
-
-/* ---------- reduce motion: fades, nothing moves ---------- */
 
 @media (prefers-reduced-motion: reduce) {
   .moment[data-play='on'] :is(.bn-fc, .bn-snap-res, .bn-tip, .bn-cq, .bn-ca, .bn-nt) {

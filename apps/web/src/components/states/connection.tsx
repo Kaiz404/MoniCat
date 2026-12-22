@@ -30,7 +30,6 @@ export function useOnline(): boolean {
   return useSyncExternalStore(subscribe, () => navigator.onLine, () => true);
 }
 
-/** While a write hasn't reached the server, closing or reloading the tab asks first (#232). */
 export function useLeaveWarning() {
   useEffect(() => {
     const warn = warnWhilePending(moniStore().all);
@@ -39,11 +38,7 @@ export function useLeaveWarning() {
   }, []);
 }
 
-/**
- * Back online: once the rows saved offline reach the server, an info toast says how many synced
- * (W2-States, Connection). The store sends the writes and counts them as the phone's banner does;
- * this only watches the count drain.
- */
+/** The store sends the writes and counts them; this only watches the count drain. */
 export function useReconnectToast() {
   const online = useOnline();
   const was = useRef(online);
@@ -65,7 +60,6 @@ export function useReconnectToast() {
   }, [online]);
 }
 
-/** The Sand banner under the page header while offline: what still works, what waits, how fresh the numbers are. */
 export function OfflineBanner() {
   const online = useOnline();
   if (online) return null;

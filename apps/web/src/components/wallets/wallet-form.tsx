@@ -33,7 +33,6 @@ export function editWalletDraft(wallet: FinanceWallet): WalletDraft {
 
 const startingBalance = (draft: WalletDraft) => parseTypedAmount(draft.balance || '0', draft.currency, { signed: true, allowZero: true });
 
-/** New wallet's Create wallet: the wallet as typed, with the colour and finish it wears. */
 export function walletToCreate(draft: WalletDraft): CreateWallet {
   const colour = walletColour(draft.colourId);
   return {
@@ -58,17 +57,10 @@ export function endRename(key: string, typed: string, before: string): string | 
   return null;
 }
 
-/** The wallet's glyph for its type. */
 export function typeIcon(type: string): string {
   return WALLET_TYPES.find((option) => option.value === type)?.icon ?? 'wallet';
 }
 
-/**
- * New wallet and Edit wallet in the side panel (canvas CU-EW, A): the wallet's card at the panel's width is
- * the one place its name, type and icon show, each edited on the card. Colour and finish land on it as
- * they are picked. A wallet keeps its currency once made, and its balance moves by Edit amount on its page.
- * Linking a banking app happens on the phone; a linked wallet's badge is that app's icon once the phone uploaded it.
- */
 export function WalletForm({
   editing,
   draft,
@@ -84,11 +76,8 @@ export function WalletForm({
   onDraft: (draft: WalletDraft) => void;
   onSave: () => void;
   onClose: () => void;
-  /** Edit wallet: the balance the card shows. */
   balanceMinor?: MinorAmount | number;
-  /** Edit wallet: the banking app linked to it, if any. */
   alertsFrom?: string | null;
-  /** Edit wallet: the wallet as saved, whose linked app's icon is its badge. */
   linked?: { userId: string; notificationPackage: string | null };
 }) {
   const set = (patch: Partial<WalletDraft>) => onDraft({ ...draft, ...patch });

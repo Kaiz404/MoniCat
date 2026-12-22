@@ -1,5 +1,3 @@
-/* Moni chat (W2-Chat, W2-Empty's first open, W2-Parts' AI label and first-time dialog). */
-
 .chat-head {
   padding: 14px 14px 10px 18px;
 }
@@ -127,7 +125,6 @@
   align-self: stretch;
 }
 
-/* Report this answer: a quiet flag under each AI answer, 44 to the pointer on touch. */
 .chat-report {
   display: grid;
   place-items: center;
@@ -187,8 +184,6 @@
   height: 36px;
   gap: 8px;
 }
-
-/* ---------- cards in the thread ---------- */
 
 .chat-choices {
   display: flex;
@@ -412,8 +407,6 @@
   font-weight: 600;
 }
 
-/* ---------- the draft ---------- */
-
 .draft-card {
   border: 2px dashed var(--color-border-strong);
 }
@@ -574,8 +567,6 @@
   color: var(--color-ink-2);
 }
 
-/* ---------- the composer and first open ---------- */
-
 .chat-foot {
   border-top: 0;
   padding: 10px 16px 16px;
@@ -644,8 +635,6 @@
   line-height: 16px;
 }
 
-/* ---------- the phone layout ---------- */
-
 html[data-layout='phone'] .pane-chat .chat-composer textarea {
   padding: 11px 0;
 }
@@ -655,8 +644,6 @@ html[data-layout='phone'] .pane-chat .composer-send {
   height: 44px;
 }
 
-/* Held sideways, the chat keeps the phone's 480 column, and first open fits its greeting above the
-   starters by dropping their icons. */
 @media (max-height: 499.98px) {
   html[data-layout='phone'] .pane-chat > :is(.chat-head, .chat-thread, .chat-foot) {
     padding-inline: max(16px, calc(50% - 240px));
@@ -678,9 +665,6 @@ html[data-layout='phone'] .pane-chat .composer-send {
   }
 }
 
-/* ---------- the page beside it ---------- */
-
-/* Docked chat narrows the page; the command field gives way before the title does. */
 .shell[data-pane='chat'] .cmd-field {
   flex: 0 1 340px;
   width: auto;
@@ -718,8 +702,6 @@ html[data-layout='phone'] .pane-chat .composer-send {
 html[data-layout='phone'] .pane-resize {
   display: none;
 }
-
-/* ---------- agentic Ask Moni: tool steps, bill chips, the split card ---------- */
 
 .chat-steps {
   display: flex;
@@ -1025,7 +1007,6 @@ html[data-layout='phone'] .pane-resize {
   }
 }
 
-/* New chat and a chat picked from the list fade in where the last one was. */
 .chat-swap {
   animation: fade-in 180ms ease both;
 }
@@ -1036,7 +1017,6 @@ html[data-layout='phone'] .pane-resize {
   justify-content: center;
 }
 
-/* Pressed as the phone's active header button draws it: Ink fill, cream glyph. */
 .chat-head .chat-head-action[aria-pressed='true'] {
   background: var(--color-foreground);
   color: var(--color-background);

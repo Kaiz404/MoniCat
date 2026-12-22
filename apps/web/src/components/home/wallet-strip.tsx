@@ -18,11 +18,6 @@ const EDGE_ZONE = 56;
 type Drag = { currency: string; id: string; from: number; pointer: number; x: number; scroll: number; offset: number; order: string[] };
 type Press = { id: string; currency: string; pointer: number; x: number; y: number; touch: boolean; timer: number | null };
 
-/**
- * Home's wallet strip (#120, XW-WalletCardStyle-Final on the web): a card per wallet, the main currency first
- * and every other currency behind a divider, then New wallet. Drag a card with the mouse, or hold it 500 ms on
- * touch, to move it within its currency; Alt and an arrow moves the focused card. One order with Wallets.
- */
 export function WalletStrip({ ledger }: { ledger: Ledger }) {
   const { wallets, balances, currency, projection } = ledger;
   const groups = walletGroups(wallets, balances, currency);
@@ -193,7 +188,6 @@ export function WalletStrip({ ledger }: { ledger: Ledger }) {
   );
 }
 
-/** The strip before the first pull: three cards in the strip's own slots and New wallet, so nothing under it moves when the wallets land. */
 export function WalletStripBlocks() {
   return (
     <div className="wallet-strip" role="group" aria-label="Wallets" aria-busy="true">
