@@ -1,6 +1,6 @@
 'use client';
 
-import { formatMoney, merchantName, planAddPlace, type FinanceTransaction, type Place } from '@repo/core';
+import { formatMoney, merchantName, planAddPlace, plural, type FinanceTransaction, type Place } from '@repo/core';
 import type { MinorAmount } from '@repo/types';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -10,7 +10,6 @@ import { rowDay } from '@/lib/ledger/format';
 import type { Ledger } from '@/lib/ledger/use-ledger';
 import { Icon } from '@/components/icon';
 import { projectionCategory } from './place-map';
-import { plural } from '@/lib/plural';
 
 type WithoutProps = {
   ledger: Ledger;

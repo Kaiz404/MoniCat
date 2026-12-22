@@ -5,6 +5,7 @@ import {
   formatSignedMoney,
   mappingIsComplete,
   planImport,
+  pluralGrouped,
   previewRows,
   readImportFile,
   TABLE_ORDER,
@@ -30,7 +31,6 @@ import { useLedger, type Ledger } from '@/lib/ledger/use-ledger';
 import { moniStore } from '@/lib/moni-store';
 import { useScreenKeys } from '@/lib/screen-keys';
 import { Icon } from '@/components/icon';
-import { pluralGrouped } from '@/lib/plural';
 
 type Generic = Extract<ImportSession, { kind: 'generic' }>;
 

@@ -7,8 +7,8 @@ import { Press } from '@/components/ui/press';
 import { Text } from '@/components/ui/text';
 import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import { tid } from '@/lib/test-ids';
-import { plural, type CategoryLook } from './use-places';
-import { type FinanceProposal, clockTime, formatMoney } from '@repo/core';
+import { type CategoryLook } from './use-places';
+import { type FinanceProposal, clockTime, formatMoney, plural } from '@repo/core';
 import { deviceCalendar } from '@/lib/dates/device-calendar';
 
 export function PlaceHero({

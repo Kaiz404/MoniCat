@@ -1,3 +1,5 @@
+import { plural } from '@repo/core';
+
 const MS_SECOND = 1_000;
 const MS_MINUTE = 60_000;
 
@@ -15,10 +17,6 @@ function getElapsedMs(value: TimeAgoInput, now = Date.now()): number | null {
   const timestamp = typeof value === 'number' ? value : new Date(value).getTime();
   if (Number.isNaN(timestamp)) return null;
   return Math.max(0, now - timestamp);
-}
-
-function pluralize(count: number, unit: string): string {
-  return count === 1 ? unit : `${unit}s`;
 }
 
 export function formatTimeAgo(value: TimeAgoInput, options: FormatTimeAgoOptions = {}): string {
@@ -50,10 +48,10 @@ export function formatTimeAgo(value: TimeAgoInput, options: FormatTimeAgoOptions
 
   if (minutes < 1) return 'just now';
   if (minutes < 60) {
-    return `${minutes} ${pluralize(minutes, 'minute')} ago`;
+    return `${plural(minutes, 'minute')} ago`;
   }
   if (hours < 24) {
-    return `${hours} ${pluralize(hours, 'hour')} ago`;
+    return `${plural(hours, 'hour')} ago`;
   }
-  return `${days} ${pluralize(days, 'day')} ago`;
+  return `${plural(days, 'day')} ago`;
 }

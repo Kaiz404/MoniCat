@@ -8,8 +8,8 @@ import { blockId, Bone, BoneLine } from '@/components/ui/skeleton';
 import { Text } from '@/components/ui/text';
 import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import { tid } from '@/lib/test-ids';
-import { plural, type CategoryLook } from './use-places';
-import { type Place, formatMoney } from '@repo/core';
+import { type CategoryLook } from './use-places';
+import { type Place, formatMoney, plural } from '@repo/core';
 
 const CARD_FRAME = 'gap-3 rounded-card p-[18px]';
 const CARD_BLOCK = blockId('place-card');

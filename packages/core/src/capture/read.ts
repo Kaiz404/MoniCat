@@ -9,7 +9,7 @@ import {
 } from '@repo/types';
 
 import { knownCurrencyCode } from '../currencies';
-import { formatMoney } from '../glossary';
+import { formatMoney, plural } from '../glossary';
 import { merchantKey } from '../read-model/merchants';
 import { compactWalletNames } from '../read-model/transaction-row';
 import type { FinanceCategory, FinanceTransaction, FinanceWallet } from '../read-model/types';
@@ -86,7 +86,7 @@ export function receiptFromResult(result: ExtractResult): ReceiptDetails | null 
 
 /** "1 item", "6 items". */
 export function itemsLabel(count: number): string {
-  return `${count} item${count === 1 ? '' : 's'}`;
+  return plural(count, 'item');
 }
 
 function categoryFor(extraction: ExtractedTransaction, kind: ReadDraft['kind'], context: ReadContext): string | null {

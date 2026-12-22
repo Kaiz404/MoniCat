@@ -193,6 +193,16 @@ export function dayLabel(day: DayKey, today: DayKey): string {
   return relativeDay(day, today) ?? dateLabel(day, today);
 }
 
+/** "1 payment", "3 payments": a count and its noun, with `many` where adding s is wrong. */
+export function plural(count: number, one: string, many = `${one}s`): string {
+  return `${count} ${count === 1 ? one : many}`;
+}
+
+/** As `plural`, with the count in thousands groups: "1,204 rows". */
+export function pluralGrouped(count: number, one: string, many = `${one}s`): string {
+  return `${count.toLocaleString('en-US')} ${count === 1 ? one : many}`;
+}
+
 /** "Aisyah", "Aisyah and Ben", "Aisyah, Ben and Chen"; empty for no one. */
 export function andList(names: readonly string[]): string {
   return names.length < 2 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
@@ -213,7 +223,7 @@ export function daysAgo(day: DayKey, today: DayKey): string | null {
         : days < 365
           ? [Math.floor(days / 30), 'month']
           : [Math.floor(days / 365), 'year'];
-  return `${count} ${unit}${count === 1 ? '' : 's'} ago`;
+  return `${plural(count, unit)} ago`;
 }
 
 /** "Wednesday, 14 Oct": the Home and Today header's date, in the calendar's zone. */

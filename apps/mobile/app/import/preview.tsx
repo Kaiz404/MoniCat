@@ -14,6 +14,7 @@ import { showToast } from '@/lib/toast/toast-store';
 import {
   dayLabel,
   formatSignedMoney,
+  pluralGrouped,
   restoreTotals,
   TABLE_ORDER,
   TABLES,
@@ -159,8 +160,7 @@ export default function ImportPreviewScreen() {
 
   const { fresh, here } = totals(plan);
   const noun = plan.kind === 'restore' ? 'row' : 'transaction';
-  const nouns = (count: number) =>
-    `${count.toLocaleString('en-US')} ${noun}${count === 1 ? '' : 's'}`;
+  const nouns = (count: number) => pluralGrouped(count, noun);
   const verb = plan.kind === 'restore' ? 'Restore' : 'Add';
   const currency = session.kind === 'generic' ? (session.choices.wallet?.currency ?? '') : '';
 

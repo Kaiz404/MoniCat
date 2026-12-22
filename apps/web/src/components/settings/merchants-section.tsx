@@ -4,6 +4,7 @@ import {
   combine,
   planForgetMerchantNames,
   planMerchantNames,
+  pluralGrouped,
   type MerchantAliasRow,
   type MerchantEntry,
   type Planned,
@@ -21,7 +22,6 @@ import { moniStore } from '@/lib/moni-store';
 import { useScreenKeys } from '@/lib/screen-keys';
 import { useViewPref } from '@/lib/view-prefs';
 import { useMerchantNames } from './use-merchant-names';
-import { pluralGrouped } from '@/lib/plural';
 
 const FILTERS: { key: MerchantFilter; label: string }[] = [
   { key: 'all', label: 'All' },

@@ -19,6 +19,8 @@ import {
   dayHeading,
   dayLabel,
   daysAgo,
+  plural,
+  pluralGrouped,
   dueWhen,
   dueWords,
   formatMoney,
@@ -170,6 +172,17 @@ describe('day words', () => {
     };
     expect(label('Asia/Kuala_Lumpur')).toBe('Today');
     expect(label('America/New_York')).toBe('Yesterday');
+  });
+});
+
+describe('plural', () => {
+  it('counts a noun, with the many form where adding s is wrong', () => {
+    expect(plural(1, 'payment')).toBe('1 payment');
+    expect(plural(0, 'payment')).toBe('0 payments');
+    expect(plural(1204, 'day')).toBe('1204 days');
+    expect(plural(2, 'person', 'people')).toBe('2 people');
+    expect(pluralGrouped(1, 'row')).toBe('1 row');
+    expect(pluralGrouped(1204, 'more row')).toBe('1,204 more rows');
   });
 });
 

@@ -168,15 +168,15 @@ function listNames(all: readonly string[]): string {
   return `${distinct[0]} and ${distinct.length - 1} more`;
 }
 
-const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
+const oneOrMany = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
 export function draftIntro(draft: CategoryDraft): string {
   const n = draft.rows.length;
-  const found = `${n} ${listNames(draft.rows.map((row) => row.name))} ${plural(n, 'row', 'rows')}${draft.from ? ` in ${draft.from.name}` : ''}`;
+  const found = `${n} ${listNames(draft.rows.map((row) => row.name))} ${oneOrMany(n, 'row', 'rows')}${draft.from ? ` in ${draft.from.name}` : ''}`;
   const there = draft.alreadyThere;
   if (there)
-    return `Your ${there.count} ${there.names} ${plural(there.count, 'payment is', 'payments are')} already in ${draft.to.name}. I found ${found}. If ${plural(n, 'it belongs', 'they belong')} there too:`;
-  return `I found ${found}. To move ${plural(n, 'it', 'them')} to ${draft.to.name}:`;
+    return `Your ${there.count} ${there.names} ${oneOrMany(there.count, 'payment is', 'payments are')} already in ${draft.to.name}. I found ${found}. If ${oneOrMany(n, 'it belongs', 'they belong')} there too:`;
+  return `I found ${found}. To move ${oneOrMany(n, 'it', 'them')} to ${draft.to.name}:`;
 }
 
 export type CategoryAfter = { name: string; afterMinor: number; budgetMinor: number | null };

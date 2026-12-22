@@ -1,6 +1,5 @@
 import { addMinor, type MinorAmount } from '@repo/types';
-import { clusterPins, monthOf, monthShort, placesTotal, sharePercent, shortDate, type Box, type Insets, type LatLng, type Place, type PlaceDay, type PlaceDayTotal, type PinCluster, type PlaceRangeKey, type Point } from '@repo/core';
-import { plural } from '@/lib/plural';
+import { clusterPins, monthOf, monthShort, placesTotal, plural, sharePercent, shortDate, type Box, type Insets, type LatLng, type Place, type PlaceDay, type PlaceDayTotal, type PinCluster, type PlaceRangeKey, type Point } from '@repo/core';
 
 /** Where you spend's state in the URL, so a reload or the 700 crossing keeps it. */
 export type PlacesQuery = {

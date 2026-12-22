@@ -64,7 +64,3 @@ export function placeCategoryLine(
   const more = place.categories.length - 2;
   return `${names.join(', ')}${more > 0 ? ` +${more}` : ''}`;
 }
-
-export function plural(count: number, word: string): string {
-  return `${count} ${word}${count === 1 ? '' : 's'}`;
-}
