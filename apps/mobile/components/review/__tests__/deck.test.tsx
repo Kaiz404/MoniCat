@@ -836,18 +836,18 @@ describe('Review deck', () => {
       afterEach(() => placeMemories$.set({}));
 
       async function pickPlace(pick: unknown) {
-        await fireEvent.press(screen.getByTestId('review.place'));
+        await fireEvent.press(screen.getByTestId('review.map'));
         const sheet = getOpenSheet();
-        if (sheet?.kind !== 'place') throw new Error('the place line opens the place sheet');
+        if (sheet?.kind !== 'place') throw new Error('the map opens the place sheet');
         await act(async () => sheet.settle(pick as never));
       }
 
-      it('opens the place sheet from the place line, at the spot the capture came from', async () => {
+      it('opens the place sheet from the map, at the spot the capture came from', async () => {
         saveProposalLocationSnapshot('p1', spot('Jaya Grocer, Jalan Ampang, Kuala Lumpur, Wilayah Persekutuan'));
         seed('p1');
         await show(<ReviewScreen />);
 
-        await fireEvent.press(screen.getByTestId('review.place'));
+        await fireEvent.press(screen.getByTestId('review.map'));
 
         const sheet = getOpenSheet();
         expect(sheet?.kind).toBe('place');

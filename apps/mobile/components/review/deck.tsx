@@ -120,10 +120,8 @@ import {
   reviewCardReducer,
   selectionIntent,
   selectionReach,
-  startsOnMap,
   SWIPE_ENGAGE_SHARE,
   swipeRoom,
-  type CardRect,
   type EditField,
   type ReviewCardEvent,
   type ReviewCardState,
@@ -593,14 +591,6 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
   const held = useSharedValue(false);
   const arrive = useSharedValue(0);
   /** Each card's map, in the card's coordinates: a drag that starts there is the map's. */
-  const mapRects = useSharedValue<Record<string, CardRect>>({});
-  const onMapRect = useCallback(
-    (id: string, rect: CardRect | null) => {
-      const { [id]: _gone, ...rest } = mapRects.get();
-      mapRects.set(rect ? { ...rest, [id]: rect } : rest);
-    },
-    [mapRects],
-  );
   const exit = useRef(noExit());
   const reduceMotion = useReducedMotion();
   const [arrival, setArrival] = useState<{
@@ -950,12 +940,7 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
       Gesture.Pan()
         .enabled(enabled)
         .minDistance(6)
-        .maxPointers(1)
         .withTestId(`review.pan.${id}`)
-        .onTouchesDown((e, manager) => {
-          const first = e.allTouches[0];
-          if (e.numberOfTouches === 1 && first && startsOnMap(first, mapRects.get()[id])) manager.fail();
-        })
         .onBegin((e) => {
           room.set(swipeRoom(e.absoluteX, screenWidth));
         })
@@ -1002,7 +987,7 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
         .onFinalize(() => {
           held.set(false);
         }),
-    [canApprove, cardWidth, cardHeight, screenWidth, x, y, startX, startY, room, selection, held, mapRects, onIntent, onRelease, onFlown],
+    [canApprove, cardWidth, cardHeight, screenWidth, x, y, startX, startY, room, selection, held, onIntent, onRelease, onFlown],
   );
 
   const onLayout = (event: LayoutChangeEvent) => {
@@ -1198,7 +1183,6 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
                   canDecide={false}
                   height={cardHeight}
                   interactive={false}
-                  onMapRect={onMapRect}
                 />
               </DeckSlot>
             ) : null}
@@ -1228,7 +1212,6 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
                   canDecide={!locked}
                   height={cardHeight}
                   interactive
-                  onMapRect={onMapRect}
                 />
               </DeckSlot>
             ) : null}

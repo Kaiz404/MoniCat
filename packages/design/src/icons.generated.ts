@@ -147,6 +147,7 @@ export const iconNames = [
   'map-marker',
   'map-marker-off-outline',
   'map-marker-outline',
+  'map-search-outline',
   'material-design',
   'menu',
   'menu-down',
