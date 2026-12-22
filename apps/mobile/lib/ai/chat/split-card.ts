@@ -8,7 +8,6 @@ export type SplitBill = {
   name: string;
   amountMinor: number;
   categoryId: string | null;
-  /** Moni has read its receipt lines. */
   receipt: boolean;
 };
 
@@ -16,7 +15,6 @@ export type SplitCardPerson = {
   key: string;
   name: string;
   amountMinor: number;
-  /** Their amount on the draft this one replaced, when it differs. */
   beforeMinor: number | null;
   /** What they had: item labels for one bill split by items, bill names across several bills. */
   had: string;
@@ -29,9 +27,8 @@ export type SplitCardView = {
   bills: SplitBill[];
   /** Me first. Others with nothing to pay are left out. */
   people: SplitCardPerson[];
-  /** Several bills: each bill's part per person, in `people` order; null where they had no part. */
+  /** In `people` order; null where they had no part. */
   grid: { bill: SplitBill; shares: (number | null)[] }[] | null;
-  /** Some bill spreads tax, service or rounding by what each had. */
   extras: boolean;
 };
 
@@ -49,13 +46,11 @@ export function splitBill(tx: FinanceTransaction, aliases: Aliases): SplitBill {
   };
 }
 
-/** The split every bill is in, when they are all in the same one: the card is Recorded with it. */
 export function recordedSplitId(bills: readonly (Pick<FinanceTransaction, 'splitId'> | undefined)[]): string | null {
   const splitId = bills[0]?.splitId ?? null;
   return splitId && bills.every((bill) => bill?.splitId === splitId) ? splitId : null;
 }
 
-/** Each person's total under `definition`, or null when a bill is gone or the split no longer adds up. */
 export function splitTotals(
   definition: SplitDefinition,
   transactionsById: Readonly<Record<string, FinanceTransaction | undefined>>,
@@ -70,7 +65,6 @@ export function splitTotals(
   return isSplitRefusal(plan) ? null : plan.totals;
 }
 
-/** The split card as the chat draws it (B2, C3), or null when a bill is gone or it no longer adds up. */
 export function splitCardView(
   definition: SplitDefinition,
   transactionsById: Readonly<Record<string, FinanceTransaction | undefined>>,
@@ -141,7 +135,6 @@ function nameList(names: readonly string[]): string {
   return `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
 }
 
-/** B5's line once recorded: where your share counts, and who is now in Debts. */
 export function recordedLine(view: SplitCardView, categoryName: string | null): string {
   const me = view.people.find((person) => person.key === ME);
   const mine = formatMoney(me?.amountMinor ?? 0, view.currency);
@@ -151,7 +144,6 @@ export function recordedLine(view: SplitCardView, categoryName: string | null): 
   return `${counts} ${nameList(owe)} ${owe.length === 1 ? 'is' : 'are'} in Debts.`;
 }
 
-/** The line the model reads for the bills attached to a message. */
 export function billsLine(
   ids: readonly string[],
   transactionsById: Readonly<Record<string, FinanceTransaction | undefined>>,

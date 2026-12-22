@@ -1,8 +1,6 @@
 /**
- * Alerts that move the user's own money rather than spend it: an e-wallet reload or a credit-card
- * bill payment. Deterministic and
- * on-device, because notification extraction only returns income or expense. The wording lives here
- * and the banks and e-wallets live in `institutions.ts`, so a new bank is one row there.
+ * On-device because notification extraction only returns income or expense.
+ * Banks and e-wallets live in `institutions.ts`.
  */
 import {
   institutionNamedIn,
@@ -23,7 +21,6 @@ export type MovementWallet = InstitutionWallet & {
 };
 
 export type MovementAlert = {
-  /** Title and body as the app sent them. */
   text: string;
   walletId: string | null;
   sourceApp: string | null;
@@ -33,12 +30,9 @@ export type MovementAlert = {
 
 export type Movement = {
   kind: MovementKind;
-  /** Null where the alert doesn't say; Review asks. */
   fromWalletId: string | null;
   toWalletId: string | null;
-  /** What the transfer row is called: "Touch 'n Go reload". */
   label: string;
-  /** Why it reads this way, shown on the Review card. */
   reason: string;
   /** `high` names both wallets without doubt, so it can join the ledger unasked. */
   confidence: 'high' | 'low';
@@ -101,7 +95,6 @@ function isCreditCardPayment(text: string, wallet: MovementWallet | undefined, a
   return wallet?.type === 'credit' && alert.type === 'income' && CARD_PAYMENT_RECEIVED.test(words);
 }
 
-/** The card an alert pays: by last digits, then by the bank it names, then the only card there is. */
 function cardBeingPaid(
   alert: MovementAlert,
   cards: readonly MovementWallet[],

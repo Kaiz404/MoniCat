@@ -10,7 +10,6 @@ type Source = Pick<
   'sourceType' | 'sourceApp' | 'notificationTitle'
 >;
 
-/** The app that sent a notification capture ("Maybank"), for the notification's header. */
 export function captureBankName(proposal: Source): string {
   const { sourceApp } = proposal;
   const app = sourceApp
@@ -19,7 +18,6 @@ export function captureBankName(proposal: Source): string {
   return app ?? proposal.notificationTitle ?? 'Bank';
 }
 
-/** "Maybank alert", "Moni chat", "Receipt": the source row on the card. */
 export function captureSourceLabel(proposal: Source): string {
   switch (proposal.sourceType) {
     case 'notification':
@@ -31,7 +29,6 @@ export function captureSourceLabel(proposal: Source): string {
   }
 }
 
-/** "12:41 pm" today, otherwise "Yesterday at 7:00 pm" or "Wed 14 Oct at 7:00 pm". */
 export function captureTime(value: string, now: Date = new Date()): string {
   const date = new Date(value);
   const time = clockTime(date, deviceCalendar);

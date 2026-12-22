@@ -29,7 +29,6 @@ const MAX_REPLY_WORDS = 90;
 const INTERNAL_NAME =
   /\bnull\b|\bsnapshot\b|calendarMonth|rolling30|pendingProposals|dailyPace|endBalance|needsConfirm|fitsWorstCase|worstCaseAfter|likelyAfter|changeLast30Days/i;
 
-/** The snapshot the app would send with this question. */
 export function benchSnapshot(benchCase: ChatBenchCase): FinanceAssistantToolSnapshot {
   return buildBenchSnapshot(benchCase.fixture, benchCase.question);
 }
@@ -43,7 +42,6 @@ export function factValue(snapshot: FinanceAssistantToolSnapshot, fact: BenchFac
     );
 }
 
-/** Empty when the reply is grounded, quotes every pinned fact, refuses when it must, and reads like chat. */
 export function scoreReply(
   benchCase: ChatBenchCase,
   snapshot: FinanceAssistantToolSnapshot,

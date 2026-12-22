@@ -2,13 +2,12 @@ import { curatedPackagesEquivalent } from '@/lib/notifications/notification-pack
 
 export type MoneySide = 'bank' | 'ewallet';
 
-/** One row per Malaysian bank or e-wallet. Adding a bank here is all pairing needs. */
+/** Adding a bank here is all pairing needs. */
 export type Institution = {
   id: string;
-  /** As the Review card and the Capture log say it. */
   name: string;
   kind: MoneySide;
-  /** Android packages whose alerts come from it; legacy aliases resolve through the curated list. */
+  /** Legacy aliases resolve through the curated list. */
   packages: readonly string[];
   /** How alerts and wallet names write it, lowercase, one space between words. */
   names: readonly string[];
@@ -35,7 +34,6 @@ export const KNOWN_INSTITUTIONS: readonly Institution[] = [
   { id: 'shopeepay', name: 'ShopeePay', kind: 'ewallet', packages: ['com.shopee.my'], names: ['shopeepay', 'shopee pay'] },
 ];
 
-/** The fields of a wallet that say which institution it is. */
 export type InstitutionWallet = {
   id: string;
   name: string | null;
@@ -51,7 +49,6 @@ function normalized(text: string): string {
     .trim()} `;
 }
 
-/** `phrase` as whole words, lowercase with one space between them. */
 export function textNamesPhrase(text: string | null | undefined, phrase: string): boolean {
   return !!text && normalized(text).includes(` ${phrase} `);
 }
@@ -87,7 +84,6 @@ export function institutionOfWallet(
   );
 }
 
-/** The wallet's own type says first; a wallet typed "other" still counts by its institution. */
 export function moneySideOfWallet(
   wallet: InstitutionWallet,
   table: readonly Institution[] = KNOWN_INSTITUTIONS,

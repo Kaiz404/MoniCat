@@ -1,7 +1,3 @@
-/**
- * Thin extraction runner: queue item → AI backend client → proposed_transaction.
- * All inference lives on the Go service (apps/backend); see docs/AI.md.
- */
 import {
   type CreateProposedTransaction,
   decimalToMinor,
@@ -78,15 +74,12 @@ export type RunExtractionResult = {
   skipped: boolean;
   reason: string;
   proposalId?: string;
-  /** Set when a routine notification was added to the ledger without review. */
   transactionId?: string;
-  /** Set when this capture was counted once with another row. */
   paired?: boolean;
   /** The rows a paired capture now lives in, which its save waits for. */
   pairedInto?: string[];
 };
 
-/** How much recent history routine detection looks at. */
 const ROUTINE_HISTORY_LIMIT = 500;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -104,7 +97,6 @@ function trace(
   }
 }
 
-/** A summary ("2 new notifications") whose amount is only in its grouped lines sends them. */
 function summaryLines(notification: RawNotification): string | undefined {
   if (MONEY_PATTERN.test(notificationText({ ...notification, groupedMessages: [] })))
     return undefined;
@@ -223,7 +215,6 @@ function proposalFromExtraction(
   };
 }
 
-/** A scanned receipt keeps its lines on the capture, for Approve or an attach to a bank alert's payment. */
 function receiptLines(
   sourceType: 'text' | 'image' | 'notification',
   extraction: Extract<ExtractResult, { status: 'ok' }>['extraction'],
@@ -233,10 +224,8 @@ function receiptLines(
 }
 
 /**
- * Prefills category and merchant from the user's own history. A routine notification (the user
- * already categorized ones like it) is added straight to the ledger; everything else, and every
- * manually entered input, becomes a proposal for review. Location only counts for notifications:
- * it is captured when the payment happens, while manual entries are often logged elsewhere.
+ * Location only counts for notifications: it is captured when the payment happens, while manual
+ * entries are often logged elsewhere.
  */
 async function persistProposal(
   proposal: CreateProposedTransaction,
@@ -320,7 +309,6 @@ async function persistProposal(
     const duplicate = await findProposalDuplicate(proposalId, proposal);
     if (duplicate) trace(logger, 'creator', 'duplicate', { kind: duplicate.kind });
 
-    // One payment, two notifications: counted once without review, and both stay in the log.
     if (automatic && duplicate?.confidence === 'high') {
       try {
         const pairedInto = await pairCapture(toAbsorbedCapture({ ...proposal, id: proposalId }), duplicate);
@@ -332,7 +320,6 @@ async function persistProposal(
       }
     }
 
-    // Both wallets named without doubt: the board's "Touch 'n Go reload", marked Auto.
     if (moved?.confidence === 'high' && !duplicate && proposal.amountMinor) {
       const transaction = await createTransaction(
         {

@@ -47,7 +47,6 @@ export type SendChatInput = {
   text: string;
   imageUri?: string | null;
   forcedIntent?: ForcedIntent;
-  /** Bills attached as chips: Moni gets their ids, and a photo sent with one is its receipt. */
   bills?: readonly string[];
 };
 
@@ -56,18 +55,12 @@ const MESSAGE_MAX = 2000;
 
 const CLARIFY_TEXT = 'Did you want to add a transaction or ask about your money?';
 
-
-/**
- * Writes the message and Moni's turn into the chat; the chat page listens with subscribeChats.
- * While a budget question waits, typed words answer it.
- */
 export async function sendChatMessage(input: SendChatInput): Promise<void> {
   const { chatId } = input;
   const text = input.text.trim();
   const imageUri = input.imageUri ?? null;
   if (!text && !imageUri) return;
   const messages = () => readChat(chatId)?.messages ?? [];
-  // A photo or attached bills are never an answer to Moni's budget question.
   const step = imageUri || input.bills?.length ? null : openBudgetStep(messages());
   if (step) return answerBudgetStep(chatId, step, text);
 
@@ -96,7 +89,6 @@ async function attachedBills(ids: readonly string[]) {
   return { ids: own, note: line ? { bills: line } : {} };
 }
 
-/** With bills attached it is always a question for Moni, never a new capture (B1, C2, #215). */
 async function respondAboutBills(
   chatId: string,
   text: string,
@@ -192,7 +184,6 @@ async function extractImage(imageUri: string, caption: string, turn: Turn) {
     if (userId && queueItem.imageUri)
       enqueueImageUpload({ target: 'proposal', id, localUri: queueItem.imageUri, userId });
   } catch {
-    // The receipt photo uploads later; the draft does not wait for it.
   }
   void processQueue();
 
@@ -236,10 +227,6 @@ async function extractText(text: string, turn: Turn, answerIfSkipped: boolean): 
   turn.fail(result.reason);
 }
 
-/**
- * The message the agent reads: the words, the attached bills' line, then every split draft still
- * open in the chat, dropping the last lines that do not fit the wire.
- */
 function agentMessage(
   chatId: string,
   text: string,
@@ -259,10 +246,7 @@ function agentMessage(
   return lines.join('\n\n');
 }
 
-/**
- * The card's numbers come from the ledger; the model's reply is its caption. `billsLine` names the
- * bills attached to the message, for the model.
- */
+/** The card's numbers come from the ledger; the model's reply is only its caption. */
 async function answer(text: string, turn: Turn, billsLine?: string): Promise<void> {
   const userId = await getUserId();
   const card = userId ? pickAnswerCard(text, peekAnswerSnapshot(userId)) : null;
@@ -330,10 +314,6 @@ function appendDraft(chatId: string, message: NewMessage) {
   appendMessage(chatId, { ...supersede(chatId, message), id: randomUUID(), createdAt: new Date().toISOString() } as ChatMessage);
 }
 
-/**
- * A new split of bills an open draft already splits replaces it (B3): the old card folds to one
- * line, and the new one keeps the old amounts to strike through.
- */
 function supersede(chatId: string, message: NewMessage): NewMessage {
   if (message.kind !== 'assistant_split') return message;
   const bills = new Set(message.definition.sources.map((source) => source.transactionId));
@@ -349,7 +329,6 @@ function supersede(chatId: string, message: NewMessage): NewMessage {
   return totals ? { ...message, before: totals } : message;
 }
 
-/** The one-call answer from before the agent, while the agent is off or the backend predates it. */
 async function answerOnce(text: string, turn: Turn, card: ReturnType<typeof pickAnswerCard>) {
   const analysis = await analyzeUserFinances(text, turn.chatId);
   if (card)
@@ -371,7 +350,6 @@ async function answerOnce(text: string, turn: Turn, card: ReturnType<typeof pick
   turn.fail(analysis.reason);
 }
 
-/** The clarify chips: run the pinned message the way the user chose. */
 export async function handleQuickReply(
   chatId: string,
   option: QuickReplyOption,

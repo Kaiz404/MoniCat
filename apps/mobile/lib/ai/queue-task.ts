@@ -6,10 +6,8 @@ export const QUEUE_TASK = 'moni-queue-retry';
 const INTERVAL_MINUTES = 15;
 
 /**
- * The safety net under the queue: a capture the listener's run could not finish (no network in
- * Doze, the backend down, the process stopped) is tried again with Moni closed. Defined at startup
- * in every runtime, headless included, so WorkManager finds the task when it wakes the app. It takes
- * the processor as a function so index.js loads the processor only when the task runs.
+ * Defined at startup in every runtime, headless included, so WorkManager finds the task when it wakes
+ * the app. Takes the processor as a function so index.js loads it only when the task runs.
  */
 export function defineQueueTask(processQueue: () => Promise<void>) {
   TaskManager.defineTask(QUEUE_TASK, async () => {

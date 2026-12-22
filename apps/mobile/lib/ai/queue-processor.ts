@@ -56,14 +56,11 @@ function formatTraceEvent(event: {
 }
 
 let active: Promise<void> | null = null;
-/** A trigger that arrived during a run: the run looks at the queue once more before it ends. */
 let again = false;
 let heldResumed = false;
-/** Where the run in progress started: the first trigger, which later ones join. */
 let runFrom: CaptureRanIn = currentRuntime();
 let retryTimer: ReturnType<typeof setTimeout> | null = null;
 
-/** Whether Supabase accepted the rows this attempt wrote, or that a paired capture now lives in. */
 function isSaved(result: RunExtractionResult): Promise<boolean> {
   const rowIds = [result.transactionId, result.proposalId, ...(result.pairedInto ?? [])].filter(
     (id): id is string => !!id,
@@ -73,11 +70,9 @@ function isSaved(result: RunExtractionResult): Promise<boolean> {
   });
 }
 
-/** The attempt that settles an alert: when it started, and how long the AI read took, if it ran. */
 type Attempt = { startedAt: number; aiReadMs?: number };
 
 /**
- * Records what became of an attempt. Returns the wait before the next run, if it has to retry.
  * A row only on this phone is not done: the process may be frozen or killed before it uploads,
  * and the retry finds the row and waits for it again.
  */
@@ -127,7 +122,6 @@ async function settle(
       });
     }
   }
-  // Tonight's evening notification reads today's spending and what waits in Review.
   if (result.created) {
     await replanEvenings().catch((e) => {
       console.error(TAG, 'Evening notification not planned:', e);
@@ -180,7 +174,6 @@ async function drain(): Promise<void> {
       const result = await runExtraction(item, {
         trace: (event) => {
           console.log(TAG, formatTraceEvent(event));
-          // The first answer from the AI client ends its read.
           if (event.stage === 'extractor' && attempt.aiReadMs === undefined) {
             attempt.aiReadMs = Date.now() - itemStart;
           }
@@ -239,12 +232,9 @@ function holdTimersForRun() {
 }
 
 /**
- * Works through the queue in this JS runtime, and resolves once it is empty or the backend is out
- * of reach. The headless task awaits it, so Android keeps the process up while a capture is read.
- * It tries right away, whatever the backoff says: every caller is a moment worth one more try.
- *
- * One run at a time: a call during a run joins it, and the run reads the queue once more before it
- * ends, so a capture queued as it finishes is not left behind. Never rejects.
+ * The headless task awaits it, so Android keeps the process up while a capture is read. It tries
+ * right away, whatever the backoff says. A call during a run joins it, and the run reads the queue
+ * once more before it ends, so a capture queued as it finishes is not left behind. Never rejects.
  */
 export function processQueue(ranIn: CaptureRanIn = currentRuntime()): Promise<void> {
   if (active) {
@@ -270,12 +260,11 @@ export function processQueue(ranIn: CaptureRanIn = currentRuntime()): Promise<vo
   return run;
 }
 
-/** Resolves once the run in progress, if any, has ended. Starts none and asks for no extra pass. */
+/** Starts no run and asks for no extra pass. */
 export function queueRunSettled(): Promise<void> {
   return active ?? Promise.resolve();
 }
 
-/** The Retry control: one capture, or everything that gave up. */
 export function retryCaptures(id?: string): Promise<void> {
   requeueGaveUp(id);
   return processQueue();

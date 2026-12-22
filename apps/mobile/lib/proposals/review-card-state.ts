@@ -6,16 +6,13 @@ export type EditField = 'merchant' | 'amount';
 
 export type SwipeSide = 'right' | 'left';
 
-/** The way each decision sends the card, by swipe or screen reader action, and the way Undo brings it back. */
 export const DECISION_SIDE = {
   approve: 'right',
   notMine: 'left',
 } as const satisfies Record<ReviewDecision, SwipeSide>;
 
-/** How far the finger can go each way, from where it came down to the screen's edge. */
 export type SwipeRoom = Record<SwipeSide, number>;
 
-/** Before any touch, and for a decision no finger made. */
 export const OPEN_ROOM: SwipeRoom = { right: Infinity, left: Infinity };
 
 export function swipeRoom(startX: number, screenWidth: number): SwipeRoom {
@@ -37,7 +34,6 @@ export type Swipe = {
   canApprove: boolean;
 };
 
-/** The side the card leans to, and whether its option is engaged. Null while nothing leans. */
 export type SwipeSelection = { side: SwipeSide; engaged: boolean } | null;
 
 export type SwipeIntent = ReviewDecision | 'needsWallet' | null;
@@ -56,7 +52,7 @@ export const SWIPE_ENGAGE_FLOOR_PX = 20;
 export const SWIPE_RELEASE_RATIO = 7 / 9;
 /** Wider than tremor: the narrowest the release band ever gets. */
 export const SWIPE_MIN_BAND_PX = 12;
-/** Px/s. Under Shuffle's 1100 so a thumb flick counts; the old projection committed near 270. */
+/** Px/s. Under Shuffle's 1100 so a thumb flick counts. */
 export const FLING_MIN_SPEED = 800;
 /** A fling still has to move the card, so a twitch during a tap never decides anything. */
 export const FLING_MIN_TRAVEL_SHARE = 0.12;
@@ -66,7 +62,6 @@ function travelToward(side: SwipeSide, dx: number): number {
   return side === 'right' ? dx : -dx;
 }
 
-/** The finger's travel that engages this side: 45% of the card, or 60% of the room when that is less. */
 export function swipeEngageAt(side: SwipeSide, offset: SwipeOffset): number {
   'worklet';
   return Math.max(
@@ -76,8 +71,8 @@ export function swipeEngageAt(side: SwipeSide, offset: SwipeOffset): number {
 }
 
 /**
- * The option under the finger, one frame on from `current`. Distance alone decides: velocity
- * swings every frame and belongs to the release. Returns `current` itself when nothing changed.
+ * Distance alone decides: velocity swings every frame and belongs to the release. Returns
+ * `current` itself when nothing changed.
  */
 export function nextSelection(current: SwipeSelection, offset: SwipeOffset): SwipeSelection {
   'worklet';
@@ -95,7 +90,7 @@ export function nextSelection(current: SwipeSelection, offset: SwipeOffset): Swi
   return leaning && current.engaged === engaged ? current : { side, engaged };
 }
 
-/** How far the card is on its way to engaging, 0 to 1, for the cues and the ring to follow. */
+/** From 0 to 1. */
 export function selectionReach(selection: SwipeSelection, offset: SwipeOffset): number {
   'worklet';
   if (!selection) return 0;
@@ -109,7 +104,6 @@ function intentOfSide(side: SwipeSide, canApprove: boolean): SwipeIntent {
   return canApprove ? 'approve' : 'needsWallet';
 }
 
-/** What the highlighted option does, which is exactly what the release commits. */
 export function selectionIntent(selection: SwipeSelection, canApprove: boolean): SwipeIntent {
   'worklet';
   return selection?.engaged ? intentOfSide(selection.side, canApprove) : null;
@@ -137,7 +131,6 @@ export function releaseIntent(selection: SwipeSelection, swipe: Swipe): SwipeInt
   return thrown ? intentOfSide(side, canApprove) : null;
 }
 
-/** After the finger lifts: a committed side stays lit while the card flies, the others let go. */
 export function releasedSelection(selection: SwipeSelection, intent: SwipeIntent): SwipeSelection {
   'worklet';
   if (intent === 'approve' || intent === 'notMine') {
@@ -149,7 +142,6 @@ export function releasedSelection(selection: SwipeSelection, intent: SwipeIntent
 /** A bank card stood upright (85.6 by 54 mm), the same whatever it holds (`RV-B`, map as in `RV-C`). */
 export const CARD_RATIO = 1.586;
 
-/** The card's height: a bank card's proportions at this width, clamped to the room the deck has. */
 export function cardHeightFor(width: number, room: number): number {
   return Math.max(0, Math.min(Math.round(width * CARD_RATIO), room));
 }
@@ -157,26 +149,22 @@ export function cardHeightFor(width: number, room: number): number {
 /** The span of the map at its first zoom, in degrees: a few streets around the pin. */
 export const MAP_DELTA = 0.006;
 
-/** The parts a card may have that its height can't always hold. */
 export type CardParts = {
   place: boolean;
-  /** The capture has a spot and this build can draw Google maps, so the map runs across the card's top. */
   map: boolean;
   evidence: boolean;
   pair: boolean;
   similar: boolean;
-  /** The time line carries "3 days ago" and may wrap to a second line. */
   ago?: boolean;
 };
 
-/** How much of those parts the card shows. The pair control always shows. `mapHeight` is 0 with no map. */
+/** `mapHeight` is 0 with no map. */
 export type CardFit = { evidenceLines: number; similar: boolean; mapHeight: number };
 
 type FooterFit = Omit<CardFit, 'mapHeight'>;
 
 export const MAP_MIN = 88;
 export const MAP_MAX = 160;
-/** On a card too short for MAP_MIN even with the footer gone, the map shrinks to fit, down to this. */
 const MAP_FLOOR = 48;
 
 /** Fullest first. The evidence gives way first, and the checkbox only after it. */
@@ -187,11 +175,7 @@ const CARD_FITS: FooterFit[] = [
   { evidenceLines: 0, similar: false },
 ];
 
-/**
- * The card's column in px, with text at the phone's font scale: padding, source row (with its place
- * line), the smallest map, the merchant field open over the amount (the tallest the middle gets),
- * three 48 rows and their hairlines.
- */
+/** Mirrors the Review card's layout in px at the phone's font scale. */
 function heightNeeded(parts: CardParts, fit: FooterFit, fontScale: number): number {
   const gap = 12;
   const footerGap = 6;
@@ -199,7 +183,6 @@ function heightNeeded(parts: CardParts, fit: FooterFit, fontScale: number): numb
   const source = ((parts.place ? 56 : 38) + (parts.ago ? 16 : 0)) * fontScale;
   const middle = 52 + 50 * fontScale;
   const rows = 3 * 48 + 2;
-  // The map runs across the card's top edge in place of the top padding, then a gap.
   const map = parts.map ? MAP_MIN + gap - padding / 2 : 0;
   const footer = [
     parts.evidence ? fit.evidenceLines * 18 * fontScale : 0,
@@ -212,10 +195,7 @@ function heightNeeded(parts: CardParts, fit: FooterFit, fontScale: number): numb
   return padding + source + gap + middle + gap + rows + map + footerHeight;
 }
 
-/**
- * The fullest version of the card that its height holds, so nothing is ever clipped. The map takes
- * all the spare height, between its smallest and largest.
- */
+/** The fullest fit that its height holds, so nothing is ever clipped. */
 export function cardFit(parts: CardParts, height: number, fontScale: number): CardFit {
   const fit =
     CARD_FITS.find((candidate) => heightNeeded(parts, candidate, fontScale) <= height) ??
@@ -227,7 +207,6 @@ export function cardFit(parts: CardParts, height: number, fontScale: number): Ca
   };
 }
 
-/** The `CG-Guide` Review card rows, one member each. */
 export type ReviewCardState =
   | { kind: 'idle' }
   | { kind: 'dragging' }
@@ -245,7 +224,6 @@ export type ReviewCardEvent =
   | { type: 'edit'; field: EditField }
   | { type: 'endEdit' }
   | { type: 'result'; result: ReviewResult }
-  /** The missing field was picked, or the error was seen. */
   | { type: 'resolved' };
 
 export const idle: ReviewCardState = { kind: 'idle' };
@@ -255,7 +233,6 @@ const ARMED = {
   notMine: { kind: 'armedNotMine' },
 } as const satisfies Record<ReviewDecision, ReviewCardState>;
 
-/** The pan is off while a field edits and while a decision saves. */
 export function canDrag(state: ReviewCardState): boolean {
   return state.kind !== 'editing' && state.kind !== 'saving';
 }

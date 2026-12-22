@@ -1,8 +1,4 @@
-/**
- * Fixed AI answers for the MoniCat E2E build, so Maestro flows that say, scan, or chat get the
- * same result on every run without the Go backend. `mock.ts` consults them only when
- * `isE2eBuild()` is true; any other input keeps the mock's `unavailable` result.
- */
+/** Fixed answers for the E2E build's Maestro flows; `mock.ts` uses them only when `isE2eBuild()`. */
 import type {
   BudgetSuggestRequest,
   BudgetSuggestResult,
@@ -126,7 +122,6 @@ export function chatFixture(req: ChatAnalyzeRequest): ChatAnalyzeResult | null {
   return hit ? { status: 'ok', reply: hit.reply, modelId: FIXTURE_MODEL } : null;
 }
 
-/** Two questions, then the history's average rounded down to RM10, or RM450 with no history. */
 export function budgetFixture(req: BudgetSuggestRequest): BudgetSuggestResult {
   if (!req.answers.length)
     return {

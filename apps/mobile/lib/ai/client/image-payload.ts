@@ -1,15 +1,8 @@
-/**
- * Prepares receipt images for the AI backend: remote URLs pass through,
- * local files are compressed (and, defensively, downscaled) to keep the request small.
- */
 import { Image } from 'react-native';
 import * as ImageManipulator from 'expo-image-manipulator';
 import type { ImagePayload } from '@repo/ai';
 
-/**
- * ML Kit scans are normalized to ~1024px max edge in `normalize-scan.ts` before they reach
- * this payload builder — this cap only kicks in as a defensive fallback.
- */
+/** Defensive only: `normalize-scan.ts` already caps scans at ~1024px. */
 const MAX_EDGE_FALLBACK_PX = 1024;
 const JPEG_QUALITY = 0.7;
 
@@ -27,7 +20,6 @@ export async function buildImagePayload(imageUri: string): Promise<ImagePayload 
   const uri = imageUri.trim();
   if (!uri) return null;
 
-  // Already uploaded to Supabase Storage — let the backend fetch it.
   if (uri.startsWith('http://') || uri.startsWith('https://')) {
     return { imageUrl: uri };
   }

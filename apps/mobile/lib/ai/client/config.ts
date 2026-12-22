@@ -6,7 +6,6 @@ const AI_API_BASE_URL =
 
 export const AI_BACKEND_CONFIGURED = AI_API_BASE_URL.length > 0;
 
-/** The phone's way to the gateway: its URL and the token from the MMKV-backed Supabase session. */
 export const aiBackend: AiBackend = {
   baseUrl: AI_API_BASE_URL,
   async getAccessToken() {

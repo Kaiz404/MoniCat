@@ -32,32 +32,24 @@ import {
   reviewView,
 } from '@/lib/supabase/proposed-transactions';
 
-/**
- * What the user changed on a capture before deciding. A field left undefined keeps the
- * proposal's value; `walletId: null` means no wallet is picked yet.
- */
+/** An undefined field keeps the proposal's value; `walletId: null` means no wallet is picked yet. */
 export type ReviewEdits = EditsOnCapture & {
-  /** "Don't ask about similar": Approve also adds an auto-add rule for this app and merchant. */
   similar?: boolean;
-  /** The place the user picked on the card, or No place. */
   place?: PlacePick;
 };
 
-/** The proposed_transactions row as stored, kept so Undo can put it back. */
 export type ProposalRowSnapshot = StoredRow<'proposed_transactions'>;
 
-/** Everything Undo needs. Plain JSON, so a notification can carry it. */
+/** Plain JSON, so a notification can carry it. */
 export type ReviewOutcome =
   | {
       action: 'approve';
       proposal: ProposedTransaction;
       row: ProposalRowSnapshot;
       transactionId: string;
-      /** The auto-add rule "Don't ask about similar" saved, and whether this Approve created it. */
       rule: ReviewChanges['rule'];
     }
   | { action: 'notMine'; proposal: ProposedTransaction; row: ProposalRowSnapshot }
-  /** A scanned receipt put on a payment the user already had. */
   | { action: 'attach'; proposal: ProposedTransaction; row: ProposalRowSnapshot; attached: AttachedReceipt }
   | { action: 'pair'; proposal: ProposedTransaction };
 
@@ -68,7 +60,7 @@ export type ReviewResult =
   | { status: 'needsInput'; field: ReviewField }
   | { status: 'error'; message: string };
 
-/** The row as it stands, or null once it has a decision: the guard against deciding twice. */
+/** Null once it has a decision: the guard against deciding twice. */
 function openRow(id: string): ProposalRowSnapshot | null {
   if (!isOpenProposal(id)) return null;
   return { ...(proposedTransactions$[id].peek() as ProposalRowSnapshot) };
@@ -85,11 +77,7 @@ export function reviewType(
   return edits.type ?? proposal.type;
 }
 
-/**
- * Writes the ledger row. Nothing is written until every required field is present. `place` is where
- * the card says it happened (null for No place); left out, the phone's spot is saved. A place the user
- * picked is remembered for the next capture from this merchant near this spot.
- */
+/** `place: null` is No place; left out, the phone's spot is saved. */
 export async function approve(
   proposal: ProposedTransaction,
   edits: ReviewEdits = {},
@@ -127,7 +115,6 @@ export async function approve(
 
 export type ApprovedOutcome = Extract<ReviewOutcome, { action: 'approve' }>;
 
-/** "Don't ask about similar" after Approve, from the Approved notification. */
 export async function dontAskAboutSimilar(outcome: ApprovedOutcome): Promise<ApprovedOutcome> {
   if (outcome.rule) return outcome;
   try {
@@ -150,7 +137,6 @@ export async function notMine(proposal: ProposedTransaction): Promise<ReviewResu
   }
 }
 
-/** The card's Confirm on "Looks like your Maybank payment": the receipt's lines go on that payment. */
 export async function attachReceipt(proposal: ProposedTransaction, transactionId: string): Promise<ReviewResult> {
   const row = openRow(proposal.id);
   if (!row) return { status: 'error', message: 'This capture was already reviewed.' };
@@ -167,7 +153,6 @@ export async function attachReceipt(proposal: ProposedTransaction, transactionId
   }
 }
 
-/** The card's Same payment or It's a transfer: this capture counts once with what it matched. */
 export async function samePayment(
   proposal: ProposedTransaction,
   edits: ReviewEdits,
@@ -184,10 +169,6 @@ export async function samePayment(
   }
 }
 
-/**
- * The card's way out when Moni read an alert as moving the user's own money and it wasn't: the
- * capture stays in Review with the merchant the alert named.
- */
 export function notATransfer(proposal: ProposedTransaction): void {
   commit(planNotATransfer(proposal, { now: new Date().toISOString() }));
   emitProposedTransactionsChanged();
@@ -204,7 +185,7 @@ export function moveBackToReview(proposal: RejectedProposal): void {
   if (row) reopen(row, { transactionId: null, rule: null });
 }
 
-/** Puts the capture back in review. Every write sets values, so running it twice converges. */
+/** Every write sets values, so running it twice converges. */
 export async function undo(outcome: ReviewOutcome): Promise<void> {
   switch (outcome.action) {
     case 'approve':
@@ -224,7 +205,6 @@ export async function undo(outcome: ReviewOutcome): Promise<void> {
   }
 }
 
-/** The ledger row or capture this one may repeat. The card warns and offers `samePayment`. */
 export function duplicateOf(proposal: ProposedTransaction): Promise<DuplicateMatch | null> {
   return findProposalDuplicate(proposal.id, proposal);
 }

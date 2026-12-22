@@ -7,10 +7,6 @@ import { commit, ledgerView, planContext } from '@/lib/store/writes';
 
 export type BillReceiptRead = { ok: true; items: number } | { ok: false; reason: string };
 
-/**
- * A photo sent with one bill attached is that bill's receipt (#215): its lines go on the bill and
- * the photo is kept on it. Never a new capture, and the bill's amount, shop and date stay.
- */
 export async function readBillReceipt(billId: string, imageUri: string): Promise<BillReceiptRead> {
   const result = await getAiClient().extractFromImage({
     imageUri,

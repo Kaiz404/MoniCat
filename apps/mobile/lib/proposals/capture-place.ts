@@ -16,16 +16,9 @@ import type { LocationSnapshot } from '@/lib/location/location-snapshot';
 import { getPlacesClient } from '@/lib/places/client';
 import { placeName } from '@/lib/transactions/prefetch-location';
 
-/** The device geocoder's answer for a capture saved with coordinates only: a name, or none found. */
 type Named = Record<string, string | null>;
-/** Google's coordinates for a remembered place, by place ID: null when Google had no answer. */
 type Fetched = Record<string, FetchedCoords | null>;
 
-/**
- * Where a capture happened, as the Review card says it: "Jaya Grocer, Petaling Jaya". A spot saved
- * without a name reads "Finding the street" while the geocoder looks, then its name or "Pinned place".
- * Null when the capture has no place.
- */
 export function capturePlaceLine(
   snapshot: Pick<LocationSnapshot, 'name'> | null,
   geocoded: string | null | undefined,
@@ -36,11 +29,7 @@ export function capturePlaceLine(
   return geocoded === undefined && !snapshot.name ? 'Finding the street' : 'Pinned place';
 }
 
-/**
- * Where a capture happened: the line the card reads, the spot its map centres on, and the place
- * Approve saves. `picked` on this card, `remembered` from an earlier pick near this spot, or `spot`,
- * where the phone was when the capture came in.
- */
+/** `picked` on this card, `remembered` from an earlier pick near this spot, or `spot`, where the phone was. */
 export type CapturePlace = {
   line: string;
   latitude: number;
@@ -53,16 +42,11 @@ function placeOf(saved: SavedPlace, line: string, from: CapturePlace['from']): C
   return { line, latitude: saved.latitude, longitude: saved.longitude, saved, from };
 }
 
-/** The earlier pick a capture takes its place from. A transfer has no shop to remember. */
 function memoryFor(proposal: ProposedTransaction, spot: LocationSnapshot, memories: readonly PlaceMemory[]) {
   if (proposal.type === 'transfer') return null;
   return rememberedPlace(memories, { spot, merchantKey: merchantKey(proposal.merchant) });
 }
 
-/**
- * The place for each card the deck shows: the user's pick on the card, else a place they picked for
- * this merchant near here before, else the phone's spot, named by the geocoder when it came without one.
- */
 export function useCapturePlaces(
   shown: readonly (ProposedTransaction | undefined)[],
   picks: Readonly<Record<string, PlacePick | undefined>>,
