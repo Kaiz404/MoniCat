@@ -1,76 +1,79 @@
 ---
-description: Mobile app patterns — Legend-State sync, MMKV, expo-router, AI queue
+description: Mobile app patterns, Legend-State sync, MMKV, expo-router, AI queue
 globs: apps/mobile/**
 alwaysApply: false
 ---
 
 # Mobile App – Expo Patterns
 
+Where things live and how each feature works: `apps/mobile/README.md`. Design: `docs/REDESIGN.md`, `docs/DESIGN_SYSTEM.md`, `.claude/skills/moni-taste/SKILL.md`.
+
 ## Data layer: Legend-State → Supabase (no SQLite, no Drizzle, no TanStack Query for app data)
 
-All synced data lives in Legend-State observables from `@repo/data`'s `createMoniStore` (paging, revive, retry, sign-out), which `lib/store/index.ts` mounts with the Expo client, the MMKV persist plugin and `expo-crypto`. Sync rules change in `packages/data`, never in the app. Never call the Supabase REST API directly for CRUD — mutate the observables.
+All synced data lives in Legend-State observables from `@repo/data`'s `createMoniStore`, which `apps/mobile/lib/store/index.ts` mounts with the Expo client, the MMKV persist plugin and `expo-crypto`. Sync rules (paging, revive, retry, sign-out) change in `packages/data`, never in the app. Never call the Supabase REST API directly for CRUD; mutate the observables.
 
 ```typescript
-// Read (reactive) — components use the observable hooks
+// Read (reactive)
 import { wallets$ } from '@/lib/store';
 import { use$ } from '@legendapp/state/react';
 const wallets = use$(wallets$);
 
-// Write — via helpers in lib/supabase/*.ts. Ledger commands (transactions, transfers, balance
+// Write: helpers in lib/supabase/*.ts. Ledger commands (transactions, transfers, balance
 // correction, debts, wallet deletion, import) build a plan in @repo/core's write-plans and
 // commit it through lib/store/writes.ts; Legend-State syncs to Postgres in the background.
 commit(planTransfer(input, 'manual', ledgerView(), await planContext()));
 
-// Delete — soft delete only (synced tables have a `deleted` column)
+// Delete: soft delete only (synced tables have a `deleted` column)
 ```
 
-Row types come from the generated database types (`StoredRow<'table'>` from `@repo/core`) and reads map through the read model's adapters; never hand-write a `*Row` type or a `map*Row`.
+- Row types come from the generated database types (`StoredRow<'table'>` from `@repo/core`), and reads map through the read model's adapters. Never hand-write a `*Row` type or a `map*Row`.
+- New synced table: the migration adds `created_at`, `updated_at`, `deleted`, RLS and realtime; run `pnpm gen:db-types`; add the table to `SYNCED_TABLES` (`packages/core/src/write-plans/types.ts`) and the store (`packages/data/src/store.ts`); export it from `apps/mobile/lib/store/index.ts`; add a CRUD helper in `apps/mobile/lib/supabase/`.
 
-New synced table checklist: migration adds `created_at`/`updated_at`/`deleted` + RLS + realtime → `pnpm gen:db-types` → add it to `SYNCED_TABLES` (`packages/core/src/write-plans/types.ts`) and the store (`packages/data/src/store.ts`) → export it from `lib/store/index.ts` → CRUD helper in `lib/supabase/`.
+## MMKV instances
 
-## MMKV instances (lib/mmkv/)
+- `apps/mobile/lib/mmkv/auth.ts`: the Supabase session.
+- `apps/mobile/lib/mmkv/legend-store.ts`: observable persistence.
+- `apps/mobile/lib/mmkv/image-uploads.ts`: the receipt upload queue.
+- `apps/mobile/lib/mmkv/preferences.ts`: local UI preferences (light, dark or system; the Home theme and background; the default wallet cache for headless captures).
+- `apps/mobile/lib/mmkv/onboarding.ts`: each account's onboarding record as last known, and the guide marks the server has not answered yet.
 
-- `auth` — Supabase session storage (client uses `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`)
-- `legend-store` — observable persistence
-- `image-uploads` — receipt upload queue
-- `preferences` — local UI prefs (theme: light / dark / system; Home theme and background; default wallet id cache for AI fallback)
-- `onboarding` — each account's onboarding record as last known, and the guide marks the server has not answered yet (`lib/onboarding/guide-store.ts`)
+## AI pipeline (`apps/mobile/lib/ai/`)
 
-## AI pipeline (lib/ai/)
-
-Input → `processing-queue.ts` (MMKV) → `queue-processor.ts` (inline, one run at a time: the listener's headless task, the app, and the periodic `queue-task.ts`; no foreground service) → `run-extraction.ts` → `lib/ai/client` (HTTP → Go backend when `EXPO_PUBLIC_AI_API_URL` set, mock otherwise) → `lib/ai/routine.ts` (history match: routine notification → ledger directly, else category-prefilled `proposed_transactions` → the Review deck `app/review.tsx`, decisions in `lib/proposals/review-actions.ts`; two captures of one payment count once through `lib/proposals/pairing.ts`). Moni chat (`app/chat.tsx`) also routes finance Q&A via `lib/ai/chat/` → `/v1/chat/analyze`.
-
-- Client results are `{ status: 'ok' | 'skipped' | 'unavailable' }` — never throw across this boundary
-- AI comes with the account: no consent gate, opt-in page or off switch (docs/AI.md § Consent); don't add one in front of a new AI entry point
-- Wire types come from `@repo/types` and the HTTP client from `@repo/ai`; `lib/ai/client/` holds only the phone's adapters (`config.ts`, `image-payload.ts`, the mock)
-- Notification prefilter is on-device (`lib/notifications/notification-filter.core.js`). Headless-shared helpers: see rule `mobile-headless-js` (`*.core.js` + thin `*.ts`). Wallet–app linking: any launchable app, on Edit wallet or the New wallet form: `notification_package` on wallets + MMKV linked-package cache; the app list with labels and icons, the battery exemption, the Autostart link and the notification listener service itself via `modules/moni-android-apps` (a MAIN and LAUNCHER `<queries>` intent in `plugins/with-notification-listener-manifest.js`, never `QUERY_ALL_PACKAGES`; the battery row opens MoniCat's App info, with Android's list as the fallback, and never asks for the exemption (#193, #200); notification access opens Moni's own switch on Android 11 and later, with the list as the fallback; rebuild dev client after native/manifest changes, and a stale build lists only the known finance apps and reads the battery row as unavailable rather than crashing).
+- A capture goes to `apps/mobile/lib/ai/processing-queue.ts` (MMKV), then `apps/mobile/lib/ai/queue-processor.ts` runs it inline, one run at a time, from the listener's headless task, the app, or the periodic `apps/mobile/lib/ai/queue-task.ts`. There is no foreground service.
+- `apps/mobile/lib/ai/run-extraction.ts` calls the AI client, then `matchRoutine` (`packages/core/src/capture/routine.ts`): a routine notification goes straight to the ledger marked Auto; anything else becomes a `proposed_transactions` row with its category prefilled, decided on the Review deck (`apps/mobile/app/review.tsx`, decisions in `apps/mobile/lib/proposals/review-actions.ts`). Two captures of one payment count once through `apps/mobile/lib/proposals/pairing.ts`.
+- Moni chat (`apps/mobile/app/chat.tsx`) routes finance questions through `apps/mobile/lib/ai/chat/`.
+- AI client results are `{ status: 'ok' | 'skipped' | 'unavailable' }`; never throw across this boundary.
+- AI comes with the account: no consent gate, opt-in page or off switch (`docs/AI.md` § Consent). Don't add one in front of a new AI entry point.
+- Wire types come from `@repo/types` and the HTTP client from `@repo/ai`. `apps/mobile/lib/ai/client/` holds only the phone's adapters (`apps/mobile/lib/ai/client/config.ts`, `apps/mobile/lib/ai/client/image-payload.ts`, the mock).
+- The notification prefilter is on-device (`apps/mobile/lib/notifications/notification-filter.core.js`). Headless-shared helpers follow rule `mobile-headless-js` (`*.core.js` plus a thin `*.ts`).
+- Wallet-to-app linking takes any launchable app (`notification_package` on wallets, plus an MMKV linked-package cache). The app list, the battery and Autostart pages and the listener service come from `apps/mobile/modules/moni-android-apps`, through a MAIN and LAUNCHER `<queries>` intent in `apps/mobile/plugins/with-notification-listener-manifest.js`, never `QUERY_ALL_PACKAGES`. Moni never requests the battery exemption directly (#193). Rebuild the dev client after a native or manifest change.
 
 ## Routing (expo-router)
 
-`app/(auth)` unauthenticated; `app/(tabs)` the four tab roots `index` (Home), `activity`, `budget`, `debts`; every other route is a pushed root Stack page with no tab bar, sliding in from the right: `chat` (Moni chat), `profile`, `wallets`, `wallet`, `transaction`, `review`, `budget`, `bill`, `categories`, `debt`, `capture`, `merchants`, `capture-sources`, `debug`, `map`, `place`, `import`, `sign-in` (Scan to sign in and the `moni://sign-in?code=` link), `transactions` (a detail page's See all). Auth guard in `app/_layout.tsx`. Custom JS `Tabs` with the floating bar in `components/nav/tab-bar.tsx` (not NativeTabs); `TABS` there is the one list of tabs. The + opens the chooser sheet (`components/nav/capture-chooser.tsx`, sheet kind `chooser`), and each row pushes its page. A tab must not share its name with a root folder that has an `index`: `/budget` would open the folder's index, not the tab (`components/nav/__tests__/tab-bar.test.tsx` checks it). Push typed routes without `as never` or `as any`; `check-types` generates the route types first, so a dead link fails it. From a pushed page, reach a tab with `router.dismissTo`; `push` or `replace` to a tab stacks a second `(tabs)`. A See all on a pushed page pushes `/transactions` with `listParams`, never a tab.
+- `apps/mobile/app/(auth)` is signed out; `apps/mobile/app/(tabs)` holds the four tab roots `index` (Home), `activity`, `budget`, `debts`. Every other route is a pushed root Stack page with no tab bar, sliding in from the right. The auth guard is in `apps/mobile/app/_layout.tsx`.
+- The tab bar is a custom JS `Tabs` with the floating bar in `apps/mobile/components/nav/tab-bar.tsx` (not NativeTabs); `TABS` there is the one list of tabs. The + opens the chooser sheet (`apps/mobile/components/nav/capture-chooser.tsx`), and each row pushes its page.
+- A tab must not share its name with a root folder that has an `index`: `/budget` would open the folder's index, not the tab.
+- Push typed routes without `as never` or `as any`; `check-types` generates the route types first, so a dead link fails it.
+- From a pushed page, reach a tab with `router.dismissTo`; `push` or `replace` to a tab stacks a second `(tabs)`. A See all on a pushed page pushes `/transactions` with `listParams`, never a tab.
 
 ## Styling (Uniwind)
 
-Tailwind via Uniwind `className` — **not** NativeWind. Design tokens live in `@repo/design` (`packages/design/src`), which generates `global.css`:
+Tailwind via Uniwind `className`, **not** NativeWind. Tokens live in `@repo/design` (`packages/design/src`), which generates `apps/mobile/global.css`.
 
-- **Redesign v2 is in progress.** Before building or changing any screen, read [`docs/REDESIGN.md`](../../docs/REDESIGN.md): the canvas boards to build, [`docs/redesign/tokens.md`](../../docs/redesign/tokens.md) and [`docs/redesign/glossary.md`](../../docs/redesign/glossary.md). For new work it overrides the visual rules below.
-- [`docs/DESIGN_SYSTEM.md`](../../docs/DESIGN_SYSTEM.md) is the v1 visual source of truth. Follow its component hierarchy, native-currency, evidence, accessibility, and motion rules before inventing a new UI pattern.
-- `@theme`: v2 radii (`rounded-card`, `rounded-tile`, `rounded-field`, `rounded-sheet`), spacing (`screen`, `section`, `card`, `bubble`, `touch`), and the Funnel Display families
-- Semantic light/dark: v1 names (`canvas`, `card`, `foreground`, `muted`, `primary`, state tokens) mapped to v2 values, plus the v2 roles (`sand`, `hairline`, `ink-2`, `deep-mint`, pastels, `over`) in `@layer theme` `@variant`; edit `packages/design/src` only, then `pnpm --filter @repo/design gen` (never edit `global.css` by hand)
-- Text: import `Text` from `@/components/ui/text` (Funnel Display; ESLint rejects the `react-native` import); weight via `font-display-semibold` / `font-display-bold`, never `font-bold`
-- Motion and haptics: springs from `@repo/design`; haptics only through the moment functions in `lib/haptics` (ESLint rejects `expo-haptics` in `app/` and `components/`)
-- Screens use semantic utilities (`bg-canvas`, `bg-card`, `text-foreground`, `text-muted`, `bg-primary`) — never hardcode brand hex
-- JS color props (charts, tab bar, icons): `useThemeTokens()` from `@/hooks/use-theme-tokens`
-- Theme preference: `lib/theme/preference.ts` → `Uniwind.setTheme('light' | 'dark' | 'system')`; default **system** (follows the device until the user picks)
-- Shared chrome: `components/ui/page` (every full-screen page), `press` (the only press primitive for new controls), `button`, `header-icon-button`, `form-field`, `chip`
-- Every `Pressable`, `TextInput`, `Switch`, and v2 control gets `testID={tid('<screen>', ...parts)}` from `lib/test-ids.ts`; `pnpm --filter moni lint:test-ids` enforces it in CI.
-- The React Compiler hook rules are errors on both apps. Violations older than 22 Dec 2026 sit in each app's `eslint-suppressions.json` ([CONTRIBUTING.md › Lint baselines](../../CONTRIBUTING.md#lint-baselines)); write derived state or an event handler instead of a `setState` in an effect.
-- UI copy follows `docs/redesign/glossary.md`; `pnpm --filter moni lint:copy` fails on a banned word or format, and fixed v1 hits come off `scripts/lint/copy-allow.txt` (`--write` regenerates it).
+- Before building or changing a screen, read `docs/REDESIGN.md` (boards and rules), `docs/redesign/tokens.md`, `docs/redesign/glossary.md` and `docs/DESIGN_SYSTEM.md` (principles and the component kit).
+- Edit `packages/design/src` only, then `pnpm --filter @repo/design gen`. Never edit `global.css` by hand.
+- Screens use semantic utilities (`bg-canvas`, `bg-card`, `bg-sand`, `text-foreground`, `text-muted`, `text-ink-2`, `rounded-card`, `p-screen`). Never hardcode a hex.
+- JS colour props (charts, native props, icons): `useThemeTokens()` from `@/hooks/use-theme-tokens`.
+- Text: import `Text` from `@/components/ui/text` (ESLint rejects React Native's). Weight with `font-display-semibold` or `font-display-bold`, never `font-bold`.
+- Motion and haptics: springs from `@repo/design`; haptics only through the moment functions in `apps/mobile/lib/haptics` (ESLint rejects `expo-haptics` in screens and components). A `layout=` transition goes only on `LayoutView` (`lint:taste`).
+- Build new controls on `Press` (`apps/mobile/components/ui/press.tsx`). Every `Pressable`, `TextInput`, `Switch` and kit control gets `testID={tid('<screen>', ...parts)}` from `apps/mobile/lib/test-ids.ts`; `pnpm --filter moni lint:test-ids` enforces it.
+- The React Compiler hook rules are errors on both apps. Older violations sit in each app's `eslint-suppressions.json` (`CONTRIBUTING.md` › Lint baselines). Write derived state or an event handler instead of a `setState` in an effect.
+- UI copy follows `docs/redesign/glossary.md`. `pnpm --filter moni lint:copy` fails on a banned word or format; regenerate `apps/mobile/scripts/lint/copy-allow.txt` with `--write` after fixing an old hit.
 
 ## Device checks
 
-Drive the phone only through the `moni-device` skill (`.claude/skills/moni-device/SKILL.md`; `.cursor/skills/moni-device` links to it): `scripts/device/run-flows.sh` takes the device lock, runs the doctor, installs the e2e APK, resets the seed with `scripts/e2e/seed.mjs`, and runs Maestro. A Maestro flow lives in `.maestro/flows/<area>/`, starts with `subflows/launch.yaml`, and carries one of `seed-full`, `seed-empty`, `seed-any`; `lint:flow-ids` fails on an `id:` no `tid()` renders.
+Drive the phone only through the `moni-device` skill (`.claude/skills/moni-device/SKILL.md`). `apps/mobile/scripts/device/run-flows.sh` takes the device lock, runs the doctor, installs the e2e APK, resets the seed with `apps/mobile/scripts/e2e/seed.mjs`, and runs Maestro. A Maestro flow lives in `apps/mobile/.maestro/flows/<area>/`, starts with `apps/mobile/.maestro/subflows/launch.yaml`, and carries one of `seed-full`, `seed-empty`, `seed-any`; `lint:flow-ids` fails on an `id:` no `tid()` renders.
 
 ## Receipt camera (Android)
 
-`lib/receipts/scan-receipt.ts` (the chooser's Scan a receipt, `/capture/scan`, and the chat camera) calls `modules/moni-document-scanner` (Nitro) → Google ML Kit native document scanner, which is the camera stage of `/capture/scan`. Post-scan: `lib/receipts/normalize-scan.ts` (copy + 1024px cap). **Android only** — iOS shows an alert. Requires Google Play Services; rebuild dev client after native module changes (`npx expo run:android`).
+`apps/mobile/lib/receipts/scan-receipt.ts` (Scan a receipt and the chat camera) calls `apps/mobile/modules/moni-document-scanner`, Google ML Kit's document scanner. `apps/mobile/lib/receipts/normalize-scan.ts` copies the image and caps it at 1024 px. Android only, with Google Play Services; iOS shows an alert. Rebuild the dev client after a native module change.
