@@ -31,10 +31,7 @@ import {
 
 type Adapter<T> = (row: Record<string, unknown>) => T | null;
 
-/**
- * Ephemeral normalized read model. It is intentionally not persisted: the
- * Legend synced tables remain the sole source of truth and MMKV cache.
- */
+/** Not persisted: the synced tables stay the only source of truth. */
 export const financeProjection$ = observable<FinanceProjection>(emptyProjection());
 
 function activityDebtIds(activity: Pick<FinanceDebtActivity, 'debtId'>): string[] {
@@ -109,7 +106,6 @@ function readRaw(table$: Observable<any>): RawTable {
   return value && typeof value === 'object' ? (value as RawTable) : {};
 }
 
-/** Initial hydration is O(n); subsequent Legend table changes update only changed rows/indexes. */
 export function rehydrateFinanceProjection(): void {
   financeProjection$.set(
     projectFinance({
@@ -158,7 +154,7 @@ function subscribeRows<T>(
 
 let stopProjection: (() => void) | null = null;
 
-/** Start once for an authenticated Legend sync lifecycle; callers must clean it up on sign-out. */
+/** Callers must run the returned cleanup on sign-out. */
 export function startFinanceProjection(): () => void {
   stopProjection?.();
   rehydrateFinanceProjection();

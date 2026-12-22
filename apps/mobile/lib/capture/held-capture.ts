@@ -5,11 +5,7 @@ import { enqueue, getAll, remove } from '@/lib/ai/processing-queue';
 import type { CaptureQuote } from '@/lib/capture/capture-stage';
 import { saveImageLocally } from '@/lib/receipts/images';
 
-/**
- * A live capture the reader could not reach, written down the moment it failed so a kill on the
- * failed page cannot lose it. The processor leaves it alone while the page decides. The scan moves
- * out of the cache first, because the cache can be purged before Moni is back.
- */
+/** The scan moves out of the cache first, because the cache can be purged before Moni is back. */
 export async function holdCapture(quote: CaptureQuote): Promise<string> {
   const base = {
     id: randomUUID(),
@@ -25,7 +21,6 @@ export async function holdCapture(quote: CaptureQuote): Promise<string> {
   return base.id;
 }
 
-/** The read went through after all, or the user typed it instead: nothing is left to keep. */
 export function dropHeldCapture(id: string): void {
   const item = getAll().find((entry) => entry.id === id);
   remove(id);

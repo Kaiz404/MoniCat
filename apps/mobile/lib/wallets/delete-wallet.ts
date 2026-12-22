@@ -8,10 +8,7 @@ function deleteMessage(transactionCount: number): string {
   return `Its ${transactionCount} transactions go too, ${rest}`;
 }
 
-/**
- * Asks first, then soft-deletes the wallet and its transactions. The wallet
- * page closes itself once its wallet is gone, so callers only leave their own page.
- */
+/** The wallet page closes itself once its wallet is gone, so callers only leave their own page. */
 export async function confirmDeleteWallet(
   wallet: { id: string; name: string },
   transactionCount: number,

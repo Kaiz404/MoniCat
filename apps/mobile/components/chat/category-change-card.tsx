@@ -42,7 +42,6 @@ function CategoryLine({ id, name }: { id: string | null; name: string }) {
   );
 }
 
-/** Moni's draft of moving payments to another category: how many, from and to, then Confirm; Undo after. */
 export function CategoryChangeCard({ message }: { message: CategoryMessage }) {
   const tokens = useThemeTokens();
   const [busy, setBusy] = useState(false);

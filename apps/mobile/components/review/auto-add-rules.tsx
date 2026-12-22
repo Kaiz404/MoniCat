@@ -55,10 +55,6 @@ export function useAutoAddRuleItems(): AutoAddRuleItem[] {
   });
 }
 
-/**
- * The "Don't ask about similar" rules, beside Recently reviewed where they were made: each one's
- * alert app, the merchant, what it does, and Ask again to delete it.
- */
 export function AutoAddRules() {
   const items = useAutoAddRuleItems();
   if (!items.length) return null;

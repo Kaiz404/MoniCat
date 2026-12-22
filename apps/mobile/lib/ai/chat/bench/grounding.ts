@@ -1,8 +1,3 @@
-/**
- * Offline grounding check for chat replies: every number must come from the snapshot (or the
- * user's question) under the currency it is cited in, and no number may be a cross-currency sum.
- * Percentages must be snapshot values as they stand, never derived.
- */
 import type { FinanceAssistantToolSnapshot } from '@repo/types';
 
 type GroundingIssue = {
@@ -60,7 +55,6 @@ export function matches(cited: number, source: number): boolean {
   );
 }
 
-/** Snapshot values plus sums and differences of two values in the same currency. */
 function derivable(leaves: number[]): number[] {
   const out = [...leaves];
   for (let i = 0; i < leaves.length; i += 1) {

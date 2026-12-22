@@ -24,7 +24,6 @@ const PINS = 3;
 /** Room around the outermost pins, which are wider than the point they sit on. */
 const ZOOM_OUT = 2;
 
-/** The month's places, biggest first. */
 export function useMonthPlaces(
   transactions: Parameters<typeof groupPlaces>[0],
   month: string,
@@ -47,11 +46,7 @@ type MapTeaserProps = {
   onOpen: () => void;
 };
 
-/**
- * "Where you spend" on Home: a small still copy of the map page, with its colours and
- * pins, by the owner's direction over V2P-InsightsMonth's drawn map. The whole card opens the map,
- * so the map takes no touches. Lite mode is one still image, which scrolls with the page.
- */
+/** Lite mode draws one still image, which scrolls with the page and takes no touches. */
 export function MapTeaser({
   places,
   currency,

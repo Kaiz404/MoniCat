@@ -4,14 +4,9 @@ import { Linking, Platform } from 'react-native';
 import { backInMoni } from '@/lib/back-in-moni';
 import { openSheet } from '@/lib/sheet/sheet-store';
 
-/**
- * Where location stands after asking: all the time, so a capture that arrives while Moni is closed
- * gets its place; only while Moni is open; or off.
- */
 type LocationAccess = 'always' | 'in_use' | 'off';
 
 /**
- * Where Allow all the time is, and so what Where you pay tells the user to do next.
  * `allow_prompt`: Android 9 and earlier have no separate background permission, so the one Allow
  * prompt is all the time. `android_page`: with location already allowed while in use, Android opens
  * its own page (a prompt on Android 10) that offers Allow all the time. `app_settings`: from
@@ -43,13 +38,7 @@ async function readAccess(): Promise<LocationAccess> {
   return foreground.granted ? 'in_use' : 'off';
 }
 
-/**
- * Asks for location the way Google Play allows background location: the Where you pay sheet first,
- * so nothing of Android's comes before its words, and only its button goes on. The user never sees
- * a prompt without Allow all the time after a sheet that asked for it. Not now, back and a tap
- * outside leave it as it was, and captures just have no place. Permissions › Location and
- * onboarding's alerts step call this.
- */
+/** Google Play's background location policy: Moni's sheet comes before any Android prompt, and only its button goes on. */
 export async function askForBackgroundLocation(): Promise<LocationAccess> {
   const [foreground, background] = await Promise.all([
     Location.getForegroundPermissionsAsync(),

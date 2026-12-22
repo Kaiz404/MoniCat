@@ -42,27 +42,20 @@ const BOX = 148;
 const MOST = 0.9999;
 /** Longer than the biggest ring's circumference, so one dash draws any ring's arc and its gap never wraps. */
 const DASH = Math.PI * BOX;
-/** The rings the finger is not on, as Spent by category's bars fade. */
 const FADE = 0.28;
 const FADE_TIMING = { duration: 150 };
-/** The ranked list beside the rings stops here; the rest are on the rings and behind the side's tap. */
 const LIST_ROWS = 3;
 const HERO_FRAME = 'min-h-[196px] flex-row items-center gap-[18px]';
 const HERO_BLOCK = blockId('hero');
 const LEGEND_FRAME = 'min-h-7 flex-row items-center gap-2';
-/**
- * Room for all three ranked rows whatever the period holds, so Spent and the figure sit in one place
- * loading, empty and full, and the side's centring never moves them when the data lands (#273).
- */
+/** Room for all three rows whatever the period holds, so the figure never moves when the data lands (#273). */
 const LEGEND_BOX = 'mt-3 min-h-[88px] gap-0.5';
 const LEGEND_BLOCK = blockId('hero-legend');
-/** The tallest figure's line at 46, grown with the text size as the figure's own line is. */
 const AMOUNT_LINE = 42;
 const LABEL_TEXT = 'min-w-0 shrink font-display-semibold text-[14px] leading-[18px] text-on-field-2';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
-// The rings sweep in one after another on the first show of a session.
 let sweptThisSession = false;
 
 /** How long a change held while Home was covered waits after Home is back, for the page above to slide away. */
@@ -70,7 +63,6 @@ const REFOCUS_MS = 380;
 
 type HeroPart = CategoryLook & { amountMinor: number };
 
-/** The hero for a period: the rings from `@repo/core` (#266), each slice with its look. */
 type Hero = { totalMinor: number; rings: HeroRings; parts: readonly HeroPart[] };
 
 export function spentHero(
@@ -118,8 +110,6 @@ function RingSlot({
   faded: boolean;
 }) {
   const reduceMotion = useReducedMotion();
-  // An arc grows from `from` (nothing, the first time) when it mounts and springs between frames
-  // after; the first show of a session staggers the rings.
   const [first] = useState(() => !sweptThisSession);
   const radius = useSharedValue(from.radius);
   const stroke = useSharedValue(from.stroke);
@@ -175,7 +165,6 @@ function RingSlot({
   );
 }
 
-/** Digit sizes by how long the whole part runs, so "1,000,000,013" stays on one line beside the rings (#234). */
 function bigSize(amountMinor: number, whole: string): number {
   if (whole.length > 11) return 22;
   if (whole.length > 9) return 26;
@@ -183,7 +172,6 @@ function bigSize(amountMinor: number, whole: string): number {
   return amountMinor >= 100000 ? 38 : 46;
 }
 
-/** "RM46.70": the symbol and the cents at 36% of the amount, raised by a tenth of it; no symbol for a blank currency. */
 function BigAmount({ amountMinor, currency }: { amountMinor: number; currency: string }) {
   const symbol = currencySymbol(currency);
   const [whole = '', cents] = formatMoney(amountMinor, currency).replace(symbol, '').split('.');
@@ -252,13 +240,6 @@ function LegendRow({ part, currency }: { part: HeroPart; currency: string }) {
   );
 }
 
-/**
- * Home's hero on the Mint field (#266): a ring for each category spent on in the period, up to six and
- * thinner as there are more, biggest outermost, each arc its share; from seven, the top five and Other.
- * A finger on a ring shows its category and amount where Spent sits and fades the rest, and the pick holds
- * after the lift until a tap clears it (`useHeldPick`, G2, G3). Beside the rings, Spent, the amount and the
- * top three; with `onOpen`, that whole side opens every category.
- */
 export function SpentHero({
   hero,
   currency,
@@ -276,10 +257,7 @@ export function SpentHero({
   useEffect(() => {
     if (parts.length) sweptThisSession = true;
   }, [parts.length]);
-  // A frozen screen comes back with each ring's props from its first render, not its animated ones,
-  // so an arc that grew from nothing shows nothing. The same happens when a system dialog covers
-  // Moni mid-grow on a cold start. Leaving the page or Moni remounts the rings from what they last
-  // drew; one that is new since still grows.
+  // A frozen screen, or a system dialog over Moni mid-grow, brings rings back with their first-render props, so a grown arc shows nothing. Leaving remounts them from what they last drew.
   const [visit, setVisit] = useState(0);
   const redraw = useCallback(() => setVisit((count) => count + 1), []);
   useFocusEffect(useCallback(() => redraw, [redraw]));
@@ -414,13 +392,8 @@ export function SpentHero({
   );
 }
 
-/** Legend name widths while the hero loads. */
 const BLANK_LEGEND = [72, 60, 84] as const;
 
-/**
- * The hero before the first pull: the empty tracks of `rings` rings, Spent, and blocks where the figure and
- * the legend rows land, on the loaded hero's frames.
- */
 export function SpentHeroBlank({ rings }: { rings: number }) {
   const tokens = useThemeTokens();
   const { fontScale } = useWindowDimensions();

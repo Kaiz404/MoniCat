@@ -5,10 +5,6 @@ import { normalizeScanUri } from './normalize-scan';
 
 const TAG = '[ScanReceipt]';
 
-/**
- * Opens Google ML Kit's native document scanner and returns a normalized cache URI.
- * Returns null when the user cancels or scanning is unavailable.
- */
 export async function scanAndNormalizeReceipt(): Promise<string | null> {
   if (Platform.OS !== 'android') {
     Alert.alert('Not available', 'Receipt scanning is only available on Android.');

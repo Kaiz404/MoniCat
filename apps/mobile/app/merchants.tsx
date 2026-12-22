@@ -19,10 +19,6 @@ function failed(error: unknown) {
   showToast({ text: error instanceof Error ? error.message : "Couldn't save the name." });
 }
 
-/**
- * Profile's Merchant names: the bank codes to name, then the names given, side by side (#140).
- * A month's spending by merchant is Budget's page, `/budget/merchants`.
- */
 export default function MerchantNamesScreen() {
   const tokens = useThemeTokens();
   const { toName, named } = useMerchantNames();

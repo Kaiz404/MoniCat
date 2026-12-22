@@ -138,7 +138,7 @@ export default function HomeScreen() {
 
   const overview = useValue(financeOverview$(userId));
   const budgetData = useBudgetData();
-  // The Budget tab's own month model, so Home's "left" always matches it (D1).
+  // The Budget tab's own month model, so Home's "left" always matches it.
   const month = useBudgetMonth(
     budgetData,
     deviceCalendar.monthKey(budgetData.now),
@@ -230,7 +230,6 @@ export default function HomeScreen() {
     overview.transactions.length === 0;
   // The first wallet sets the main currency, so until then the hero's zeros carry no mark.
   const heroCurrency = firstRun ? '' : currency;
-  // Under the splash's veil the content is there before the veil fades; after it, it fades in (M1).
   const splashGone = useSplashGone();
   const recent = useMemo(
     () =>
@@ -271,7 +270,7 @@ export default function HomeScreen() {
     },
   ];
   // The guide walks a new account through these itself. Until this phone knows whether it is on (the
-  // first read after sign-in can take seconds), Home shows its skeleton rather than half a page (#259).
+  // first read after sign-in can take seconds), Home shows its skeleton rather than half a page.
   const guideKind = useGuide().kind;
   const guided = guideKind === 'step' || guideKind === 'finishing';
   const newAccount =
@@ -538,7 +537,6 @@ export default function HomeScreen() {
   );
 }
 
-/** Home's lower blocks fading in once the guide's finish moment has left the bar. */
 function CameBack({
   when,
   children,
@@ -561,12 +559,7 @@ function monthLong(date: Date): string {
   return date.toLocaleDateString('en-GB', { month: 'long' });
 }
 
-/**
- * Home before the first pull (#273): the loaded layout with its content blank, on the same frames, so the
- * field band, the sheet and every block sit where the data lands. A first-day account gets the newcomer's
- * Home: one empty ring, the New wallet tile and no Recent. Its blocks sit straight in the scroll's content,
- * as the loaded page's do, so the band measures from the same top and the sheet starts at the same edge.
- */
+/** Blocks sit straight in the scroll's content, as the loaded page's do, so the band measures from the same top. */
 function HomeSkeleton({
   newcomer,
   rings,

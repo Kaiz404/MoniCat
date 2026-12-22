@@ -72,7 +72,6 @@ function useLoop(duration: number): SharedValue<number> {
   return value;
 }
 
-/** The thinking cat, its head tilting 5° and holding there while Moni reads. */
 function ThinkingCat() {
   const reduceMotion = useReducedMotion();
   const tilt = useSharedValue(0);
@@ -92,11 +91,6 @@ function ThinkingCat() {
   );
 }
 
-/**
- * The cat over the receipt while Moni reads it: its head follows the band down the receipt, leaning
- * one way then the other as if reading line by line, and it hops each time the band starts over.
- * Under Reduce Motion the band never moves, so the cat sits still.
- */
 function ReadingCat({ sweep }: { sweep: SharedValue<number> }) {
   const hop = useSharedValue(0);
   useAnimatedReaction(
@@ -141,7 +135,7 @@ const CORNERS = [
   { x: 1, y: 1 },
 ] as const;
 
-/** One Lilac viewfinder corner; `x`/`y` -1 is left/top, 1 is right/bottom. It eases out and back with `breath`. */
+/** `x`/`y` -1 is left/top, 1 is right/bottom. */
 function Corner({
   x,
   y,
@@ -190,13 +184,11 @@ function Corner({
 /** Receipts run tall: the frame is this much higher than it is wide. */
 const RECEIPT_RATIO = 1.3;
 
-/** The receipt large in a breathing viewfinder with a Lilac band sweeping down it, and the cat on top reading along. */
 export function ScanningReceipt({
   imageUri,
   onFrame,
 }: {
   imageUri: string;
-  /** Where the receipt sits in the window, so the check page can carry it on from there. */
   onFrame?: (frame: WindowFrame) => void;
 }) {
   const receipt = useRef<ViewInstance>(null);
@@ -277,7 +269,7 @@ export function ScanningReceipt({
   );
 }
 
-/** How tall each bar peaks; mirrored so the wave is symmetrical about the middle bar. */
+/** Mirrored so the wave is symmetrical about the middle bar. */
 const WAVE = [0.35, 0.6, 0.85, 1, 0.85, 0.6, 0.35] as const;
 
 function WaveBar({
@@ -310,7 +302,6 @@ function WaveBar({
   );
 }
 
-/** Seven bars mirrored about the middle one, each swinging a beat after its neighbour. */
 export function VoiceWave({
   level,
   range = 26,
@@ -341,7 +332,6 @@ export function VoiceWave({
   );
 }
 
-/** The thinking cat over the words heard, lighting up one by one. */
 export function HeardQuote({ text }: { text: string }) {
   const tokens = useThemeTokens();
   const reduceMotion = useReducedMotion();

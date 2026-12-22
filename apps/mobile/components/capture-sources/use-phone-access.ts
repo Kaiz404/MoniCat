@@ -16,7 +16,6 @@ import { ensureSpeechPermissions, prepareOfflineSpeechModel } from '@/lib/speech
 
 export type PhoneAccessId = 'notifications' | 'location' | 'camera' | 'microphone';
 
-/** Capture sources wording: on, off, or not set up (never asked). */
 export type AccessState = 'checking' | 'on' | 'off' | 'not_set_up' | 'unavailable';
 
 type PermissionAnswer = { granted: boolean; status: string; canAskAgain: boolean };
@@ -93,10 +92,7 @@ const CHECKING: Record<PhoneAccessId, AccessState> = {
   microphone: 'checking',
 };
 
-/**
- * The four phone permissions Capture sources lists, read live from the OS. `change` turns one on
- * through Moni's sheet first; Moni cannot turn a permission off itself, so an on row opens Settings.
- */
+/** Android lets no app turn a permission off itself, so `change` on a granted one opens Settings. */
 export function usePhoneAccess() {
   const [access, setAccess] = useState(CHECKING);
 

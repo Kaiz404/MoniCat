@@ -19,11 +19,6 @@ import { initialLoginState, loginReducer } from '@/lib/auth/login-mode';
 import { useSplashGone } from '@/lib/splash';
 import { tid } from '@/lib/test-ids';
 
-/**
- * OB5-01, the one way in (#262): Moni on the Mint field, Continue with Google as the one pill and
- * Continue with email under it. Moni works out new or returning, and signing out comes back here.
- * Nothing is recorded, since there is no account yet.
- */
 export default function WelcomeScreen() {
   const tokens = useThemeTokens();
   const insets = useSafeAreaInsets();
@@ -38,7 +33,6 @@ export default function WelcomeScreen() {
   const continueWithGoogle = async () => {
     dispatch({ type: 'started', via: 'google' });
     const { error } = await signInWithGoogle();
-    // A pick signs in, and AuthGuard fades into Home or the guide.
     dispatch(error ? { type: 'googleFailed', message: error.message } : { type: 'signedIn' });
   };
 

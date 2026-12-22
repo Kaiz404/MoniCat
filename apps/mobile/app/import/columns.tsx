@@ -36,7 +36,6 @@ const ORDERS = [
   { value: 'mdy', label: 'Month first' },
 ] as const;
 
-/** The column-mapping step of a generic CSV: which wallet, and which column holds what. */
 export default function ImportColumnsScreen() {
   const { user } = useAuth();
   const wallets = useValue(walletsForUser$(user?.id ?? null));

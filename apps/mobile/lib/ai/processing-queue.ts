@@ -22,8 +22,6 @@ const GIVE_UP_AFTER_MS = 7 * 24 * 60 * 60_000;
 const MAX_LIVE_ITEMS = 200;
 const MAX_FINISHED_ITEMS = 20;
 
-// ─── Queue item types ────────────────────────────────────────────────────────
-
 type QueueItemBase = {
   id: string;
   createdAt: string;
@@ -58,13 +56,11 @@ export type NotificationQueueItem = QueueItemBase & {
 
 export type ProcessingQueueItem = TextQueueItem | ImageQueueItem | NotificationQueueItem;
 
-// ─── Queue operations ────────────────────────────────────────────────────────
-
 function readQueue(): ProcessingQueueItem[] {
   try {
     const raw = storage.getString(QUEUE_KEY);
     const items: ProcessingQueueItem[] = raw ? JSON.parse(raw) : [];
-    // Builds before AI came with the account parked a capture as `needs_ai` until the user said yes.
+    // Older builds parked a capture as `needs_ai` until the user consented to AI.
     for (const item of items) if ((item.status as string) === 'needs_ai') item.status = 'pending';
     return items;
   } catch {
@@ -112,7 +108,6 @@ function isFinished(item: ProcessingQueueItem) {
   return item.status === 'done' || item.status === 'error';
 }
 
-/** Finished items go first, then what already gave up, and an unread capture only as a last resort. */
 function evict(queue: ProcessingQueueItem[], ranIn: CaptureRanIn): ProcessingQueueItem[] {
   const finished = queue.filter(isFinished).sort(oldestFirst);
   const live = queue.filter((item) => !isFinished(item));
@@ -129,7 +124,6 @@ function evict(queue: ProcessingQueueItem[], ranIn: CaptureRanIn): ProcessingQue
   return queue.filter((item) => !dropped.has(item));
 }
 
-/** `ranIn` names where an alert pushed out of a full queue gave up. */
 export function enqueue(item: ProcessingQueueItem, ranIn: CaptureRanIn = currentRuntime()) {
   writeQueue(evict([...readQueue(), item], ranIn));
 }
@@ -149,35 +143,29 @@ export function attachLocation(id: string, locationSnapshot: LocationSnapshot) {
   writeQueue(queue);
 }
 
-/** The next pending item, without removing it: fewest failed attempts, then oldest. */
 export function peekPending(): ProcessingQueueItem | null {
   const pending = readQueue().filter((i) => i.status === 'pending');
   pending.sort((a, b) => (a.attempts ?? 0) - (b.attempts ?? 0) || oldestFirst(a, b));
   return pending[0] ?? null;
 }
 
-/** Mark an item as processing. */
 export function markProcessing(id: string) {
   setStatus(id, 'processing');
 }
 
-/** Mark an item as done (keep in history). The backend answered, so the backoff starts over. */
+/** The backend answered, so the backoff starts over. */
 export function markDone(id: string) {
   storage.remove(FAILURES_KEY);
   setStatus(id, 'done');
 }
 
-/** A genuine skip, which is terminal. The backend answered, so the backoff starts over. */
+/** Terminal. The backend answered, so the backoff starts over. */
 export function markError(id: string) {
   storage.remove(FAILURES_KEY);
   setStatus(id, 'error');
 }
 
-/**
- * The backend could not be reached for this item. It goes back to pending, anything past
- * `GIVE_UP_AFTER_MS` gives up, and the answer says how long to wait before trying the queue again.
- * The wait belongs to the queue: an outage is shared, so one failed request is enough to know.
- */
+/** The wait belongs to the queue: an outage is shared, so one failed request is enough to know. */
 export function markRetry(
   id: string,
   now = Date.now(),
@@ -201,8 +189,8 @@ export function markRetry(
 }
 
 /**
- * Puts back what a killed process left mid-flight. Call only when no processor is running. A held
- * item comes back only for the first run in a process, because before that no page can be open.
+ * Call only when no processor is running. A held item comes back only for the first run in a
+ * process, because before that no page can be open.
  */
 export function resumeInterrupted({ includeHeld }: { includeHeld: boolean }) {
   const queue = readQueue();
@@ -214,12 +202,11 @@ export function resumeInterrupted({ includeHeld }: { includeHeld: boolean }) {
   writeQueue(queue);
 }
 
-/** The failed page is done deciding: Moni keeps trying and the capture lands in Review. */
 export function releaseHeld(id: string) {
   setStatus(id, 'pending');
 }
 
-/** The user's Retry: one gave-up item, or all of them. Its age no longer stops the next attempt. */
+/** Clears its age, so `GIVE_UP_AFTER_MS` does not stop the next attempt. */
 export function requeueGaveUp(id?: string) {
   const queue = readQueue();
   for (const item of queue) {
@@ -248,12 +235,10 @@ export function getPendingCount(): number {
   return readQueue().filter((i) => i.status === 'pending').length;
 }
 
-/** Everything not done yet, whatever it waits on. */
 export function getWaitingCount(): number {
   return readQueue().filter((item) => !isFinished(item)).length;
 }
 
-/** Clear the entire queue, regardless of status. */
 export function pruneCompleted() {
   writeQueue([]);
   storage.remove(FAILURES_KEY);

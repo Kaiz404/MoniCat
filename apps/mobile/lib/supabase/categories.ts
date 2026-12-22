@@ -75,12 +75,11 @@ export async function updateCategory(categoryId: string, input: UpdateCategory):
   });
 }
 
-/** A soft delete: the category only deactivates, so rows already filed under it keep it. */
+/** Only deactivates, so rows already filed under it keep it. */
 export async function deleteCategory(categoryId: string): Promise<void> {
   await updateCategory(categoryId, { isActive: false });
 }
 
-/** Reorder's drop and its eye: one type's whole list, in order, each shown or hidden. */
 export async function arrangeCategories(list: readonly { id: string; hidden: boolean }[]): Promise<void> {
   const prefs = categoryPrefsFromRows((categoryPrefs$.peek() ?? {}) as RawTable);
   commit(planCategoryArrangement(list, prefs, await planContext()));

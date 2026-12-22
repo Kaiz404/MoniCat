@@ -34,7 +34,6 @@ function holdable(transaction: FinanceTransaction) {
 
 export function useTransactionHold(
   screen: Screen,
-  /** Adds Select first, which starts the screen's select mode with this row ticked (Activity, C1). */
   onSelect?: (transaction: FinanceTransaction) => void,
 ): {
   holdFor: (

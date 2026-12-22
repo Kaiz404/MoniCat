@@ -23,7 +23,6 @@ function RowBubble({ icon, on }: { icon: IconSymbolName; on: boolean }) {
   );
 }
 
-/** A phone access row: what the permission is for, its state, and a switch. */
 export function PermissionRow({
   testID,
   icon,
@@ -35,7 +34,6 @@ export function PermissionRow({
   testID: TestId;
   icon: IconSymbolName;
   title: string;
-  /** A second line only when the control needs one, as Battery does. */
   meta?: string;
   state: AccessState;
   onChange: () => void;
@@ -76,7 +74,6 @@ export function PermissionRow({
   );
 }
 
-/** The permission-denied state from `V2F-States` in place of the notifications row. */
 export function NotificationsDenied({
   onOpenSettings,
   onByHand,

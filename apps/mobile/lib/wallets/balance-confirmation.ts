@@ -20,14 +20,9 @@ const dismissedUntil$ = observable(
   Date.parse(preferencesMMKV.getString(BALANCE_CONFIRMATION_DISMISSED_KEY) ?? '') || 0,
 );
 
-/**
- * Wallets to ask about, empty while "Not now" is in effect or when confirming would not unlock
- * a forecast because that currency has under MIN_HISTORY_DAYS of history.
- */
 export function useBalanceConfirmation(): {
   wallets: WalletToConfirm<FinanceWallet>[];
   dismiss: () => void;
-  /** Undo for "Not now". */
   restore: () => void;
 } {
   const userId = useUserId();

@@ -3,7 +3,6 @@ import type { CurrencyCode, MinorAmount } from '@repo/types';
 import type { FinanceProposal, RowLookups, TransactionRow } from '@repo/core';
 import { resolveTransactionIcon } from '@/lib/transactions/icon';
 
-/** A capture still waiting in Review, shown among saved rows. */
 export type PendingRowData = {
   kind: 'pending';
   title: string;

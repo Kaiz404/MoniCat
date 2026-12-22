@@ -5,7 +5,6 @@ import type { NoticedItem } from './messages';
 import { dueWhen, formatMoney } from '@repo/core';
 import { deviceCalendar } from '@/lib/dates/device-calendar';
 
-/** What Moni points out when today's thread opens: an overspent category, waiting captures, the next bill. */
 export function noticedItems(
   snapshot: AnswerSnapshot,
   waiting: { count: number; amount: number },

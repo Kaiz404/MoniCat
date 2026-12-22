@@ -35,15 +35,10 @@ import {
 import type { MinorAmount } from '@repo/types';
 
 const ROW = 66;
-/** A balance shrinks to fit half the row, so a long name beside it keeps its two lines (#260). */
+/** A balance shrinks to fit half the row, so a long name beside it keeps its two lines. */
 const BALANCE: TextStyle = { fontVariant: ['tabular-nums'], maxWidth: '50%' };
 const MODE_SWAP = { enter: FadeIn.duration(180), exit: FadeOut.duration(120) };
 
-/**
- * SX8-10 with rows (#177): the net worth chart, then every wallet in its currency's group, the main
- * currency first, others never added in. Reorder in the header turns the rows into handles, one
- * order with Home's strip (XW-WalletCards-Reorder).
- */
 export default function WalletsScreen() {
   const userId = useUserId();
   const currency = useMainCurrency();
@@ -355,7 +350,6 @@ function ReorderRow({
   );
 }
 
-/** SX8-10's header capsule: "Reorder" with its glyph, Ink while the rows are handles. */
 function ReorderCapsule({ on, onPress }: { on: boolean; onPress: () => void }) {
   const tokens = useThemeTokens();
   return (

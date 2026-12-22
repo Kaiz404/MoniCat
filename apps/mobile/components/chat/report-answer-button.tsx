@@ -4,14 +4,13 @@ import { IconSymbol } from '@/components/ui/icon-symbol';
 import { Press } from '@/components/ui/press';
 import { tid } from '@/lib/test-ids';
 
-/** The flag beside an AI answer that opens Report this answer. 28 round, 44 to the finger. */
+/** 28 round, 44 to the finger. */
 export function ReportAnswerButton({
   color,
   onCard = false,
   onPress,
 }: {
   color: ColorValue;
-  /** On Moni's Ink card, which presses darker than the thread. */
   onCard?: boolean;
   onPress: () => void;
 }) {

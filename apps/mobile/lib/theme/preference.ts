@@ -6,7 +6,6 @@ import { markThemeRequested } from '@/lib/theme/theme-commit';
 
 const THEME_PREFERENCE_KEY = 'theme-preference';
 
-/** Appearance modes. Until the user picks light or dark, the theme follows the phone's setting. */
 export type ThemePreference = 'light' | 'dark' | 'system';
 
 const DEFAULT_PREFERENCE: ThemePreference = 'system';
@@ -20,7 +19,6 @@ export function getThemePreference(): ThemePreference {
   return isThemePreference(stored) ? stored : DEFAULT_PREFERENCE;
 }
 
-/** Persist preference and apply it through Uniwind immediately. */
 export function setThemePreference(preference: ThemePreference): void {
   preferencesMMKV.set(THEME_PREFERENCE_KEY, preference);
   markThemeRequested();
@@ -35,12 +33,11 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
-/** The stored preference, live: `system` while the theme follows the phone. */
 export function useThemePreference(): ThemePreference {
   return useSyncExternalStore(subscribe, getThemePreference);
 }
 
-/** Call once at app startup (before first paint if possible). It also applies Home's stored theme. */
+/** Call once at startup, before first paint. */
 export function applyStoredThemePreference(): void {
   Uniwind.setTheme(getThemePreference());
   applyStoredHomeTheme();

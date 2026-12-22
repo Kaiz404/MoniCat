@@ -66,12 +66,7 @@ const WALLET_MENU = [
   },
 ] as const;
 
-/**
- * SX8-11 and SX8-12 at `/wallet/<id>`, for looking: the wallet's own colour as a band behind the
- * header and the balance, the month chart, and the wallet's transactions a page at a time. Its settings live on Edit wallet. `?edit=balance` opens it with
- * the balance sheet up: the Home check-in's Fix it uses it. While the guide is on alerts the page
- * holds only the wallet and Alerts from (OB5-11), so the step is the one thing on it.
- */
+/** `?edit=balance` opens it with the balance sheet up, for the Home check-in's Fix it. */
 export default function WalletScreen() {
   const params = useLocalSearchParams<{
     id?: string;

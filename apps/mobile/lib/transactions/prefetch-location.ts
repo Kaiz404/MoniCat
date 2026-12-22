@@ -4,20 +4,17 @@ import { OWN_COORDS, type SavedPlace } from '@repo/core';
 
 export type TransactionLocationSnapshot = SavedPlace;
 
-/** What Type it knows about where the phone is. `none` means nothing can be saved. */
 export type EntryLocation =
   | { status: 'none' }
   | { status: 'finding' }
   | { status: 'found'; location: TransactionLocationSnapshot };
 
-/** How long Type it waits for a fresh fix before it falls back to the last known position. */
 export const ENTRY_FIX_TIMEOUT_MS = 8_000;
 const LAST_KNOWN_MAX_AGE_MS = 5 * 60_000;
 
 /** A geocoder part that is only the "Off" of a Malaysian "Off Jalan …" address, not a name. */
 const CONNECTOR = /^\s*off\s*$/i;
 
-/** The device geocoder's "name, street, city, region" for a spot, or null. */
 export async function placeName(position: {
   latitude: number;
   longitude: number;
@@ -36,7 +33,6 @@ export async function placeName(position: {
   }
 }
 
-/** A fresh fix, else once the wait runs out the last position the phone knew, if it is recent. */
 async function entryPosition(): Promise<Location.LocationObject | null> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timedOut = new Promise<null>((resolve) => {
@@ -53,10 +49,6 @@ async function entryPosition(): Promise<Location.LocationObject | null> {
   }
 }
 
-/**
- * Best-effort position for a new transaction, reported as it firms up: coordinates first, then
- * the place name. Only reads a permission the user already gave; it never asks.
- */
 export async function prefetchTransactionLocation(
   onChange: (location: EntryLocation) => void,
 ): Promise<void> {

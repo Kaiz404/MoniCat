@@ -438,7 +438,6 @@ function HeaderCapsule({
   );
 }
 
-/** C1: the Ink bar while selecting, the count and total, then Split. */
 function SelectionBar({
   count,
   total,

@@ -9,7 +9,6 @@ import { Text } from '@/components/ui/text';
 import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import type { TestId } from '@/lib/test-ids';
 
-/** One rounded group: it clips each row's press fill to its corners, and 1 of hairline shows between rows. */
 export function FieldRows({ children }: { children: ReactNode }) {
   return (
     <View className="gap-px overflow-hidden rounded-field bg-hairline">
@@ -18,10 +17,6 @@ export function FieldRows({ children }: { children: ReactNode }) {
   );
 }
 
-/**
- * A 48 row that opens a picker sheet: its label on the left, and on the right the value's 28
- * bubble, name and chevron. With nothing picked yet the right side turns Lemon and asks.
- */
 export function FieldRow({
   testID,
   label,
@@ -33,7 +28,6 @@ export function FieldRow({
   testID: TestId;
   label: string;
   look: ChipLook | null;
-  /** What the Lemon capsule asks for while nothing is picked. */
   empty?: { label: string; icon: IconSymbolName };
   accessibilityLabel: string;
   onPress: () => void;

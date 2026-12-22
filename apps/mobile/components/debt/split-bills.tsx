@@ -18,7 +18,6 @@ import { tid } from '@/lib/test-ids';
 import { resolveTransactionIcon } from '@/lib/transactions/icon';
 import { useMerchantAliases } from '@/hooks/use-user-lists';
 
-/** R2: the bills a split debt came from, with this person's part of each; a row opens its transaction. */
 export function SplitBills({ debt }: { debt: FinanceDebt }) {
   const tokens = useThemeTokens();
   const userId = useUserId();

@@ -3,7 +3,7 @@ import { BackHandler, StyleSheet, View } from 'react-native';
 
 import { OptionPickerSheet, type PickerOption } from '@/components/sheets/option-picker-sheet';
 
-/** Picks the file column for one field. Mounted by the page, as its options come from the file. */
+/** Mounted by the page, as its options come from the file. */
 export function ColumnSheet({
   open,
   title,

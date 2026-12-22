@@ -12,13 +12,11 @@ import type { SettingsGuide } from '@/lib/notifications/battery';
 import type { PermissionKind } from '@/lib/permissions/ask-for-permission';
 import type { ActivityKind, ActivityRange } from '@repo/core';
 import type { TransactionLocationSnapshot } from '@/lib/transactions/prefetch-location';
-/** A category tile with this month's spending in the sheet's currency. */
 export type CategoryTile = {
   id: string;
   name: string;
   icon: string | null;
   color: string | null;
-  /** The user's own category: its colour fills the bubble, as CategoryBubble draws it. */
   custom: boolean;
   spentMinor: MinorAmount;
   budgetMinor: MinorAmount | null;
@@ -36,15 +34,12 @@ export type WalletOption = {
 
 type NotificationApp = { packageName: string; label: string };
 
-/** What a report is about: the app, or one of Moni chat's AI answers with the question it answered. */
 export type ReportSubject =
   | { kind: 'problem' }
   | { kind: 'ai_answer'; answer: string; question: string | null; chatMessageId: string };
 
-/** The four rows of the + chooser. */
 export type CaptureChoice = 'type' | 'scan' | 'say' | 'ask';
 
-/** Each sheet kind: what the caller passes in, and what the sheet resolves to when the user picks. */
 type Sheets = {
   category: {
     request: {
@@ -54,9 +49,9 @@ type Sheets = {
       selectedId: string | null;
       /** Best first, from `guessCategory`: shown above the grid under Suggested while nothing is picked. */
       suggestedIds?: readonly string[];
-      /** Shows the New category tile; the sheet closes before it runs. */
+      /** The sheet closes before it runs. */
       onCreate?: () => void;
-      /** The "Not counted in budgets" choices under the grid; the sheet closes before each runs. */
+      /** The sheet closes before each runs. */
       onTransfer?: () => void;
       onDebtPayment?: () => void;
     };
@@ -69,13 +64,10 @@ type Sheets = {
       /** Null picks the none row when there is one; left out, nothing is picked yet. */
       selectedId?: string | null;
       emptyMessage?: string;
-      /** The 13/18 Meta line under the title, such as which currency the list keeps to. */
       note?: string;
       /** Adds a first row that resolves to `walletId: null`. */
       noneLabel?: string;
-      /** The icon in the none row's bubble; without it the row has no bubble. */
       noneIcon?: IconSymbolName;
-      /** Tints this row Mint and adds "Suggested" to its balance. */
       suggestedId?: string | null;
     };
     result: { walletId: string | null };
@@ -102,13 +94,11 @@ type Sheets = {
     };
     result: { ids: string[] };
   };
-  /** Activity's Type filter. */
   activityKind: { request: { selected: ActivityKind }; result: ActivityKind };
   notificationApp: {
     request: {
       selected: string | null;
       selectedLabel?: string | null;
-      /** The wallet being linked: with nothing linked yet, the app its name names is picked. */
       walletId?: string | null;
     };
     result: { app: NotificationApp | null };
@@ -127,34 +117,23 @@ type Sheets = {
       | { range: ActivityRange | null }
       | { editing: keyof ActivityRange; draft: ActivityRange };
   };
-  /** People from past debts; resolves to the picked name. */
   person: {
     request: { title: string; people: string[]; selected: string };
     result: string;
   };
-  /**
-   * A new entry's place: a map with a fixed centre pin and the shops Google draws, the user's
-   * own places (`past`) near it, and search over those, Google, then the device geocoder.
-   * `start` is where the map opens.
-   */
   place: {
     request: { start: TransactionLocationSnapshot | null; past: PastPlaceInput };
     result: PlacePick;
   };
-  /** A wallet's real balance, typed in its own currency; resolves to the new balance. */
   balance: {
     request: { currency: string; balanceMinor: MinorAmount };
     result: MinorAmount;
   };
-  /** "Let Moni read alerts?": the disclosure before Android's notification access page. */
   notificationAccess: { request: object; result: true };
-  /** "Where you pay": the disclosure before Android's background location request. */
   backgroundLocation: { request: { route: LocationRoute }; result: true };
-  /** Why a phone setting matters and the taps that change it, before Settings opens. */
   settingsGuide: { request: { guide: SettingsGuide }; result: true };
-  /** What a permission is for, before Android's prompt (`askForPermission`). `blocked`: only Settings can turn it on. */
+  /** `blocked`: only Settings can turn it on. */
   permission: { request: { permission: PermissionKind; blocked: boolean }; result: true };
-  /** A compact grid of months, years or days, a page at a time; resolves to the picked cell's id. */
   gridPicker: {
     request: { title: string; layout: GridLayout; selected: string | null; startPage: number };
     result: string;
@@ -164,9 +143,7 @@ type Sheets = {
    * was dismissed or replaced while the deletion was out.
    */
   deleteAccount: { request: { userId: string | null; onDeleted: () => Promise<void> }; result: true };
-  /** Report a problem, or Report this answer on a Moni chat answer. Resolves once the report is sent. */
   report: { request: { subject: ReportSubject }; result: true };
-  /** A title, one short line and a few ways to go on (Split's two ways, how to add a receipt); resolves to the way's id. */
   ways: {
     request: {
       title: string;
@@ -175,7 +152,6 @@ type Sheets = {
     };
     result: string;
   };
-  /** Appearance over Home: theme, background and dark mode, each applied as it is picked. */
   appearance: { request: object; result: true };
   confirm: {
     request: {
@@ -196,7 +172,6 @@ export type SheetRequest = {
 export type SheetRequestOf<K extends SheetKind> = Extract<SheetRequest, { kind: K }>;
 export type SheetResult<K extends SheetKind> = Sheets[K]['result'];
 
-/** The one open sheet. `kind` sits at the top so narrowing it narrows `settle` too. */
 export type OpenSheet = {
   [K in SheetKind]: {
     id: number;
@@ -217,8 +192,8 @@ function emit() {
 function close(id: number) {
   if (current?.id !== id) return false;
   current = null;
-  // A sheet's own search field still has the keyboard: Android hands it to the page's first field as
-  // the sheet goes, where it hides the page's main button and eats the next tap.
+  // Android hands a closing sheet's focused field's keyboard to the page's first field, where it hides
+  // the page's main button and eats the next tap.
   Keyboard.dismiss();
   emit();
   return true;
@@ -231,8 +206,8 @@ function close(id: number) {
 export function openSheet<R extends SheetRequest>(
   request: R,
 ): Promise<SheetResult<R['kind']> | null> {
-  // A focused field keeps the keyboard up, because pages use keyboardShouldPersistTaps="handled"
-  // so the tap still opens the sheet. Dismiss here so the drawer never shares the screen with it.
+  // Pages use keyboardShouldPersistTaps="handled", so a focused field keeps the keyboard up as the
+  // sheet opens.
   Keyboard.dismiss();
   dismissSheet();
   const id = nextId++;

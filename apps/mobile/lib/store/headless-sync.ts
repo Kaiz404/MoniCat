@@ -1,15 +1,10 @@
-/**
- * Sync for code that runs with the app killed: the background processor and the review
- * notification's actions. Normally the React tree's StoreSyncActivator turns sync on; headless,
- * nothing has, so a write would sit in MMKV until the next app open, or never leave at all.
- */
+/** Headless code has no StoreSyncActivator, so without this a write sits in MMKV until the next app open. */
 import { observe, syncState, type Observable } from '@legendapp/state';
 
 import { startStoreSync } from '@/lib/auth/device-account';
 import { authReady$, store, whenStoreSynced } from '@/lib/store';
 import { supabase } from '@/lib/supabase/client';
 
-/** Bounds the wait for Supabase to accept the writes before a headless task ends. */
 const SYNC_WAIT_MS = 10_000;
 const POLL_MS = 100;
 
@@ -24,10 +19,6 @@ async function start(): Promise<boolean> {
   return true;
 }
 
-/**
- * Turns sync on for a signed-in user if nothing has yet, and waits out a pull in flight, such as
- * the one the app runs as it opens. False when no one is signed in.
- */
 export async function ensureStoreSync(): Promise<boolean> {
   if (!starting && authReady$.peek()) {
     await whenStoreSynced();
@@ -39,7 +30,7 @@ export async function ensureStoreSync(): Promise<boolean> {
   return starting;
 }
 
-/** Row ids with a write Supabase has not accepted yet. `''` stands for the whole table. */
+/** `''` stands for the whole table. */
 function unsyncedRowIds(table$: Observable<unknown>): string[] {
   const pending = syncState(table$).peek().getPendingChanges?.() ?? {};
   return Object.keys(pending).map((path) => path.split('/')[0] ?? '');
@@ -61,10 +52,6 @@ function isSynced(tables: Observable<unknown>[], rowIds: readonly string[] | und
   });
 }
 
-/**
- * True once Supabase has accepted every write to `rowIds` in `tables`, or to anything in them
- * when no ids are given. False when `timeoutMs` runs out first, or when a row is gone.
- */
 export async function waitForSync(
   tables: Observable<unknown>[],
   { rowIds, timeoutMs = SYNC_WAIT_MS }: { rowIds?: readonly string[]; timeoutMs?: number } = {},
@@ -79,7 +66,6 @@ export async function waitForSync(
   return true;
 }
 
-/** Runs `run` with sync on, then waits for Supabase to accept what it wrote to `tables`. */
 export async function withStore(
   tables: Observable<unknown>[],
   run: () => Promise<void>,

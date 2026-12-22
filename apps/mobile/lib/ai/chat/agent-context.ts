@@ -9,7 +9,6 @@ import { listRecurringOverrides } from '@/lib/supabase/recurring-overrides';
 
 let stepRouteMissing = false;
 
-/** The agent asks Moni, unless the backend is older than `/v1/chat/step`. */
 export function agentChatOn(): boolean {
   return !stepRouteMissing;
 }
@@ -19,7 +18,6 @@ export function noteStepRouteMissing(): void {
   stepRouteMissing = true;
 }
 
-/** What Moni's tools read, from the same sources the screens and the answer snapshot use. */
 export function peekToolContext(userId: string, now: Date = new Date()): ToolContext {
   const preferences = profilePreferences$.peek();
   return {

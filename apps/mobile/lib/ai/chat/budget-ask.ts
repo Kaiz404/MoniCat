@@ -28,7 +28,6 @@ import { startTurn } from './turn';
 
 export type OpenBudgetStep = Extract<ChatMessage, { kind: 'assistant_budget_pick' | 'assistant_budget_question' }>;
 
-/** The pick or question still waiting for the user: only while it is the thread's last message. */
 export function openBudgetStep(messages: readonly ChatMessage[]): OpenBudgetStep | null {
   const last = messages.at(-1);
   return last?.kind === 'assistant_budget_pick' || last?.kind === 'assistant_budget_question' ? last : null;
@@ -44,7 +43,6 @@ function moniAsks(chatId: string, step: DistributiveOmit<OpenBudgetStep, 'id' | 
   appendMessage(chatId, { ...step, id: randomUUID(), createdAt: new Date().toISOString() } as OpenBudgetStep);
 }
 
-/** The ledger as it stands, in the main currency: what Moni starts its suggestion from. */
 async function ledgerNow() {
   const userId = await getUserId();
   const preferences = profilePreferences$.peek();
@@ -123,10 +121,6 @@ async function suggestAmount(chatId: string, ask: BudgetAsk, into: BudgetInto) {
   }
 }
 
-/**
- * "Suggest a budget" from Budget: the request goes in the chat as the user's words, then Moni
- * asks which budget (with no target) or its questions.
- */
 export async function startBudgetAsk(chatId: string, target: SuggestTarget | null, into: BudgetInto): Promise<void> {
   say(chatId, budgetRequestText(target));
   if (target) return askQuestions(chatId, target, into);
@@ -140,7 +134,6 @@ export async function startBudgetAsk(chatId: string, target: SuggestTarget | nul
   });
 }
 
-/** The user's reply to the open pick or question, tapped or typed; the last answer gets the amount. */
 export async function answerBudgetStep(chatId: string, step: OpenBudgetStep, text: string): Promise<void> {
   if (!text.trim()) return;
   say(chatId, text.trim());

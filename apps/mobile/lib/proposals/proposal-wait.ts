@@ -7,11 +7,6 @@ import { getProposedTransactions } from '@/lib/supabase/proposed-transactions';
 /** `retrying`: the backend could not be reached, and the capture stays queued for Review. */
 type ProposalWaitResult = 'ready' | 'error' | 'retrying' | 'timeout';
 
-/**
- * Wait for an already-enqueued, user-initiated capture to become reviewable.
- * This watches both the local queue and the observable proposal store, so it
- * works whether the foreground service or the fallback processor is active.
- */
 export function waitForProposal(
   proposalId: string,
   timeoutMs = 120_000,

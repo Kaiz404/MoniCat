@@ -1,8 +1,3 @@
-/**
- * The phone's copy of the shared store (`@repo/data`): MMKV `legend-store` keeps the rows, not to be
- * confused with auth session storage (`lib/mmkv/auth`) or the receipt upload queue
- * (`lib/mmkv/image-uploads`).
- */
 import { createMoniStore } from '@repo/data';
 import { randomUUID } from 'expo-crypto';
 

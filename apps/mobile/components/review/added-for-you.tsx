@@ -14,13 +14,8 @@ import { tid } from '@/lib/test-ids';
 import { useMerchantAliases } from '@/hooks/use-user-lists';
 import { rowLookups } from '@/lib/finance/named-rows';
 
-/** How far back "Added for you" looks for rows Moni added without asking. */
 const WINDOW_DAYS = 7;
 
-/**
- * `XA-Review` "Added for you": the rows Moni added without asking (routine alerts and Don't ask
- * about similar), so they stay in sight next to the captures that wait.
- */
 export function AddedForYou() {
   const userId = useUserId();
   const transactions = useValue(transactions$({ userId }));

@@ -10,16 +10,11 @@ import { deleteAccount } from '@/lib/auth/account-functions';
 import type { SheetRequestOf } from '@/lib/sheet/sheet-store';
 import { tid } from '@/lib/test-ids';
 
-/** DELETE in any letter case, pasted or typed, with stray spaces. */
 function confirmsDeletion(typed: string): boolean {
   return typed.trim().toUpperCase() === 'DELETE';
 }
 
-/**
- * Profile's Delete your account: one line on what goes, Export data first, and Delete my account,
- * which waits for DELETE. It calls the Edge Function, runs the request's `onDeleted` once the
- * account is gone, and holds the sheet open while the call is out so nothing can drop that step.
- */
+/** Holds the sheet open while the call is out, so nothing can drop the `onDeleted` step. */
 export function DeleteAccountSheet({
   request,
   onDeleted,

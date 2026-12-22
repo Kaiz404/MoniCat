@@ -34,7 +34,6 @@ import {
 const WALLET_EDIT_CARD_HEIGHT = 214;
 const WALLET_NAME_MAX = 30;
 
-/** Edit wallet shows the balance; New wallet types its starting balance on the card. */
 export type CardBalance =
   | { kind: 'shown'; text: string }
   | {
@@ -45,11 +44,6 @@ export type CardBalance =
 
 const PILL_FILL = 'rgba(255,253,248,0.45)';
 
-/**
- * CU-EW A: the wallet's card at the page's width, the one place its name, type and icon show. The
- * name edits on the card, the type pill opens the type sheet, and the icon is the linked app's own.
- * Without `onPickCurrency` the currency is locked.
- */
 export function WalletEditCard({
   walletId,
   app,
@@ -64,7 +58,6 @@ export function WalletEditCard({
   balance,
 }: {
   walletId: string | null;
-  /** The app the wallet reads alerts from, saved or not. */
   app: string | null;
   name: string;
   onName: (name: string) => void;
@@ -257,15 +250,11 @@ export function WalletEditCard({
   );
 }
 
-/**
- * The input sets no line height: Android draws its "0.00" hint without the line-height span a typed
- * value gets, so the hint rose out of its line and lost its top (#260). Unset, both sit alike.
- */
+/** No line height: Android draws the "0.00" hint without the line-height span a typed value gets, which cuts the hint's top (#260). */
 const BALANCE_TYPE =
   'text-[38px] font-display-bold tracking-[-1.5px] text-on-category';
 const BALANCE_CLASS = `${BALANCE_TYPE} leading-[44px]`;
 
-/** The card's finish from the shared spec; a moving one runs while the form has focus. */
 function CardFinish({
   finish,
   color,

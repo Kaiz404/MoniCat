@@ -5,7 +5,7 @@ import { deviceCalendar } from '@/lib/dates/device-calendar';
 import { dayGrid, pageOf } from '@/lib/dates/grid-pages';
 import { tid } from '@/lib/test-ids';
 
-/** A local `YYYY-MM-DD` for the debt pages' due-date label: "Fri 30 Oct". */
+/** `dueDate` is a local `YYYY-MM-DD`. */
 export function dueLabel(
   dueDate: string | null,
   now = new Date(),
@@ -14,10 +14,6 @@ export function dueLabel(
   return due ? dateLabel(due, deviceCalendar.dayKey(now)) : 'No date';
 }
 
-/**
- * The debt's due date: a month of days at a time, today to a year ahead, with No date under them.
- * It opens on the date already set, even an overdue one, and No date shows picked when there is none.
- */
 export function DueDateSheet({
   open,
   selected,

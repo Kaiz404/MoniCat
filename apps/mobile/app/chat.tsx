@@ -87,7 +87,7 @@ function dayTitle(day: string, now: Date): string {
 
 const MIC_EASE = { duration: 100, easing: Easing.bezier(0.23, 1, 0.32, 1) };
 const NEW_CHAT_BUTTON = { enter: FadeIn.duration(180), exit: FadeOut.duration(120) };
-/** Not an entering animation: Reanimated holds those back while the keyboard re-lays the page out (#271). */
+/** Not an entering animation: Reanimated holds those back while the keyboard re-lays the page out. */
 const CHAT_FADE = { duration: 180, easing: Easing.bezier(0.23, 1, 0.32, 1) };
 
 const NOTHING_ASKED: ReadonlySet<string> = new Set();
@@ -103,10 +103,7 @@ type ThreadProps = {
   onBudgetReply: (step: OpenBudgetStep, answer: string) => void;
 };
 
-/**
- * The thread, apart from the composer so typing never re-renders it. Bubbles are memoised and
- * keep their message objects across thread writes, so a new message renders only itself.
- */
+/** Apart from the composer so typing never re-renders it; bubbles keep their message objects, so a new message renders only itself. */
 const Thread = memo(function Thread({ messages, day, folded, onQuickReply, onNoticed, onBudgetReply }: ThreadProps) {
   const tokens = useThemeTokens();
   const [unfolded, setUnfolded] = useState(false);
@@ -226,7 +223,7 @@ export default function ChatScreen() {
   const insets = useSafeAreaInsets();
   const keyboard = useAnimatedKeyboard();
   // The body lifts the composer by the keyboard's height, so the window must not pan as well.
-  // A build older than this function has no such call, and it keeps the double shift.
+  // Optional: older native builds lack the call.
   useFocusEffect(
     useCallback(() => {
       void MoniAndroidApps.setKeyboardPansWindowAsync?.(false);
@@ -236,14 +233,13 @@ export default function ChatScreen() {
   const { user } = useAuth();
   const params = useLocalSearchParams<{
     draft?: string;
-    /** A chat picked in history. */
     chat?: string;
     focus?: string;
-    /** Suggest a budget (#139): `total`, a category id, or `pick` to ask which. */
+    /** `total`, a category id, or `pick` to ask which. */
     suggest?: string;
     /** `edit` hands the suggested amount back to Edit budgets. */
     into?: string;
-    /** Bills to ask about (B1, C2), comma-separated ids; they show as chips above the composer. */
+    /** Comma-separated bill ids. */
     bills?: string;
   }>();
   // A request (a draft, bills, a budget to suggest) starts a new chat; otherwise today's latest goes on.
@@ -280,7 +276,6 @@ export default function ChatScreen() {
   const level = useSharedValue(0);
   const fade = useSharedValue(1);
   const fadeStyle = useAnimatedStyle(() => ({ opacity: fade.get() }));
-  /** Another chat fades in where the last one was. */
   const openChat = useCallback(
     (id: string) => {
       if (!reduceMotion) fade.set(withSequence(withTiming(0, { duration: 0 }), withTiming(1, CHAT_FADE)));
@@ -315,7 +310,6 @@ export default function ChatScreen() {
     router.setParams({ chat: undefined });
   }, [params.chat, openChat]);
 
-  // "Moni noticed" opens the day's first chat, when something stands out.
   useEffect(() => {
     const userId = user?.id;
     if (!userId || firstRun || requested || messages.length) return;

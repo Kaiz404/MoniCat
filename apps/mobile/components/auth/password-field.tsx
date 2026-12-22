@@ -11,7 +11,6 @@ type PasswordFieldProps = {
   value: string;
   onChangeText: (value: string) => void;
   onSubmitEditing: () => void;
-  /** A new account's password: its own placeholder, the 8-character hint and the new-password autofill. */
   creating?: boolean;
   invalid?: boolean;
   editable: boolean;
@@ -19,7 +18,6 @@ type PasswordFieldProps = {
   ref?: Ref<TextInputInstance>;
 };
 
-/** Password with the eye that shows it, on sign in and on a new account. */
 export function PasswordField({ creating = false, ...field }: PasswordFieldProps) {
   const tokens = useThemeTokens();
   const [shown, setShown] = useState(false);

@@ -20,10 +20,6 @@ const REASONS: { id: AnswerReportReason; label: string }[] = [
   { id: 'other', label: 'Something else' },
 ];
 
-/**
- * Report this answer (a reason to pick, or none) and Report a problem (what went wrong). Send holds
- * the sheet open until the row lands; offline it says so and keeps what was typed for another try.
- */
 export function ReportSheet({
   request,
   onSent,

@@ -12,10 +12,7 @@ function captureStatusAfterExtraction(result) {
   return result.skipped ? 'ignored' : 'trying_again';
 }
 
-/**
- * The listener hands over each app's icons and any picture as base64, and nothing reads them back.
- * Kept in the log, they made every rewrite megabytes long.
- */
+/** The listener hands over icons and pictures as base64 that nothing reads; kept, each rewrite is megabytes. */
 function withoutAlertImages(entry) {
   if (!entry || typeof entry !== 'object') return entry;
   const { icon: _icon, iconLarge: _iconLarge, image: _image, ...rest } = entry;

@@ -8,10 +8,6 @@ import { alertsOutcome$ } from '@/lib/onboarding/guide-store';
 
 type FirstCaught = { app: string | null; open: Caught; key: string };
 
-/**
- * Watches for the first payment Moni catches from a bank alert, added or waiting in Review, and
- * celebrates it once. Only an account whose guide turned alerts on is watched.
- */
 export function useCaughtMoment(): void {
   const userId = useUserId();
   const first = useValue((): FirstCaught | null => {

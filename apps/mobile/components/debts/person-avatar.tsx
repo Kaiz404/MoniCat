@@ -11,7 +11,6 @@ const TINTS = [
   'bg-chart-4',
 ] as const;
 
-/** The same person always gets the same chart colour, solid with an Ink initial. */
 export function tintFor(name: string): string {
   let hash = 0;
   for (const char of name.trim().toLowerCase())
@@ -19,7 +18,6 @@ export function tintFor(name: string): string {
   return TINTS[hash % TINTS.length];
 }
 
-/** A rounded-square initial: 42 in rows, 52 on the debt page, 24 heading a split's grid. Closed debts go Sand. */
 export function PersonAvatar({
   name,
   size = 42,

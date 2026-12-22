@@ -25,10 +25,7 @@ type BillReminder = {
   body: string;
 };
 
-/**
- * The reminders to have scheduled: for each bill with Remind on, the soonest due date whose
- * reminder time has not passed. `bills` may hold a bill once per month (`selectBillsAhead`).
- */
+/** `bills` may hold a bill once per month (`selectBillsAhead`); each keeps its soonest reminder still ahead. */
 export function billReminders(
   bills: readonly UpcomingBill[],
   overrides: readonly RecurringOverride[],
@@ -123,7 +120,7 @@ export function syncBillReminders(wanted: readonly BillReminder[]): Promise<void
   return syncing;
 }
 
-/** Android 13+ needs POST_NOTIFICATIONS before a reminder can show: Moni's sheet, then Android's prompt. */
+/** Android 13+ needs POST_NOTIFICATIONS before a reminder can show. */
 export async function ensureBillReminderPermission(): Promise<void> {
   await askForPermission({
     kind: 'notifications',

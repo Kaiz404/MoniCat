@@ -14,7 +14,6 @@ type ChipProps = {
   selected?: boolean;
   disabled?: boolean;
   icon?: IconSymbolName;
-  /** Inside a Sand tile the rest fill turns Paper, as the tile's bubble does. */
   onSand?: boolean;
 };
 

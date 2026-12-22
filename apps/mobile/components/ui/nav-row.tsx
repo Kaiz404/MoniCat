@@ -38,7 +38,6 @@ type NavRowProps = {
   tint?: BubbleTint;
   value?: string;
   disabled?: boolean;
-  /** The row acts where it is instead of opening a page: no chevron, and this hint says what it does. */
   action?: string;
 };
 

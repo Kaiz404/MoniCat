@@ -47,10 +47,6 @@ const fieldOf = (id: string) =>
 /** Whole units from minor, rounded down, as budgets are typed. */
 const wholeOf = (minor: number) => Math.floor(minor / 100);
 
-/**
- * `V2P-BudgetEdit`: the monthly total and each category cap, edited in place
- * on the system keyboard, kept as a draft until "Save N budgets".
- */
 export default function EditBudgetsScreen() {
   const tokens = useThemeTokens();
   const pickBlur = usePickBlur();

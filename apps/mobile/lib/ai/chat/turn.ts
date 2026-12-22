@@ -21,17 +21,12 @@ function friendlyFailure(reason: string): string {
   return "Moni couldn't answer that. Try asking another way.";
 }
 
-/**
- * One assistant turn in the chat `chatId`: starts as the thinking card and is replaced in place by its
- * result, there even when the user has started another chat meanwhile.
- */
 export function startTurn(chatId: string, thinking: string) {
   const createdAt = new Date().toISOString();
   const id = randomUUID();
   appendMessage(chatId, { id, role: 'assistant', kind: 'assistant_status', content: thinking, createdAt });
   return {
     chatId,
-    /** The thinking line says what Moni does now, e.g. a tool's step label. */
     update(label: string) {
       const current = readMessage(id);
       if (current?.kind === 'assistant_status' && current.content !== label) replaceMessage({ ...current, content: label });

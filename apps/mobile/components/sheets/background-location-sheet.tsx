@@ -5,7 +5,7 @@ import { isXiaomiPhone } from '@/lib/notifications/battery';
 
 import { AskSheet } from './ask-sheet';
 
-/** What the next screen shows. HyperOS names App info's Permissions row App permissions. */
+/** HyperOS names App info's Permissions row App permissions. */
 function nextStep(route: LocationRoute): string {
   switch (route) {
     case 'allow_prompt':
@@ -22,9 +22,8 @@ function nextStep(route: LocationRoute): string {
 }
 
 /**
- * "Where you pay" (OB5-11b), Google Play's prominent disclosure before Android's background
- * location request. The line must keep saying "when the app is closed or not in use", and only
- * its button counts as consent.
+ * Google Play's prominent disclosure before Android's background location request. The line must
+ * keep saying "when the app is closed or not in use", and only its button counts as consent.
  */
 export function BackgroundLocationSheet({
   onTurnOn,
@@ -32,7 +31,6 @@ export function BackgroundLocationSheet({
   ...frame
 }: SheetFrameProps & {
   onTurnOn: () => void;
-  /** Where Allow all the time is, so the second line says exactly what the next screen shows. */
   route: LocationRoute;
 }) {
   return (

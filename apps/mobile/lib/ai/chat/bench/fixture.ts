@@ -1,12 +1,3 @@
-/**
- * Fixed ledgers for the offline chat bench, dates device-local:
- * - default: MYR, SGD and USD, rent on day 1, a refund, an own-account transfer, budgets and one
- *   unreviewed proposal. MYR has three months of salary, rent and Netflix and recently confirmed
- *   balances; SGD's balance is stale; USD is irregular freelance income.
- * - salaried: a year of daily MYR spending, salary on the 25th, rent, bills and subscriptions,
- *   one confirmed bank balance.
- * - gig: weekly ride-hailing payouts that swing widely and no regular payday.
- */
 import { decimalToMinor, type FinanceAssistantToolSnapshot } from '@repo/types';
 import {
   buildFinanceAssistantToolSnapshotByCurrency,
@@ -138,7 +129,6 @@ const BENCH_PROPOSALS: ProposalForMetrics[] = [
   { amountMinor: decimalToMinor('12'), currency: 'MYR', type: 'expense' },
 ];
 
-/** Deterministic pseudo-random stream (mulberry32), so generated ledgers never drift. */
 function random(seed: number): () => number {
   let state = seed;
   return () => {
@@ -194,7 +184,6 @@ function eachDay(from: Date, to: Date, visit: (date: Date) => void): void {
     visit(d);
 }
 
-/** Salary on the 25th, paid the Friday before when it falls on a weekend. */
 function payday(year: number, month: number): Date {
   const date = new Date(year, month, 25);
   const shift = date.getDay() === 6 ? 1 : date.getDay() === 0 ? 2 : 0;
@@ -261,7 +250,7 @@ function gigLedger(): Ledger {
 
 export type BenchFixture = 'default' | 'salaried' | 'gig';
 
-/** The snapshot chat would send for `question`, built the same way as `analyze.ts`. */
+/** Built the same way as `analyze.ts`. */
 export function buildBenchSnapshot(
   fixture: BenchFixture = 'default',
   question = '',

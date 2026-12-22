@@ -70,11 +70,9 @@ type RingArc = {
   sweep: number;
   /** The category names behind a grouped arc; empty for one category. */
   members: string[];
-  /** Left the ring this month; it shrinks away and takes no touches. */
   gone: boolean;
 };
 
-/** One category's share of the ring: what it spent on the Budget tab, its budget on Edit budgets. */
 export type RingSlice = Pick<SpendSlice, 'categoryId' | 'name' | 'icon' | 'color'> & {
   amountMinor: MinorAmount;
 };
@@ -112,9 +110,7 @@ function ringArcs(slices: readonly RingSlice[]): RingArc[] {
 
 type Drawn = {
   source: RingArc[];
-  /** The live arcs, then those leaving. */
   arcs: RingArc[];
-  /** Arcs spring to their new places; otherwise they jump and the ring fades in. */
   morph: boolean;
   fade: boolean;
 };
@@ -270,7 +266,6 @@ function ArcIcon(
   );
 }
 
-/** "RM1,116.20" as a quiet symbol, big digits, quiet cents. */
 export function RingAmount({
   testID,
   text,
@@ -327,18 +322,10 @@ type CategoryRingProps = {
   currency: string;
   /** A picked arc lasts until this changes. */
   month: string;
-  /** What the slices add up to, for "31% of spending". */
   of: string;
-  /** What the middle shows while no arc is picked. */
   centre: ReactNode;
 };
 
-/**
- * Categories as separate round-capped arcs round a middle, biggest first: the month's spending on
- * the Budget tab and the budgets on Edit budgets. A finger on an arc reads it in the middle, sliding
- * round the ring moves it, and it holds after the lift; tap it again, the middle or off the ring to
- * go back (`useHeldPick`). Inside a `PickBlur`, turning to anything else goes back too.
- */
 export function CategoryRing({
   testID,
   slices,
@@ -517,7 +504,6 @@ export function CategoryRing({
   );
 }
 
-/** The Budget tab's middle: the month's spending, then what it is of the budget or how far over. */
 export function SpentCentre({
   totalMinor,
   budgetMinor,

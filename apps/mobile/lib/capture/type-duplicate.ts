@@ -4,13 +4,9 @@ import { findDuplicate, type LedgerEntry } from '@/lib/ai/duplicates';
 import { clockTime, dayLabel, formatMoney } from '@repo/core';
 import { deviceCalendar } from '@/lib/dates/device-calendar';
 
-/** A typed expense this long after a saved or waiting one with the same amount reads as the same purchase. */
 const TYPED_DUPLICATE_WINDOW_MS = 3 * 24 * 60 * 60 * 1000;
 
-/**
- * The saved row or waiting capture a typed entry repeats, if any. With no shop
- * typed, only the same wallet counts, so a bare RM12 does not match every RM12.
- */
+/** With no shop typed, only the same wallet counts, so a bare RM12 does not match every RM12. */
 export function findTypedDuplicate(
   draft: LedgerEntry,
   existing: readonly LedgerEntry[],
@@ -26,7 +22,6 @@ export function findTypedDuplicate(
 
 export type DuplicateCopy = { title: string; message: string };
 
-/** The duplicate sheet's title and sentence, as V2A-CaptureTypeDuplicate words them. */
 export function duplicateCopy(
   target: {
     kind: LedgerEntry['kind'];

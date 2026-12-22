@@ -101,7 +101,6 @@ export function DetailRow({
   );
 }
 
-/** "2 captures to review", then what they would do to this balance. Hidden when nothing waits. */
 export function ReviewStrip({
   proposals,
   walletId,
@@ -152,7 +151,6 @@ export function useListenerOn(): boolean {
   return on;
 }
 
-/** Which other wallet an alert is for, when another wallet reads the same app. Saved on leaving the field. */
 function AccountHint({
   walletId,
   hint,
@@ -188,7 +186,6 @@ function couldNotSave() {
   showToast({ text: "Couldn't save that. Try again.", tone: 'removed' });
 }
 
-/** Where a capture happened, for this wallet's alerts. */
 function WalletLocation({ wallet }: { wallet: FinanceWallet }) {
   const tokens = useThemeTokens();
   const on = wallet.recordLocation !== false;
@@ -226,7 +223,6 @@ function WalletLocation({ wallet }: { wallet: FinanceWallet }) {
   );
 }
 
-/** ALERTS: the one place a wallet links an app, what that app has done lately, and the Capture log. */
 export function WalletAlerts({
   wallet,
   link,

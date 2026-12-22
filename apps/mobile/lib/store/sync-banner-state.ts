@@ -1,17 +1,13 @@
 import type { NetworkState } from 'expo-network';
 
-/** What the banner under a tab root's header says (V2F-States, Offline and sync). */
 type SyncBannerState =
   | { kind: 'offline' }
   | { kind: 'syncError'; pending: number; retry: boolean }
   | null;
 
 /**
- * Offline wins over a sync error: without a network every sync fails, and the
- * offline banner already says changes wait on this phone. An unknown network
- * state counts as online so the banner never flashes while the phone checks.
- * Retry is offered only when it can do something: a failed pull, or a write
- * still trying. A write Supabase refused goes again only when the app next opens.
+ * Offline wins over a sync error, since without a network every sync fails. An unknown network
+ * counts as online so the banner never flashes. A write Supabase refused retries only on next open.
  */
 export function syncBannerState(
   network: Pick<NetworkState, 'isConnected' | 'isInternetReachable'>,

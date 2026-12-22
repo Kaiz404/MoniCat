@@ -83,7 +83,7 @@ function readProposals(): ProposedTransaction[] {
     .flatMap((row) => toProposal(row) ?? []);
 }
 
-/** Captures waiting for a decision, newest first. Reads the store, so it is safe in a reactive selector. */
+/** Safe in a reactive selector. */
 export function listAwaitingReview(): ProposedTransaction[] {
   return inboxOrder(readProposals().filter(isUnreviewed));
 }
@@ -99,7 +99,7 @@ export function listRecentlyReviewed(now = new Date()): ReviewedProposal[] {
   return reviewedLately(readProposals(), now);
 }
 
-/** Every decided capture still kept (90 days). Safe in a reactive selector. */
+/** Decided captures are kept 90 days. Safe in a reactive selector. */
 export function listReviewed(): ReviewedProposal[] {
   return reviewedProposals(readProposals());
 }
@@ -117,7 +117,7 @@ export async function getProposedTransactions(): Promise<ProposedTransaction[]> 
   return listAwaitingReview();
 }
 
-/** Soft-delete stub rows left by image-upload races (no amount/type). Safe to call on startup. */
+/** Image-upload races leave stub rows with no amount or type. */
 export async function pruneIncompleteProposals(): Promise<number> {
   const rows = getRecordValues<ProposedTransactionRow>(proposedTransactions$);
   let pruned = 0;
@@ -127,9 +127,7 @@ export async function pruneIncompleteProposals(): Promise<number> {
     try {
       softDelete(row.id);
       pruned++;
-    } catch {
-      // row already removed
-    }
+    } catch {}
   }
 
   return pruned;
@@ -185,10 +183,6 @@ export async function createProposedTransaction(
   return result;
 }
 
-/**
- * What a review decision reads on the phone: the live wallets, the transactions an attach can reach,
- * and the user's auto-add rules.
- */
 export function reviewView(): ReviewView {
   const { walletsById, transactionsById } = ledgerView();
   return {
@@ -198,7 +192,6 @@ export function reviewView(): ReviewView {
   };
 }
 
-/** The capture log entries a decision names, written on this device. */
 export function markCaptures(marks: readonly CaptureMark[]): void {
   for (const { captureId, status, transactionId, pairedProposalId } of marks) {
     if (pairedProposalId) markCaptureStatus(captureId, status, transactionId, pairedProposalId);
@@ -207,10 +200,6 @@ export function markCaptures(marks: readonly CaptureMark[]): void {
   }
 }
 
-/**
- * Plans a decision with @repo/core's `planReview`, with where the phone was when the capture
- * arrived. Writes nothing; `applyReview` carries it out.
- */
 export async function planDecision(
   proposal: ProposedTransaction,
   decision: ReviewDecision,
@@ -224,7 +213,6 @@ export async function planDecision(
   return planReview(proposal, placed, reviewView(), ctx);
 }
 
-/** Writes a planned decision, then the phone's own side: the capture log and the location snapshot. */
 export function applyReview(proposalId: string, plan: Planned<ReviewChanges>): ReviewChanges {
   const changes = commit(plan);
   markCaptures(changes.captureMarks);
@@ -233,7 +221,6 @@ export function applyReview(proposalId: string, plan: Planned<ReviewChanges>): R
   return changes;
 }
 
-/** Plans and writes a decision, or throws why it could not. */
 export async function commitReview(
   proposal: ProposedTransaction,
   decision: ReviewDecision,
@@ -253,7 +240,6 @@ export async function updateProposalImageUri(id: string, path: string): Promise<
   return true;
 }
 
-/** A capture folded into another row leaves Review; the other row keeps all of it. */
 export function retireProposal(id: string): void {
   if (hasRow(proposedTransactions$, id)) softDelete(id);
 }
@@ -263,7 +249,6 @@ function softDelete(id: string): void {
   if (!row$?.delete) {
     throw new Error(`Cannot delete missing proposal: ${id}`);
   }
-  // Legend-State soft-delete: marks deleted, removes from the observable, and syncs.
   row$.delete();
   clearProposalLocationSnapshot(id);
   emitProposedTransactionsChanged();
@@ -289,7 +274,6 @@ function readWalletLookup(): Map<string, InstitutionWallet> {
   );
 }
 
-/** What pairing needs to know about the wallets on either end of a row. */
 function walletFacts(
   wallets: ReadonlyMap<string, InstitutionWallet>,
   walletId: string | null,

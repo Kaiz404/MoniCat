@@ -20,11 +20,8 @@ type PlaceSuggestion = {
 export type PlaceSuggestionInput = {
   transactions: readonly FinanceTransaction[];
   here: LatLng;
-  /** The main currency: a place paid only in another currency never suggests. */
   currency: CurrencyCode;
-  /** The categories this entry can use; a retired one is never suggested. */
   activeCategoryIds: ReadonlySet<string>;
-  /** Wallets whose app has location off: their payments teach nothing. */
   locationOffWalletIds: ReadonlySet<string>;
   aliases: readonly Pick<MerchantAlias, 'rawKey' | 'displayName'>[];
 };
@@ -32,7 +29,6 @@ export type PlaceSuggestionInput = {
 /** Phone positions closer than this say nothing about which place is nearer. */
 const SAME_DISTANCE_M = 10;
 
-/** The most common value; on a tie, the one that comes first. */
 function usual<T>(values: readonly T[]): T | undefined {
   const counts = new Map<T, number>();
   for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1);
@@ -77,11 +73,6 @@ function suggestionFrom(
   };
 }
 
-/**
- * What Type it offers at a place the user has paid before: the nearest place within the place
- * radius that names a merchant, its most visited merchant, and that merchant's usual category.
- * Places about the same distance away go to the one with more visits, then the latest payment.
- */
 export function placeSuggestion(
   input: PlaceSuggestionInput,
 ): PlaceSuggestion | null {

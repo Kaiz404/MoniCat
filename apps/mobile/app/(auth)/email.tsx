@@ -13,10 +13,6 @@ import { loginReducer, checkDetails, initialLoginState } from '@/lib/auth/login-
 import { supabase } from '@/lib/supabase/client';
 import { tid } from '@/lib/test-ids';
 
-/**
- * Continue with email (#262): the address first. Moni checks whether it has an account and opens
- * the password page for one it has, or a new account's page for one it doesn't.
- */
 export default function EmailScreen() {
   const [{ status }, dispatch] = useReducer(loginReducer, { ...initialLoginState, mode: 'email' });
   const [email, setEmail] = useState('');

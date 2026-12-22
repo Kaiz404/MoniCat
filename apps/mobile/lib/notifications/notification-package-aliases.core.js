@@ -1,9 +1,4 @@
-/**
- * Canonical Android package IDs + legacy aliases for curated finance apps.
- * Keep in sync with constants/notification-apps.ts (aliases array on each entry).
- *
- * Used by headless JS (index.js, linked-packages-cache.core.js) before TS loads.
- */
+/** Keep in sync with the aliases in constants/notification-apps.ts. CommonJS: headless index.js requires it. */
 
 /** @type {Array<{ canonical: string, aliases?: string[] }>} */
 const CURATED_PACKAGE_GROUPS = [

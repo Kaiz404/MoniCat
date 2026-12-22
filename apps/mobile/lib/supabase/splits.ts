@@ -9,19 +9,16 @@ function parsed(definition: SplitDefinition): SplitDefinition {
   return result.data;
 }
 
-/** Splits bills the user paid: your share on each, and a debt for everyone else. Hands back the split and its Undo. */
 export async function recordSplit(definition: SplitDefinition) {
   const ctx = await planContext();
   return commitUndoable(planSplitRecord(parsed(definition), ledgerView(), ctx));
 }
 
-/** Rewrites a split's shares and debts to a new definition, with an Undo. */
 export async function editSplit(splitId: string, definition: SplitDefinition) {
   const ctx = await planContext();
   return commitUndoable(planSplitEdit(splitId, parsed(definition), ledgerView(), ctx));
 }
 
-/** Takes a split back: the bills count in full again and its debts go. Hands back the Undo. */
 export async function undoSplit(splitId: string): Promise<() => void> {
   const ctx = await planContext();
   return commitUndoable(planSplitUndo(splitId, ledgerView(), ctx)).undo;

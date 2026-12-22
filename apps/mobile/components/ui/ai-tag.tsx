@@ -2,7 +2,6 @@ import { View } from 'react-native';
 
 import { Text } from '@/components/ui/text';
 
-/** The Lilac "AI" label (W2-Parts, "The AI label") on Moni chat. */
 export function AiTag() {
   return (
     <View

@@ -9,7 +9,6 @@ const TYPE = {
   44: 'text-[18px] leading-[22px]',
 } as const;
 
-/** A person in a split: a round initial in the colour their debts use, the same in every row. */
 export function Face({ name, size = 32, muted = false }: { name: string; size?: keyof typeof TYPE; muted?: boolean }) {
   return (
     <View
@@ -25,7 +24,6 @@ export function Face({ name, size = 32, muted = false }: { name: string; size?: 
   );
 }
 
-/** Who had an item, as overlapping faces. */
 export function FaceStack({ names }: { names: string[] }) {
   return (
     <View className="flex-row">

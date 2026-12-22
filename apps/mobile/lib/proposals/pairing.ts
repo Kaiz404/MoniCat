@@ -1,8 +1,4 @@
-/**
- * Counts one payment once: folds a capture into another row, keeping all of it there so it stays
- * visible and Undo can bring it back. The one path for automatic pairing (run-extraction) and for
- * the Review card's controls. See docs/AI.md, "Duplicate detection".
- */
+/** The one pairing path, for run-extraction and the Review card's controls. */
 import { receiptPath, toProposal, alertKey } from '@repo/core';
 import {
   type AbsorbedCapture,
@@ -135,10 +131,8 @@ async function completeTransfer(id: string, pairing: CapturePairing): Promise<st
 }
 
 /**
- * Throws before writing anything when the capture can't be stored whole, so the caller can leave it
- * in Review. Sets values only, so a second run for the same capture changes nothing. Resolves with
- * the ids of the rows that now hold the payment: the row it folded into, and a transaction a transfer
- * pair completed.
+ * Throws before writing anything when the capture can't be stored whole, so the caller can leave
+ * it in Review. Sets values only, so a second run for the same capture changes nothing.
  */
 export async function pairCapture(capture: AbsorbedCapture, match: DuplicateMatch): Promise<string[]> {
   const { kind, id } = match.target;
@@ -193,9 +187,8 @@ function findHolder(captureId: string):
 }
 
 /**
- * Makes the alert its own capture again, in Review, and puts the row that held it back. Moni only
- * pairs an alert when it first reads it, so the capture stays apart until the user decides.
- * False when that row is gone, as after the user deleted the transaction.
+ * Moni only pairs an alert when it first reads it, so the capture stays apart until the user
+ * decides. False when that row is gone.
  */
 export async function undoPairing(captureId: string): Promise<boolean> {
   const holder = findHolder(captureId);
@@ -244,10 +237,7 @@ type ProcessedAlert = {
   pairedInto?: string[];
 };
 
-/**
- * The outcome to report when this exact delivery was already handled, or null. A rerun of the same
- * queue item reports what it did before; a redelivery under a new capture id is skipped and logged Ignored.
- */
+/** A rerun of the same queue item reports what it did before; a redelivery under a new capture id is skipped. */
 export function findProcessedAlert(key: string, captureId: string): ProcessedAlert | null {
   const skipped = { created: false, skipped: true, reason: 'Redelivered notification' };
   for (const row of getRecordValues<ProposedTransactionRow>(proposedTransactions$)) {

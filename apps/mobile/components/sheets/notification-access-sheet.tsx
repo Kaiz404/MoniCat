@@ -16,9 +16,9 @@ import { isXiaomiPhone } from '@/lib/notifications/battery';
 import { tid } from '@/lib/test-ids';
 
 /**
- * Google Play's prominent disclosure, shown in the app before Android's settings page. Each line
- * must stay true: `notification-filter.core.js` drops other apps and one-time codes on the phone,
- * and run-extraction sends the rest to the Go backend's model and saves the result in Supabase.
+ * Google Play's prominent disclosure. Each line must stay true: `notification-filter.core.js` drops
+ * other apps and one-time codes on the phone, and run-extraction sends the rest to the Go backend's
+ * model and saves the result in Supabase.
  */
 const POINTS: { icon: IconSymbolName; text: string }[] = [
   {
@@ -35,7 +35,6 @@ const POINTS: { icon: IconSymbolName; text: string }[] = [
   },
 ];
 
-/** "Let Moni read alerts?": what Moni does with notifications, then Open settings. */
 export function NotificationAccessSheet({
   onConfirm,
   ...frame
@@ -84,7 +83,6 @@ export function NotificationAccessSheet({
             </Text>
           </View>
         ))}
-        {/* HyperOS puts its own Danger dialog, with a box to tick and a countdown, after the switch. */}
         {isXiaomiPhone() ? (
           <Text className="text-[15px] leading-[21px] text-ink-2">
             Your phone shows a safety warning next. Tick the box, then tap OK after the countdown.

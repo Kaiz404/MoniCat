@@ -10,7 +10,6 @@ import { commit, ledgerView } from '@/lib/store/writes';
 
 export type ReceiptWay = 'camera' | 'photos';
 
-/** "Add a receipt": the camera first, then the gallery (#215). */
 export async function chooseReceiptWay(): Promise<ReceiptWay | null> {
   const way = await openSheet({
     kind: 'ways',
@@ -23,14 +22,12 @@ export async function chooseReceiptWay(): Promise<ReceiptWay | null> {
   return way === 'camera' || way === 'photos' ? way : null;
 }
 
-/** The photo from the receipt camera (ML Kit's scanner) or the gallery; null when the user backs out. */
 export async function pickReceiptImage(way: ReceiptWay): Promise<string | null> {
   if (way === 'camera') return scanAndNormalizeReceipt();
   const picked = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.8 });
   return picked.canceled ? null : (picked.assets[0]?.uri ?? null);
 }
 
-/** `reading` while Moni reads a bill's receipt, `unreadable` when it found no lines, `offline` when it couldn't ask. */
 type ReceiptReading = 'reading' | 'unreadable' | 'offline';
 
 const readings = new Map<string, ReceiptReading>();
@@ -55,10 +52,7 @@ export function useReceiptReading(transactionId: string): ReceiptReading | null 
 
 type ReadOutcome = 'read' | 'unreadable' | 'offline' | 'unavailable';
 
-/**
- * Reads a receipt photo for a bill already in the ledger and keeps only its lines on the bill. The
- * amount, merchant, date and category stay as the bank alert or the typed entry said (#215).
- */
+/** Keeps only the receipt's lines; amount, merchant, date and category stay as the bank alert or typed entry said. */
 export async function readReceiptFor(transactionId: string, imageUri: string): Promise<ReadOutcome> {
   setReading(transactionId, 'reading');
   try {

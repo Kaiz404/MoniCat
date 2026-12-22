@@ -20,7 +20,7 @@ const uploaded: UploadedIcons = {
 
 const upload = appIconUploads(supabase, uploaded);
 
-/** Puts the icon of the app a wallet links where the web can read it. Fire and forget: it never throws. */
+/** Fire and forget: never throws. */
 export async function keepAppIconOnline(packageName: string, iconUri: string): Promise<void> {
   try {
     const userId = await getUserId();

@@ -20,10 +20,6 @@ import { withAlpha } from '@/lib/theme/glyph-on';
 const RING = 4;
 const HALO = 10;
 
-/**
- * Wraps the control the guide points at. While the guide is on it, a Lemon ring sits round it and
- * a soft halo breathes; nothing moves the control itself or takes its touches.
- */
 export function GuideGlow({
   screen,
   target,
@@ -32,7 +28,6 @@ export function GuideGlow({
 }: {
   screen: GuideScreen;
   target: GlowTarget;
-  /** The wrapped control's corner radius; the ring follows it. */
   radius: number;
   children: ReactNode;
 }) {
@@ -50,7 +45,6 @@ export function GuideGlow({
   );
 }
 
-/** The ring alone, for a control the guide points at inside a sheet, such as the chooser's Say it. */
 export function GuideRing({
   name,
   radius,

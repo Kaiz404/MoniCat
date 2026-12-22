@@ -16,7 +16,6 @@ export function AuthGuard({
 
     const inAuthGroup = (segments[0] as string) === '(auth)';
 
-    // Signed out, every way leads to the welcome page, the one way in (#262).
     if (!user) {
       if (!inAuthGroup) router.replace('/(auth)/welcome');
     } else if (inAuthGroup) {

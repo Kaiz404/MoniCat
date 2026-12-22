@@ -34,7 +34,6 @@ function leave() {
   else router.replace('/(tabs)');
 }
 
-/** `moni://sign-in?code=…`, from Scan to sign in or a link: asks before signing a browser in. */
 export default function WebSignInScreen() {
   const tokens = useThemeTokens();
   const { code } = useLocalSearchParams<{ code?: string }>();

@@ -9,7 +9,6 @@ import { exportHistoryForApi } from './messages';
 
 type AnalyzeFinancesResult = { ok: true; reply: string } | { ok: false; reason: string };
 
-/** `chatId`: the chat asked in, whose earlier answers go along as history. */
 export async function analyzeUserFinances(message: string, chatId: string): Promise<AnalyzeFinancesResult> {
   try {
     const userId = await getUserId();

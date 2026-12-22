@@ -6,10 +6,6 @@ import { profilePreferences$, wallets$ } from '@/lib/store';
 import { getRecordValues } from '@/lib/store/helpers';
 import { supabase } from '@/lib/supabase/client';
 
-/**
- * The main currency now, reactive in a selector. With none stored, the first wallet's, which the next
- * pull stores; wallets are read only then.
- */
 export function readMainCurrency(): CurrencyCode {
   const stored = profilePreferences$.get()?.currency;
   if (stored) return mainCurrencyOf(stored, []);
@@ -21,22 +17,16 @@ export function useMainCurrency(): CurrencyCode {
   return useValue(readMainCurrency);
 }
 
-/** Whether the user has a wallet yet; the first one sets the main currency. */
 export function useHasWallet(): boolean {
   return useValue(() => getRecordValues<{ deleted?: boolean }>(wallets$).some((wallet) => !wallet.deleted));
 }
 
-/** Where a first wallet's currency starts: the phone's time zone or language region, else US dollars. */
 export function deviceCurrency(): CurrencyCode {
   const { locale, timeZone } = Intl.DateTimeFormat().resolvedOptions();
   return (suggestedCurrency(locale, timeZone ?? '') ?? 'USD') as CurrencyCode;
 }
 
-/**
- * A first wallet sets the main currency when none is stored, as the web's wallet step does. Home
- * shows it at once; the server keeps a currency already stored, and a failed write puts the old one
- * back.
- */
+/** Matches the web's wallet step: the server keeps a currency already stored, and a failed write puts the old one back. */
 export async function adoptFirstWalletCurrency(currency: string): Promise<void> {
   const previous = profilePreferences$.peek();
   profilePreferences$.set({ ...userPreferencesSchema.parse(previous ?? {}), currency: currency.toUpperCase() });

@@ -6,7 +6,6 @@ import { listSettle } from '@/components/ui/list-motion';
 import { PressRows } from '@/components/ui/press';
 import { Text } from '@/components/ui/text';
 
-/** Rows reach the card's edges and keep their own padding; the card clips them to its corners. */
 export function ListCard({
   children,
   className,
@@ -14,7 +13,6 @@ export function ListCard({
 }: {
   children: ReactNode;
   className?: string;
-  /** The card's height follows rows that come and go (`ListItemMotion`). */
   settles?: boolean;
 }) {
   const card = (
@@ -26,8 +24,8 @@ export function ListCard({
     </LayoutView>
   );
   if (!settles) return card;
-  // Flattened into the page, the card's frame would move with every block that appears above it,
-  // restarting its transition each time; on Android those restarts left it drawn out of place (#240).
+  // Flattened, the card's transition restarts with every block that appears above it, and Android
+  // draws it out of place.
   return <View collapsable={false}>{card}</View>;
 }
 
@@ -39,7 +37,6 @@ export function ListSection({
 }: {
   label: string;
   children: ReactNode;
-  /** Label to card: 10 in day-grouped lists (V2F-Components), 8 on settings pages (V2H-Profile). */
   gap?: 8 | 10;
   className?: string;
 }) {

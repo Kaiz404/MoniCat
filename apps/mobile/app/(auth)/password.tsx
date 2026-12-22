@@ -14,10 +14,7 @@ import { tid } from '@/lib/test-ids';
 
 const WRONG_DETAILS = "That email and password don't match. Check both and try again.";
 
-/**
- * An email Moni has an account for (#262): its password, and Forgot password, which opens the web's
- * reset page. A new account that still needs its email confirmed lands here too (`confirm=1`).
- */
+/** A new account that still needs its email confirmed lands here too, with `confirm=1`. */
 export default function PasswordScreen() {
   const { signIn } = useAuth();
   const params = useLocalSearchParams<{ email: string; confirm?: string }>();
@@ -32,7 +29,6 @@ export default function PasswordScreen() {
     if (problem) return dispatch({ type: 'rejected', status: problem });
     dispatch({ type: 'started', via: 'password' });
     const { error } = await signIn(email, password);
-    // Signed in, AuthGuard fades into Home.
     dispatch(error ? { type: 'authFailed', message: error.message, email } : { type: 'signedIn' });
   };
 

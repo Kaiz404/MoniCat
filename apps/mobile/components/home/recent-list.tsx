@@ -20,7 +20,6 @@ import {
 } from '@repo/core';
 import { tid } from '@/lib/test-ids';
 
-/** "Recent": the newest three rows and See all, or the first-run empty tile. */
 export function RecentList({
   transactions,
   lookups,
@@ -83,7 +82,6 @@ export function RecentList({
   );
 }
 
-/** Recent's heading, with See all once there is something to see. */
 function RecentHead({ onSeeAll }: { onSeeAll?: () => void }) {
   const tokens = useThemeTokens();
   return (
@@ -120,7 +118,6 @@ function RecentHead({ onSeeAll }: { onSeeAll?: () => void }) {
   );
 }
 
-/** Recent before the first pull: the heading and See all, then three blank rows. */
 export function RecentListBlank({ onSeeAll }: { onSeeAll: () => void }) {
   return (
     <View className="gap-2">

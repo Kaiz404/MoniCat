@@ -142,10 +142,7 @@ export function deleteDebtActivity(debt: Debt, activityId: string): void {
   commit(planDebtActivityDelete(debt, activityId, ledgerView(), { now: new Date().toISOString() }));
 }
 
-/**
- * Changes what one entry moved, with its wallet row, in one write. Hands back the Undo, itself a plan
- * against the ledger as it is then, so an entry recorded since can't leave less than nothing owed.
- */
+/** The Undo is planned against the ledger as it is then, so an entry recorded since can't leave less than nothing owed. */
 export function editDebtActivityAmount(debt: Debt, activityId: string, amountMinor: MinorAmount): () => void {
   const before = ledgerView().debtActivitiesById[activityId]?.amountMinor;
   const change = (to: MinorAmount) =>
@@ -161,10 +158,6 @@ export function editDebtActivityAmount(debt: Debt, activityId: string, amountMin
   };
 }
 
-/**
- * Deletes the debt with every entry on it and the wallet rows they moved, in one write. Hands back the
- * Undo that brings all of them back.
- */
 export function deleteDebt(debt: Debt): () => void {
   return commitUndoable(planDebtDelete(debt, ledgerView(), { now: new Date().toISOString() })).undo;
 }

@@ -76,7 +76,7 @@ const METHODS = [
 
 const swap = { entering: FadeIn.duration(180), exiting: FadeOut.duration(120) };
 
-/** The bills this page splits: Moni chat's draft, Activity's selection, the split the bill is in, or the bill alone. */
+/** In order: Moni chat's draft, Activity's selection, the split the bill is in, or the bill alone. */
 function useBillIds(): { ids: string[]; draft: SplitDefinition | null } {
   const params = useLocalSearchParams<{ id: string; bills?: string; draft?: string }>();
   const draft = useMemo(() => readSplitDraftParam(params.draft), [params.draft]);
@@ -424,7 +424,6 @@ function BillCard({ transaction, userId }: { transaction: FinanceTransaction; us
   );
 }
 
-/** The people in the split and Add. In Items a face starts that person's turn. */
 function PeopleStrip({
   draft,
   turnsOn,
@@ -573,7 +572,6 @@ function ShareRow({
 
 type ViewProps = { bill: BillDraft; draft: SplitDraft; preview: SplitPreview; dispatch: (action: SplitAction) => void };
 
-/** A1: everyone's equal part. A row taps out of this bill and back in. */
 function EvenlyView({ bill, draft, preview, dispatch }: ViewProps) {
   const shares = preview.bills.find((each) => each.transactionId === bill.transactionId)?.shares ?? {};
   const sharing = holdersOf(bill.evenly, draft);
@@ -631,7 +629,6 @@ function AmountField({ testID, name, value, currency, onChange }: { testID: Retu
   );
 }
 
-/** A4: amounts typed per person, and what is left to split. Record waits for zero. */
 function AmountsView({ bill, draft, dispatch }: ViewProps) {
   const left = amountsLeft(bill);
   return (
@@ -668,7 +665,6 @@ function AmountsView({ bill, draft, dispatch }: ViewProps) {
   );
 }
 
-/** A2: the receipt's items, each shared by everyone until a face says otherwise. */
 function ItemsView({
   bill,
   transaction,
@@ -809,7 +805,6 @@ function ItemsView({
   );
 }
 
-/** Items for a bill with no receipt read: snap it here, and the items appear in place (#215). */
 function SnapReceipt({ transactionId, onEvenly }: { transactionId: string; onEvenly: () => void }) {
   const tokens = useThemeTokens();
   const reading = useReceiptReading(transactionId);
@@ -895,7 +890,6 @@ function SnapReceipt({ transactionId, onEvenly }: { transactionId: string; onEve
   );
 }
 
-/** C4: one row per bill with its own way, each opening that bill's split. */
 function BillsList({
   bills,
   draft,
@@ -980,7 +974,6 @@ function BillRow({ transaction, line, userId, onPress }: { transaction: FinanceT
   );
 }
 
-/** C4: what each person owes across every bill. */
 function Totals({ draft, preview }: { draft: SplitDraft; preview: SplitPreview }) {
   const others = draft.people.filter((person) => person.key !== ME);
   if (others.length === 0) return null;

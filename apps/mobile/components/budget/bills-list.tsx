@@ -21,7 +21,7 @@ export type BillLook = {
 
 type DueTone = 'late' | 'soon' | 'plain';
 
-/** "Tomorrow", "8 days left": how far off a due date is, counted in local days. */
+/** Counted in local days. */
 function dueLabel(
   dueDate: string,
   now: Date,
@@ -45,13 +45,12 @@ type BillsListProps = {
   looks: Record<string, BillLook>;
   now: Date;
   currency: string;
-  /** "31 Oct", the end of the month the bills are due in; without it the header shows no total. */
+  /** Without it the header shows no total. */
   monthEnd?: string;
   onOpen?: (bill: UpcomingBill) => void;
   onAdd?: () => void;
 };
 
-/** The Bills block on the Budget tab: what is still due this month, soonest first. */
 export function BillsList({
   bills,
   looks,

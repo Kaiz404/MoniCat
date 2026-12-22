@@ -17,7 +17,6 @@ import { tid } from '@/lib/test-ids';
 import { withAlpha } from '@/lib/theme/glyph-on';
 import { springs } from '@repo/design';
 
-/** The menu's `rise`: up 8 and fade in on the sheet spring, as the header menu does. */
 const RISE = FadeInUp.springify()
   .stiffness(springs.sheet.stiffness)
   .damping(springs.sheet.damping)
@@ -41,7 +40,6 @@ type Look = {
   padding: { left: number; right: number };
   label: string;
   caret: number;
-  /** Space between the trigger's bottom and the menu. */
   drop: number;
 };
 
@@ -62,10 +60,6 @@ const LOOKS: Record<'field' | 'card', Look> = {
   },
 };
 
-/**
- * A period picker: a capsule that names the period and opens a menu of the rest under it, right
- * aligned. On the Mint field (`field`) it is the hero's Today dropdown; on a card it is a Sand capsule.
- */
 export function PeriodMenu<P extends string>({
   name,
   tone,

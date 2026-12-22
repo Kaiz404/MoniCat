@@ -12,10 +12,7 @@ import { fillLinkedAppIcons } from '@/lib/notifications/installed-apps';
 import { refreshLinkedPackagesFromStore } from '@/lib/notifications/linked-packages-cache';
 import { syncDefaultWalletFromProfile } from '@/lib/wallets/default-wallet';
 
-/**
- * Keeps synced table roots observed (required for Legend-State remote sync)
- * and triggers a Supabase pull whenever the signed-in user changes.
- */
+/** Legend-State remote sync needs the synced table roots observed. */
 export function StoreSyncActivator() {
   const { user } = useAuth();
   const userId = user?.id;

@@ -68,7 +68,6 @@ export function dismissAccessOff(at = new Date().toISOString()): void {
 
 const REPORTED_WINDOW_MS = 30 * 86_400_000;
 
-/** "2 reported missed" over the last 30 days, or nothing. */
 export function reportedMissedLine(source: CaptureSourceHealth, now = Date.now()): string | null {
   const count = source.missed.filter((at) => now - Date.parse(at) <= REPORTED_WINDOW_MS).length;
   return count > 0 ? `${count} reported missed` : null;
@@ -80,7 +79,7 @@ export type UnreachedCounts = {
   byPackage: Record<string, number>;
 };
 
-/** What the queue gave up on. Counted from the queue, because the log only holds 50 entries. */
+/** Counted from the queue, because the log only holds 50 entries. */
 export function unreachedCounts(
   items: readonly { type: string; notification?: { packageName?: string } }[],
 ): UnreachedCounts {
@@ -94,13 +93,11 @@ export function unreachedCounts(
   return { total: items.length, byPackage };
 }
 
-/** "2 couldn't reach Moni", or nothing. */
 export function unreachedLine(counts: UnreachedCounts, packageName: string): string | null {
   const count = counts.byPackage[canonicalNotificationPackage(packageName)] ?? 0;
   return count > 0 ? `${count} couldn't reach Moni` : null;
 }
 
-/** "Last captured 3 hours ago", under an app's name. */
 export function lastCapturedLine(source: CaptureSourceHealth, now = Date.now()): string {
   return source.lastCapturedAt
     ? `Last captured ${formatTimeAgo(source.lastCapturedAt, { now })}`

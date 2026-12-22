@@ -23,12 +23,7 @@ export function wordEnds(text: string): number[] {
   return Array.from(text.matchAll(/\S+/g), (match) => match.index + match[0].length);
 }
 
-/**
- * Moni's reply as body text. A reply that just arrived streams in a few words at a time, and its
- * bubble grows on a spring to fit each new line (at most 2.2 s, a tap shows the rest). Once it
- * has played, the box lets go of its height, so a missed layout can never clip the last line.
- * Older replies and Reduce Motion show whole.
- */
+/** Once played, the box lets go of its height, so a missed layout can never clip the last line. */
 export function RevealText({
   messageId,
   text,

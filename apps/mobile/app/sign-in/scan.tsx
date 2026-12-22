@@ -9,7 +9,6 @@ import { Text } from '@/components/ui/text';
 import { signInCode } from '@/lib/auth/sign-in-link';
 import { tid } from '@/lib/test-ids';
 
-/** Profile › Scan to sign in: the camera reads the QR on the MoniCat website and hands its code to `/sign-in`. */
 export default function ScanToSignInScreen() {
   const [permission, requestPermission] = useCameraPermissions();
   const [wrongCode, setWrongCode] = useState(false);

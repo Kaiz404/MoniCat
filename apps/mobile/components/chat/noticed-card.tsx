@@ -8,14 +8,12 @@ import { InkCardLabel, InkRow } from './ink-card';
 
 type NoticedMessage = Extract<ChatMessage, { kind: 'assistant_noticed' }>;
 
-/** "Moni noticed": what stood out when today's thread opened; each line asks Moni about it. */
 export function NoticedCard({
   message,
   asked,
   onPick,
 }: {
   message: NoticedMessage;
-  /** Questions already in the thread: their lines dim and show a check. */
   asked: ReadonlySet<string>;
   onPick: (item: NoticedItem) => void;
 }) {

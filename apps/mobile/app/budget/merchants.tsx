@@ -37,10 +37,6 @@ import {
   pageOf,
 } from '@repo/core';
 
-/**
- * Budget's merchant count: every merchant a month's spending went to, 20 a page, each row opening
- * its payments under Budget. Naming bank codes lives on Profile's Merchant names (#140).
- */
 export default function BudgetMerchantsScreen() {
   const params = useLocalSearchParams<{ month?: string }>();
   const data = useBudgetData();

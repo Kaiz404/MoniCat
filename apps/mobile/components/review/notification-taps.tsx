@@ -9,12 +9,7 @@ import {
   showReviewNotificationsInForeground,
 } from '@/lib/notifications/review-notification';
 
-/**
- * A tap on the review notification's body opens the deck on that capture, including the tap
- * that launched the app. A tap on the Added automatically digest opens its transaction, or
- * Activity when it counts several. An action tap while Moni is open runs here; with Moni in the
- * background or killed it runs in the task index.js registers.
- */
+/** An action tap while Moni is open runs here; with Moni in the background or killed it runs in the task index.js registers. */
 export function ReviewNotificationTaps() {
   const response = Notifications.useLastNotificationResponse();
 

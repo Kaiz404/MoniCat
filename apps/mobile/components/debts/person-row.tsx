@@ -8,7 +8,6 @@ import { tid } from '@/lib/test-ids';
 import { type DebtLine, dateLabel, formatMoney, SIDE_WORDS } from '@repo/core';
 import { deviceCalendar } from '@/lib/dates/device-calendar';
 
-/** One open debt in the Debts list, by what it is for or else when it started; the whole row opens its page. */
 export function PersonRow({ line }: { line: DebtLine }) {
   const {
     id,

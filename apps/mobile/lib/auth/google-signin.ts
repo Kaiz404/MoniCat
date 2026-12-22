@@ -93,7 +93,5 @@ export async function signOutGoogleNative(): Promise<void> {
     if (GoogleSignin.hasPreviousSignIn()) {
       await GoogleSignin.signOut();
     }
-  } catch {
-    // Best-effort; Supabase sign-out still runs.
-  }
+  } catch {}
 }

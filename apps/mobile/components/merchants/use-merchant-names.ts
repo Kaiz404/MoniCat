@@ -29,10 +29,6 @@ function capturedFromAlert(metadata: TransactionRow['metadata']): boolean {
   }
 }
 
-/**
- * Merchant names, live from the store: codes to name and the names given. Profile shows
- * `toName.length` ("1 bank code to name") and `named.length` ("4 named").
- */
 export function useMerchantNames(): { toName: MerchantRow[]; named: MerchantRow[] } {
   const userId = useUserId();
   return useValue(() => {

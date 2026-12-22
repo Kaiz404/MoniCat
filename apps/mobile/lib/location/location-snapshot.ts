@@ -37,10 +37,6 @@ async function headlessPosition(): Promise<LocationSnapshot | null> {
   };
 }
 
-/**
- * Where the phone is for a capture with no screen up: it never asks for permission, never waits on
- * the network for a place name, and gives up after `HEADLESS_LOCATION_TIMEOUT_MS`.
- */
 export async function captureHeadlessLocationSnapshot(): Promise<LocationSnapshot | null> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<null>((resolve) => {
@@ -62,7 +58,6 @@ export async function captureHeadlessLocationSnapshot(): Promise<LocationSnapsho
   }
 }
 
-/** Where the phone is, for a capture. Reads location only where it is already allowed and never asks. */
 export async function captureLocationSnapshot(): Promise<LocationSnapshot | null> {
   try {
     const permission = await Location.getForegroundPermissionsAsync();
@@ -84,9 +79,7 @@ export async function captureLocationSnapshot(): Promise<LocationSnapshot | null
           [first.name, first.street, first.city, first.region].filter(Boolean).join(', ').trim() ||
           null;
       }
-    } catch {
-      // Reverse geocode is best effort only.
-    }
+    } catch {}
 
     return {
       latitude: current.coords.latitude,

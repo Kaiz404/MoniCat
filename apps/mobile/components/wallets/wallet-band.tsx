@@ -6,11 +6,6 @@ import { FIELD_CORNER, fieldPath } from '@/components/home/home-field';
 import { FinishArt } from '@/components/wallets/finish-art';
 import { useMotionClock } from '@/lib/theme/motion-clock';
 
-/**
- * A wallet page's top: the wallet's own colour with its card's finish stretched over the band, down
- * to the field's flat edge at `edge` with the Cream page under its corners. A moving finish runs only
- * while `running` (the page has focus).
- */
 export function WalletBand({
   edge,
   color,
@@ -19,7 +14,6 @@ export function WalletBand({
 }: {
   edge: number;
   color: string;
-  /** Soft until the wallet has loaded. */
   finish?: WalletFinish;
   running: boolean;
 }) {

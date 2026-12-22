@@ -43,7 +43,6 @@ export function isListenerUnbound(state: ListenerState, now: number): boolean {
   );
 }
 
-/** Asks Android to bind the listener again if it is not bound, and says whether it is unbound. */
 export function rebindListenerIfUnbound(now = Date.now()): boolean {
   if (Platform.OS !== 'android') return false;
   try {
@@ -61,8 +60,8 @@ export function openNotificationListenerSettings(): void {
 }
 
 /**
- * The way to ask for access. Android's settings page says nothing about what Moni does with it,
- * so Google Play wants the disclosure sheet first and an affirmative tap.
+ * Android's settings page says nothing about what Moni does with access, so Google Play wants the
+ * disclosure sheet first and an affirmative tap.
  */
 export async function askForNotificationAccess(): Promise<void> {
   const confirmed = await openSheet({ kind: 'notificationAccess' });

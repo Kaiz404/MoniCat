@@ -3,10 +3,7 @@ import { File, Paths } from 'expo-file-system';
 
 import { resizeImageToVisionMax } from './images';
 
-/**
- * Copies an ML Kit scan result (often `content://`) into app cache and caps resolution
- * for the AI pipeline. ML Kit already perspective-corrects and filters the image.
- */
+/** ML Kit results are often `content://` and already perspective-corrected, so this only copies and caps resolution. */
 export async function normalizeScanUri(sourceUri: string): Promise<string> {
   const destination = new File(Paths.cache, `${randomUUID()}.jpg`);
   const source = new File(sourceUri);

@@ -16,7 +16,6 @@ import { recurringOverrides$ } from '@/lib/store';
 import { commit, planContext } from '@/lib/store/writes';
 import { getUserId } from '@/lib/supabase/client';
 
-/** The user's live verdicts; the recurring detector reads these. */
 export function listRecurringOverrides(userId: string): RecurringOverride[] {
   return recurringOverridesFromRows(recurringOverrides$.get() ?? {}, userId);
 }
@@ -44,7 +43,6 @@ function ownRow(userId: string, seriesKey: string): RecurringOverrideRow | undef
   ).find((row) => row?.user_id === userId && row.series_key === seriesKey);
 }
 
-/** Confirm or dismiss a series, reusing its row (revived if it was cleared) when this device has one. */
 async function setRecurringOverride(input: SetRecurringOverrideInput): Promise<void> {
   const userId = await getUserId();
   if (!userId) throw new Error('Not authenticated');
@@ -80,17 +78,12 @@ async function setRecurringOverride(input: SetRecurringOverrideInput): Promise<v
   });
 }
 
-/** What the bill page edits; anything left out stays as it is. */
 export type BillPatch = BillFields & {
   expectedAmountMinor?: MinorAmount;
   expectedDay?: number;
   status?: 'confirmed' | 'dismissed';
 };
 
-/**
- * Change a bill in place. A detected series with no verdict yet becomes a confirmed bill
- * holding its current amount and day, so later edits have a row to land on.
- */
 export async function updateBill(
   bill: { seriesKey: string; currency: string; amountMinor: MinorAmount; dueDate: string },
   patch: BillPatch,
@@ -123,7 +116,7 @@ export async function updateBill(
   });
 }
 
-/** Skip a bill for one month (`YYYY-MM`); its verdict stays as it was. */
+/** `period` is `YYYY-MM`. */
 export async function skipBill(
   bill: { seriesKey: string; currency: string; amountMinor: MinorAmount; dueDate: string },
   period: string | null,
@@ -131,7 +124,6 @@ export async function skipBill(
   await updateBill(bill, { skipPeriod: period });
 }
 
-/** "Add a bill", shared with the web: see `planAddBill`. */
 export async function addBill(bill: NewBill): Promise<string> {
   const rows = Object.values(
     (recurringOverrides$.peek() ?? {}) as Record<string, RecurringOverrideRow | undefined>,

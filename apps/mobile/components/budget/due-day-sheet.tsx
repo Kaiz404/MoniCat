@@ -7,7 +7,6 @@ import { dayGrid, pageOf } from '@/lib/dates/grid-pages';
 /** Today and the next 30 days, so every day of the month is one tap away. */
 const DAYS_AHEAD = 30;
 
-/** The bill's due date: a month of days at a time, today to 30 days ahead. */
 export function DueDaySheet({
   open,
   selected,

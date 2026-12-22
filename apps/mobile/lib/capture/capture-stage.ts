@@ -2,16 +2,13 @@ import type { ReadDraft, ReadFailure } from '@repo/core';
 
 import type { EntryPlace } from '@/lib/capture/entry-place';
 
-/** How a live capture reached Moni: its `metadata.source` once approved. */
+/** Stored as `metadata.source` once approved. */
 export type CaptureSource = 'voice' | 'camera';
 
-/** What the check page edits before Approve. Nothing is in the ledger yet. */
 export type CaptureDraft = ReadDraft & {
-  /** Where it happened: the phone's position by default, or a place the user picked. */
   place: EntryPlace;
 };
 
-/** What the user gave Moni: the words heard, or the scanned image. */
 export type CaptureQuote =
   | { source: 'voice'; text: string }
   | { source: 'camera'; imageUri: string };
@@ -20,11 +17,6 @@ export type ReadResult =
   | { status: 'ok'; draft: CaptureDraft }
   | { status: ReadFailure; reason: string };
 
-/**
- * The live capture pages (V2A-CaptureScan, V2A-CaptureSayHeard): `capture` is
- * the camera or the microphone, then Moni reads it, the user checks the
- * result, and Approve adds it straight to the ledger.
- */
 export type CaptureStage =
   | { name: 'capture' }
   | { name: 'reading'; quote: CaptureQuote }
@@ -47,7 +39,6 @@ type CaptureEvent =
 
 export const START: CaptureStage = { name: 'capture' };
 
-/** One transition per event; an event that does not fit the stage leaves it unchanged. */
 export function captureStage(
   stage: CaptureStage,
   event: CaptureEvent,

@@ -16,7 +16,6 @@ const sourceIcon: Record<FinanceProposal['sourceType'], IconSymbolName> = {
   image: 'receipt-text-outline',
 };
 
-/** Lilac block over the captures waiting for a decision; hidden when none wait. */
 export function ReviewBlock({
   proposals,
   currency,

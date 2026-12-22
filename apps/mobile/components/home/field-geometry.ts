@@ -15,7 +15,6 @@ export type FieldTones = {
   mid: string;
   lt: string;
   dk: string;
-  /** A pale field (Peach, Oat in light mode): Ink text, and marks drawn dark. */
   light: boolean;
   key: string;
   on: string;
@@ -41,7 +40,6 @@ function fieldTones(tokens: {
   };
 }
 
-/** The field's tones in the chosen theme and the current mode. */
 export function useFieldTones(): FieldTones {
   const tokens = useThemeTokens();
   const { theme } = useHomeLook();
@@ -49,7 +47,6 @@ export function useFieldTones(): FieldTones {
   return fieldTones(tokens, themes[theme][mode].pale);
 }
 
-/** A spec tone as a #rrggbb colour on this field. */
 export function toneColour(tones: FieldTones, tone: FieldTone): string {
   switch (tone) {
     case 'line':

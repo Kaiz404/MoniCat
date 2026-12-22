@@ -41,10 +41,8 @@ export type DetailLink = {
   meta?: string;
   icon: IconSymbolName;
   trailing: 'chevron-right' | 'plus';
-  /** Gets where the row's bubble sits in the window, for anything that opens out of it. */
   onPress: (from: WindowFrame) => void;
   bubble?: ReactNode;
-  /** Drawn over the page while the link is open, such as the receipt full screen. */
   overlay?: ReactNode;
 };
 
@@ -115,7 +113,6 @@ function LinkRow({ link }: { link: DetailLink }) {
   );
 }
 
-/** The board's place bubble: a cream street map with a park and a river, and the pin. */
 export function MapThumb() {
   const tokens = useThemeTokens();
   return (
@@ -189,15 +186,10 @@ export function DetailLinks({ links }: { links: DetailLink[] }) {
   );
 }
 
-/**
- * The receipt row. Adding one asks camera or photos, and Moni reads the photo straight away: the row
- * says Reading, then how many items it kept (#215).
- */
 export function useReceiptLink(
   transactionId: string,
   userId: string | null,
   stored: string | null,
-  /** How many lines Moni kept from the receipt; null before it has read one. */
   lines: number | null,
 ): DetailLink {
   const tokens = useThemeTokens();

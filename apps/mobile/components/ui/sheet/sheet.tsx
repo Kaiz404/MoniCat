@@ -51,11 +51,7 @@ import { tid } from '@/lib/test-ids';
 /** A large sheet stops 154 from the top of an 844 phone with a 48 inset. */
 const LARGE_TOP_BELOW_INSET = 106;
 const OFFSCREEN = 2000;
-/**
- * The sheet's colour hanging below it, so the rise's overshoot and an upward drag
- * never show the page under it. The drag rubber-bands towards the sheet's own
- * height at most, and no sheet is taller than a screen.
- */
+/** Hangs below the sheet so overshoot and an upward drag never show the page; no sheet or drag exceeds a screen. */
 const BLEED = 2000;
 const REDUCED_FADE = { duration: 180 };
 
@@ -68,17 +64,12 @@ function rubberband(overshoot: number, dimension: number) {
   );
 }
 
-/** Lets a list inside a sheet tell the sheet where it is scrolled to. */
 type SheetScroll = { scrollY: SharedValue<number>; gesture: ReturnType<typeof Gesture.Native> };
 const SheetScrollContext = createContext<SheetScroll | null>(null);
 
-/** The body's drag-to-close, handed to the one `SheetDragArea` of a sheet whose body holds a map. */
 const SheetDragContext = createContext<PanGesture | null>(null);
 
-/**
- * The part of a `bodyDrags={false}` sheet that still pulls it down, such as the search and list
- * under a map. Use one per sheet, and `SheetScrollView` for a list inside it.
- */
+/** Use one per `bodyDrags={false}` sheet, and `SheetScrollView` for a list inside it. */
 export function SheetDragArea({
   className,
   style,
@@ -100,7 +91,6 @@ export function SheetDragArea({
   return drag ? <GestureDetector gesture={drag}>{area}</GestureDetector> : area;
 }
 
-/** Scrolled within this of the top counts as at the top. */
 const AT_TOP_PX = 1;
 
 function useSheetScrollProps() {
@@ -111,11 +101,7 @@ function useSheetScrollProps() {
   return { sheet, onScroll };
 }
 
-/**
- * The scroll view for a sheet's body. It stops at its top instead of stretching, and lets the
- * sheet know where it is, so a drag that starts with it at the top pulls the sheet down.
- */
-/** Rows sit straight on the sheet, never in a card. Pulling them out by their own 18 padding lines their text up with the title. */
+/** Pulls rows out by their own 18 padding so their text lines up with the title. */
 export const SHEET_ROWS_STYLE = { marginHorizontal: -18 } as const;
 
 export function SheetRows({ children }: { children: ReactNode }) {
@@ -140,7 +126,6 @@ export function SheetScrollView(props: ScrollViewProps) {
   return sheet ? <GestureDetector gesture={sheet.gesture}>{list}</GestureDetector> : list;
 }
 
-/** `SheetScrollView` for a long list. */
 export function SheetFlatList<T>(props: FlatListProps<T>) {
   const { sheet, onScroll } = useSheetScrollProps();
   const list = (
@@ -158,48 +143,29 @@ export function SheetFlatList<T>(props: FlatListProps<T>) {
 export type SheetProps = {
   /** False plays the exit, then calls `onExited`. */
   open: boolean;
-  /** The user asked to close: scrim, close button, or a drag past the threshold. */
   onDismiss: () => void;
   onExited: () => void;
   title: string;
   note?: string;
-  /** A bubble above the title, as a disclosure draws it. */
   icon?: ReactNode;
-  /** Pickers carry the 44 close; confirm sheets do not. */
   closeLabel?: string;
-  /** A small control at the right of the title row, such as Select all. */
   headerAction?: ReactNode;
-  /** `fit` grows with its content; `large` stops 154 from the top. */
   size: 'fit' | 'large';
-  /** Pinned 56 actions, 20 from the sides and the bottom. */
   actions?: ReactNode;
-  /** Space between the grabber, the title row and the body: 12, or 16 on the + chooser. */
   gap?: 12 | 16;
   /** False when the body holds a map: the header and the body's `SheetDragArea` drag the sheet, the map does not. */
   bodyDrags?: boolean;
-  /**
-   * Controls in place of the title row, such as Appearance's Theme | Background; `title` then only
-   * names the sheet for screen readers.
-   */
+  /** Replaces the title row; `title` then only names the sheet for screen readers. */
   header?: ReactNode;
-  /** False leaves the page above the sheet lit and live, for a sheet that changes that page as you pick. */
   scrim?: boolean;
   children?: ReactNode;
 };
 
-/** What the host hands every sheet: its lifecycle, not its content. */
 export type SheetFrameProps = Pick<
   SheetProps,
   'open' | 'onDismiss' | 'onExited'
 >;
 
-/**
- * The one sheet surface from tokens.md: `sheet` (Cream in light), top radius 32, a 36 × 5
- * grabber, a 22/26 title, and a scrim over the page and the tab bar (or none, `scrim={false}`). It rises
- * on the `sheet` spring, follows the finger 1:1 from its header, or from its body
- * when the body's list is at its top, and closes when a release projects past
- * 40% of its height.
- */
 export function Sheet({
   open,
   onDismiss,

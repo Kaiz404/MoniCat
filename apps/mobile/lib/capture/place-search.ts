@@ -13,10 +13,6 @@ import {
 import type { GoogleSearch } from '@/lib/places/place-search';
 import { deviceCalendar } from '@/lib/dates/device-calendar';
 
-/**
- * A row in the place sheet that is already a place: one of the user's own, or the geocoder's.
- * `shop` names the shop a pick fills into Shop or note; `categoryId` picks the row's bubble.
- */
 export type PlaceOption = LatLng & {
   id: string;
   title: string;
@@ -33,13 +29,9 @@ export type PastPlaceInput = {
 };
 
 const LIMIT = 5;
-/** "Near you" reaches about a short walk from the map's centre. */
 const NEAR_M = 500;
 
-/**
- * Where a past place's position came from. The anchor (its earliest row) may hold Google's
- * coordinates, which keep their fetch time so reusing them never extends Google's 30 days.
- */
+/** Google's coordinates keep their fetch time so reusing them never extends Google's 30-day limit. */
 function coordsOf(place: Place): PlaceCoords {
   const anchor = place.transactions[place.transactions.length - 1];
   if (anchor.placeId && anchor.placeCoordsAt)
@@ -50,7 +42,6 @@ function coordsOf(place: Place): PlaceCoords {
   };
 }
 
-/** The shops paid at a place under their known names, most visited first. */
 function shopsAt(
   place: Place,
   aliases: PastPlaceInput['aliases'],
@@ -77,10 +68,6 @@ function placeBase(place: Place) {
   };
 }
 
-/**
- * The user's own places that match the query: a shop they paid at a place, by the name they
- * know it by, or a place by its name or area. Most visited first. Nothing leaves the phone.
- */
 export function searchPastPlaces(query: string, input: PastPlaceInput): PlaceOption[] {
   const q = query.trim().toLowerCase();
   if (!q) return [];
@@ -111,17 +98,13 @@ export function searchPastPlaces(query: string, input: PastPlaceInput): PlaceOpt
     .map((row) => row.option);
 }
 
-/** "120 m", or nothing under 5 m. Google asks that a missing or 0 distance is never shown. */
+/** Google asks that a missing or 0 distance is never shown. */
 export function distanceWords(metres: number | null): string | null {
   if (!metres || metres < 5) return null;
   if (metres < 1000) return `${Math.max(10, Math.round(metres / 10) * 10)} m`;
   return `${(metres / 1000).toFixed(1)} km`;
 }
 
-/**
- * "Near you": the user's own places within `NEAR_M` of the map's centre, nearest first, each
- * under its most visited shop with "120 m, 4 visits". Free, and the likeliest answers.
- */
 export function nearPlaces(centre: LatLng | null, input: PastPlaceInput): PlaceOption[] {
   if (!centre) return [];
   return groupPlaces(input.transactions, { currency: input.currency }, deviceCalendar)
@@ -148,11 +131,6 @@ export type PlaceRow =
   | { kind: 'google'; prediction: PlacePrediction }
   | { kind: 'address'; option: PlaceOption };
 
-/**
- * The search list: the user's own places first, then Google's predictions (minus places the
- * user already has), then the geocoder's addresses only when Google is unavailable or finds
- * nothing.
- */
 export function searchRows({
   own,
   google,

@@ -15,7 +15,6 @@ function Label() {
   return <Text className="font-display-semibold text-[15px] leading-[20px] text-on-field-2">Net worth</Text>;
 }
 
-/** Net worth on the Mint field: main-currency wallets only. Opens Wallets; on first run it explains itself instead. */
 export function NetWorth({
   amountMinor,
   currency,
@@ -78,7 +77,6 @@ export function NetWorth({
   );
 }
 
-/** Net worth before the wallets load: the label, and a block where the amount lands. */
 export function NetWorthBlank() {
   return (
     <View

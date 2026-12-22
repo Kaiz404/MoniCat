@@ -23,11 +23,6 @@ const COPY: Record<PermissionKind, { title: string; line: string; icon: IconSymb
   },
 };
 
-/**
- * What a permission is for, shown when the user picks the feature and before Android's prompt
- * (`askForPermission`). Only Allow goes on to the prompt; once Android stops asking it reads Open
- * settings.
- */
 export function PermissionSheet({
   permission,
   blocked,

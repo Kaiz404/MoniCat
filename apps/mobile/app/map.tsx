@@ -52,9 +52,7 @@ type MapState =
 const SHEET_TOP_SHARE = 448 / 844;
 /** The map runs under the sheet's rounded top. */
 const SHEET_OVERLAP = 32;
-/** The floating header row under the status bar. */
 const HEADER_HEIGHT = 44;
-/** Category chips' widths while the places load. */
 const BLANK_CHIPS = [96, 72, 84];
 
 function categoryChips(places: Place[]) {

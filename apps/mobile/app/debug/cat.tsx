@@ -13,7 +13,6 @@ import { Page, PageScroll } from '@/components/ui/page';
 import { Text } from '@/components/ui/text';
 import { tid } from '@/lib/test-ids';
 
-/** Moni's rig in every mood, with its acts and idle life, for tuning motion in a dev build. */
 export default function CatPreviewPage() {
   const [mood, setMood] = useState<MascotMood>('neutral');
   const [alive, setAlive] = useState(true);

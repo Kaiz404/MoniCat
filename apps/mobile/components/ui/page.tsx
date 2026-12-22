@@ -30,12 +30,10 @@ type PageHeader =
   | {
       kind: 'home';
       initial: string;
-      /** The account's photo, such as from Google; the initial shows without one. */
       photoUrl: string | null;
       date: string;
       greeting: string;
       onAvatarPress: () => void;
-      /** Sits at the header's right, as the hero's Today dropdown does. */
       trailing?: ReactNode;
     }
   | { kind: 'tabRoot'; title: string; trailing?: ReactNode }
@@ -43,13 +41,10 @@ type PageHeader =
       kind: 'pushed';
       title: string;
       subtitle?: string;
-      /** Sits between the back button and the title, as Moni chat's cat does. */
       mark?: ReactNode;
-      /** Follows the title on its line, as Moni chat's AI label does. */
       titleTag?: ReactNode;
       trailing?: ReactNode;
       onBack?: () => void;
-      /** The header sits on a wallet's coloured band: filled back button, and the title in the band's ink. */
       onBand?: 'on-category' | 'foreground';
     }
   | {
@@ -58,21 +53,15 @@ type PageHeader =
       subtitle?: string;
       trailing?: ReactNode;
       onClose?: () => void;
-      /** On the Mint field: a small line over an on-field title, as Home's header (today's summary). */
       onField?: { overline: string };
     }
-  /** No header row, content still from y 104 (sign-in). */
   | { kind: 'bare' };
 
 type PageProps = PageHeader & {
   /** Prefixes the header controls' testIDs: `<screen>.back`, `<screen>.avatar`. */
   screen: Screen;
-  /**
-   * The header scrolls away with the content instead of staying pinned. The page must then
-   * render its content in a `PageScroll`, which draws the header at its top.
-   */
+  /** The page must then render its content in a `PageScroll`, which draws the header. */
   headerScrolls?: boolean;
-  /** Drawn behind the header and the top of a `PageScroll`, scrolling with them: Home's Mint field. */
   backdrop?: ReactNode;
   children: ReactNode;
 };
@@ -80,19 +69,10 @@ type PageProps = PageHeader & {
 /** The header row (44) and the 12 under it, below the status-bar padding. */
 export const PAGE_HEADER_HEIGHT = 56;
 
-/** Where a `PageScroll`'s content starts: the status-bar padding, the header row and its gap. */
 export function usePageContentTop() {
   return useSafeAreaInsets().top + PAGE_HEADER_HEIGHT;
 }
 
-/**
- * Full-screen page chrome from tokens.md: a 44 header row with 20 sides,
- * and content 12 below it. Tab roots
- * leave the bottom to the tab bar; other kinds keep the bottom inset.
- * The status-bar inset is padding above the header rather than a fixed strip, so it
- * scrolls away with the header and content passes under the status bar (owner's
- * direction, 12 Nov 2026).
- */
 export function Page(props: PageProps) {
   const insets = useSafeAreaInsets();
   const onTab = props.kind === 'home' || props.kind === 'tabRoot';
@@ -136,10 +116,6 @@ export function Page(props: PageProps) {
   );
 }
 
-/**
- * The page's colour over the status bar, so content scrolled up under it never sits behind the
- * clock and icons. A page on a field shows it only once the field has scrolled away.
- */
 export function StatusBarScrim({ shown }: { shown: boolean }) {
   const insets = useSafeAreaInsets();
   const opacity = useSharedValue(shown ? 1 : 0);
@@ -158,12 +134,7 @@ export function StatusBarScrim({ shown }: { shown: boolean }) {
 
 const ScrollingHeader = createContext<{ header: ReactNode; backdrop: ReactNode } | null>(null);
 
-/**
- * The scroll view of a `Page` with `headerScrolls`: the header row, then the content 12 below it.
- * `contentContainerClassName` styles the content under the header, so its sides and gaps leave
- * the header alone. Content `onLayout` y values are relative to that content, so add
- * `usePageContentTop()` to scroll to one.
- */
+/** Content `onLayout` y values are relative to the content under the header: add `usePageContentTop()` to scroll to one. */
 export const PageScroll = forwardRef<ScrollViewInstance, ScrollViewProps>(
   function PageScroll(
     { children, contentContainerClassName, className, scrollEnabled, ...rest },
@@ -188,11 +159,6 @@ export const PageScroll = forwardRef<ScrollViewInstance, ScrollViewProps>(
   },
 );
 
-/**
- * A page's main actions, pinned under its scroll in thumb reach on a hairline. They never move
- * the content above them; a swap of what they hold happens inside the bar. While the page is in
- * front, a toast rests above the bar instead of over its buttons.
- */
 export function PageActions({ children }: { children: ReactNode }) {
   const [height, setHeight] = useState(0);
   useFocusEffect(
@@ -210,10 +176,7 @@ export function PageActions({ children }: { children: ReactNode }) {
 
 const PageLift = createContext<SharedValue<number> | null>(null);
 
-/**
- * Slides the page up so an open field's controls clear the keyboard, as `V2A-TxnDetailEdit` draws
- * for the note. Android's pan only keeps the caret visible, which leaves Save under the keyboard.
- */
+/** Android's pan only keeps the caret visible, which leaves an open field's Save under the keyboard. */
 export function usePageLift() {
   const lift = useContext(PageLift);
   return {

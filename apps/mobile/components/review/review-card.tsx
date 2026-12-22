@@ -38,16 +38,13 @@ const FIELD = { merchant: tid('review', 'merchant'), amount: tid('review', 'amou
 /** A wallet row shows the compact name; the screen reader hears the full one (`XA-Review`). */
 export type WalletLook = ChipLook & { fullName: string };
 
-/** Everything the card shows, already resolved from the store and this card's edits. */
 export type ReviewCardModel = {
   proposal: ProposedTransaction;
   /** The type as it will be written, the user's correction applied. */
   type: TransactionType | null;
   sourceLabel: string;
   time: string;
-  /** "3 days ago" beside the time, for a capture older than yesterday. */
   ago: string | null;
-  /** Where the capture happened, on its own line under the time. Null when no place was saved. */
   place: CapturePlace | null;
   status: ReviewStatus | null;
   merchant: string;
@@ -58,9 +55,7 @@ export type ReviewCardModel = {
   canApprove: boolean;
   /** Transfers only: the wallet the money moves to. */
   destination: WalletLook | null | undefined;
-  /** Why this card might be the same money as another: the duplicate or pairing it found. */
   evidence: string | null;
-  /** What the user can do about a likely duplicate, or a pair Moni already counted once. */
   pair: {
     kind: 'same-payment' | 'its-a-transfer' | 'not-same-payment' | 'not-a-transfer' | 'attach';
     label: string;
@@ -93,7 +88,6 @@ const SOURCE: Record<
   image: { icon: 'receipt-text-outline', tint: 'bg-block-peach', onPastel: true },
 };
 
-/** A notification capture shows the app that sent it. The tile is for the rest, and for an app with no known icon. */
 function SourceIcon({ proposal }: { proposal: ProposedTransaction }) {
   const tokens = useThemeTokens();
   const source = SOURCE[proposal.sourceType];
@@ -136,7 +130,7 @@ function moneyDirection(type: TransactionType | null) {
   return type === 'income' || type === 'transfer' ? type : 'expense';
 }
 
-/** The `XA-Review` card body. The deck owns the gesture; this only draws and edits. */
+/** The deck owns the gesture; this only draws and edits. */
 export const ReviewCard = memo(function ReviewCard({
   model,
   editing,
@@ -151,7 +145,6 @@ export const ReviewCard = memo(function ReviewCard({
   /** Off while a field edits or a decision saves, and on the card waiting underneath. */
   canDecide: boolean;
   height: number;
-  /** The top card: its map opens the place sheet. */
   interactive: boolean;
 }) {
   const tokens = useThemeTokens();
@@ -176,7 +169,6 @@ export const ReviewCard = memo(function ReviewCard({
     fontScale,
   );
   const evidence = fit.evidenceLines > 0 ? model.evidence : null;
-  // A scanned receipt that is a payment already in the ledger: Confirm is this card's main action.
   const attach = model.pair?.kind === 'attach';
   const similar = fit.similar ? model.similar : null;
   // A screen reader can't swipe, so the swipe's two decisions are this row's actions.

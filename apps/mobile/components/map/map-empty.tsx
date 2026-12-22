@@ -26,10 +26,6 @@ const COPY = {
 
 const UNAVAILABLE = { note: 'Map unavailable', noteIcon: 'map-marker-off-outline' } as const;
 
-/**
- * The faded map with XM-Empty's capsule centred in the strip of map left
- * between the header and the sheet (`band`).
- */
 export function MapEmptyNote({
   reason,
   band,
@@ -71,7 +67,6 @@ type MapEmptyProps = {
   onPastExpense: () => void;
 };
 
-/** The sheet body of XM-Empty, for location off and for no places yet. */
 export function MapEmpty({
   reason,
   currency,

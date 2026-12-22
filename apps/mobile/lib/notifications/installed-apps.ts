@@ -24,7 +24,7 @@ function normalized(app: InstalledAppInfo): InstalledAppInfo | null {
   };
 }
 
-/** False on a build from before the launcher query: it can only look up the packages it names. */
+/** False on a native build without the launcher query, which can only look up the packages it names. */
 export function canListEveryApp(): boolean {
   return (
     Platform.OS === 'android' &&
@@ -49,10 +49,7 @@ async function listFromPhone(): Promise<Map<string, InstalledAppInfo>> {
   return map;
 }
 
-/**
- * Asks the phone again, because the user may have just installed the app they came to link. The
- * last answer stays in `getCachedInstalledAppsMap` until this one arrives.
- */
+/** The last answer stays in `getCachedInstalledAppsMap` until this one arrives. */
 export function refreshInstalledApps(): Promise<Map<string, InstalledAppInfo>> {
   if (Platform.OS !== 'android' || !isMoniAndroidAppsNativeAvailable()) {
     return Promise.resolve(new Map());
@@ -76,7 +73,6 @@ export function getCachedInstalledAppsMap(): Map<string, InstalledAppInfo> | nul
   return installedCache;
 }
 
-/** One app by name, with no full listing. Its icon is kept, so the next launch has it at once. */
 export async function getInstalledAppInfo(packageName: string): Promise<InstalledAppInfo | null> {
   const trimmed = packageName.trim();
   if (Platform.OS !== 'android' || !trimmed || !isMoniAndroidAppsNativeAvailable()) return null;
@@ -101,7 +97,6 @@ export async function getInstalledAppInfo(packageName: string): Promise<Installe
   return null;
 }
 
-/** So a screen that only reads `getCachedAppIcon` shows the real icon for what the wallets link. */
 export async function fillLinkedAppIcons(): Promise<void> {
   for (const packageName of readLinkedPackages()) {
     if (!getCachedAppIcon(packageName)) await getInstalledAppInfo(packageName);

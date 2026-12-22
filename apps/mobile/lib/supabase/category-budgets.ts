@@ -74,11 +74,7 @@ export async function upsertCategoryBudget(
   return rowToBudget(row);
 }
 
-/**
- * The month's total budget in the main currency, whole units, or null to fall
- * back to the sum of category budgets. Shows at once; the profile saves behind it,
- * and a refused save puts the old total back before it throws.
- */
+/** Whole units in the main currency; null falls back to the sum of category budgets. */
 export async function setMonthlyBudget(total: number | null): Promise<void> {
   const previous = profilePreferences$.peek();
   profilePreferences$.set({ ...(previous ?? userPreferencesSchema.parse({})), monthly_budget: total });

@@ -42,25 +42,18 @@ const PIXELS: Frame = { left: 0, right: 1, top: 0, base: 0 };
 
 type PaceChartProps = {
   screen: Screen;
-  /** `pace` spent against budget, `daily` one bar a day. */
   mode: PaceChartMode;
   series: DaySeries;
-  /** Minor units for the month. */
+  /** Minor units. */
   budget: number | null;
   currency: string;
   /** False for a past month, whose series runs to its last day. */
   endsToday?: boolean;
   /** Leads the screen-reader sentence: "Transport spending so far in October". */
   what?: string;
-  /** The line and its fill in a category's colour (a Budget category page); Ink over Sand otherwise. */
   color?: string;
 };
 
-/**
- * The spent-vs-budget line and daily bars from tokens.md
- * Charts, with the day-snapping scrub and the one callout while a finger is down. Draws in once per
- * mode on first open; never on return.
- */
 export function PaceChart({
   screen,
   mode,

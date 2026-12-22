@@ -6,11 +6,7 @@ import {
   type SharedValue,
 } from 'react-native-reanimated';
 
-/**
- * Seconds that run on the UI thread while `running`, for a looping drawing (a moving background,
- * a shining card). It stops where it is when `running` goes false (the screen lost focus) and holds
- * at 0 under Reduce Motion, so a moving drawing shows its still pose.
- */
+/** Seconds on the UI thread; stops where it is when `running` goes false, and holds at 0 under Reduce Motion. */
 export function useMotionClock(running: boolean): SharedValue<number> {
   const reduceMotion = useReducedMotion();
   const seconds = useSharedValue(0);

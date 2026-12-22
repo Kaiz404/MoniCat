@@ -18,7 +18,6 @@ import {
 
 const SIDE_WIDTH = 28;
 const SIDE_LENGTH = 128;
-/** Past this much fill the label switches to the ink that reads on the action colour. */
 const INK_SWITCH = 0.55;
 
 type CueProps = {
@@ -32,10 +31,6 @@ type CueProps = {
 
 type Look = { canvas: string; border: string; hex: string };
 
-/**
- * `XA-Review` hintVals: `p` is how far toward this side's threshold the card is, `on` that the
- * decision is armed, `full` that the cue shows its action (armed, or Approve blocked on a wallet).
- */
 function useCue(
   side: SwipeSide,
   { x, selection, room, width, canApprove }: CueProps,
@@ -140,14 +135,12 @@ function Cue({
   onInk,
 }: {
   side: SwipeSide;
-  /** Where the cue sits and the edge it grows from. */
   position: ViewStyle;
   props: CueProps;
   look: Look;
   arrow: IconSymbolName;
   action: IconSymbolName;
   label: string;
-  /** Label colour once the cue has filled with its action colour. */
   onInk: string;
 }) {
   const tokens = useThemeTokens();
@@ -180,10 +173,6 @@ function Cue({
   );
 }
 
-/**
- * "Not mine" on the left edge and "Approve" on the right, as `XA-Review` draws them: each fills
- * toward its colour as the card moves its way and swaps its arrow for the action icon once armed.
- */
 export function EdgeCues(props: CueProps & { centerY: number }) {
   const tokens = useThemeTokens();
   const base = { canvas: tokens.canvas, border: tokens.border };

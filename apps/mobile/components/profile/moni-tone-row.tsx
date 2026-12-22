@@ -21,7 +21,6 @@ const TONES: Record<MoniTone, { title: string; meta: string; icon: IconSymbolNam
   playful: { title: 'Playful', meta: 'Short, with a little joke', icon: 'party-popper', tint: 'lemon' },
 };
 
-/** Shows the pick at once, then writes `preferences.moni_tone`; a failed write puts the old one back. */
 async function saveTone(tone: MoniTone) {
   const previous = profilePreferences$.peek();
   profilePreferences$.set({ ...userPreferencesSchema.parse(previous ?? {}), moni_tone: tone });
@@ -33,7 +32,6 @@ async function saveTone(tone: MoniTone) {
   }
 }
 
-/** Profile's Moni's tone row and the sheet it opens, where the user picks how Moni sounds in chat. */
 export function MoniToneRow() {
   const tokens = useThemeTokens();
   const picked = useValue(() => profilePreferences$.get()?.moni_tone ?? 'friendly');

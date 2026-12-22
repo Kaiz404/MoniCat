@@ -42,10 +42,6 @@ function stopListening() {
   }
 }
 
-/**
- * Say it: on-device speech becomes text, Moni reads it, and the check page
- * approves it straight to the ledger (V2A-CaptureSay, Heard, Denied).
- */
 export default function SayScreen() {
   const flow = useCaptureFlow('voice');
   const { stage, read, dispatch } = flow;

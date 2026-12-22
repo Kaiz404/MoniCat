@@ -1,8 +1,4 @@
-/**
- * Moves JS time to `iso` at launch and lets it tick, so seeded screens match the boards' sample day and
- * date-dependent flows do not change with the calendar. Only an e2e build with EXPO_PUBLIC_E2E_NOW calls
- * this. Android's own times, such as a notification's post time, stay real.
- */
+/** Only e2e builds with EXPO_PUBLIC_E2E_NOW call this; Android's own times, such as a notification's post time, stay real. */
 function pinClock(iso) {
   const RealDate = Date;
   const offset = RealDate.parse(iso) - RealDate.now();

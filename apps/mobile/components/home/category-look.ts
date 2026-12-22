@@ -11,11 +11,9 @@ export type CategoryLook = {
   icon: IconSymbolName;
   /** Null draws the neutral bubble: spending with no category. */
   color: string | null;
-  /** The colour of its ring arc or bar segment, never null. */
   mark: string;
 };
 
-/** How a slice of Home's split looks: its category's name, glyph and solid colour, or Other. */
 export function categoryLook(
   slice: CategorySlice,
   categoriesById: Readonly<Record<string, FinanceCategory>>,

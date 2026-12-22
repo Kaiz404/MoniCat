@@ -17,7 +17,6 @@ export const supabase = createClient<Database>(supabaseUrl, supabasePublishableK
   },
 });
 
-// Every runtime that loads the client, the headless capture one too, tags its reports with the user id.
 supabase.auth.onAuthStateChange((_event, session) => setObservedUser(session?.user.id ?? null));
 
 export async function getUserId(): Promise<string | null> {

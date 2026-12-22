@@ -32,11 +32,6 @@ const ROWS = [0, 3, 6, 9].map((start) =>
   AMOUNT_KEYS.slice(start, start + 3),
 );
 
-/**
- * The Paper keypad of V2P-AmountPage: 56 tall keys, Keyboard_Tap on each press.
- * A key that cannot change `typed` reads Inactive and does nothing. A currency with no decimals
- * leaves the point's cell empty, so the grid keeps its shape.
- */
 export function Keypad({
   screen,
   typed,

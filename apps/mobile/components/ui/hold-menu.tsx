@@ -192,7 +192,6 @@ const DEFAULT_ACTIONS: readonly HoldAction[] = [
   'changeWallet',
   'delete',
 ];
-/** V2A-ActivityMenu: the menu keeps the screen's 20 sides and tucks 10 under the lifted row. */
 const EDGE = 20;
 const OVERLAP = 10;
 const SCRIM = 'rgba(23,24,26,0.16)';
@@ -229,11 +228,7 @@ function shiftOpen(by: number) {
   openListeners.forEach((listener) => listener());
 }
 
-/**
- * True while a hold menu is open. The finger that opened it is still down on the page behind the
- * menu's window, and Android keeps sending that touch there, so a page stops scrolling while this
- * is true; otherwise the list slides under the lifted row.
- */
+/** Android keeps sending the opening finger's touch to the page behind the menu, so pages stop scrolling while this is true. */
 export function useHoldMenuOpen() {
   return useSyncExternalStore(subscribeOpen, () => openMenus > 0);
 }

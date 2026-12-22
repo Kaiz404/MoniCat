@@ -1,16 +1,13 @@
 import { looksLikeEmail, MIN_PASSWORD_LENGTH, SHORT_PASSWORD } from '@repo/core';
 
-/** Which page of the way in: the email, the password of an account Moni has, or a new account. */
 export type LoginMode = 'email' | 'signIn' | 'createAccount';
 
 export type LoginVia = 'password' | 'google';
 
-/** Every frame of V2H-Login below the form: one at a time. */
 export type LoginStatus =
   | { kind: 'idle' }
   | { kind: 'busy'; via: LoginVia }
   | { kind: 'wrongDetails' }
-  /** The email can't be an address; the line sits under the Email field. */
   | { kind: 'badEmail' }
   | { kind: 'confirmEmail'; email: string }
   | { kind: 'googleDidNotFinish' }
@@ -40,7 +37,7 @@ export const initialLoginState: LoginState = {
 
 const NETWORK = /network request failed|failed to fetch|fetch failed|network error|timed out|offline/i;
 
-/** Checks the page before it reaches Supabase, so Zod's wording never shows. */
+/** Runs before Supabase, so Zod's wording never shows. */
 export function checkDetails(
   mode: LoginMode,
   details: LoginDetails,
@@ -62,7 +59,6 @@ export function checkDetails(
   return null;
 }
 
-/** Maps a Supabase auth error message to the state the page shows. */
 export function classifyAuthError(mode: LoginMode, message: string, email: string): LoginStatus {
   if (NETWORK.test(message)) return { kind: 'offline' };
   if (/email not confirmed/i.test(message)) return { kind: 'confirmEmail', email };

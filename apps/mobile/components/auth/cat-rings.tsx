@@ -4,15 +4,12 @@ import { Mascot } from '@/components/brand/mascot';
 import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import { withAlpha } from '@/lib/theme/glyph-on';
 
-/** The rings as shares of the outermost, outermost first, as OB5-01 draws them. */
 const RINGS = [1, 0.79, 0.59, 0.4];
 
 type CatRingsProps = {
-  /** The outermost ring's diameter; the cat is a third of it. */
   size: number;
 };
 
-/** Moni in its rings on the Mint field (OB5-01, OB5-02). The cream cat, since the green one sinks into the field. */
 export function CatRings({ size }: CatRingsProps) {
   const tokens = useThemeTokens();
   return (

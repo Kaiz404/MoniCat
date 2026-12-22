@@ -26,9 +26,7 @@ import { setHomeBackground, setHomeTheme, useHomeLook } from '@/lib/theme/home-l
 import { setThemePreference, useThemePreference, type ThemePreference } from '@/lib/theme/preference';
 
 const SWATCH = 60;
-/** A swatch in its 5 pick ring, as wide as each tile is. */
 const TILE = SWATCH + 10;
-/** A tile, its 14 gap to the next one. */
 const STEP = TILE + 14;
 
 type Tab = 'theme' | 'background';
@@ -43,18 +41,11 @@ const MODES = [
   { value: 'dark', label: 'Dark' },
 ] as const;
 
-/** One row: the still backgrounds, then the moving ones. */
 const BACKGROUND_ROW = [
   ...backgroundIds.filter((id) => !backgrounds[id].moving),
   ...backgroundIds.filter((id) => backgrounds[id].moving),
 ];
 
-/**
- * CU-C2: Appearance, the app's sheet with no scrim, low over Home so the page above it changes as the
- * user picks. System, Light and Dark (the web's order) say whether the phone decides; Theme recolours
- * the field and the accent; Background picks the field's texture. Done, Back, or a drag down puts it away. Each tab is one side-scrolling row of the
- * same height, so the sheet stays short and never jumps as they swap.
- */
 export function AppearanceDrawer(frame: SheetFrameProps) {
   const reduceMotion = useReducedMotion();
   const mode = useThemePreference();
@@ -135,7 +126,6 @@ export function AppearanceDrawer(frame: SheetFrameProps) {
   );
 }
 
-/** A side-scrolling row that opens scrolled so the pick shows. */
 function Rail({ picked, children }: { picked: number; children: ReactNode }) {
   return (
     <ScrollView
@@ -167,7 +157,6 @@ function ThemeRail() {
   );
 }
 
-/** Ringed in Ink with a 2.5 gap, as the boards ring a pick. */
 function Picked({ selected, round, children }: { selected: boolean; round: boolean; children: ReactNode }) {
   return (
     <View
@@ -188,7 +177,6 @@ function SwatchName({ name, selected }: { name: string; selected: boolean }) {
   );
 }
 
-/** A theme as a small Home: its field over a card, so it stands off the Cream sheet, and its key colour as a dot. */
 function ThemeOrb({ id, selected }: { id: ThemeId; selected: boolean }) {
   const { theme } = useUniwind();
   const tokens = useThemeTokens();
@@ -262,10 +250,8 @@ function BackgroundRail() {
   );
 }
 
-/** The tile's window onto a 390 by 520 field: 140 square from 150 across, 50 down. */
 const TILE_VIEW = { x: 150, y: 50, size: 140, fh: 520 };
 
-/** A background in the current theme's colours, still; a moving one carries a play badge. */
 function BackgroundTile({ id, selected }: { id: BackgroundId; selected: boolean }) {
   const tokens = useThemeTokens();
   const clock = useSharedValue(0);

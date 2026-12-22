@@ -10,7 +10,6 @@ const LABELS: Record<QuickReplyOption, string> = {
   analyze_finances: 'Ask about it',
 };
 
-/** Answers to tap under Moni's words, as capsules on Moni's bubble. */
 export function ReplyChips<T>({
   replies,
   onSelect,
@@ -39,7 +38,6 @@ export function ReplyChips<T>({
   );
 }
 
-/** The two answers to "add or ask?". */
 export function QuickReplyChips({
   options,
   onSelect,

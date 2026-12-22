@@ -11,7 +11,6 @@ import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import { springs } from '@repo/design';
 import { tid, type Screen } from '@/lib/test-ids';
 
-/** V2H-WalletDetail's menu `rise`: up 8 and fade in on the sheet spring. */
 const RISE = FadeInUp.springify()
   .stiffness(springs.sheet.stiffness)
   .damping(springs.sheet.damping)
@@ -33,7 +32,6 @@ type HeaderMenuItem<A extends string> = {
   destructive?: boolean;
 };
 
-/** A page header's ⋯ and the menu under it, such as Edit wallet and Delete wallet. */
 export function HeaderMenu<A extends string>({
   screen,
   accessibilityLabel,
@@ -45,7 +43,6 @@ export function HeaderMenu<A extends string>({
   accessibilityLabel: string;
   items: readonly HeaderMenuItem<A>[];
   onAction: (action: A) => void;
-  /** The ⋯ on a coloured band, as `HeaderIconButton`'s `filled`. */
   filled?: boolean;
 }) {
   const [open, setOpen] = useState(false);

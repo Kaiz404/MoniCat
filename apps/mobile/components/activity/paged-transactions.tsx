@@ -71,7 +71,6 @@ export function PagerStep({
   );
 }
 
-/** What a pager's steps and position call the rows: newest-first transactions, or a ranked list. */
 const PAGER_WORDS = {
   transactions: {
     back: ['newer', 'Newer transactions'],
@@ -81,7 +80,6 @@ const PAGER_WORDS = {
   merchants: { back: ['previous', 'Previous page'], forward: ['next', 'Next page'], rows: 'merchants' },
 } as const;
 
-/** Back and forward around where this page sits. Nothing shows while everything fits on one page. */
 export function Pager<T>({
   screen,
   page,
@@ -135,7 +133,6 @@ export function Pager<T>({
   );
 }
 
-/** The list before its transactions load: a day's heading over four rows, all blank. */
 export function PagedTransactionsBlank() {
   return (
     <Blank>
@@ -161,11 +158,7 @@ export function PagedTransactionsBlank() {
   );
 }
 
-/**
- * One page of newest-first transactions under their day headings, then the pager. A day's total
- * counts the whole day, even when the day runs across two pages. The parent owns the page number
- * (`usePageNumber`) so it can scroll back up to the list when the page changes.
- */
+/** A day's total counts the whole day, even when the day runs across two pages. */
 export function PagedTransactions({
   screen,
   transactions,
@@ -190,7 +183,6 @@ export function PagedTransactions({
     transaction: FinanceTransaction,
     row: TransactionRowData,
   ) => ((anchor: HoldAnchor) => void) | undefined;
-  /** In select mode: each row's tick, or null for a row that can't be picked. Rows then toggle on tap. */
   selectedFor?: (transaction: FinanceTransaction) => boolean | null;
 }) {
   const current = useMemo(() => pageOf(transactions, page, PAGE_SIZE), [transactions, page]);
@@ -202,7 +194,6 @@ export function PagedTransactions({
   const days = useMemo(() => groupActivityDays(current.rows, deviceCalendar, currency), [current.rows, currency]);
   return (
     <View className="gap-3.5">
-      {/* Turning the page swaps every row at once, so the old rows leave without animating. */}
       <LayoutAnimationConfig
         key={current.page}
         skipExiting

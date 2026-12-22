@@ -8,19 +8,17 @@ import { glyphOn, isDarkGlyph } from '@/lib/theme/glyph-on';
 
 type CategoryIconProps = {
   icon: string | null | undefined;
-  /** The solid colour the icon sits on; null on Sand, Paper or any theme surface. */
   on: string | null;
   size?: number;
-  /** The line's colour where the surface doesn't settle it. */
   color?: string;
-  /** `icon` is a wallet's or a control's, whose names overlap the category catalogue: draw it in MDI. */
+  /** Wallet and control icon names overlap the category catalogue, so these draw in MDI. */
   mdi?: boolean;
 };
 
 const interfaceIcons: ReadonlySet<string> = new Set(iconNames);
 const isInterfaceIcon = (name: string) => interfaceIcons.has(name);
 
-/** The one drawing of a category's icon: Phosphor Duotone, by the MDI name its row stores. */
+/** Phosphor Duotone, looked up by the MDI name the row stores. */
 export const CategoryIcon = memo(function CategoryIcon({ icon, on, size = 20, color, mdi = false }: CategoryIconProps) {
   const tokens = useThemeTokens();
   const line = color ?? (on ? glyphOn(on) : tokens.foreground);

@@ -10,16 +10,13 @@ import Animated, {
 
 import { springs } from '@repo/design';
 
-/** Past the sheet spring and the fade; the card is then drawn at rest, or gone. */
+/** Outlasts the sheet spring and the fade. */
 const REST_AFTER_MS = 600;
 const FADE = { duration: 200 };
 
 type Phase = 'closed' | 'opening' | 'open' | 'closing';
 
-/**
- * Drops every style Reanimated hands it once `rested`, as `RiseIn`'s rows do: Reanimated's copy of a
- * finished style can stay at its first frame, and a card held at height 0 or opacity 0 is a hole.
- */
+/** Reanimated's copy of a finished style can stay at its first frame, so a rested view drops it. */
 function GrowView({
   rested,
   restStyle,
@@ -39,12 +36,7 @@ function GrowView({
 
 const AnimatedGrowView = Animated.createAnimatedComponent(GrowView);
 
-/**
- * A card the data brings or takes away while the page is shown (M6, L7): it grows in from nothing and
- * pushes what is under it down, then shrinks away and gives the space back. Shown at mount, it is just
- * there. `gap` is the parent's gap, which the card carries inside itself, so a card that is closed or
- * still at height 0 adds no space (#275).
- */
+/** `gap` is the parent's gap, carried inside the card so a closed card adds no space. */
 export function GrowIn({
   shown,
   gap,
@@ -53,7 +45,6 @@ export function GrowIn({
 }: {
   shown: boolean;
   gap: number;
-  /** Comes and goes at once, as under Reduce Motion: for a change no one sees, such as under the splash. */
   instant?: boolean;
   children: ReactNode;
 }) {

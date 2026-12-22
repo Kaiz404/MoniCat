@@ -31,7 +31,6 @@ function isAmountWord(word: string): boolean {
   );
 }
 
-/** A whole number said in words ("two hundred and five") or written in digits; null otherwise. */
 function integer(words: readonly string[]): number | null {
   if (words.length === 1 && INTEGER.test(words[0])) return Number(words[0].replace(/,/g, ''));
   if (words.length === 0) return null;
@@ -121,11 +120,6 @@ function readings(words: readonly string[]): number[] {
   return out;
 }
 
-/**
- * The words in `transcript` that said `amountMinor`, as spoken ("nine eighty",
- * "6 ringgit"), so the check page can quote them. Null when no run of words
- * means that amount.
- */
 export function spokenAmount(transcript: string, amountMinor: number): string | null {
   const tokens: Token[] = [...transcript.matchAll(TOKEN)].map((match) => ({
     word: match[0].toLowerCase(),

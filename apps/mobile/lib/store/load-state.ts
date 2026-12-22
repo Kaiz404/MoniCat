@@ -6,7 +6,7 @@ import { getRecordValues } from '@/lib/store/helpers';
 
 type ScreenTable = 'wallets' | 'transactions';
 
-/** What a screen drawn from these tables shows; the first is the one it is drawn from (see `loadStateOf`). */
+/** The first table is the one the screen is drawn from. */
 export function useLoadState(tables: readonly ScreenTable[]): LoadState {
   return useValue(() =>
     loadStateOf(tables.map((table) => ({ pull: store.firstPull(table), rows: getRecordValues(store.tables[table]).length }))),

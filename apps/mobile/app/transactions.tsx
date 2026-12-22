@@ -38,10 +38,6 @@ import {
   rowLookups,
 } from '@/lib/finance/named-rows';
 
-/**
- * `/transactions`: a detail page's See all, pushed under it so Back returns there. The bill,
- * transaction, place and Categories pages open it; it lists their rows 20 a page.
- */
 export default function TransactionsScreen() {
   const params = useLocalSearchParams<ListParams>();
   const key = JSON.stringify(params);

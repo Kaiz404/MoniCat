@@ -5,11 +5,7 @@ import { type BudgetProgress, formatMoney } from '@repo/core';
 type BudgetTone = 'onTrack' | 'near' | 'over' | 'review';
 type BudgetLine = { tone: BudgetTone; text: string };
 
-/**
- * What approving does to the category's month, as `XA-Review` words it: "Food & Dining: RM76
- * left after this", Lemon once less than 15% of the budget is left. The review card and the
- * Approved notification both show it. Forward-looking money is whole ringgit, rounded down.
- */
+/** Forward-looking money is whole ringgit, rounded down. */
 export function budgetLine(
   categoryName: string,
   progress: BudgetProgress | undefined,

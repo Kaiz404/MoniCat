@@ -73,7 +73,6 @@ function BillChip({ id, onRemove }: { id: string; onRemove: () => void }) {
   );
 }
 
-/** B1, C2: the bills a question is about, above the composer; each can be taken off. */
 export function BillChips({ ids, onRemove }: { ids: readonly string[]; onRemove: (id: string) => void }) {
   if (!ids.length) return null;
   return (

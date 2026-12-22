@@ -27,18 +27,15 @@ export type DraftOutcome = {
   meta: string;
 };
 
-/** One line of the "Moni noticed" card; tapping it asks Moni a question or opens Review. */
 export type NoticedItem = {
   title: string;
   meta: string;
-  /** A glyph name, or a category's own icon. */
   icon: string | null;
   /** Absent on lines saved before the soft bubbles; they draw Lilac. */
   tint?: SoftTint;
   target: { kind: 'ask'; question: string } | { kind: 'review' };
 };
 
-/** Where a suggested budget goes: saved by Set budget, or into Edit budgets' draft (#139). */
 export type BudgetInto = 'save' | 'edit';
 
 type Base = { id: string; createdAt: string };
@@ -56,7 +53,6 @@ export type ChatMessage = Base &
   (
     | ({ role: 'user'; kind: 'user_text'; content: string } & Attached)
     | ({ role: 'user'; kind: 'user_image'; content: string; imageUri: string } & Attached)
-    /** The thinking card while Moni works. */
     | { role: 'assistant'; kind: 'assistant_status'; content: string }
     | {
         role: 'assistant';
@@ -83,14 +79,10 @@ export type ChatMessage = Base &
         kind: 'assistant_split';
         definition: SplitDefinition;
         state: SplitCardState;
-        /** Set once recorded, for Undo. */
         splitId?: string;
-        /** Each person's amount on the draft this one replaced, struck through where it changed. */
         before?: SplitShares;
       }
-    /** Moni's draft of moving expenses to another category; `applied` once confirmed. */
     | { role: 'assistant'; kind: 'assistant_category_change'; draft: CategoryDraft; applied: boolean }
-    /** "Which budget should I suggest?", with each budget as a choice. */
     | { role: 'assistant'; kind: 'assistant_budget_pick'; content: string; targets: SuggestTarget[]; into: BudgetInto }
     /** One of Moni's budget questions; `content` is `ask.questions[ask.answers.length].text`. */
     | {
@@ -109,20 +101,17 @@ export type ChatMessage = Base &
         /** Whole units in minor units; the user can change it before setting it. */
         amountMinor: number;
         note: string;
-        /** "You averaged RM450 over 3 months", or null with no history. */
         average: string | null;
-        /** Set budget was pressed: the card shows what was set. */
         done?: boolean;
       }
   );
 
-/** One conversation with Moni, started by the user; history groups chats under the day they began. */
+
 export type Chat = {
   id: string;
   createdAt: string;
   /** The local YYYY-MM-DD of `createdAt`. */
   day: string;
-  /** Its first question, trimmed; empty while it has none. */
   title: string;
   messages: ChatMessage[];
 };
@@ -138,7 +127,6 @@ function readJson<T>(key: string): T | null {
   }
 }
 
-/** Every chat, newest first. */
 function readIndex(): IndexEntry[] {
   migrateDays();
   return readJson<IndexEntry[]>(INDEX_KEY) ?? [];
@@ -178,8 +166,7 @@ function writeChat(chat: Chat): Chat {
 
 /**
  * Before chats, a thread per local day under `thread:<day>`. Each stored day becomes one chat once,
- * under an id made from its day, so a run cut short repeats harmlessly. The day keys stay, for a build
- * from before chats.
+ * under an id made from its day, so a run cut short repeats harmlessly. The day keys stay for older builds.
  */
 function migrateDays() {
   if (storage.getString(MIGRATED_KEY)) return;
@@ -206,10 +193,8 @@ export function readChat(id: string): Chat | null {
   return readJson<Chat>(chatKey(id));
 }
 
-/** The chats begun on one local day, newest first. */
 type ChatDay = { day: string; chats: Chat[] };
 
-/** Every chat that has a message, under the day it began, newest day and chat first. */
 export function listChats(): ChatDay[] {
   const days: ChatDay[] = [];
   for (const entry of readIndex()) {
@@ -222,14 +207,12 @@ export function listChats(): ChatDay[] {
   return days;
 }
 
-/** The chat opening Moni chat continues: the latest, if it began today. */
 export function chatToContinue(now: Date = new Date()): Chat | null {
   const [latest] = readIndex();
   const chat = latest ? readChat(latest.id) : null;
   return chat && chat.day === todayChatDay(now) ? chat : null;
 }
 
-/** The chat holding a message, searched from the newest: a card acts where it was drawn. */
 export function chatOf(messageId: string): Chat | null {
   for (const entry of readIndex()) {
     const chat = readJson<Chat>(chatKey(entry.id));
@@ -238,7 +221,6 @@ export function chatOf(messageId: string): Chat | null {
   return null;
 }
 
-/** The message as stored now, or null once its chat is gone. */
 export function readMessage(id: string): ChatMessage | null {
   return chatOf(id)?.messages.find((message) => message.id === id) ?? null;
 }
@@ -259,7 +241,6 @@ export function keepUnchanged(shown: readonly ChatMessage[], next: ChatMessage[]
   return same ? (shown as ChatMessage[]) : kept;
 }
 
-/** Adds `message` to the chat `chatId`, which starts with it when it is new. */
 export function appendMessage(chatId: string, message: ChatMessage): Chat {
   const chat = readChat(chatId) ?? {
     id: chatId,
@@ -271,7 +252,6 @@ export function appendMessage(chatId: string, message: ChatMessage): Chat {
   return writeChat({ ...chat, messages: [...chat.messages, message] });
 }
 
-/** Swaps the stored message with `next`'s id for `next`, in whichever chat holds it. */
 export function replaceMessage(next: ChatMessage): void {
   const chat = chatOf(next.id);
   if (chat) writeChat({ ...chat, messages: chat.messages.map((message) => (message.id === next.id ? next : message)) });
@@ -285,7 +265,6 @@ export function deleteChat(id: string): Chat | null {
   return chat;
 }
 
-/** Undo for deleteChat. */
 export function restoreChat(chat: Chat): void {
   writeChat(chat);
 }
@@ -322,7 +301,6 @@ function turnKind(m: ChatMessage): MoniTurn['kind'] {
   }
 }
 
-/** A draft Moni made with no words of its own, as the line history keeps for it. */
 function draftLine(m: ChatMessage): string | null {
   if (m.kind === 'assistant_split') {
     const bills = m.definition.sources.length;
@@ -336,9 +314,8 @@ function draftLine(m: ChatMessage): string | null {
 }
 
 /**
- * Last N question/answer pairs of the chat for API context, so a new chat sends none. Only answered analysis replies
- * count, and a draft Moni answered with alone as a one-line summary, so cards without a caption and
- * error text never reach the model; each turn carries its local send time.
+ * Only answered analysis replies count, and a draft Moni answered alone as a one-line summary, so
+ * cards without a caption and error text never reach the model.
  */
 export function exportHistoryForApi(chatId: string, maxPairs = 6): ChatHistoryMessage[] {
   const history: ChatHistoryMessage[] = [];

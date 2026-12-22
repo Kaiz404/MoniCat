@@ -20,13 +20,9 @@ import type { MinorAmount } from '@repo/types';
 const GAP = 10;
 const STEP = WALLET_CARD_WIDTH + GAP;
 const PAD = 20;
-/** The divider's 1.5 line with 2 either side, between two gaps. */
 const DIVIDER_SPAN = GAP + 2 + 1.5 + 2 + GAP;
 const TILE = 96;
-/**
- * Room above and below the cards for the guide's ring, which a horizontal scroll would clip. Only
- * while guided: the room overlaps Net worth's touch area above.
- */
+/** Room for the guide's ring, which a horizontal scroll would clip. */
 const GLOW_ROOM = 16;
 const STRIP_FRAME = '-mx-5';
 const STRIP_BLOCK = blockId('wallet-strip');
@@ -37,13 +33,10 @@ type Props = {
   onOpen: (walletId: string) => void;
   onAdd: () => void;
   onReorder: (order: string[]) => void;
-  /** Home has focus and the strip is in view, so moving finishes run. */
   moving?: boolean;
-  /** Onboarding's guide may ring a card, so the strip leaves room for it. */
   guided?: boolean;
 };
 
-/** Where each currency's cards start and end in the strip's content, and the New wallet tile after them. */
 function stripLayout(groups: readonly WalletGroup[]) {
   let x = PAD;
   const spans = groups.map((group) => {
@@ -60,10 +53,6 @@ function stripLayout(groups: readonly WalletGroup[]) {
   return { spans, contentWidth: tile + TILE + PAD, snaps };
 }
 
-/**
- * V2H-Home's wallet strip under net worth: the main currency's cards, then each other currency's behind a
- * divider, then New wallet. Hold a card to lift it and drag it within its currency (XW-WalletCards-Reorder).
- */
 export function WalletStrip({ groups, balances, onOpen, onAdd, onReorder, moving = false, guided = false }: Props) {
   const tokens = useThemeTokens();
   const ref = useAnimatedRef<Animated.ScrollView>();
@@ -114,7 +103,6 @@ export function WalletStrip({ groups, balances, onOpen, onAdd, onReorder, moving
   );
 }
 
-/** The strip before the wallets load: blocks where the cards land, or where a newcomer's New wallet tile does. */
 export function WalletStripBlank({ newcomer }: { newcomer: boolean }) {
   return (
     <View
@@ -152,7 +140,6 @@ function StripGroup({
   edge,
 }: {
   group: WalletGroup;
-  /** The strip's first group, whose first card the guide points at. */
   lead: boolean;
   clock: SharedValue<number>;
   balances: Props['balances'];
@@ -203,7 +190,6 @@ function StripGroup({
   );
 }
 
-/** The guide's ring round the strip's first card, during onboarding's alerts step. */
 function LeadGlow({ on, children }: { on: boolean; children: ReactNode }) {
   if (!on) return children;
   return (

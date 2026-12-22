@@ -21,7 +21,6 @@ import {
   textFixture,
 } from './mock-fixtures';
 
-/** What every call answers while `EXPO_PUBLIC_AI_API_URL` is unset and no e2e fixture matches. */
 export const AI_UNAVAILABLE_REASON =
   'AI backend is not available yet. Inference will run on a dedicated Go service.';
 
@@ -81,7 +80,6 @@ export const mockAiClient: AiClient = {
     return { status: 'unavailable', reason: AI_UNAVAILABLE_REASON };
   },
 
-  /** Answers at once, with the same fixtures as analyzeFinances: the mock never asks for tools. */
   async chatStep(req: ChatStepRequest): Promise<ChatStepResult> {
     await simulateNetwork(300);
     const fixture = isE2eBuild() && chatFixture(req);

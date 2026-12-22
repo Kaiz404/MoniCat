@@ -24,11 +24,7 @@ import { withAlpha } from '@/lib/theme/glyph-on';
 /** The board's grain layers show at 0.17; on the phone a grain is about 3 pixels wide, so it goes softer. */
 const PHONE_NOISE = 0.13 / 0.17;
 
-/**
- * Noise's red or green channel as alpha, `scale` × (`gain` × noise + `offset`), in `hex`. The strength
- * is in the matrix because Skia applies a paint's opacity before its colour filter, and this matrix
- * ignores the alpha it is given: an `opacity` on the Rect or a Group has no effect.
- */
+/** Skia applies a paint's opacity before its colour filter and this matrix ignores the alpha it is given, so strength lives here: an `opacity` on the Rect or a Group has no effect. */
 function noiseMatrix(hex: string, channel: 'r' | 'g', scale: number, gain: number, offset: number) {
   const n = parseInt(hex.slice(1, 7), 16);
   const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => v / 255);
@@ -39,12 +35,10 @@ function noiseMatrix(hex: string, channel: 'r' | 'g', scale: number, gain: numbe
 
 type Area = { width: number; height: number };
 
-/** A background laid out on the boards' 390-wide field, `fh` tall. */
 export function useFieldArt(background: BackgroundId, fh: number) {
   return useMemo(() => fieldArt(background, DESIGN_WIDTH, fh), [background, fh]);
 }
 
-/** The noise a background lays over its marks, in screen space so a grain keeps its size, at `strength`. */
 export function FieldNoise({ layers, tones, area, strength }: { layers: NoiseLayer[]; tones: FieldTones; area: Area; strength: number }) {
   return layers.map((layer, i) => (
     <Rect
@@ -71,20 +65,17 @@ export function FieldNoise({ layers, tones, area, strength }: { layers: NoiseLay
 
 type Motion = {
   clock: SharedValue<number>;
-  /** Draw each moving mark at its resting pose. */
   still: boolean;
 };
 
 type MarksProps = Motion & {
   layers: MarkLayer[];
   tones: FieldTones;
-  /** Maps the boards' 390-wide space onto the screen. */
   transform: Transforms3d;
   opacity: number;
   fh: number;
 };
 
-/** A background's marks in the boards' space. */
 export function FieldMarks({ layers, transform, opacity, ...props }: MarksProps) {
   if (!layers.length) return null;
   return (
@@ -111,11 +102,10 @@ type FieldTextureProps = Motion & {
   transform: Transforms3d;
   /** The field's height in the boards' space. */
   fh: number;
-  /** Extra strength for small previews, as the drawer's tiles add 0.3. */
   boost?: number;
 };
 
-/** One Home background whole, marks then noise, as the drawer's still tiles draw it. Draw it inside the field's clip. */
+/** Draw it inside the field's clip. */
 export function FieldTexture({ background, tones, area, transform, fh, clock, still, boost = 0 }: FieldTextureProps) {
   const art = useFieldArt(background, fh);
   const strength = Math.min(1, art.markOpacity + boost);
@@ -175,7 +165,6 @@ function radians(degrees: number) {
   return (degrees * Math.PI) / 180;
 }
 
-/** Where `motion` is, 0 to 1, or its resting pose when still. */
 function useProgress({ clock, still }: Motion, motion: MotionSpec | undefined) {
   return useDerivedValue(() => (!motion ? 0 : still ? motion.rest : motionProgress(clock.get(), motion)));
 }
@@ -273,7 +262,6 @@ function Ripples({ layer, tones, clock, still }: LayerProps<'ripples'>) {
   ));
 }
 
-/** A ring that grows from a tenth of its size, its stroke with it, and fades out. */
 function Ripple({ ring, layer, colour, ...motion }: Motion & { ring: Item<'ripples'>; layer: LayerProps<'ripples'>['layer']; colour: string }) {
   const progress = useProgress(motion, ring.motion);
   const r = useDerivedValue(() => layer.r * lerp(layer.scale, progress.get()));
@@ -369,7 +357,6 @@ function Beam({ beam, layer, colour, ...motion }: Motion & { beam: Item<'beams'>
   );
   const progress = useProgress(motion, beam.motion);
   const { sway } = layer;
-  // Sways about the top centre of the field.
   const transform = useDerivedValue(() => [
     { translateX: DESIGN_WIDTH / 2 + lerp(sway.x, progress.get()) },
     { skewX: radians(lerp(sway.skew, progress.get())) },

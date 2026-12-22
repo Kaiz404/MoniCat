@@ -7,7 +7,6 @@ import { profilePreferences$ } from '@/lib/store';
 import { listAwaitingReview } from '@/lib/supabase/proposed-transactions';
 import { listRecurringOverrides } from '@/lib/supabase/recurring-overrides';
 
-/** This month in the main currency, read from the ledger the moment a question is asked. */
 export function peekAnswerSnapshot(userId: string, now: Date = new Date()): AnswerSnapshot {
   const preferences = profilePreferences$.peek();
   const projection = financeProjection$.peek();

@@ -45,7 +45,7 @@ const KINDS = [
 ] as const;
 const ICON_GAP = 6;
 const SWATCH = 34;
-/** Exact radii, no `rounded-full` (radius 99999): with it Android drew only the ring's corner arcs (#9). */
+/** Exact radii, not `rounded-full`: Android draws only the corner arcs of a 99999 radius ring. */
 const RING = 42;
 
 function isIcon(value: string | null | undefined): value is CategoryIconName {

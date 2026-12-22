@@ -10,7 +10,7 @@ import { axisMoney, clusterPins, formatMoney, pinMix, projector, singlePin, type
 
 type Size = { width: number; height: number };
 
-/** XM-Places capsule width: bubble and padding, 18 more per stacked bubble, ~8 per glyph, and the count badge. */
+/** Bubble and padding, 18 more per stacked bubble, ~8 per glyph, and the count badge. */
 function pinWidth(label: string, members: number, discs: number): number {
   return 40 + (discs - 1) * 18 + label.length * 8 + (members > 1 ? 26 : 0);
 }
@@ -122,7 +122,6 @@ function PinMarker({
   );
 }
 
-/** A pin's categories as overlapping bubbles, largest first, the last slot "+N" past three. */
 function PinBubbles({
   cluster,
   on,
@@ -167,9 +166,6 @@ function PinBubbles({
   );
 }
 
-/**
- * A pin's category bubble, as on a row: the colour solid with an Ink glyph.
- */
 export function PinBubble({ look, size, glyph }: { look: CategoryLook; size: number; glyph: number }) {
   return (
     <View

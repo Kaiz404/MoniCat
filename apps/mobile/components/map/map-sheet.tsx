@@ -16,19 +16,12 @@ import {
 import { tid } from '@/lib/test-ids';
 
 type MapSheetProps = {
-  /** Top edge at rest, over the bottom of the map. */
   collapsedTop: number;
-  /** Top edge when pulled up, just under the header. */
   expandedTop: number;
   windowHeight: number;
   children: ReactNode;
 };
 
-/**
- * The cream sheet under the map. Its content scrolls on its own so the map
- * above keeps every pan and pinch; the grabber drags or taps it up to just
- * under the header and back, on the `sheet` spring.
- */
 export function MapSheet({
   collapsedTop,
   expandedTop,

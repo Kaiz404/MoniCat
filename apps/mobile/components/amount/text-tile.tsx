@@ -15,7 +15,6 @@ import { fieldValueText, Text } from '@/components/ui/text';
 import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import type { TestId } from '@/lib/test-ids';
 
-/** An `AmountPage` listens here, so its keypad steps aside and its button rides above the keyboard while a tile is typed in. */
 export const TypingContext = createContext<((typing: boolean) => void) | null>(null);
 
 type TextTileProps = Pick<
@@ -36,30 +35,20 @@ type TextTileProps = Pick<
   testID: TestId;
   label: string;
   icon: IconSymbolName;
-  /** Before the input on its line, such as a currency symbol. */
   prefix?: string;
-  /** Beside the input, inside the tile, such as a button that fills it. */
   trailing?: ReactNode;
 };
 
-/**
- * Android draws a placeholder without the line-height span a typed value gets, padded for the font's
- * tallest glyphs, so without this it sits about 1 dp above a `FieldValue` beside it.
- */
+/** Android draws a placeholder without the line-height span a typed value gets, so it sits about 1 dp high. */
 const inputLine: TextStyle = { includeFontPadding: false, textAlignVertical: 'center' };
 
 /**
- * The first glyph of a resting name lost its left edge on an Android 15 right-to-left phone at text size
- * 1.15: the text view clips what overhangs its box, and its box ended where the glyph began. Both layers
- * pad by this and the wrapper pulls out by the same, so they hold their place and the glyph has room.
+ * Android clips a glyph that overhangs the text view's box (seen on an Android 15 right-to-left phone
+ * at text size 1.15), so both layers pad by this and the wrapper pulls out by the same.
  */
 const GLYPH_ROOM = 2;
 const glyphRoom: TextStyle = { paddingHorizontal: GLYPH_ROOM };
 
-/**
- * The typed field, shaped like `PickerField`
- * (V2A-CaptureType): 60 tall, a 32 bubble, label 12/16 over a 15/20 600 input.
- */
 export function TextTile({
   testID,
   label,
@@ -79,7 +68,7 @@ export function TextTile({
     return () => hide.remove();
   }, [focused]);
   // An Android input can't end a long line with … and scrolls it to its end, so at rest the value is
-  // drawn as text from its start, cut at the end (C7), over the input hidden beneath for the next tap.
+  // drawn as text from its start, cut at the end, over the input hidden beneath for the next tap.
   const textAlign = I18nManager.isRTL ? 'right' : 'left';
   const atRest = !focused && !input.multiline && !!input.value;
   const field = (layout: string) => (

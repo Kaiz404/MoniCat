@@ -17,7 +17,6 @@ type TopPlacesProps = {
   currency: CurrencyCode;
   look: (categoryId: string | null) => CategoryLook;
   onOpen: (place: Place) => void;
-  /** The dashed line under the heading when the filters leave no place. */
   emptyLine: string;
 };
 
@@ -129,7 +128,6 @@ const BLANK_ROWS = [
   { name: '40%', meta: '30%' },
 ] as const;
 
-/** Top places before the places load: the heading, then four rows blank. */
 export function TopPlacesBlank() {
   const tokens = useThemeTokens();
   return (

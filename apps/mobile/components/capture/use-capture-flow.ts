@@ -33,10 +33,8 @@ import { deviceCalendar } from '@/lib/dates/device-calendar';
 const HISTORY = 500;
 
 /**
- * The stage machine for Say it and Scan a receipt, with the reader and the
- * ledger write wired in. Nothing is written until `approve`. A capture the
- * reader could not reach is held in the queue. Leaving the page sends it to
- * Review once Moni is back.
+ * Nothing is written until `approve`. A capture the reader could not reach is held in the queue,
+ * and leaving the page sends it to Review once Moni is back.
  */
 export function useCaptureFlow(source: CaptureSource) {
   const userId = useUserId();
@@ -49,7 +47,6 @@ export function useCaptureFlow(source: CaptureSource) {
   const categories = useValue(categoriesForUser$(userId));
   const history = useValue(transactions$({ userId, limit: HISTORY }));
 
-  // A read not yet approved is unsaved work.
   const leave = useDiscardGuard(stage.name === 'result');
   const heldId = useRef<string | null>(null);
   const left = useRef(false);
@@ -108,7 +105,6 @@ export function useCaptureFlow(source: CaptureSource) {
     await readQuote(quote);
   };
 
-  /** The same words or the same photo, read again. */
   const reread = async () => {
     if (stage.name !== 'failed') return;
     dispatch({ type: 'reread' });

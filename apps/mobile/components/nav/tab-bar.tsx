@@ -27,7 +27,6 @@ import { Text } from '@/components/ui/text';
 import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import { tid } from '@/lib/test-ids';
 
-/** The four tab roots in bar order; the + sits between Activity and Budget. */
 export const TABS = [
   { name: 'index', title: 'Home', icon: 'home' },
   { name: 'activity', title: 'Activity', icon: 'receipt-text' },
@@ -48,7 +47,6 @@ const GUIDE_SCREEN_OF_TAB = {
   debts: 'debts',
 } as const satisfies Record<TabName, GuideScreen>;
 
-/** The tab in front, by path, so the guide bar's room is kept only where a bar shows. */
 const GUIDE_SCREEN_OF_PATH: Record<string, GuideScreen> = {
   '/': 'home',
   '/activity': 'activity',
@@ -57,7 +55,7 @@ const GUIDE_SCREEN_OF_PATH: Record<string, GuideScreen> = {
 };
 
 const PLUS_CELL = 2;
-/** Five equal cells as a share of the bar, so a cell's content cannot change its width. */
+/** A share of the bar, so a cell's content cannot change its width. */
 const CELL_WIDTH = '20%';
 
 export function useKeyboardUp() {
@@ -77,10 +75,6 @@ export function useKeyboardUp() {
   return up;
 }
 
-/**
- * Bottom padding for a tab root's scroll content: 120 on a phone with no
- * system nav bar, as V2F-Nav draws it, and more above a taller one.
- */
 export function useTabBarClearance() {
   const insets = useSafeAreaInsets();
   const screen = GUIDE_SCREEN_OF_PATH[usePathname()];
@@ -91,10 +85,8 @@ export function useTabBarClearance() {
 }
 
 /**
- * The floating Ink pill from V2F-Nav: five equal cells, the centre one holding
- * the raised +. The active cell only turns cream; nothing slides. The row
- * reaches up to the ring so Android delivers touches on the + (it drops
- * touches outside a parent's bounds), and so TalkBack reads the + third.
+ * The row reaches up to the ring because Android drops touches outside a parent's bounds, and so
+ * TalkBack reads the + third.
  */
 export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
@@ -105,7 +97,6 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const guideScreen =
     GUIDE_SCREEN_OF_TAB[state.routes[state.index]?.name as TabName] ?? 'home';
 
-  // V2F-Components "Hidden when": the bar leaves while the keyboard is up.
   if (keyboardUp) return null;
 
   const cells = state.routes.map((route, index) => {

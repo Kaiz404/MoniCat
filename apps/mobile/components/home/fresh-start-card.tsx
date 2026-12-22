@@ -14,11 +14,6 @@ import { tid } from '@/lib/test-ids';
 import { useValue } from '@legendapp/state/react';
 import { showsFreshStart } from '@repo/core';
 
-/**
- * OB-C5: once Moni stops asking (14 days past the rhythm), Home offers a fresh start. Catching up
- * opens today's summary, which restarts the chain; either way the card does not come back for
- * this lapse.
- */
 export function FreshStartCard({ userId }: { userId: string | null }) {
   const tokens = useThemeTokens();
   const { chain } = useHabit(userId, deviceCalendar.dayKey(new Date()));

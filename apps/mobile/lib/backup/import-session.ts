@@ -7,7 +7,7 @@ import { deviceCalendar } from '@/lib/dates/device-calendar';
 import { store } from '@/lib/store';
 import { listMerchantAliases } from '@/lib/supabase/merchant-aliases';
 
-/** The file between its pages. Too large for route params, and worth nothing once the import ends. */
+/** Too large for route params. */
 let session: ImportSession | null = null;
 
 export const getImportSession = () => session;
@@ -15,17 +15,15 @@ export const setImportSession = (next: ImportSession | null) => {
   session = next;
 };
 
-/** Opens Android's file picker; null when the user backs out. */
 export async function pickFile(): Promise<{ name: string; bytes: Uint8Array } | null> {
   const picked = await File.pickFileAsync({ mimeTypes: '*/*' });
   if (picked.canceled) return null;
   return { name: picked.result.name, bytes: await picked.result.bytes() };
 }
 
-/** Whether every table has pulled since the app opened; before that, an import takes missing rows for new. */
+/** Before every table has pulled, an import takes missing rows for new. */
 export const importReady = () => storeHasPulled(store);
 
-/** What the file would do to the store on this phone right now. */
 export function planImportNow(current: ImportSession, userId: string): ImportPlan | null {
   return planImport(current, readStoreSnapshot(store), {
     userId,

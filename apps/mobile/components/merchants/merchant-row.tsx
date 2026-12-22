@@ -22,7 +22,6 @@ export type MerchantSection = 'to-name' | 'named';
 type MerchantRowProps = {
   row: MerchantRowData;
   section: MerchantSection;
-  /** The row the last save or forget moved here rises into place. */
   rises: boolean;
   onSave: (name: string) => Promise<Saved | void>;
   onForget: () => void;

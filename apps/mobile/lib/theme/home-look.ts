@@ -15,7 +15,6 @@ import { preferencesMMKV } from '@/lib/mmkv/preferences';
 export const HOME_THEME_KEY = 'home-theme';
 export const HOME_BACKGROUND_KEY = 'home-background';
 
-/** Home's look on this phone: the theme that colours the field and the accent, and the field's texture. */
 type HomeLook = { theme: ThemeId; background: BackgroundId };
 
 function read(): HomeLook {
@@ -45,7 +44,6 @@ function applyTheme(id: ThemeId) {
   Uniwind.updateCSSVariables('dark', themeCssVariables(id, 'dark'));
 }
 
-/** Recolours the field and the accent in both modes at once, so every reader updates together. */
 export function setHomeTheme(theme: ThemeId): void {
   preferencesMMKV.set(HOME_THEME_KEY, theme);
   applyTheme(theme);
@@ -57,7 +55,6 @@ export function setHomeBackground(background: BackgroundId): void {
   write({ ...getHomeLook(), background });
 }
 
-/** Called with the stored light or dark preference at startup, before the first paint. */
 export function applyStoredHomeTheme(): void {
   const { theme } = getHomeLook();
   if (theme !== DEFAULT_THEME) applyTheme(theme);
@@ -72,7 +69,6 @@ export function useHomeLook(): HomeLook {
   return useSyncExternalStore(subscribe, getHomeLook, getHomeLook);
 }
 
-/** For tests: forget the cached look so the next read comes from storage. */
 export function resetHomeLookCache(): void {
   current = null;
 }

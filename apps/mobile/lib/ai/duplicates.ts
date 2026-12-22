@@ -5,7 +5,6 @@ import { merchantKey } from '@repo/core';
 const SAME_PURCHASE_WINDOW_MS = 12 * 60 * 60 * 1000;
 /** Both banks notify within seconds of an own-wallet transfer; minutes covers delayed delivery. */
 const TRANSFER_PAIR_WINDOW_MS = 10 * 60 * 1000;
-/** Bank and e-wallet alerts for one purchase, close enough to count once without asking. */
 const ALERT_PAIR_WINDOW_MS = 10 * 60 * 1000;
 /** Bank alerts can run late, so a same-amount alert this close is worth asking about even when merchants differ. */
 const ALERT_PAIR_ASK_WINDOW_MS = 60 * 60 * 1000;
@@ -19,15 +18,12 @@ export type LedgerEntry = {
   kind: 'transaction' | 'proposal';
   type: 'income' | 'expense' | 'transfer' | null;
   walletId: string | null;
-  /** Transfers: where the money went, or null while Moni doesn't know. */
   transferToWalletId?: string | null;
   currency: string;
   amountMinor: number | null;
   merchant: string | null;
   at: string;
-  /** Read from a notification, so nobody chose to enter it. */
   fromAlert?: boolean;
-  /** Whether `walletId` is a bank or an e-wallet. */
   side?: MoneySide | null;
   institutionId?: string | null;
   transferToInstitutionId?: string | null;
@@ -84,7 +80,6 @@ function merchantNames(merchant: string | null, institutionId: string | null | u
   return !!institution && textNames(merchant, institution);
 }
 
-/** Two alerts, one from a bank wallet and one from an e-wallet. */
 function bankAndEwallet(a: LedgerEntry, b: LedgerEntry): { bank: LedgerEntry; ewallet: LedgerEntry } | null {
   if (!a.fromAlert || !b.fromAlert || !a.walletId || !b.walletId || a.walletId === b.walletId) {
     return null;
@@ -126,7 +121,6 @@ function samePurchase(
   };
 }
 
-/** Where a row says the money left and arrived; null where it doesn't know. */
 function legs(entry: LedgerEntry): { out: string | null; in: string | null } {
   if (entry.type === 'expense') return { out: entry.walletId, in: null };
   if (entry.type === 'income') return { out: null, in: entry.walletId };
@@ -183,7 +177,7 @@ function matchOne(
 const isPairable = (entry: LedgerEntry) =>
   entry.type !== null && entry.amountMinor != null && !entry.paired;
 
-/** The closest match, a `high` one first. Pure, so either alert can arrive first. */
+/** Pure, so either alert can arrive first. */
 export function findDuplicate(
   candidate: LedgerEntry,
   existing: readonly LedgerEntry[],

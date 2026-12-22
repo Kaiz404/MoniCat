@@ -20,10 +20,6 @@ import type { WalletAlertLink } from '@/lib/wallets/wallet-link';
 import { walletMeta } from '@/lib/wallets/wallet-meta';
 import { currencySymbol, type FinanceWallet, formatMoney, formatSignedMoney, walletInk, walletTint } from '@repo/core';
 
-/**
- * Asks for the real balance in the balance sheet. A different balance writes one balance
- * correction and shows the toast with Undo; the same balance only marks it checked.
- */
 async function correctWalletBalance(wallet: FinanceWallet, balanceMinor: MinorAmount) {
   const typed = await openSheet({
     kind: 'balance',
@@ -55,7 +51,6 @@ async function correctWalletBalance(wallet: FinanceWallet, balanceMinor: MinorAm
   }
 }
 
-/** "RM2,281.80" as SX8-11 splits it: the symbol and the cents at 40% of the digits, raised by a tenth. */
 function SplitBalance({ balanceMinor, currency, ink }: { balanceMinor: MinorAmount; currency: string; ink: string }) {
   const big = 40;
   const small = Math.round(big * 0.4);
@@ -102,10 +97,6 @@ const INK_CLASS = { 'on-category': 'text-on-category', foreground: 'text-foregro
 
 const NO_APP: WalletAlertLink = { notificationPackage: null, notificationAppLabel: null, notificationAccountHint: null };
 
-/**
- * SX8-11's hero on the wallet's band: its type badge, name and type line, then the split balance
- * with the correction pencil. The balance and the pencil open the balance sheet.
- */
 export function WalletHero({
   wallet,
   balanceMinor,
@@ -116,9 +107,7 @@ export function WalletHero({
   wallet: FinanceWallet;
   balanceMinor: MinorAmount;
   link: WalletAlertLink;
-  /** Opens the balance sheet on arrival, for the Home check-in's Fix it. */
   openBalance: boolean;
-  /** False where a row below already names the app, as the guide's Alerts from does. */
   saysApp?: boolean;
 }) {
   const tokens = useThemeTokens();

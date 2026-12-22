@@ -26,7 +26,6 @@ type AppListing =
   /** `everyApp` is false on a build from before the launcher query. */
   | { kind: 'listed'; apps: ReadonlyMap<string, InstalledAppInfo>; everyApp: boolean };
 
-/** The apps on this phone: the last listing at once, and a fresh one as soon as it arrives. */
 export function useInstalledApps(): AppListing {
   const [apps, setApps] = useState(getCachedInstalledAppsMap);
 
@@ -48,10 +47,7 @@ export function useInstalledApps(): AppListing {
 
 const kept = (packageName: string | null) => (packageName ? getCachedAppIcon(packageName) : null);
 
-/**
- * The app's launcher icon: what's kept if anything, otherwise asked of the phone by name. Never the last
- * package's icon while a new one is looked up.
- */
+/** Never the last package's icon while a new one is looked up. */
 export function useAppIcon(packageName: string | null): string | null {
   const [found, setFound] = useState(() => ({ packageName, icon: kept(packageName) }));
 

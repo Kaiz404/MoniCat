@@ -11,10 +11,6 @@ import type { TestId } from '@/lib/test-ids';
 /** `mdi` marks a wallet's or a type's icon, not a category's (`CategoryIcon`). */
 export type ChipLook = { name: string; icon: string | null; color: string | null; mdi?: boolean };
 
-/**
- * The 44 chip that opens a picker sheet on Moni's draft card: a 28 bubble in the item's colour,
- * its name, chevron-down. With nothing picked yet it turns Lemon and asks.
- */
 export function PickerChip({
   testID,
   look,
@@ -26,9 +22,7 @@ export function PickerChip({
   testID: TestId;
   look: ChipLook | null;
   accessibilityLabel: string;
-  /** The category chip takes its category's tint; wallet chips stay Sand. */
   tinted?: boolean;
-  /** What the Lemon chip asks for while nothing is picked. */
   empty?: { label: string; icon: IconSymbolName };
   onPress: () => void;
 }) {

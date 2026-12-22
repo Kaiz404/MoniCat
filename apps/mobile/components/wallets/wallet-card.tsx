@@ -14,12 +14,6 @@ import { type FinanceWallet, walletInk, walletTint } from '@repo/core';
 export const WALLET_CARD_WIDTH = 148;
 export const WALLET_CARD_HEIGHT = 96;
 
-/**
- * XW-WalletCardStyle-Final: the wallet's colour with its finish (Soft's two blobs unless the wallet
- * has another, CU-Wallets), a type badge, the full name on up to two lines and the balance in its own
- * currency. The card keeps one size. A moving finish runs on the strip's shared `clock`. The badge is the linked app's
- * icon when the wallet reads alerts from one.
- */
 // A Neutral card's Sand turns dark in dark mode, so its words take the theme's foreground there.
 const INK_CLASS = { 'on-category': 'text-on-category', foreground: 'text-foreground' } as const;
 

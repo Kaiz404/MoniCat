@@ -23,7 +23,6 @@ function chatStarters(currency: string): Starter[] {
 
 const LEAVE = FadeOut.duration(160);
 
-/** The empty thread's hello, top left: the chat's one cat, then the greeting. */
 export function BlankGreeting({ name, mood }: { name: string | null; mood: MascotMood }) {
   const first = name?.trim().split(/\s+/)[0];
   return (
@@ -57,7 +56,6 @@ export function BlankGreeting({ name, mood }: { name: string | null; mood: Masco
   );
 }
 
-/** Three things to try, side by side above the composer; the third peeks off the edge. */
 export function StarterCards({ currency, onStarter }: { currency: string; onStarter: (text: string) => void }) {
   const tokens = useThemeTokens();
   return (

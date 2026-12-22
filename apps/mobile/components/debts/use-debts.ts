@@ -34,7 +34,6 @@ export function useDebtSummary(): DebtSummary {
   return summarizeDebts(debts, activities, new Date(), currency, deviceCalendar);
 }
 
-/** One debt and its activities, newest first, in whatever currency it is in. */
 export function useDebt(id: string | undefined): {
   line: DebtLine | null;
   activities: FinanceDebtActivity[];
@@ -47,7 +46,6 @@ export function useDebt(id: string | undefined): {
   return { line: debt ? describeDebt(debt, own) : null, activities: own };
 }
 
-/** Every debt with its money, for Record a debt's past people and its existing-debt check. */
 export function useDebtLines(): DebtLine[] {
   const { debts, activities } = useOwnDebts();
   return debts

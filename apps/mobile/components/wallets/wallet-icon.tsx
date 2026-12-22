@@ -13,7 +13,6 @@ import { tid } from '@/lib/test-ids';
 import { keepAppIconOnline } from '@/lib/wallets/app-icon-upload';
 import { useWalletAppPackage } from '@/lib/wallets/wallet-link';
 
-/** A wallet's colour as a fill: its card, its swatch and its round badge. */
 export const WALLET_TINT_CLASS: Record<BubbleTint, string> = {
   sand: 'bg-sand',
   mint: 'bg-mint',
@@ -47,11 +46,7 @@ export function WalletIcon({
   );
 }
 
-/**
- * A wallet's icon: the launcher icon of the app it reads alerts from, or its type glyph on a tile
- * when it links none or the phone can't show that app's icon. A saved link's icon is uploaded once, so the
- * web shows it too.
- */
+/** A saved link's icon is uploaded once, so the web shows it too. */
 export function WalletBadge({
   wallet,
   app,
@@ -66,7 +61,6 @@ export function WalletBadge({
   app?: string | null;
   size: number;
   radius: number;
-  /** The glyph tile's fill. */
   tileClassName: string;
   glyphSize: number;
   glyphColor: ColorValue;
@@ -107,10 +101,6 @@ export function WalletBadge({
 
 const ROUND_GLYPH = { 32: 17, 42: 20 } as const;
 
-/**
- * A wallet's round badge wherever it leads a row: the Wallets list, the wallet picker, a capture
- * field. Its linked app's icon, else its type glyph on the tint its card wears.
- */
 export function WalletRoundBadge({
   wallet,
   size,

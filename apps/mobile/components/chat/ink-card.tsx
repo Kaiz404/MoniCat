@@ -8,7 +8,6 @@ import { Text } from '@/components/ui/text';
 import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import type { TestId } from '@/lib/test-ids';
 
-/** The soft bubble fills on Moni's Ink cards: a pastel's light step, or a category's own colour. */
 export type SoftTint =
   | 'coral'
   | 'mint'
@@ -16,7 +15,6 @@ export type SoftTint =
   | 'lemon'
   | 'sand'
   | { color: string | null };
-
 
 const FILL: Record<Exclude<SoftTint, object>, string> = {
   coral: 'bg-destructive-fill',
@@ -26,14 +24,12 @@ const FILL: Record<Exclude<SoftTint, object>, string> = {
   sand: 'bg-sand',
 };
 
-/** Text on Moni's cards: Ink cards in light, dark surfaces in dark (#146). */
 export const onMoniCard = {
   title: 'text-on-moni-card',
   meta: 'text-on-moni-card-meta',
   body: 'text-on-moni-card-body',
 } as const;
 
-/** Secondary marks on an Ink control (the listening capsule): cream controls in dark. */
 export function useOnInk() {
   const tokens = useThemeTokens();
   return {
@@ -76,7 +72,6 @@ export function SoftBubble({
   );
 }
 
-/** The "MONI" caps line that opens every Ink card. */
 export function InkCardLabel({
   label,
   trailing,
@@ -108,7 +103,6 @@ export function InkCardLabel({
   );
 }
 
-/** A tappable line on an Ink card (a starter, a noticed item): soft bubble, words, a Paper arrow. */
 export function InkRow({
   testID,
   accessibilityLabel,
@@ -125,7 +119,6 @@ export function InkRow({
   tint: SoftTint;
   title: string;
   meta?: string;
-  /** Already asked: the line dims and its arrow turns to a check. */
   done?: boolean;
   onPress: () => void;
 }) {
