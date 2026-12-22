@@ -1,12 +1,12 @@
-# Redesign v2 glossary
+# Glossary
 
-The words the redesigned app uses, and the words it never uses. The design canvas follows this file; UI copy in `apps/mobile` must follow it too. Figures in quotes are the canvas sample data (Kai, Wed 14 Oct 2026), shown as examples only; the app computes its own.
+The words MoniCat uses, and the words it never uses. The design canvas follows this file, and UI copy in `apps/mobile`, `apps/web` and the shared packages follows it too (`lint:copy` enforces the banned words and formats). Figures in quotes are the canvas sample data (Kai, Wed 14 Oct 2026), shown as examples only; the app computes its own.
 
 ## Words to use
 
 | Use | Meaning |
 | --- | --- |
-| MoniCat, Moni | MoniCat is the app: its name on the phone, the store and the web, its account, website and company ("Welcome to MoniCat", "MoniCat's Terms", "your MoniCat account"). The wordmark is lowercase "monicat". Moni is the cat and its AI, the one that reads, adds, asks and answers ("Ask Moni", "Moni caught 3 today"). When a line could mean either, it means the cat unless it is about the app, the account, the store or the company (C11, #270, 14 Dec 2026). |
+| MoniCat, Moni | MoniCat is the app: its name on the phone, the store and the web, its account, website and company ("Welcome to MoniCat", "MoniCat's Terms", "your MoniCat account"). The wordmark is lowercase "monicat". Moni is the cat and its AI, the one that reads, adds, asks and answers ("Ask Moni", "Moni caught 3 today"). When a line could mean either, it means the cat unless it is about the app, the account, the store or the company (taste rule C11, #270). |
 | Home, Activity, Budget, Debts | The four tabs, in this order, with the + in the middle of the bar. |
 | Moni chat | The pushed page where the user talks to Moni. It hides the tab bar. It is not a tab. |
 | Ask Moni | The label on the ways into Moni chat: the + chooser row and the ask box on Home. |
@@ -31,13 +31,13 @@ The words the redesigned app uses, and the words it never uses. The design canva
 | Trying again, Couldn't reach Moni, Retry | A capture the backend could not read. Trying again: Moni keeps it and tries by itself. Couldn't reach Moni: it tried for 7 days and stopped. Retry is the control on both, and Capture sources counts them: "2 couldn't reach Moni". Never Ignored, which means not a payment. |
 | Keep it for Review, Kept for Review | The button on Say it and Scan's failed page, and its toast. Moni reads the capture once it is back, and it lands in Review. |
 | Discard changes?, Keep editing, Discard | The sheet (the web's confirm dialog) when the user leaves an edit or create page with unsaved changes, its default button that stays, and the one that leaves without saving. |
-| even pace | The month's budget ÷ days in the month ("Even pace RM58"). "a day" may follow only "even pace". |
+| even pace | The month's budget ÷ days in the month ("Even pace RM58.00"). "a day" may follow only "even pace". |
 | bills | Recurring bills still due this month. Debts are not bills. |
 | Make it a bill | A transaction's action that opens New bill filled from that payment (#136). |
 | bills and RM40 to Mei | The label when a total includes money owed to a person as well as bills. |
 | Net worth | The sum of wallets in the main currency only. |
 | Compact wallet name | Rows, transfer meta, chips and picker fields drop a trailing account word: "Maybank Savings" reads "Maybank". Wallet lists, wallet pages, Home's wallet cards (on up to two lines), the choices in a picker, sentences a board writes in full, and check-in keep the full name. So does any wallet whose compact name another of the user's wallets shares. |
-| Main currency | The Profile setting (default MYR) that picks the one currency the headline numbers and totals count. Lists show rows in every currency, each in its own; a foreign row never adds to a total. |
+| Main currency | The Profile setting (at first the currency of the first wallet, which starts in the phone's currency) that picks the one currency the headline numbers and totals count. Lists show rows in every currency, each in its own; a foreign row never adds to a total. |
 | Moni's tone, Friendly, Straight to the point, Playful | The Profile setting for how Moni sounds in chat, and its three choices. The figures never change with it. |
 | Merchants | The page Budget's merchant count opens: a month's merchants with what each got, each opening its payments. |
 | Merchant names | Profile's page for the raw codes from alerts still to name and the names the user gave them. "Name this merchant" names one in place. |
@@ -55,7 +55,7 @@ The words the redesigned app uses, and the words it never uses. The design canva
 | Near you | The place sheet's list before the user types: their own places within about 500 m of the map's centre, with "120 m, 4 visits". |
 | Suggested | A category Moni guesses for a pick, marked by a small sparkle at its tile's or row's end. Up to three lead the one list, best first, each listed once, while nothing is picked and nothing is searched. The word is the mark's accessible name, never a heading. |
 | Google Maps | The small attribution line under Google's places when the list shows them without the map. |
-| Split, Your share | Split is the action: sharing bills the user paid among people, evenly, by amounts or by receipt items. Your share is the result, what the user's own part of a bill is. Budgets, the rings, Spent by category and reports count Your share, and a split bill's row shows Your share with "of RM12.50" under it (phone and web, #241); the wallet still paid the whole bill. Everyone else gets a debt that owes the user (owner, 6 Dec 2026). |
+| Split, Your share | Split is the action: sharing bills the user paid among people, evenly, by amounts or by receipt items. Your share is the result, what the user's own part of a bill is. Budgets, the rings, Spent by category and reports count Your share, and a split bill's row shows Your share with "of RM12.50" under it (phone and web, #241); the wallet still paid the whole bill. Everyone else gets a debt that owes the user. |
 
 ## Never use
 
@@ -69,7 +69,7 @@ The words the redesigned app uses, and the words it never uses. The design canva
 | Move money, Move RM20, move from | Nothing. Over budget is information on Budget, never an action. |
 | Plan, Insights (as the name of a tab, page or place) | Budget. Lowercase "plan" as an ordinary word is fine. |
 | daily budget, target (for pace) | even pace. |
-| safe to spend, an amount a day for what is left | what is left: "RM443 left for 18 days" (owner, 3 Dec 2026). |
+| safe to spend, an amount a day for what is left | what is left: "RM443.00 left for 18 days". |
 | Ask Moni tab, Moni tab | Moni chat. |
 | Moni as the app: Welcome to Moni, Moni's Terms, your Moni account, the Moni app, the Moni website, Open Moni | MoniCat. Moni is the cat. |
 | Don't ask again | Don't ask about similar. |
@@ -80,9 +80,9 @@ The words the redesigned app uses, and the words it never uses. The design canva
 ## Formatting
 
 - No space after RM, thousands commas: `RM42`, `RM1,116.20`.
-- Money is written one way everywhere, with its decimals: balances, transactions, spent, and forward-looking numbers too (left, even pace, budgets, `RM20.00 over`; rule C8, #235, 12 Dec 2026). Only a chart's axis and gridline labels, its break-bar figure and a map pin round to whole ringgit, since they mark a scale.
+- Money is written one way everywhere, with its decimals: balances, transactions, spent, and forward-looking numbers too (left, even pace, budgets, `RM20.00 over`; taste rule C8, #235). Only a chart's axis and gridline labels, its break-bar figure and a map pin round to whole ringgit, since they mark a scale.
 - Expenses use U+2212, never a hyphen or en dash: `−RM45.90`. Income `+RM4,200.00` in deep mint. Transfers have no sign, in Meta.
-- Other currencies show an unambiguous symbol (`US$120.00`, owner, 21 Nov 2026; `₺1,234.50`, `zł80.00`), or their code and a space where no symbol is their own (`CHF 1,234.00`), and never sum with ringgit or convert. Symbols, names and plurals come from one table every currency shares on the phone and the web (`currencies.ts` in `@repo/core`, #255, #256).
+- Other currencies show an unambiguous symbol (`US$120.00`, `₺1,234.50`, `zł80.00`), or their code and a space where no symbol is their own (`CHF 1,234.00`), and never sum with ringgit or convert. Symbols, names and plurals come from one table every currency shares on the phone and the web (`currencies.ts` in `@repo/core`, #255, #256).
 - Dates day first: `Wed 14 Oct`; September is `Sep`. Times lowercase with a space: `12:41 pm`. "Today" and "Yesterday" for the last two days. How long ago, beside an older date: "2 days ago" up to "6 days ago", then "1 week ago", "2 weeks ago", "1 month ago", "1 year ago" (`daysAgo` in `@repo/core`); none for today and yesterday.
 - Straight apostrophe: `Touch 'n Go`.
 - No middle dot (·) between two pieces of text. Two attribute nouns take a comma ("Food & Dining, Maybank"), a day and a time take "at" ("Today at 12:41 pm"), a count goes in plain words with its noun, singular for one ("3 codes to name", "1 recent review") or on the right side, and an amount takes its merchant by type: "−RM23.40 at GRAB*FOOD", "+RM3,200.00 from ACME SDN BHD", "RM100.00 to Touch 'n Go reload", or the amount alone when there is no merchant. `lint:copy` fails on the dot in any string, as an HTML entity (`&middot;`, `&#183;`, `&#xb7;`) and in CSS `content`, phone and web.
