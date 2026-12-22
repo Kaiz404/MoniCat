@@ -5,16 +5,15 @@ Hosted Supabase project: Postgres, Auth, Storage, Realtime; automated checks run
 ## Migrations
 
 ```bash
-npx supabase link --project-ref <project-ref>
+npx supabase link --project-ref yucjcjquwpwkgowzthhn   # once, for gen:db-types and the remote queries below
 npx supabase migration new <name>
-npx supabase db push
 ```
 
-Migrations are append-only. Synced tables need `created_at`/`updated_at`, a `deleted` soft-delete flag, RLS, and realtime publication (see `20260707000000_legend_state_prep.sql`).
+Push the migration to `main`, and CI's Deploy Supabase job applies it with `supabase db push` before the web and the phone ship ([CONTRIBUTING.md](../CONTRIBUTING.md#ship)). Migrations are append-only. Synced tables need `created_at`/`updated_at`, a `deleted` soft-delete flag, RLS, and realtime publication (see `migrations/20260707000000_legend_state_prep.sql` and [docs/DATABASE.md](../docs/DATABASE.md#sync-related-columns)).
 
 ## Tests
 
-`tests/*.sql` run as two users against a local database and roll themselves back. `owned_references.sql` proves a row can't reference another user's row (#121), `user_category_prefs` included. `onboarding_steps.sql` proves `record_onboarding_step` keeps each step's first record and leaves accounts from before onboarding out (#206). `sync_changes.sql` proves the catch-up function answers only the caller's rows changed after `since`, at most 1000 a table, and refuses `anon`. `onboarding_backfill.sql` proves the pre-guide backfill finishes only accounts made before its cut, spares the e2e onboarding users, and changes nothing on a second run.
+`tests/*.sql` run as two users against a local database and roll themselves back. `tests/owned_references.sql` proves a row can't reference another user's row (#121), `user_category_prefs` included. `tests/onboarding_steps.sql` proves `record_onboarding_step` keeps each step's first record and leaves accounts from before onboarding out (#206). `tests/sync_changes.sql` proves the catch-up function answers only the caller's rows changed after `since`, at most 1000 a table, and refuses `anon`. `tests/onboarding_backfill.sql` proves the pre-guide backfill finishes only accounts made before its cut, spares the e2e onboarding users, and changes nothing on a second run.
 
 ```bash
 npx supabase db start      # local Postgres with every migration (Docker)
@@ -30,15 +29,15 @@ Automated checks use it so their traffic stays off the hosted project's free log
 
 - `pnpm --filter web verify` (web-verify) starts the stack when it is down, builds the web app with the stack's URL and key, and seeds its e2e users in local auth. `MONI_SUPABASE=hosted` runs it against the dev project instead.
 - `packages/data/scripts/time-first-pull.ts` reseeds the phone's e2e user locally and times its pull; `MONI_SUPABASE=hosted` times the dev project.
-- `seed.mjs` stays on the dev project, which the phone's MoniCat E2E build uses; `MONI_SUPABASE=local` points it at the stack.
+- `apps/mobile/scripts/e2e/seed.mjs` stays on the dev project, which the phone's MoniCat E2E build uses; `MONI_SUPABASE=local` points it at the stack.
 
 The local functions get `SUPABASE_URL` and `SUPABASE_SECRET_KEYS` from the runtime, which is all QR sign-in needs. Other secrets (the Langfuse keys for `delete-account`) go in `supabase/functions/.env`, which git ignores, then `supabase stop && supabase start`: `(umask 077; grep -E '^LANGFUSE_(PUBLIC_KEY|SECRET_KEY|BASE_URL)=' apps/backend/.env > supabase/functions/.env)`.
 
-An Android emulator reaches the stack at `http://10.0.2.2:55421`. To build the e2e app against it, set `EXPO_PUBLIC_SUPABASE_URL=http://10.0.2.2:55421` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (the stack's) in front of `build-apk.sh`, since a variable already set wins over `.env.e2e`, and seed with `MONI_SUPABASE=local`. Only a build that allows cleartext HTTP can reach it (Expo allows it in debug builds). This is untested, and the phone's MoniCat E2E build stays on the dev project.
+An Android emulator reaches the stack at `http://10.0.2.2:55421`. To build the e2e app against it, set `EXPO_PUBLIC_SUPABASE_URL=http://10.0.2.2:55421` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (the stack's) in front of `apps/mobile/scripts/device/build-apk.sh`, since a variable already set wins over `.env.e2e`, and seed with `MONI_SUPABASE=local`. Only a build that allows cleartext HTTP can reach it (Expo allows it in debug builds). This is untested, and the phone's MoniCat E2E build stays on the dev project.
 
 ## Saved queries
 
-`queries/*.sql` are read-only reports for the owner. `onboarding-funnel.sql` is the onboarding funnel (#206): per step, the accounts that reached it, done and skipped for alerts and battery, and the median time from signed_up, split by the platform the account signed up on, for the signed_up range in its first lines. Edit the range, then run it in the dashboard's SQL Editor or from the repo:
+`queries/*.sql` are read-only reports for the owner. `queries/onboarding-funnel.sql` is the onboarding funnel (#206): per step, the accounts that reached it, done and skipped for alerts and battery, and the median time from signed_up, split by the platform the account signed up on, for the signed_up range in its first lines. Edit the range, then run it in the dashboard's SQL Editor or from the repo:
 
 ```bash
 npx supabase db query --remote --read-only -f supabase/queries/onboarding-funnel.sql
@@ -55,7 +54,7 @@ Use the new key system (Dashboard → Settings → API Keys):
 - `sb_publishable_...` → mobile (`EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`) and web (`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`)
 - `sb_secret_...` → server-side scripts only (`SUPABASE_SECRET_KEY`); sent via the `apikey` header, never `Authorization: Bearer`
 
-Legacy `anon` / `service_role` JWT keys should stay deactivated once nothing uses them (Dashboard → Settings → API Keys → legacy tab; reversible).
+Nothing uses the legacy `anon` and `service_role` JWT keys. Keep them deactivated (Dashboard → Settings → API Keys → legacy tab; reversible).
 
 ## JWT signing
 
@@ -63,19 +62,18 @@ Auth signs user access tokens with an **ES256 asymmetric key**. The Go backend v
 
 ## Custom Access Token Hook
 
-`public.custom_access_token_hook` returns each access token unchanged since AI came with every account (#263). It used to add an `ai_consent` claim. The hook is enabled on the dev project (dashboard, Authentication → Hooks), so the function must exist until someone turns the hook off there; only then can a migration drop it.
+`public.custom_access_token_hook` returns each access token unchanged. The hook is enabled on the dev project (dashboard, Authentication → Hooks), so the function must exist until someone turns the hook off there; only then can a migration drop it.
 
 ## Storage
 
-Bucket `receipts` — receipt images at `{userId}/{proposalId}.jpg`, policies restrict access by `auth.uid()` prefix (`20260323000000_storage_receipts_bucket.sql`). If mobile logs `Bucket not found`, push migrations. The bucket is private (`20261124140000_receipts_private.sql`); both apps read photos through signed links only.
+The buckets `receipts` and `app-icons` are private, with policies that restrict each user to their own `{userId}/` folder. Both apps read them through signed links only ([docs/DATABASE.md](../docs/DATABASE.md#storage)).
 
 ## Edge Functions
 
-`functions/` holds the operations that need a server secret: `delete-account`, `langfuse-sweep`, and `qr-start`, `qr-approve` and `qr-poll` for QR sign-in (contract: [docs/ARCHITECTURE.md § Auth](../docs/ARCHITECTURE.md#auth)). They read the key from the runtime's `SUPABASE_SECRET_KEYS`. `delete-account` also needs the backend's Langfuse keys to delete the user's AI traces; without them it deletes the account and logs that the traces were kept. `config.toml` turns off the gateway's JWT check for each, because they check the caller themselves. Folders starting with `_` are not functions: `_shared/` holds the code they share.
+`functions/` holds the operations that need a server secret: `delete-account`, `langfuse-sweep`, and `qr-start`, `qr-approve` and `qr-poll` for QR sign-in (contract: [docs/ARCHITECTURE.md § Auth](../docs/ARCHITECTURE.md#auth)). They read the key from the runtime's `SUPABASE_SECRET_KEYS`. `delete-account` also needs the backend's Langfuse keys to delete the user's AI traces; without them it deletes the account and logs that the traces were kept. `config.toml` lists each one as a `[functions.<name>]` block and turns off the gateway's JWT check, because they check the caller themselves. CI's Deploy Supabase job deploys every function listed there on each push to `main`. Function secrets are not in the repository. Set them with `supabase secrets set`, as below. Folders starting with `_` are not functions: `_shared/` holds the code they share.
 
 ```bash
 (umask 077; f=$(mktemp); grep -E '^LANGFUSE_(PUBLIC_KEY|SECRET_KEY|BASE_URL)=' apps/backend/.env > "$f"; npx supabase secrets set --env-file "$f"; rm -f "$f")
-npx supabase functions deploy delete-account langfuse-sweep qr-start qr-approve qr-poll --use-api
 deno test supabase/functions/                  # code rotation, expiry, single use, receipt and trace deletion, the sweep and its check-ins
 node supabase/functions/_check/live-check.mjs  # the deployed functions on the dev project
 ```
@@ -111,6 +109,6 @@ The live check reads `apps/mobile/.env.e2e`, the AI gateway URL from `apps/mobil
 
 ## Seeded data
 
-System categories (`user_id IS NULL`, 25 active since `20261202000000_flat_categories.sql`); profile rows auto-created on signup by trigger.
+System categories (`user_id IS NULL`, 25 active). A trigger creates the profile row on signup.
 
 The linked project `yucjcjquwpwkgowzthhn` is the dev project. It also holds the e2e user (`E2E_EMAIL` in `apps/mobile/.env.e2e`), whose rows `apps/mobile/scripts/e2e/seed.mjs` resets. See [apps/mobile/README.md § E2E data](../apps/mobile/README.md#e2e-data).

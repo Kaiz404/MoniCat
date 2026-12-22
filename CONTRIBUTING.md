@@ -79,6 +79,10 @@ git push origin main
 
 Watch it with `gh run list -L 3` or in the repository's Actions tab. If two pushes land close together, the later run ships both.
 
+The AI backend deploys outside this workflow. A push to `main` that touches `apps/backend/**` starts the Google Cloud Build trigger `Moni-Backend`, which deploys it to Cloud Run whether or not the gate passes ([apps/backend/README.md](apps/backend/README.md#deploy-google-cloud-run)).
+
+The same workflow also has an **Android debug build** job (Expo prebuild and Gradle `assembleDebug`, 17 to 28 minutes) that runs only on a manual run (**Actions › CI › Run workflow**) or an `android/v*` tag pushed by hand, and uploads `app-debug.apk` for seven days. The `Supabase usage` workflow checks the project's daily request count every morning ([supabase/README.md](supabase/README.md#usage)).
+
 ### When a push breaks something
 
 - **The gate fails in CI.** Nothing deployed. Fix it and push again; `gh run view <id> --log-failed` shows why.
@@ -102,4 +106,5 @@ Watch it with `gh run list -L 3` or in the repository's Actions tab. If two push
 | [docs/SETUP.md](docs/SETUP.md)               | Every env var, key and service, and the CI/CD secrets |
 | [docs/WEB.md](docs/WEB.md)                   | The web app's design handoff and build status         |
 | [docs/DATABASE.md](docs/DATABASE.md)         | Schema, RLS and storage                               |
+| [docs/AI.md](docs/AI.md)                     | The AI pipeline, wire contract, model and limits      |
 | [AGENTS.md](AGENTS.md)                       | Agent rules and skills                                |
