@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Web App – Next.js App Router
 
-Read `docs/WEB.md` (the design handoff: boards, layouts, rules) and `docs/web/PLAN.md` (architecture and build order) before building a screen. The canvas boards are the spec; `docs/redesign/tokens.md` and `glossary.md` hold values and words.
+Read `docs/WEB.md` (the design handoff: boards, layouts, rules) before building a screen, and `apps/web/README.md` for where the code lives. The canvas boards are the spec; `docs/redesign/tokens.md` and `docs/redesign/glossary.md` hold values and words. Architecture is in `docs/ARCHITECTURE.md` and `docs/adr/`.
 
 ## Data
 
@@ -15,6 +15,7 @@ Read `docs/WEB.md` (the design handoff: boards, layouts, rules) and `docs/web/PL
 - Never sum across currencies; money is `MinorAmount` from `@repo/types`.
 - Ledger data loads into the browser (the shared store, `docs/adr/0003-web-shares-the-legend-state-store.md`); only the landing page, auth and the shell render on the server.
 - Domain rules come from workspace packages, never re-typed in `apps/web`. Add each package to `transpilePackages` in `next.config.js`.
+- Pin the web's React to the phone's exact version (`apps/mobile/package.json`), so a shared package never loads two copies of React.
 - DB types: `import type { Database } from '@repo/types/database'` (generated, `pnpm gen:db-types`).
 
 ## Structure
@@ -44,7 +45,7 @@ A new public route (landing, legal, the public deletion page) goes in `PUBLIC_PA
 
 ## Supabase clients
 
-- `@/lib/supabase/server` in Server Components and route handlers; `@/lib/supabase/client` in client components.
+- `src/lib/supabase/server.ts` in Server Components and route handlers; `src/lib/supabase/client.ts` in client components.
 - In `proxy.ts`, nothing runs between `createServerClient` and `auth.getClaims()`.
 - Never use the secret key (`sb_secret_...`) anywhere in `apps/web`.
 
