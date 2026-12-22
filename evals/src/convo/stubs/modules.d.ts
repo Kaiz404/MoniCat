@@ -2,6 +2,9 @@
 declare module '@/lib/store' {
   export const profilePreferences$: { peek(): { finance_timezone?: string | null } | null };
 }
+declare module '@/lib/dates/device-calendar' {
+  export function deviceZone(): string;
+}
 declare module '@/components/chat/ink-card' {
   export type SoftTint = string;
 }

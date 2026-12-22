@@ -27,6 +27,9 @@
       ]
     },
     "test": {
+      "dependsOn": [
+        "^check-types"
+      ],
       "env": [
         "TZ",
         "MONI_LIVE_TESTS"
@@ -36,7 +39,11 @@
       ]
     },
     "lint": {},
-    "check-types": {},
+    "check-types": {
+      "dependsOn": [
+        "^check-types"
+      ]
+    },
     "dev": {
       "cache": false,
       "persistent": true

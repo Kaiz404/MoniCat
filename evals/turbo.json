@@ -1,0 +1,24 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "extends": [
+    "//"
+  ],
+  "tasks": {
+    "check-types": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/apps/mobile/lib/**",
+        "$TURBO_ROOT$/apps/mobile/components/**",
+        "$TURBO_ROOT$/apps/web/src/lib/**"
+      ]
+    },
+    "test": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/apps/mobile/lib/**",
+        "$TURBO_ROOT$/apps/mobile/components/**",
+        "$TURBO_ROOT$/apps/web/src/lib/**"
+      ]
+    }
+  }
+}
