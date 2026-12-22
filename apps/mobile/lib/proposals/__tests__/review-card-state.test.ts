@@ -291,7 +291,8 @@ describe('cardFit', () => {
 
     it('gives the map all the spare height, up to its largest', () => {
       expect(cardFit(MAPPED, 560, 1)).toEqual({ evidenceLines: 2, similar: true, mapHeight: 128 });
-      expect(cardFit(MAPPED, 700, 1)).toEqual({ evidenceLines: 2, similar: true, mapHeight: 160 });
+      expect(cardFit(MAPPED, 680, 1)).toEqual({ evidenceLines: 2, similar: true, mapHeight: 248 });
+      expect(cardFit(MAPPED, 900, 1)).toEqual({ evidenceLines: 2, similar: true, mapHeight: 320 });
     });
 
     it("keeps the checkbox on the owner's phone", () => {

@@ -1359,14 +1359,14 @@ describe('Review deck', () => {
         screen.getByTestId('review.body').props.style,
       ).height;
 
-    it('is 560 for a short card and for the fullest one', async () => {
+    it('fills the deck, the same for a short card and for the fullest one', async () => {
       seed('short', {
         source_type: 'text',
         source_text: 'Lunch',
         notification_body: null,
       });
       await show(<ReviewScreen />);
-      expect(cardHeight()).toBe(560);
+      expect(cardHeight()).toBe(624);
 
       await act(() => {
         store.proposedTransactions$.set({});
@@ -1405,7 +1405,7 @@ describe('Review deck', () => {
       });
       await act(async () => {});
 
-      expect(cardHeight()).toBe(560);
+      expect(cardHeight()).toBe(624);
       expect(screen.getByText(LONG_NAME).props.numberOfLines).toBe(1);
       expect(
         screen.getByTestId('review.not-same-payment'),

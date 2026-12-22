@@ -923,6 +923,7 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
       Gesture.Pan()
         .enabled(enabled)
         .minDistance(6)
+        .maxPointers(1)
         .withTestId(`review.pan.${id}`)
         .onBegin((e) => {
           room.set(swipeRoom(e.absoluteX, screenWidth));

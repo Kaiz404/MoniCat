@@ -18,7 +18,10 @@ const DOT_GAP = 6;
 /** From the pin's top to the middle of its dot, which sits on the map's centre. */
 const PIN_TO_DOT = BUBBLE + DOT_GAP + DOT / 2;
 
-/** A still Google map of where the capture happened, pinned in the category's look. */
+/**
+ * A Google map of where the capture happened, pinned in the category's look. Two fingers zoom it
+ * about the pin; it never scrolls, so one finger still swipes the card.
+ */
 export function CaptureMap({
   place,
   category,
@@ -33,7 +36,6 @@ export function CaptureMap({
   return (
     <View
       testID={tid('review', 'map')}
-      pointerEvents="none"
       importantForAccessibility="no-hide-descendants"
       accessibilityElementsHidden
       className="overflow-hidden rounded-field bg-sand"
@@ -41,7 +43,6 @@ export function CaptureMap({
     >
       <MapView
         provider={PROVIDER_GOOGLE}
-        liteMode
         style={{ flex: 1 }}
         customMapStyle={dark ? mapStyles.dark : mapStyles.light}
         initialRegion={{
@@ -51,12 +52,16 @@ export function CaptureMap({
           longitudeDelta: DELTA,
         }}
         scrollEnabled={false}
-        zoomEnabled={false}
+        zoomEnabled
+        zoomControlEnabled={false}
+        scrollDuringRotateOrZoomEnabled={false}
+        minZoomLevel={10}
         rotateEnabled={false}
         pitchEnabled={false}
         toolbarEnabled={false}
       />
       <View
+        pointerEvents="none"
         className="absolute left-0 right-0 items-center"
         style={{ top: height / 2 - PIN_TO_DOT, gap: DOT_GAP }}
       >

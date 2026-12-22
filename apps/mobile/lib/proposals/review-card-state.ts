@@ -147,7 +147,7 @@ export function releasedSelection(selection: SwipeSelection, intent: SwipeIntent
 }
 
 /** A normal large card, the same whatever it holds. The deck clamps it to the room it has. */
-export const CARD_HEIGHT = 560;
+export const CARD_HEIGHT = 680;
 
 /** The parts a card may have that its height can't always hold. */
 export type CardParts = {
@@ -167,7 +167,7 @@ export type CardFit = { evidenceLines: number; similar: boolean; mapHeight: numb
 type FooterFit = Omit<CardFit, 'mapHeight'>;
 
 export const MAP_MIN = 88;
-export const MAP_MAX = 160;
+export const MAP_MAX = 320;
 /** On a card too short for MAP_MIN even with the footer gone, the map shrinks to fit, down to this. */
 const MAP_FLOOR = 48;
 
