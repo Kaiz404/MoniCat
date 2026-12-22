@@ -13,6 +13,9 @@ Moni's design tokens, in one place for the phone app and the web app. Values fol
 | `src/category-glyphs.ts` | `categoryGlyphs`: the Phosphor icon each stored category icon name draws. Edit it, then `gen` writes the paths, with Phosphor's MIT notice, to `src/category-glyphs.generated.ts` |
 | `src/bubble-glyph.ts` | `bubbleGlyph`: what a category bubble draws for a row's icon name, and the second tone's fill |
 | `src/icons.generated.ts` | `iconNames`: every MDI glyph name the phone app uses, and `mdiVersion` |
+| `src/themes.ts` | The eight Home field themes (`themeIds`, `themes`, `DEFAULT_THEME`) and `themeCssVariables` for the web |
+| `src/field-art/` | The field backgrounds and wallet finishes, still and moving, as shared drawing specs both apps render |
+| `src/map-style.ts` | Google map styles for light and dark (`mapStyles`), the mini map (`miniMapStyles`) and the shop picker (`shopMapStyles`) |
 
 The stored category catalogue (`categoryIconNames`, `customCategoryColors`) stays in `@repo/types`, because its Zod schemas validate it.
 

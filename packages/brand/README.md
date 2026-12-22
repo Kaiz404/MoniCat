@@ -1,6 +1,6 @@
 # @repo/brand
 
-Cat Pebble, the Moni mascot, as TypeScript functions that return SVG and HTML strings. This package is the one copy of the locked art. The phone app's asset generator reads it, and the web app can inline the same strings.
+Cat Pebble, the Moni mascot, as TypeScript functions that return SVG and HTML strings. This package is the one copy of the locked art. The phone app's asset generator reads it, and the web app inlines the same strings (`apps/web/src/components/brand.tsx`).
 
 The direction is fixed: a Paper cat on a Deep mint tile (a Deep mint cat on light pages) holding a Lemon coin at its chest. It has no tail and no sparkles, and the cat never goes inside the wordmark. Do not change the geometry here unless the owner has approved new art on the design canvas.
 
@@ -22,13 +22,13 @@ All art is drawn on a 240-unit grid.
 
 ## The Python bridge
 
-`python/catart.py` has the API of the old Python art module (`figure`, `cat_svg`, `mono_figure`, `cat_mono_svg`, `wordmark_html`, `lockup_html`, the constants). Each call runs this package through `node scripts/call.ts`, so the bridge needs Node 22.18 or later on `PATH`. The phone's `apps/mobile/scripts/brand/export.py` imports it. To refresh the mascot registry and the app icons, run this command:
+`python/catart.py` gives Python callers the art module's API (`figure`, `cat_svg`, `mono_figure`, `cat_mono_svg`, `wordmark_html`, `lockup_html`, the constants). Each call runs this package through `node scripts/call.ts`, so the bridge needs Node 22.18 or later on `PATH`. The phone's `apps/mobile/scripts/brand/export.py` imports it. To refresh the mascot registry and the app icons, run this command:
 
 ```bash
 pnpm --filter moni brand:assets
 ```
 
-It rewrites `apps/mobile/components/brand/mascot-art.generated.ts` and `apps/mobile/assets/images/*.png`. The output matches the old module byte for byte. Numbers print as Python printed them: one decimal with ties to the even digit, and `5.0` where Python printed a float.
+It rewrites `apps/mobile/components/brand/mascot-art.generated.ts` and `apps/mobile/assets/images/*.png`. Numbers print as Python prints them: one decimal with ties to the even digit, and `5.0` for a whole float.
 
 ## Scripts
 
