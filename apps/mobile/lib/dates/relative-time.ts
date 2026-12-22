@@ -8,7 +8,6 @@ export type FormatTimeAgoOptions = {
   now?: number;
   fallback?: string;
   style?: 'short' | 'long';
-  /** Short style only: show seconds (e.g. debug timestamps) instead of "Just now". */
   includeSeconds?: boolean;
 };
 

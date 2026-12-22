@@ -1,7 +1,3 @@
-/**
- * The phone's side of `@repo/core`'s write plans: the ledger a plan reads, who writes and when, and
- * the one applier that carries the writes out on the store.
- */
 import {
   undoWrites,
   toFinanceDebt,
@@ -47,7 +43,7 @@ function byId<T extends { id: string }>(rows: Rows, adapt: (row: Record<string, 
   return out;
 }
 
-/** The live ledger as it is right now, read with no await so a check and its write see one state. */
+/** Read with no await, so a check and its write see one state. */
 export function ledgerView(): LedgerView {
   return {
     walletsById: byId(wallets$.peek() as Rows, toFinanceWallet),
@@ -92,14 +88,12 @@ function written<Result>(plan: Planned<Result>): Extract<Planned<Result>, { kind
   return plan;
 }
 
-/** Writes what the plan says, or throws the reason it could not. */
 export function commit<Result>(plan: Planned<Result>): Result {
   const { writes, result } = written(plan);
   applyWrites(TABLES, writes);
   return result;
 }
 
-/** Writes the plan as `commit` does, and hands back an Undo that puts every row it touched back as it was. */
 export function commitUndoable<Result>(plan: Planned<Result>): { result: Result; undo: () => void } {
   const { writes, result } = written(plan);
   const rows = new Map<string, Record<string, unknown> | undefined>();

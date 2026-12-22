@@ -5,7 +5,6 @@ import type { IconSymbolName } from '@/components/ui/icon-symbol';
 // Maestro takes longer than any Undo window to reach Undo, so a flow-run build passes a longer time.
 const TEST_UNDO_MS = Number(process.env.EXPO_PUBLIC_E2E_TOAST_MS);
 
-/** How long an Undo stays on screen: `ms`, or the flow-run build's longer time. */
 export function undoWindowMs(ms: number): number {
   return TEST_UNDO_MS > 0 ? TEST_UNDO_MS : ms;
 }
@@ -17,7 +16,6 @@ export type ToastTone = 'done' | 'removed';
 export type ToastRequest = {
   text: string;
   tone?: ToastTone;
-  /** A cream glyph in place of the tone's, such as XA-Review's close for Not mine. */
   icon?: IconSymbolName;
   undo?: () => void;
   commit?: () => void;
@@ -75,10 +73,6 @@ const floors = new Set<{ height: number }>();
 const floorListeners = new Set<() => void>();
 let floor = 0;
 
-/**
- * A pinned bar the toast must sit above while it shows, such as `PageActions`. Returns the release;
- * the toast rests on the tallest bar still held.
- */
 export function holdToastFloor(height: number): () => void {
   const held = { height };
   const publishFloor = () => {

@@ -5,7 +5,6 @@ type TransactionType = 'expense' | 'income' | 'transfer';
 
 export type TransactionIconName = ComponentProps<typeof MaterialDesignIcons>['name'];
 
-/** Resolves curated Material Design category icon names for transaction rows. */
 export function resolveTransactionIcon(
   categoryIcon: string | null | undefined,
   type: TransactionType,

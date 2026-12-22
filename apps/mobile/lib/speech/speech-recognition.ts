@@ -43,7 +43,6 @@ const STATIC_CONTEXTUAL_STRINGS = [
   'MYR',
 ];
 
-/** Finance + user wallet/category names to bias the on-device recognizer. */
 export function getSpeechContextualStrings(): string[] {
   const dynamic: string[] = [];
 
@@ -66,16 +65,11 @@ export function getSpeechContextualStrings(): string[] {
 /** Android reports about -2 to 10; talking at the phone sits near 8. */
 const LOUD = 8;
 
-/** Mic loudness from 0 to 1, from a `volumechange` event's value. */
 export function micLevel(value: number): number {
   return Math.min(1, Math.max(0, value / LOUD));
 }
 
-/**
- * Whether Android's on-device model for {@link SPEECH_LOCALE} is on the phone, as last checked.
- * Until a check says `installed`, Android listens through the platform's speech service, so a
- * missing model never holds the mic back.
- */
+/** Until a check says `installed`, listen through the platform service so a missing model never holds the mic back. */
 let onDeviceModel: 'unknown' | 'installed' | 'missing' = 'unknown';
 let checking: Promise<void> | null = null;
 
@@ -84,7 +78,6 @@ function usesOnDeviceModel(): boolean {
   return Platform.OS !== 'android' || onDeviceModel === 'installed';
 }
 
-/** Shared live-transcription defaults: on-device when the model is there, continuous, punctuation, finance biasing. */
 export function buildSpeechRecognitionOptions(
   overrides?: Partial<ExpoSpeechRecognitionOptions>,
 ): ExpoSpeechRecognitionOptions {
@@ -108,7 +101,6 @@ export const MICROPHONE: Permission = {
   request: () => ExpoSpeechRecognitionModule.requestPermissionsAsync(),
 };
 
-/** Moni's microphone sheet, then Android's prompt only after Allow. True once the mic is allowed. */
 export async function ensureSpeechPermissions(): Promise<boolean> {
   return (await askForPermission(MICROPHONE)) === 'granted';
 }
@@ -123,12 +115,7 @@ function downloadOfflineModel(allowDialog: boolean) {
     .catch((e: unknown) => console.warn(TAG, 'Offline model download failed:', e));
 }
 
-/**
- * Checks for Android's offline speech model for {@link SPEECH_LOCALE} and starts its download when
- * it is missing. Resolves once the check is done, never after the download: Android 14 resolves a
- * download only when the whole model is on the phone, and the mic must not wait for that. Calls
- * made during a check share it.
- */
+/** Resolves after the check, never the download: Android 14 resolves only once the whole model is on the phone, and the mic must not wait. */
 export function prepareOfflineSpeechModel(options?: { allowDialog?: boolean }): Promise<void> {
   if (Platform.OS !== 'android' || onDeviceModel === 'installed') return Promise.resolve();
   if (!ExpoSpeechRecognitionModule.supportsOnDeviceRecognition()) return Promise.resolve();
@@ -145,7 +132,6 @@ export function prepareOfflineSpeechModel(options?: { allowDialog?: boolean }): 
   return checking;
 }
 
-/** Forgets the last check, for tests. */
 export function resetOfflineSpeechModel() {
   onDeviceModel = 'unknown';
   checking = null;
@@ -155,7 +141,6 @@ export function getTranscriptFromResult(event: ExpoSpeechRecognitionResultEvent)
   return event?.results?.[0]?.transcript?.trim() ?? '';
 }
 
-/** Prefix existing input/text with a new live transcript segment. */
 export function mergeTranscriptWithBase(base: string, transcript: string): string {
   const trimmed = transcript.trim();
   if (!trimmed) return base;
@@ -167,11 +152,7 @@ function words(text: string): string {
   return text.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, '').replace(/\s+/g, ' ').trim();
 }
 
-/**
- * Adds a recognizer result to the words already final. Android's segmented session should send
- * each segment once and on its own, but a recognizer can repeat a final segment or send a result
- * that starts with what is already final, which joined blindly reads "Coffee Coffee five".
- */
+/** A recognizer can repeat a final segment or resend what is already final; joined blindly it reads "Coffee Coffee five". */
 export function joinSpeech(committed: string, text: string): string {
   if (!committed) return text;
   const before = words(committed);

@@ -2,7 +2,7 @@ import type { CreateProposedTransaction } from '@repo/types';
 import { merchantKey } from '@repo/core';
 import { resolveDefaultWalletId } from '@/lib/wallets/default-wallet';
 
-/** Matches @repo/types wallet default when no wallet is resolved yet. */
+/** Matches the @repo/types wallet default. */
 export const FALLBACK_CURRENCY = 'USD';
 
 export type ProposalWallet = {
@@ -25,7 +25,6 @@ function normalizeCurrency(code: string | null | undefined): string | null {
   return /^[A-Z]{3}$/.test(normalized) ? normalized : null;
 }
 
-/** True when wallet and proposal currency match, or either side is unset. */
 export function currenciesAlign(
   wallets: readonly ProposalWallet[],
   walletId: string | null | undefined,
@@ -53,7 +52,6 @@ export function displayCurrencyForProposal(
   return walletCur ?? FALLBACK_CURRENCY;
 }
 
-/** Wallet pre-selection for review / quick-approve — skips default when currency disagrees. */
 export function resolveInitialWalletId(
   proposal: { walletId: string | null; currency: string },
   wallets: readonly { id: string }[],
@@ -92,9 +90,7 @@ export function finalizeProposalWallet(
   wallets: readonly ProposalWallet[],
   defaultWalletId: string | null,
   options?: {
-    /** Receipts always land on the default wallet. */
     forceDefaultWallet?: boolean;
-    /** Notifications keep AI-extracted currency from the bank message. */
     currencyFromWallet?: boolean;
   },
 ): CreateProposedTransaction {
@@ -113,7 +109,6 @@ export function finalizeProposalWallet(
   return p;
 }
 
-/** The wallet that last paid this merchant, which the wallet sheet marks Suggested (XA-Review). */
 export function lastWalletForMerchant(
   merchant: string | null,
   transactions: readonly { merchant: string | null; walletId: string; transactionDate: string }[],

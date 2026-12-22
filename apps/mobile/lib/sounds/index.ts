@@ -4,7 +4,6 @@ import { Platform } from 'react-native';
 import { profilePreferences$ } from '@/lib/store';
 import MoniAndroidApps, { type RingerMode } from '@/modules/moni-android-apps';
 
-/** `chime` closes a moment (All caught up), `milestone` marks a bigger one, `pop` lands a deck swipe. */
 export type Cue = 'chime' | 'milestone' | 'pop';
 
 const SOURCES: Record<Cue, number> = {
@@ -13,10 +12,7 @@ const SOURCES: Record<Cue, number> = {
   pop: require('@/assets/sounds/pop.wav'),
 };
 
-/**
- * Sounds play on the phone only, with Profile's Sounds switch on, and on Android only while the ringer
- * is on. `ringer` is null where the OS mutes for us: iOS's silent switch silences the session.
- */
+/** `ringer` is null where the OS mutes for us: iOS's silent switch silences the session. */
 export function soundAllowed({
   os,
   soundsOn,

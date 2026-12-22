@@ -5,7 +5,6 @@ import { AI_BACKEND_CONFIGURED, aiBackend } from '@/lib/ai/client/config';
 
 const UNAVAILABLE = { status: 'unavailable' } as const;
 
-/** A few real Kuala Lumpur places, so search works with no backend (dev, e2e). */
 export const MOCK_PLACES = [
   {
     placeId: 'mock-village-park',
@@ -89,7 +88,6 @@ export const mockPlacesClient: PlacesClient = {
   },
 };
 
-/** The backend proxy when `EXPO_PUBLIC_AI_API_URL` is set, the mock otherwise (as `getAiClient`). */
 export function getPlacesClient(): PlacesClient {
   return AI_BACKEND_CONFIGURED ? createPlacesClient(aiBackend) : mockPlacesClient;
 }

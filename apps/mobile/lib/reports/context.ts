@@ -19,10 +19,6 @@ type AndroidConstants = { Release?: string; Manufacturer?: string; Brand?: strin
 /** A native read that takes longer than this is left out rather than holding up Send. */
 export const CAPTURE_READ_TIMEOUT_MS = 1000;
 
-/**
- * What a report carries without asking: the build, the phone, the page it was sent from, and the last
- * error Sentry sent from this process when there is one.
- */
 export function reportContext(route: string, sentryEventId = lastSentryEventId()): ReportContext {
   const config = Constants.expoConfig;
   const sentry = sentryEventId ? { sentryEventId } : {};
@@ -50,7 +46,7 @@ export function reportContext(route: string, sentryEventId = lastSentryEventId()
   };
 }
 
-/** `reportContext` plus, on Android, how capture stands. Never throws. */
+/** Never throws. */
 export async function gatherReportContext(route: string): Promise<ReportContext> {
   const context = reportContext(route);
   if (Platform.OS !== 'android') return context;

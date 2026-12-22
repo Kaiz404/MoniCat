@@ -3,7 +3,6 @@ import { Linking } from 'react-native';
 import { backInMoni } from '@/lib/back-in-moni';
 import { openSheet } from '@/lib/sheet/sheet-store';
 
-/** The Android runtime permissions Moni explains in its own sheet before Android's prompt. */
 export type PermissionKind = 'microphone' | 'camera' | 'notifications';
 
 /**
@@ -14,7 +13,7 @@ export type PermissionAsk = 'granted' | 'not_now' | 'denied' | 'blocked';
 
 type OsAnswer = { granted: boolean; canAskAgain: boolean };
 
-/** One permission with its expo module's read and request, so this file loads no native module. */
+/** Callers pass the expo module's read and request, so this file loads no native module. */
 export type Permission = {
   kind: PermissionKind;
   read: () => Promise<OsAnswer>;
@@ -33,12 +32,6 @@ async function viaSettings(permission: Permission): Promise<PermissionAsk> {
   return (await permission.read()).granted ? 'granted' : 'blocked';
 }
 
-/**
- * Moni's sheet says what the permission is for, and Android's prompt follows only its Allow. With
- * Android no longer asking, Allow becomes Open settings, and the answer is read again once the
- * user is back. `explained` skips the sheet for a screen that already says it, such as Say it's
- * microphone-off page.
- */
 export async function askForPermission(
   permission: Permission,
   { explained = false }: { explained?: boolean } = {},

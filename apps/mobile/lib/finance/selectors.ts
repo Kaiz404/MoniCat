@@ -35,11 +35,7 @@ function values<T>(record: Record<string, T>): T[] {
   return Object.values(record);
 }
 
-/**
- * Category selection is deliberately sourced from the synced category and order
- * tables, not the derived finance projection. This keeps system presets available
- * to forms immediately after a full sync or catalogue reseed.
- */
+/** From the synced tables, not the projection, so system presets reach forms right after a full sync or reseed. */
 function syncedCategoriesForUser(userId: string | null): FinanceCategory[] {
   const rows = (categories$.get() ?? {}) as RawTable;
   const prefs = (categoryPrefs$.get() ?? {}) as RawTable;
@@ -145,7 +141,6 @@ export function categoriesForUser$(userId: string | null) {
 
 const recentExpenseCategoriesCache = new Map<string, Observable<CategoryChoice[]>>();
 
-/** Four most recently used active expense categories for the lightweight budget form. */
 export function recentExpenseCategories$(userId: string | null) {
   return cacheComputed(recentExpenseCategoriesCache, userId ?? 'anonymous', () =>
     recentExpenseCategories(

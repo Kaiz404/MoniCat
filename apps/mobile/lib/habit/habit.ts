@@ -26,7 +26,7 @@ export function habitSettings(preferences: UserPreferences | undefined): HabitSe
   };
 }
 
-/** The days the user showed up, read from the store. Safe in a reactive selector. */
+/** Safe in a reactive selector. */
 export function shownUpDays(userId: string | null): DayKey[] {
   return habitDays({
     opened: profilePreferences$.get()?.habit_days ?? [],
@@ -36,14 +36,12 @@ export function shownUpDays(userId: string | null): DayKey[] {
   });
 }
 
-/** Settings, the days the user showed up and the chain as of `today`. */
 export function useHabit(userId: string | null, today: DayKey): HabitSettings & { days: DayKey[]; chain: HabitChain } {
   const settings = useValue(() => habitSettings(profilePreferences$.get()));
   const days = useValue(() => shownUpDays(userId));
   return { ...settings, days, chain: habitChain(days, settings.rhythm, today) };
 }
 
-/** Shows the change at once, then writes it; a failed write puts the old preferences back. */
 export async function saveHabitPreferences(patch: Partial<UserPreferences>): Promise<boolean> {
   const previous = profilePreferences$.peek();
   profilePreferences$.set({ ...userPreferencesSchema.parse(previous ?? {}), ...patch });
@@ -56,7 +54,6 @@ export async function saveHabitPreferences(patch: Partial<UserPreferences>): Pro
   }
 }
 
-/** Opening today's summary counts the day. Offline the write fails and the day is not kept. */
 export async function recordSummaryOpened(today: DayKey): Promise<void> {
   const opened = profilePreferences$.peek()?.habit_days ?? [];
   if (opened.includes(today)) return;

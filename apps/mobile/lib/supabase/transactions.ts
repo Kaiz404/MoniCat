@@ -22,9 +22,6 @@ import {
 
 type TransactionRow = StoredRow<'transactions'>;
 
-/** Normalize persisted transaction_date values (string, epoch ms, etc.) for sorting/display. */
-
-
 function liveTransactions(): FinanceTransaction[] {
   return getRecordValues<TransactionRow>(transactions$).flatMap((row) => toFinanceTransaction(row) ?? []);
 }
@@ -57,7 +54,6 @@ export type PlaceCoordsUpdate = {
   placeCoordsAt: string | null;
 };
 
-/** The place-coordinate refresh's write: fresh Google coordinates, or none once they expire. */
 export function setPlaceCoords(id: string, update: PlaceCoordsUpdate): void {
   patchRow(transactions$, id, {
     location_latitude: update.latitude,
@@ -91,7 +87,6 @@ export async function createTransfer(data: TransferInput, source: TransactionSou
   return result;
 }
 
-/** Writes the row `correctBalance` built. Returns the created transaction so the caller can undo it. */
 export async function createBalanceCorrection(walletId: string, correction: BalanceCorrection) {
   const ctx = await planContext();
   const { id } = commit(planBalanceCorrection(walletId, correction, ledgerView(), ctx));

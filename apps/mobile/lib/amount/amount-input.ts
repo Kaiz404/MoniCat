@@ -15,7 +15,6 @@ export type AmountKey =
   | '.'
   | 'back';
 
-/** The keypad in reading order, as V2A-CaptureType and V2P-AmountPage draw it. */
 export const AMOUNT_KEYS = [
   '1',
   '2',
@@ -33,11 +32,6 @@ export const AMOUNT_KEYS = [
 
 const MAX_WHOLE_DIGITS = 9;
 
-/**
- * Applies one key to what the user has typed so far: digits with at most one
- * point, nine digits before it and the currency's decimals after. A key that
- * would break a limit leaves the text unchanged.
- */
 export function pressAmountKey(typed: string, key: AmountKey, currency: string): string {
   const decimalsAllowed = currencyDecimals(currency);
   typed = fitTypedAmount(typed, currency);
@@ -54,17 +48,14 @@ export function pressAmountKey(typed: string, key: AmountKey, currency: string):
   return whole.length < MAX_WHOLE_DIGITS ? typed + key : typed;
 }
 
-/** The line under an amount; `over` reads in Over text. */
 export type AmountSentence = { text: string; tone: 'plain' | 'over' };
 
 export type AmountReading = {
-  /** Thousands commas, and the typed decimals as typed: `1,250.5`. Empty input reads `0`. */
   display: string;
   value: number;
   minor: MinorAmount;
 };
 
-/** A trailing point counts as nothing after it: `20.` is 20. Yen reads no decimals: `20.5` is 20. */
 export function readAmount(typed: string, currency: string): AmountReading {
   typed = fitTypedAmount(typed, currency);
   const [whole, decimals] = typed.split('.');
@@ -77,12 +68,7 @@ export function readAmount(typed: string, currency: string): AmountReading {
   };
 }
 
-/**
- * A typed amount with its thousands grouped as `formatMoney` shows them: "2281.80" reads
- * "2,281.80", and yen keeps no decimals: "1234.5" reads "1,234.". A comma the user types reads as
- * `typedDecimal` reads it, so "99,5" is "99.5"; the commas already on screen only group, and
- * backspace on one takes the digit before it, since the comma alone would come straight back.
- */
+/** Backspace on a grouping comma takes the digit before it, since the comma alone would come straight back. */
 export function groupTypedAmount(next: string, previous: string, currency: string): string {
   const bare = (text: string) => fitTypedAmount(text.replace(/[^0-9.]/g, ''), currency);
   let typed: string;

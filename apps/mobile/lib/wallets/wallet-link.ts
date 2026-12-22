@@ -4,7 +4,6 @@ import { useMemo } from 'react';
 import { wallets$ } from '@/lib/store';
 import { isActive } from '@/lib/store/helpers';
 
-/** "Alerts from": the app whose notifications become this wallet's captures. */
 export type WalletAlertLink = {
   notificationPackage: string | null;
   notificationAppLabel: string | null;
@@ -34,7 +33,6 @@ export function useWalletAlertLink(walletId: string): WalletAlertLink {
   );
 }
 
-/** Names of the other live wallets that read alerts from `packageName`. */
 export function useWalletNamesLinkedTo(
   packageName: string | null,
   exceptWalletId: string | null,
@@ -57,7 +55,6 @@ export function useWalletNamesLinkedTo(
   return useMemo(() => (joined ? joined.split('\n') : []), [joined]);
 }
 
-/** The app a wallet reads alerts from, or null: its icon is the wallet's icon. */
 export function useWalletAppPackage(walletId: string | null): string | null {
   return useValue(() => (walletId ? (rows()[walletId]?.notification_package ?? null) : null));
 }

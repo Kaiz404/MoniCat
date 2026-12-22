@@ -27,16 +27,12 @@ import {
 type WalletRow = StoredRow<'wallets'>;
 
 
-/**
- * Whether this process holds the wallet list as Supabase last sent it. Before the first pull, or
- * after one that failed, the phone may not know about a wallet linked elsewhere.
- */
+/** Before the first pull, or after a failed one, the phone may not know about a wallet linked elsewhere. */
 export function walletsArePulled(): boolean {
   const state$ = syncState(wallets$);
   return state$.isLoaded.peek() && !state$.error.peek();
 }
 
-/** A wallet as the screens read it: the read model's, with its balance and a card style to draw. */
 function walletView(row: WalletRow, currentBalanceMinor?: MinorAmount) {
   const wallet = toFinanceWallet(row);
   if (!wallet) return null;
@@ -72,7 +68,6 @@ export async function createWallet(data: CreateWallet) {
   return walletView(created);
 }
 
-/** Edit wallet's Save changes. */
 export async function editWallet(id: string, edit: WalletEdit) {
   commit(planWalletEdit(id, edit, ledgerView(), await planContext()));
 
@@ -117,12 +112,10 @@ export async function updateWallet(id: string, data: UpdateWallet) {
   return walletView(updated);
 }
 
-/** The user saw this wallet's balance and says it is still right. Undo passes back the earlier time. */
 export function confirmWalletBalance(id: string, at: string | null = new Date().toISOString()): void {
   patchRow(wallets$, id, { balance_confirmed_at: at, updated_at: new Date().toISOString() });
 }
 
-/** One order for Home's strip and Wallets: every wallet's id, main currency first. */
 export function reorderWallets(order: readonly string[]): void {
   commit(planWalletOrder(order, ledgerView(), { now: new Date().toISOString() }));
 }

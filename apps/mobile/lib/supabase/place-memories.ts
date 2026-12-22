@@ -26,16 +26,11 @@ export function listPlaceMemories(userId: string): PlaceMemory[] {
   return placeMemoriesFromRows(placeMemories$.get() ?? {}, userId);
 }
 
-/** Remembers a place picked on the Review card for the next capture from that merchant near that spot. */
 export async function rememberPlace(choice: PlaceChoice): Promise<void> {
   commit(planRememberPlace(memoryRows(), choice, await planContext()));
 }
 
-/**
- * Where a capture happened when no one picked a place on its card: a place the user picked for this
- * merchant near the phone's spot before, else the spot. A remembered Google place is saved at the
- * spot under its name, since nothing here asks Google for its coordinates. A transfer has no shop.
- */
+/** A remembered Google place is saved at the spot under its name, since nothing here asks Google for its coordinates. */
 export function placeForCapture(
   userId: string | null,
   capture: { merchant: string | null; type: string | null },
@@ -50,7 +45,6 @@ export function placeForCapture(
     : { latitude: spot.latitude, longitude: spot.longitude, name: spot.name ?? null, coords: OWN_COORDS };
 }
 
-/** The place columns for a capture Moni adds with no review (`placeForCapture`). */
 export function autoAddedPlaceColumns(
   userId: string | null,
   capture: { merchant: string | null; type: string | null },

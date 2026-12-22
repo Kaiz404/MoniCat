@@ -11,7 +11,6 @@ function linkLabel(link: WalletAlertLink): string | null {
   );
 }
 
-/** "Bank, MYR, alerts from MAE": the line under a wallet's name on the form preview and the wallet page. */
 export function walletMeta(
   type: string,
   currency: string,

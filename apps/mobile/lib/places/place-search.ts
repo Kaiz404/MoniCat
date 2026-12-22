@@ -1,9 +1,7 @@
 import type { PlacesClient } from '@repo/ai';
 import type { PlacePrediction } from '@repo/types';
 
-/** What Google search shows for the current query. */
 export type GoogleSearch =
-  /** Too short to ask Google. */
   | { status: 'idle' }
   | { status: 'loading'; query: string }
   | { status: 'done'; query: string; predictions: PlacePrediction[] }
@@ -14,10 +12,6 @@ export const GOOGLE_DEBOUNCE_MS = 300;
 
 type Bias = { latitude: number; longitude: number } | null;
 
-/**
- * Google autocomplete for one opening of the place sheet: asks once typing pauses, drops an
- * answer the user has typed past, and remembers each answer so retyping a query is free.
- */
 export function createGoogleSearch({
   client,
   sessionToken,

@@ -4,14 +4,9 @@ import { randomUUID } from 'expo-crypto';
 import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
 import { supabase } from '@/lib/supabase/client';
 
-/**
- * Longer edge cap for on-device VL / native vision — avoids OOM and timeouts on huge photos.
- * ML Kit scans are normalized to this size in `normalize-scan.ts` before save/upload;
- * this resize is a defensive fallback for any other caller.
- */
+/** Longer-edge cap for on-device vision; avoids OOM and timeouts on huge photos. */
 export const VISION_MAX_EDGE_PX = 1024;
 
-/** Avoid spamming the console when the Supabase project has no `receipts` bucket yet. */
 let receiptsBucketMissingLogged = false;
 
 const RECEIPTS_DIR = new Directory(Paths.document, 'receipts');
@@ -46,10 +41,6 @@ function getImageSize(uri: string): Promise<{ width: number; height: number }> {
   });
 }
 
-/**
- * Downscale so the image fits inside VISION_MAX_EDGE_PX × VISION_MAX_EDGE_PX (aspect ratio kept).
- * Returns the original URI if already within bounds.
- */
 export async function resizeImageToVisionMax(sourceUri: string): Promise<string> {
   try {
     const { width: w, height: h } = await getImageSize(sourceUri);
@@ -81,11 +72,6 @@ export async function resizeImageToVisionMax(sourceUri: string): Promise<string>
   }
 }
 
-/**
- * Copy a picked/captured image into the app's persistent documents directory.
- * Images are downscaled to fit inside {@link VISION_MAX_EDGE_PX}² before save so the LLM and uploads
- * never see extreme resolutions.
- */
 export async function saveImageLocally(sourceUri: string): Promise<string> {
   await ensureReceiptsDir();
   const processedUri = await resizeImageToVisionMax(sourceUri);
@@ -98,11 +84,6 @@ export async function saveImageLocally(sourceUri: string): Promise<string> {
   return destinationFile.uri;
 }
 
-/**
- * Upload a local receipt image to Supabase Storage.
- * Bucket: `receipts`, path: `{userId}/{proposalId}.jpg`
- * Returns the path to store on the row on success, or null on failure; `lib/receipts/photo.ts` signs it to show it.
- */
 export async function uploadReceiptImage(
   localUri: string,
   userId: string,

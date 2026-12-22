@@ -20,10 +20,7 @@ export type GridCell = {
   accessibilityLabel: string;
 };
 
-/**
- * One screen of the grid picker. `null` holds an empty slot: the days before the 1st, or a month
- * or day that can't be picked, so the grid keeps its shape without showing it (#141).
- */
+/** `null` is an empty slot, so the grid keeps its shape. */
 export type GridPage = { label: string; cells: readonly (GridCell | null)[] };
 
 export type GridLayout = { columns: number; heads?: readonly string[]; pages: readonly GridPage[] };
@@ -36,7 +33,6 @@ function shortMonth(month: number): string {
   return MONTHS[month - 1] ?? '';
 }
 
-/** A year a page, oldest first; ids are `YYYY-MM`, and months outside `first` to `last` are empty. */
 export function yearMonthGrid(first: MonthKey, last: MonthKey): GridLayout {
   return {
     columns: 4,
@@ -51,11 +47,7 @@ export function yearMonthGrid(first: MonthKey, last: MonthKey): GridLayout {
   };
 }
 
-/**
- * A month a page, Sunday first, always six weeks (42 cells) so paging never resizes the sheet, from `first`'s month to `last`'s; days outside them are empty.
- * `kept`, the date already set, stays pickable and its month is shown even when it falls outside,
- * such as an overdue due date.
- */
+/** Always six weeks (42 cells) so paging never resizes the sheet; `kept` stays pickable even outside the range. */
 export function dayGrid(first: DayKey, last: DayKey, today: DayKey, kept: DayKey | null = null): GridLayout {
   const start = monthOf(kept && kept < first ? kept : first);
   const end = monthOf(kept && kept > last ? kept : last);
@@ -74,7 +66,6 @@ export function dayGrid(first: DayKey, last: DayKey, today: DayKey, kept: DayKey
   return { columns: 7, heads: WEEKDAY_INITIALS, pages };
 }
 
-/** The page holding `id`, else the first. */
 export function pageOf(layout: GridLayout, id: string | null): number {
   if (!id) return 0;
   return Math.max(0, layout.pages.findIndex((page) => page.cells.some((cell) => cell?.id === id)));

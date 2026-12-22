@@ -3,10 +3,7 @@ import { debtActivities$, debts$, wallets$ } from '@/lib/store';
 import { getRecordValues, patchRow } from '@/lib/store/helpers';
 import { normalizeCurrency } from '@repo/core';
 
-/**
- * Runs once this account's pulls of wallets, debts and their entries have landed. It repairs the one
- * deterministic legacy case: a debt with no ISO currency takes the currency of its first cash wallet.
- */
+/** Legacy debts with no ISO currency take their first cash wallet's; run once those pulls land. */
 export function repairDebtCurrencies(): void {
   const debts = getRecordValues<{ id: string; currency?: unknown }>(debts$).filter(
     (debt) => !/^[A-Z]{3}$/.test(String(debt.currency ?? '')),

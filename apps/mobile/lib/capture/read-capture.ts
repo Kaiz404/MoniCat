@@ -4,7 +4,6 @@ import { getAiClient } from '@/lib/ai/client';
 import type { CaptureQuote, ReadResult } from '@/lib/capture/capture-stage';
 import { AUTO_PLACE } from '@/lib/capture/entry-place';
 
-/** Sends what was heard or scanned to the reader. Nothing is written anywhere. */
 export async function readCapture(
   quote: CaptureQuote,
   context: ReadContext,

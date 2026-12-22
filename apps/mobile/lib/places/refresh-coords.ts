@@ -27,7 +27,6 @@ type StoredRow = {
 const ageDays = (row: GoogleCoordsRow, now: Date) =>
   (now.getTime() - Date.parse(row.placeCoordsAt)) / DAY_MS;
 
-/** Rows holding Google's coordinates for 25 days or more, oldest first, at most `limit`. */
 export function dueForRefresh(
   rows: readonly GoogleCoordsRow[],
   now: Date,
@@ -39,11 +38,7 @@ export function dueForRefresh(
     .slice(0, limit);
 }
 
-/**
- * What a refresh writes: Google's fresh coordinates, or, once the old ones pass 30 days and Google
- * still cannot answer, no coordinates (the place ID and the user's name for it stay). Null keeps
- * the row as it is for tomorrow's run.
- */
+/** Past 30 days with Google still unable to answer, coordinates are dropped; null keeps the row for tomorrow's run. */
 export function refreshedCoords(
   row: GoogleCoordsRow,
   result: DetailsResult,
@@ -70,7 +65,6 @@ function googleRows(): GoogleCoordsRow[] {
 
 let running = false;
 
-/** Once a day, on foreground: refresh or drop Google coordinates that are getting old. */
 export async function refreshPlaceCoordsDaily(now = new Date()): Promise<void> {
   const today = deviceCalendar.dayKey(now);
   if (running) return;

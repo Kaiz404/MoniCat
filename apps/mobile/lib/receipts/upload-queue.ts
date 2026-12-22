@@ -18,7 +18,7 @@ type PendingUpload = {
   userId: string;
 };
 
-/** Queued by builds from before an upload could target a transaction. */
+/** Persisted by older builds, before an upload could target a transaction. */
 type LegacyProposalUpload = { proposalId: string; localUri: string; userId: string };
 
 function fromLegacy(item: LegacyProposalUpload): PendingUpload {
@@ -49,7 +49,6 @@ export function getPendingUploadCount(): number {
   return readQueue().length;
 }
 
-/** Moves a capture's receipt photo, uploaded or still queued, onto the transaction Approve wrote. */
 export function keepProposalReceipt(
   proposal: Pick<ProposedTransaction, 'id' | 'sourceImageUri' | 'userId'>,
   transactionId: string,
@@ -76,7 +75,6 @@ export function keepProposalReceipt(
   void drainImageUploadQueue().catch(() => {});
 }
 
-/** Undo of `keepProposalReceipt`: a photo still queued for the transaction goes back to its capture. */
 export function returnProposalReceipt(
   proposal: Pick<ProposedTransaction, 'id' | 'sourceImageUri'>,
   transactionId: string,
@@ -115,9 +113,7 @@ export async function drainImageUploadQueue(): Promise<number> {
   const queue = readQueue();
   if (queue.length === 0) return 0;
 
-  // RootLayout can run before Supabase restores the MMKV-backed session. Do
-  // not make an unauthenticated Storage request: it is guaranteed to fail RLS
-  // and the item remains safely queued for the next foreground transition.
+  // The MMKV-backed session may not be restored yet, and an unauthenticated Storage request always fails RLS.
   const authenticatedUserID = await getUserId();
   if (!authenticatedUserID) return 0;
 
