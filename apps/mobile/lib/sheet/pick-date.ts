@@ -5,10 +5,7 @@ import { orderRange, type ActivityRange } from '@repo/core';
 import { openSheet } from '@/lib/sheet/sheet-store';
 import { deviceCalendar } from '@/lib/dates/device-calendar';
 
-/**
- * Picks a past or present day and resolves `YYYY-MM-DD`, or null when dismissed. Android opens the
- * system calendar, by the owner's choice over the board's list of days. iOS keeps the date sheet.
- */
+/** Resolves `YYYY-MM-DD`. Android opens the system calendar, by the owner's choice over the board's day list. */
 export function pickDate(selected: string): Promise<string | null> {
   if (Platform.OS !== 'android') return openSheet({ kind: 'date', selected });
   return new Promise((resolve) => {
@@ -23,9 +20,8 @@ export function pickDate(selected: string): Promise<string | null> {
 }
 
 /**
- * Opens Activity's date sheet and resolves the dates, null for all time, or nothing when
- * dismissed. Only one sheet opens at a time, so where `pickDate` is a sheet the date sheet closes
- * around it and comes back holding the days picked so far.
+ * Only one sheet opens at a time, so where `pickDate` is a sheet the date sheet closes around it and
+ * comes back holding the days picked so far.
  */
 export async function pickActivityRange(
   range: ActivityRange | null,

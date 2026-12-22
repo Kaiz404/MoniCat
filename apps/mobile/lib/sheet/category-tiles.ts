@@ -12,7 +12,6 @@ type CategoryLike = {
   hidden: boolean;
 };
 
-/** Joins categories with this month's spend and budget in one currency, recent ids first. A category the user hid is not offered. */
 export function toCategoryTiles(
   categories: CategoryLike[],
   progress: BudgetProgress[],

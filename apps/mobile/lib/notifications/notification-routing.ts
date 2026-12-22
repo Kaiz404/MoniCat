@@ -26,7 +26,6 @@ export function toAiWalletContext(wallet: WalletNotificationLink): AiWalletConte
   };
 }
 
-/** Narrow wallets to those linked to the notification's Android package. */
 export function resolveNotificationCandidates(
   packageName: string,
   wallets: WalletNotificationLink[],

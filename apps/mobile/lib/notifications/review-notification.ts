@@ -1,7 +1,3 @@
-/**
- * The Android review notification (R2) on expo-notifications. Swapping the library touches
- * only this file: payloads live in review-notification.core.js, decisions in review-actions.
- */
 import {
   decimalToMinor,
   type MinorAmount,
@@ -69,7 +65,6 @@ import { deviceCalendar } from '@/lib/dates/device-calendar';
 
 export { REVIEW_TASK, isOwnNotification } from './review-notification.core.js';
 
-/** What every builder in the core returns. */
 type Payload = {
   identifier: string;
   channelId: string;
@@ -80,11 +75,9 @@ type Payload = {
   actionIds: string[];
   data: Record<string, unknown>;
 };
-/** `decided` carries the outcome its Undo (and, after Approve, Don't ask about similar) needs. */
 type ReviewData =
   | { kind: 'review'; proposalId: string }
   | { kind: 'decided'; proposalId: string; outcome: ReviewOutcome };
-/** The day's auto-added digest: its latest transaction, and how many it counts. */
 type AutoAddedData = { kind: 'auto-added'; transactionId: string; count: number };
 type NotificationData = ReviewData | AutoAddedData;
 
@@ -116,7 +109,6 @@ function ensureSetup(): Promise<void> {
       importance: Notifications.AndroidImportance.DEFAULT,
       lockscreenVisibility: Notifications.AndroidNotificationVisibility.PRIVATE,
     });
-    // Shade only: no sound and no heads-up, because nothing waits on the user.
     await Notifications.setNotificationChannelAsync(AUTO_ADDED_CHANNEL, {
       name: 'Added automatically',
       importance: Notifications.AndroidImportance.LOW,
@@ -174,7 +166,6 @@ function categoryOf(proposal: ProposedTransaction) {
   );
 }
 
-/** How many ledger rows from this merchant the user filed under the capture's category. */
 function seenCount(proposal: ProposedTransaction): number {
   const key = merchantKey(proposal.merchant);
   if (!key || !proposal.categoryId) return 0;
@@ -201,10 +192,8 @@ function reviewPayload(proposal: ProposedTransaction, firstAlert: boolean): Payl
   });
 }
 
-/**
- * "Food & Dining: RM76 left after this", read before Approve writes so the capture is not
- * counted twice. With the app killed the finance projection has not been built yet.
- */
+// Read before Approve writes, so the capture is not counted twice. With the app killed the
+// finance projection is not built yet.
 function budgetTextBefore(proposal: ProposedTransaction): string | null {
   const category = categoryOf(proposal);
   if (proposal.type !== 'expense' || !category?.name || !proposal.userId) return null;
@@ -221,7 +210,7 @@ function budgetTextBefore(proposal: ProposedTransaction): string | null {
   ).text;
 }
 
-/** Posts `XA-Notification` for a new notification capture. Never throws into the pipeline. */
+/** Never throws into the pipeline. */
 export async function postReviewNotification(proposalId: string): Promise<void> {
   if (Platform.OS !== 'android') return;
   const proposal = findProposal(proposalId);
@@ -255,7 +244,6 @@ type TransactionRow = {
   category_id: string | null;
 };
 
-/** The category's month with this transaction already in it, so it counts once. */
 function budgetTextAfter(row: TransactionRow): string | null {
   const category = getRecordValues<{ id: string; name: string | null }>(categories$).find(
     (c) => c.id === row.category_id,
@@ -270,10 +258,7 @@ function budgetTextAfter(row: TransactionRow): string | null {
   return budgetLine(category.name, progress, 0 as MinorAmount, currency).text;
 }
 
-/**
- * Posts or replaces the day's "Added automatically" digest for a transaction Moni added without
- * asking (`XA-Notification`, LOW). Never throws into the pipeline.
- */
+/** Never throws into the pipeline. */
 export async function postAutoAddedNotification(transactionId: string): Promise<void> {
   if (Platform.OS !== 'android') return;
   const row = transactions$[transactionId].peek() as TransactionRow | undefined;
@@ -309,7 +294,6 @@ export async function postAutoAddedNotification(transactionId: string): Promise<
   }
 }
 
-/** Undo on the digest: the latest add goes, and nothing more. */
 async function undoAutoAdded(transactionId: string): Promise<void> {
   await deleteTransaction(transactionId);
   const digest = readDigest();
@@ -322,7 +306,6 @@ async function undoAutoAdded(transactionId: string): Promise<void> {
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** Shows a decision with its Undo, then clears it after APPROVED_MS unless Undo brought the capture back. */
 async function showDecided(payload: Payload): Promise<void> {
   await present(payload);
   await sleep(APPROVED_MS);
@@ -391,10 +374,6 @@ async function act(action: string, data: ReviewData): Promise<void> {
   );
 }
 
-/**
- * Runs a Not mine, Approve, Undo or Don't ask about similar tap through
- * review-actions, with no React. A tap on the body opens the app instead.
- */
 export async function handleReviewNotificationResponse(
   response: Notifications.NotificationResponse,
 ): Promise<void> {
@@ -423,7 +402,7 @@ export async function handleReviewNotificationResponse(
   }
 }
 
-/** The task body expo-task-manager runs for an action tap while the app is in the background or killed. */
+/** Runs in expo-task-manager's headless task while the app is backgrounded or killed. */
 export async function handleReviewNotificationTask(body: { data?: unknown }): Promise<void> {
   const payload = body.data;
   if (payload && typeof payload === 'object' && 'actionIdentifier' in payload) {
@@ -436,7 +415,6 @@ export function reviewProposalIdOf(response: Notifications.NotificationResponse)
   return data?.kind === 'review' || data?.kind === 'decided' ? data.proposalId : null;
 }
 
-/** What a tap on the digest opens: the one transaction, or Activity for several. */
 export function autoAddedTargetOf(
   response: Notifications.NotificationResponse,
 ): { transactionId: string; count: number } | null {
@@ -444,7 +422,6 @@ export function autoAddedTargetOf(
   return data?.kind === 'auto-added' ? { transactionId: data.transactionId, count: data.count } : null;
 }
 
-/** While Moni is open its review notification still shows, quietly. */
 export function showReviewNotificationsInForeground(): void {
   Notifications.setNotificationHandler({
     handleNotification: async () => ({

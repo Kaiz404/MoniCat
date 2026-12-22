@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { preferencesMMKV } from '@/lib/mmkv/preferences';
 import { openSheet } from '@/lib/sheet/sheet-store';
 
-/** From this hour Moni may ask about the evening reminder (engagement.md: on the first evening). */
+/** Moni asks on the first evening, from this hour (engagement.md). */
 const EVENING_HOUR = 17;
 
 /**
@@ -35,10 +35,7 @@ function write(userId: string, state: AskState): void {
   preferencesMMKV.set(keyOf(userId), JSON.stringify(state));
 }
 
-/**
- * Counts one visit: Moni opened or came back to the front with the guide off, not straight after
- * signing in. True when the evening reminder should be asked now.
- */
+/** Counts a visit with the guide off; true when the evening reminder should be asked now. */
 export function countVisit(userId: string, now: Date): boolean {
   const state = read(userId);
   if (state.asked) return false;
@@ -47,11 +44,6 @@ export function countVisit(userId: string, now: Date): boolean {
   return visits >= VISITS_BEFORE_ASK && now.getHours() >= EVENING_HOUR;
 }
 
-/**
- * The evening reminder ask, once per account: Moni's sheet with the reminder time, then Android's
- * notification prompt only on Yes. A phone that already allows notifications, or can't ask again,
- * shows nothing.
- */
 export async function askForEveningReminder(userId: string, time: string): Promise<void> {
   const current = await Notifications.getPermissionsAsync();
   write(userId, { ...read(userId), asked: true });

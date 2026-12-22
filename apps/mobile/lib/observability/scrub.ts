@@ -10,7 +10,6 @@ import type { Breadcrumb, ErrorEvent, Event } from '@sentry/react-native';
 
 const scrubOptional = (text: string | undefined) => (text === undefined ? undefined : scrubErrorText(text));
 
-/** Scheme, host and path. */
 export function scrubUrl(url: string): string {
   return url.replace(/[?#].*$/, '');
 }
@@ -41,7 +40,6 @@ const NETWORK_NOISE = [
   /^AbortError/,
 ];
 
-/** A phone that is offline or on a weak signal, not a bug in MoniCat. */
 export function isNetworkNoise(event: ErrorEvent): boolean {
   return (event.exception?.values ?? []).some((exception) => {
     const line = `${exception.type ?? ''}: ${exception.value ?? ''}`;

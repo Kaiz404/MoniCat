@@ -1,8 +1,6 @@
 /**
- * Whether a build reports to Sentry, decided once when app.config.ts is read (plain CommonJS, because
- * Expo's config loader requires it as is). Without EXPO_PUBLIC_SENTRY_DSN the build has no Sentry
- * plugin and the app never starts the SDK. Moni E2E reports only with SENTRY_ENABLE_E2E=1, because its
- * build also reads the daily app's .env.
+ * Plain CommonJS: Expo's config loader requires it as is. Moni E2E reports only with
+ * SENTRY_ENABLE_E2E=1, because its build also reads the daily app's .env.
  *
  * @typedef {{ dsn: string, environment: string }} SentryRuntimeConfig
  * @typedef {{ runtime: SentryRuntimeConfig, plugin: [string, Record<string, unknown>] }} SentryBuild

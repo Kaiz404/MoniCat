@@ -2,7 +2,7 @@ import { createMMKV } from 'react-native-mmkv';
 
 const storage = createMMKV({ id: 'moni-notification-links' });
 const ICONS_KEY = 'launcher_icon_by_package';
-// Held the small icon of every alert: a one-colour silhouette, not the app's icon.
+// Retired: held each alert's small icon, a one-colour silhouette, not the app's icon.
 const RETIRED_ICONS_KEY = 'app_icon_by_package';
 
 let saved: Record<string, string> | null = null;
@@ -24,7 +24,6 @@ export function rememberListedIcons(icons: ReadonlyMap<string, string>): void {
   listed = icons;
 }
 
-/** Keeps one launcher icon across launches. For apps a wallet links or a screen asked for by name. */
 export function saveAppIcon(packageName: string, iconUri: string | null): void {
   if (!iconUri?.startsWith('data:image') || savedIcons()[packageName] === iconUri) return;
   saved = { ...savedIcons(), [packageName]: iconUri };

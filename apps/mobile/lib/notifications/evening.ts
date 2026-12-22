@@ -1,7 +1,3 @@
-/**
- * The evening notification (`docs/redesign/engagement.md` "Core loop", boards OB-C1, OB-C2): one a
- * day at the user's time, picked by the win-back ladder, opening today's summary. Local only.
- */
 import { randomUUID } from 'expo-crypto';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
@@ -41,14 +37,13 @@ import { ACCENT } from './review-notification.core.js';
 
 export const EVENING_CHANNEL = 'evening';
 
-/** Whether any wallet reads a banking app's alerts: Moni catches this user's spending. */
 export function hasLinkedAlerts(): boolean {
   return getRecordValues<{ deleted?: boolean; notification_package: string | null }>(wallets$).some(
     (wallet) => !wallet.deleted && wallet.notification_package,
   );
 }
 
-/** The evenings to schedule, from what the store holds now; reactive in a selector. Headless, use `replanEvenings`. */
+/** Reactive in a selector. Headless code uses `replanEvenings`. */
 export function plannedEvenings(userId: string | null, now: Date): EveningNotification[] {
   if (!userId) return [];
   const preferences = profilePreferences$.get();
@@ -115,7 +110,6 @@ function content(notification: Pick<EveningNotification, 'id' | 'title' | 'body'
 
 let syncing: Promise<void> = Promise.resolve();
 
-/** Replaces every scheduled evening with `wanted`. An empty list cancels them all. */
 export function syncEveningNotifications(wanted: readonly EveningNotification[]): Promise<void> {
   syncing = syncing
     .catch(() => {})
@@ -142,7 +136,6 @@ export function syncEveningNotifications(wanted: readonly EveningNotification[])
   return syncing;
 }
 
-/** Plans again from the store, after a capture lands with the app in the background. */
 export async function replanEvenings(): Promise<void> {
   // With the app killed the finance projection has not been built yet.
   if (!Object.keys(financeProjection$.categoriesById.peek()).length) rehydrateFinanceProjection();
@@ -182,7 +175,6 @@ async function addGuess(id: string, data: EveningData, guess: HabitGuess): Promi
   );
 }
 
-/** A typed reply goes the way Type it does: Moni reads it, then it lands like any capture. */
 async function addTyped(id: string, data: EveningData, text: string): Promise<void> {
   const { enqueue } = await import('@/lib/ai/processing-queue');
   const { processQueue } = await import('@/lib/ai/queue-processor');
@@ -199,7 +191,7 @@ export function eveningDataOf(response: Notifications.NotificationResponse): Eve
   return data?.kind === 'evening' ? (data as EveningData) : null;
 }
 
-/** A guess or a typed reply, run with no React: with Moni in the background it runs from the task. */
+/** No React: with Moni in the background it runs from the task. */
 export async function handleEveningResponse(response: Notifications.NotificationResponse): Promise<void> {
   const data = eveningDataOf(response);
   if (!data) return;
@@ -217,7 +209,6 @@ export async function handleEveningResponse(response: Notifications.Notification
   }
 }
 
-/** Whether the tap runs in place (a guess or a reply) rather than opening Moni. */
 export function runsInPlace(response: Notifications.NotificationResponse): boolean {
   return response.actionIdentifier === 'reply' || response.actionIdentifier.startsWith('guess:');
 }

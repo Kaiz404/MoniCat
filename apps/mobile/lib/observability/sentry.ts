@@ -6,19 +6,13 @@ import type { CaptureSpan } from './capture-span';
 import { scrubBreadcrumb, scrubEvent, scrubTransaction } from './scrub';
 import type { SentryRuntimeConfig } from './sentry-build.js';
 
-/**
- * The only module that talks to Sentry. Until `initSentry` finds a DSN in the build, the SDK is never
- * loaded and every call here does nothing, so the app and its tests run as they did without Sentry.
- */
+/** Until `initSentry` finds a DSN in the build, the SDK is never loaded and every call here does nothing. */
 
 const CAPTURE_SPAN = 'capture.alert';
 
 let sentry: typeof SentrySdk | null = null;
 
-/**
- * Every call into the SDK goes through here. Reporting sits on the capture path (the queue, the
- * headless task), so a throw from Sentry is dropped rather than failing or stalling a capture.
- */
+/** Reporting sits on the capture path, so a throw from Sentry is dropped rather than failing a capture. */
 function quietly<T>(call: (sdk: typeof SentrySdk) => T): T | undefined {
   if (!sentry) return undefined;
   try {
@@ -77,7 +71,6 @@ export function setObservedUser(userId: string | null): void {
   quietly((sdk) => sdk.setUser(userId ? { id: userId } : null));
 }
 
-/** A throw that Moni catches to keep going, which would otherwise leave no trace. */
 export function reportError(error: unknown, where: string): void {
   quietly((sdk) => sdk.captureException(error, { tags: { where } }));
 }
@@ -97,7 +90,6 @@ export function reportCaptureSpan(span: CaptureSpan): void {
   );
 }
 
-/** The last error this process sent, for a report to point at (#195). */
 export function lastSentryEventId(): string | null {
   return quietly((sdk) => sdk.lastEventId()) ?? null;
 }

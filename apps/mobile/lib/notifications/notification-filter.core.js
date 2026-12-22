@@ -38,11 +38,9 @@ const NOT_A_CODE = [
     `\\b(?:never|not|don'?t|dont|jangan)\\s+(?:\\w+\\s+){0,4}?${SHARE_VERB}\\s+(?:(?:your|any|the|anda|sebarang|or|and|atau|dan|&)[\\s,/]+)*${CREDENTIAL}(?:(?:\\s*[,/&]\\s*|\\s+(?:or|and|atau|dan)\\s+)${CREDENTIAL})*`,
     'gi',
   ),
-  // A payee ("at TAC Trading", "Payment of RM45.00 to TAC", "TAC Cafe") and terms ("TAC apply").
   /\b(?:at|to|from|kepada|dari|daripada|merchant|payee|beneficiary|penerima)\s*:?\s+(?:the\s+)?(?:otp|tac)\b/gi,
   /\b(?:otp|tac)\s+(?:sdn|bhd|berhad|plt|ltd|inc|cafe|restaurant|restoran|kopitiam|trading|holdings?|enterprise|resources|services|solutions|group|mart|store|shop|apply|applies)\b/gi,
   /\btic[- ]tac\b/gi,
-  // Codes that are not secrets.
   /\b(?:promo|promotion|promotional|voucher|discount|coupon|referral|redemption|redeem|gift|reward|cashback|invite|qr|merchant|mcc|approval|auth|authori[sz]ation|transaction|txn|reference|ref|swift|bank|branch|postal|zip|booking|confirmation|product|item|tracking|error)\s+codes?\b/gi,
   /\bkod\s+(?:promo|promosi|baucar|diskaun|qr|kelulusan|rujukan|pos|tempahan)\b/gi,
 ];
@@ -50,13 +48,11 @@ const NOT_A_CODE = [
 const NAMES_A_CODE = [
   new RegExp(`\\b(?:${CODE_WORD})\\b`, 'i'),
   /验证码|驗證碼|校验码|校驗碼|动态码|動態碼/,
-  // "Your code is 482910", "PIN: 4829", "482910 is your code".
   new RegExp(`\\b(?:code|kod|pin|password|kata laluan)\\b${AFTER_CODE_WORD}${CODE_VALUE}\\b`, 'i'),
   new RegExp(
     `\\b${CODE_VALUE}\\s+(?:is|ialah|adalah)\\s+(?:\\w+\\s+){0,3}?(?:code|kod|pin|password)\\b`,
     'i',
   ),
-  // "Use 482910 to approve", "482910 to approve": a value offered as the way to approve something.
   new RegExp(
     `\\b(?:use|enter|key in|input|gunakan|guna|masukkan)\\s+(?:\\w+\\s+){0,2}?${CODE_VALUE}\\s*(?:to|for|untuk|bagi|as|sebagai|[.,]|$)`,
     'i',
@@ -77,9 +73,8 @@ function normalizeText(value) {
 }
 
 /**
- * The lines of an InboxStyle summary ("2 new notifications"), which can be the only place a bank
- * puts the amount. The listener splits each at its first colon, and the title defaults to the
- * notification's own.
+ * An InboxStyle summary ("2 new notifications") can hold a bank's only amount. The listener splits
+ * each line at its first colon, and the title defaults to the notification's own.
  */
 function groupedLines(notification) {
   if (!Array.isArray(notification.groupedMessages)) return [];
@@ -119,7 +114,6 @@ function isOneTimeCode(notification) {
   return SHARE_WARNING.test(rest) && VALUE_ANYWHERE.test(rest.replace(MONEY_ANYWHERE, ' '));
 }
 
-/** The log keeps that a code arrived and which app sent it, never the code. */
 function withoutOneTimeCode(notification) {
   if (!isOneTimeCode(notification)) return notification;
   return {

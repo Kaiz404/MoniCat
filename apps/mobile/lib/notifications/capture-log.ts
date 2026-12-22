@@ -17,7 +17,7 @@ export const CAPTURE_STATUS_LABELS = {
 
 export type CaptureStatusLabel = (typeof CAPTURE_STATUS_LABELS)[CapturedNotificationStatus];
 
-/** A capture log entry as stored on the phone; entries from before G3 carry no status. */
+/** Entries stored before G3 carry no status. */
 export type StoredCaptureEntry = {
   id: string;
   receivedAt: string;
@@ -44,15 +44,12 @@ export type CaptureLogItem = {
   packageName: string | null;
   time: string;
   receivedAt: string;
-  /** The alert text exactly as the app sent it. */
   text: string;
   oneTimeCode: boolean;
   status: CapturedNotificationStatus;
   label: CaptureStatusLabel;
   transactionId: string | null;
-  /** A Same payment entry whose other capture still waits in Review. */
   pairedProposalId: string | null;
-  /** Why a Not linked or Same payment alert needs nothing: another app's alert for the same payment was added. */
   note: string | null;
 };
 
@@ -63,7 +60,6 @@ export type CaptureLogDay = {
   items: CaptureLogItem[];
 };
 
-/** The listener's `app` is the package id, which is no name to show. */
 function appName(
   entry: StoredCaptureEntry,
   appLabel: (packageName: string) => string | null,
@@ -78,9 +74,9 @@ function toItem(
   received: Date,
   appLabel: (packageName: string) => string | null,
 ): CaptureLogItem {
-  // Builds before AI came with the account parked an alert as `needs_ai`; it is retried now.
+  // Older builds stored `needs_ai`; those alerts are retried.
   const status = (entry.status as string) === 'needs_ai' ? 'trying_again' : (entry.status ?? 'ignored');
-  // Entries from before the on-device filter still hold their text.
+  // Entries stored before the on-device filter still hold their text.
   const oneTimeCode = entry.oneTimeCode === true || isOneTimeCode(entry);
   return {
     id: entry.id,
@@ -104,7 +100,7 @@ const MONEY = /(?:\b(?:RM|MYR)|\$)\s*(\d+(?:,\d{3})*(?:\.\d{1,2})?)/gi;
 /** A ride app's receipt and the wallet's payment alert arrive about a minute apart. */
 const SAME_PAYMENT_MS = 10 * 60_000;
 
-/** The amounts an alert names, in minor units. */
+/** Minor units. */
 function amountsIn(text: string): number[] {
   return [...text.matchAll(MONEY)].map((match) =>
     Math.round(Number(match[1].replace(/,/g, '')) * 100),
@@ -138,7 +134,6 @@ function sameAddedPayment(entry: Received, all: readonly Received[]): CaptureLog
   return other?.item ?? null;
 }
 
-/** Newest day first, newest entry first within a day. */
 export function groupCaptureLog(
   entries: readonly StoredCaptureEntry[],
   now: Date = new Date(),

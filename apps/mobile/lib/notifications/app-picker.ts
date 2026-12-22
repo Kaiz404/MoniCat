@@ -6,11 +6,9 @@ import { isOwnNotification } from '@/lib/notifications/review-notification.core.
 import type { InstalledAppInfo } from './installed-apps';
 
 export type AppPickerRow = InstalledAppInfo & {
-  /** A finance app Moni already knows, so it sorts first. Every other app stays in the list. */
   suggested: boolean;
   /** The app this wallet links, when the phone doesn't list it. */
   missing: boolean;
-  /** The bank or e-wallet the wallet's name names, so the sheet puts it first and picks it. */
   named: boolean;
 };
 
@@ -27,10 +25,7 @@ function packagesNamedBy(walletName: string | null): readonly string[] {
   return KNOWN_INSTITUTIONS.find((row) => textNames(walletName, row))?.packages ?? [];
 }
 
-/**
- * The app the wallet's name names, then known finance apps, then the rest, each by name. Moni
- * itself is out, because the listener skips it.
- */
+/** Moni itself is out, because the listener skips it. */
 export function appPickerRows(
   installed: Iterable<InstalledAppInfo>,
   selected: { packageName: string; label: string; iconUri: string | null } | null,

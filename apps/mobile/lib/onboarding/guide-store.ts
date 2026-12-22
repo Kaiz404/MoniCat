@@ -23,10 +23,9 @@ const markSchema = z.union([
 const pendingSchema = z.object({ mark: markSchema, at: z.string() });
 type Pending = z.infer<typeof pendingSchema>;
 
-/** What the phone keeps per account between launches. */
 const cachedSchema = z.object({
   progress: onboardingProgressSchema,
-  /** Marks made on this phone that the server has not answered yet, oldest first. */
+  /** Not yet answered by the server, oldest first. */
   pending: z.array(pendingSchema).catch([]),
 });
 type Cached = z.infer<typeof cachedSchema>;
@@ -49,9 +48,8 @@ function writeCachedRecord(userId: string, cached: Cached): void {
 }
 
 /**
- * The signed-in account's record as this phone knows it. `progress` is null when nothing is known:
- * no cache and no answer from the server yet. `read` is this launch's server read; a failed one
- * leaves the cached record standing, or the guide off when there is none.
+ * `progress` is null when there is no cache and no server answer yet. `read` is this launch's server
+ * read; a failed one leaves the cached record standing, or the guide off when there is none.
  */
 type GuideRecord = {
   userId: string;
@@ -64,7 +62,7 @@ const record$ = observable<GuideRecord | null>(null);
 const OFF: Guide = { kind: 'off' };
 const LOADING: GuideNow = { kind: 'loading' };
 
-/** A mark laid over the record the way the server keeps it: the first answer to a step stands. */
+/** Mirrors the server: the first answer to a step stands. */
 function withMark(progress: OnboardingProgress, { mark: [step, outcome], at }: Pending): OnboardingProgress {
   return { [step]: { at, platform: 'android', ...(outcome ? { outcome } : {}) }, ...progress };
 }
@@ -81,9 +79,8 @@ function steady(next: GuideNow): GuideNow {
 }
 
 /**
- * Where the guide stands now. The wallet and the first entry count the moment they are on the
- * phone, ahead of the server's own record of them. An account outside onboarding never reads the
- * tables.
+ * The wallet and the first entry count once they are on the phone, ahead of the server's record.
+ * An account outside onboarding never reads the tables.
  */
 export const guide$ = computed<GuideNow>(() => {
   const record = record$.get();
@@ -104,7 +101,7 @@ export function useGuide(): GuideNow {
   return useValue(guide$);
 }
 
-/** Whether the signed-in account's guide is on or off, or `unknown` while this phone has no record of it. */
+/** `unknown` while this phone has no record of the guide. */
 export const guidePhase$ = computed<'unknown' | 'on' | 'off'>(() => {
   if (record$.get()?.progress == null) return 'unknown';
   const kind = guide$.get().kind;
@@ -113,7 +110,6 @@ export const guidePhase$ = computed<'unknown' | 'on' | 'off'>(() => {
 
 const isCurrent = (userId: string) => record$.peek()?.userId === userId;
 
-/** Stores the server's answer with this phone's unanswered marks still laid over it. */
 function settle(userId: string, stored: OnboardingProgress, pending: Pending[]): void {
   writeCachedRecord(userId, { progress: stored, pending });
   record$.progress.set(withPending(stored, pending));
@@ -121,7 +117,6 @@ function settle(userId: string, stored: OnboardingProgress, pending: Pending[]):
 
 let sending: Promise<unknown> = Promise.resolve();
 
-/** Sends this account's unanswered marks in order, one at a time; stops at the first failure. */
 function sendPending(userId: string): Promise<void> {
   const run = sending.then(async () => {
     for (;;) {
@@ -139,11 +134,7 @@ function sendPending(userId: string): Promise<void> {
 
 let loads = 0;
 
-/**
- * Reads the record for the account that just signed in, starting from what this phone last knew.
- * The read records `signed_up`, so the server's clock alone decides whether the account is new;
- * marks the phone made offline are then sent again.
- */
+/** The read records `signed_up`, so the server's clock alone decides whether the account is new. */
 export async function loadGuide(userId: string): Promise<void> {
   const load = ++loads;
   const cached = readCachedRecord(userId);
@@ -164,7 +155,6 @@ export async function loadGuide(userId: string): Promise<void> {
   await sendPending(userId).catch(() => {});
 }
 
-/** Reads again after a failed read, and resends unanswered marks after a good one. */
 export function retryGuide(): void {
   const record = record$.peek();
   if (!record || record.read === 'reading') return;
@@ -181,10 +171,7 @@ export function clearGuide(): void {
   record$.set(null);
 }
 
-/**
- * Marks a step on this phone at once, keeps it until the server answers, and sends it. The server
- * keeps the first answer and ignores a repeat, so sending again after a restart is always safe.
- */
+/** The server keeps the first answer and ignores a repeat, so resending after a restart is safe. */
 export function markGuideStep(...mark: OnboardingMark): void {
   const record = record$.peek();
   if (!record?.progress) return;
@@ -196,10 +183,8 @@ export function markGuideStep(...mark: OnboardingMark): void {
   void sendPending(userId).catch(() => {});
 }
 
-/** What the alerts step became, for the bar that opens the tour. */
 export const alertsOutcome$ = computed(() => record$.get()?.progress?.alerts?.outcome ?? null);
 
-/** The guide as it stands now, for code outside React such as the + chooser. */
 export function currentGuide(): GuideNow {
   return guide$.peek();
 }

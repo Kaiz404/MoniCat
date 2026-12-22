@@ -1,8 +1,6 @@
 /**
- * Canonical Android package name for notification routing.
- * The native listener (CaptureHandoff.kt in modules/moni-android-apps) sets `app` to sbn.getPackageName().
- *
- * CommonJS — required by the headless task in index.js and Node test suites.
+ * CaptureHandoff.kt sets `app` to sbn.getPackageName(). CommonJS: index.js's headless task and
+ * Node suites require it.
  */
 
 function resolveNotificationPackageName(notification) {

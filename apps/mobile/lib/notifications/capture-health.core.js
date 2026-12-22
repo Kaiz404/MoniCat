@@ -65,7 +65,6 @@ function addCapture(source, at) {
     .slice(0, MAX_CAPTURE_DAYS);
 }
 
-/** First read after an update: the log still knows the last few captures. */
 function seedFromLog(storage) {
   const health = { listenerHeardAt: null, accessOffDismissedAt: null, sources: {} };
   let entries = [];
@@ -113,7 +112,6 @@ function updateCaptureHealth(storage, change) {
   }
 }
 
-/** Every notification, from any app. Only a linked app gets a source. */
 function recordHeard(storage, { packageName, linked, at }) {
   updateCaptureHealth(storage, (health) => {
     health.listenerHeardAt = latest(health.listenerHeardAt, at);

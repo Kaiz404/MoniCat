@@ -32,7 +32,6 @@ export type EveningData = {
   evening: EveningKind;
   at: string;
   guesses: HabitGuess[];
-  /** The first capture waiting in Review, for Review N. */
   proposalId: string | null;
 };
 
@@ -53,12 +52,11 @@ export type TodayFacts = {
   firstProposalId: string | null;
 };
 
-/** "Yes, lunch RM12" for the first guess, "Coffee RM8" after it. */
 export function guessTitle(guess: HabitGuess, first: boolean): string {
   return first ? `Yes, ${guess.label.toLowerCase()} ${guessAmount(guess)}` : `${guess.label} ${guessAmount(guess)}`;
 }
 
-/** A manual user's actions: two guesses and, on Android, a typed reply (three actions at most). */
+/** Android shows three actions at most. */
 export function manualActions(guesses: readonly HabitGuess[]): EveningAction[] {
   return [
     ...guesses.slice(0, 2).map((guess, i) => ({ id: `guess:${guess.key}`, title: guessTitle(guess, i === 0), opens: false })),
@@ -66,10 +64,7 @@ export function manualActions(guesses: readonly HabitGuess[]): EveningAction[] {
   ];
 }
 
-/**
- * The evening notifications to have scheduled, one an evening at the user's time, from tonight on.
- * Tonight's linked nudge reads today's figures; later evenings cannot know theirs yet.
- */
+/** Tonight's linked nudge reads today's figures; later evenings cannot know theirs yet. */
 export function eveningNotifications({
   days,
   rhythm,

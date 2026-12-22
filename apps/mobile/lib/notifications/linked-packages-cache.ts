@@ -17,7 +17,6 @@ type WalletRow = {
   deleted?: boolean;
 };
 
-/** Refresh the headless-task MMKV snapshot from the current wallet store. */
 export function refreshLinkedPackagesFromStore(): string[] {
   const recordsLocation = new Map<string, boolean>();
   for (const wallet of getRecordValues<WalletRow>(wallets$)) {
@@ -33,7 +32,7 @@ export function refreshLinkedPackagesFromStore(): string[] {
   return packages;
 }
 
-/** The name saved when the app was linked. Works in the headless task, which lists no apps. */
+/** Works in the headless task, which lists no apps. */
 export function linkedAppLabel(packageName: string): string | null {
   const wallet = getRecordValues<WalletRow>(wallets$).find(
     (row) =>

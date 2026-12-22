@@ -1,13 +1,12 @@
 import { canonicalNotificationPackage } from '@/lib/notifications/notification-package-aliases';
 
-/** Where the queue run that settled an alert started (#205). */
 export type CaptureRanIn = 'headless' | 'app' | 'evening_reply';
 
 let appMounted = false;
 
 /**
- * The root layout calls it once it draws. index.js runs in every JS runtime, the app's and one
- * Android starts only for a headless task, so a drawn screen is what tells them apart.
+ * index.js runs in the app's runtime and in the one Android starts for a headless task; only the
+ * app's draws a screen.
  */
 export function markAppMounted(): () => void {
   appMounted = true;
@@ -17,15 +16,11 @@ export function markAppMounted(): () => void {
   };
 }
 
-/** Where work runs when its caller names no trigger: a runtime that never drew a screen is headless. */
 export function currentRuntime(): CaptureRanIn {
   return appMounted ? 'app' : 'headless';
 }
 
-/**
- * Why an alert that entered the queue never became a row. The AI's own reason is free text that can
- * quote the alert, so only these fixed names leave the phone.
- */
+/** The AI's own reason is free text that can quote the alert, so only fixed names leave the phone. */
 export type CaptureFailure =
   | 'gave_up'
   | 'prefilter'
@@ -54,7 +49,6 @@ const FAILURE_BY_REASON: Record<string, CaptureFailure> = {
   'Not a financial transaction': 'not_a_transaction',
 };
 
-/** What a final attempt did, from the processor's result. */
 export function captureOutcome(result: {
   created: boolean;
   reason: string;
@@ -82,17 +76,14 @@ export type CaptureSpan = {
   };
 };
 
-/**
- * The one span an alert that entered the queue sends: from the alert to its outcome. Nothing of the
- * alert's text, amount or merchant is in it.
- */
+/** Carries nothing of the alert's text, amount or merchant. */
 export function captureSpan(input: {
   receivedAt: string;
   packageName: string;
   outcome: CaptureOutcome;
   ranIn: CaptureRanIn;
   settledAt: number;
-  /** When the final attempt started; a gave-up alert never had one. */
+  /** Absent when the alert gave up before a final attempt. */
   attemptStartedAt?: number;
   aiReadMs?: number;
 }): CaptureSpan {

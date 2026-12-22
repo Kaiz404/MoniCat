@@ -23,10 +23,8 @@ function usualGap(gaps: readonly number[]): number {
 }
 
 /**
- * The cadence rule. An app goes quiet when it has been silent for more than twice its own usual
- * gap, plus today, which is not over yet. Daily: 4 days. Weekends only: 14 days, so one skipped
- * weekend passes and two do not. Silence counts from the latest capture or link, so relinking an
- * app after months starts its clock again.
+ * An app goes quiet after more than twice its usual gap, plus today, which is not over yet. Silence
+ * counts from the latest capture or link, so relinking an app starts its clock again.
  */
 export function assessCadence(
   source: Pick<CaptureSourceHealth, 'captureDays' | 'linkedAt'>,
@@ -91,10 +89,6 @@ function isDismissed(source: CaptureSourceHealth): boolean {
   );
 }
 
-/**
- * The one thing most worth saying about capture, or nothing. Only linked apps are looked at, so an
- * unlinked app's history can never raise an alert.
- */
 export function assessCaptureHealth({
   apps,
   health,
@@ -126,7 +120,6 @@ export function assessCaptureHealth({
   });
   const batteryFix = battery === 'not_exempt' ? ('battery' as const) : null;
 
-  // Sooner than any one app's cadence, and it needs no history: nothing at all is arriving.
   const heardDaysAgo = health.listenerHeardAt
     ? dayNumber(today) - dayNumber(localDay(health.listenerHeardAt))
     : null;

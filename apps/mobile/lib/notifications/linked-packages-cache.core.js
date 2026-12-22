@@ -1,9 +1,4 @@
-/**
- * MMKV snapshot of linked Android package names for the headless notification task.
- * Written by linked-packages-cache.ts when wallets change.
- *
- * CommonJS — required by the headless task in index.js before TS loads.
- */
+/** Written by linked-packages-cache.ts. CommonJS: index.js's headless task requires it before TS loads. */
 const { createMMKV } = require('react-native-mmkv');
 const { curatedPackagesEquivalent } = require('./notification-package-aliases.core');
 
