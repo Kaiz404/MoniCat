@@ -28,7 +28,6 @@ import { mixHex, withAlpha } from '@/lib/theme/glyph-on';
 
 const INK = '#17181a';
 
-/** A CSS linear-gradient's line for `degrees` over a `w` by `h` box at `x`, `y`. */
 export function cssGradientLine(degrees: number, w: number, h: number, x = 0, y = 0) {
   'worklet';
   const a = (degrees * Math.PI) / 180;
@@ -42,17 +41,14 @@ export function cssGradientLine(degrees: number, w: number, h: number, x = 0, y 
 
 export type FinishArtProps = {
   finish: WalletFinish;
-  /** The wallet's own colour, #RRGGBB. */
+  /** #RRGGBB. */
   color: string;
   width: number;
   height: number;
   clock: SharedValue<number>;
 };
 
-/**
- * What a finish draws over a wallet's solid colour, for its Home card, its Edit wallet swatch and its
- * wallet page band (custom-r1/gen.py `finish_layer`). Draw it inside a Canvas or a clip of the card.
- */
+/** Draw it inside a Canvas or a clip of the card (custom-r1/gen.py `finish_layer`). */
 export function FinishArt({ finish, color, width: w, height: h, clock }: FinishArtProps) {
   switch (finish) {
     case 'soft':
@@ -94,7 +90,6 @@ function Soft({ width, height }: { width: number; height: number }) {
   );
 }
 
-/** A light corner at the top right, deepening to a darker edge (an ellipse 120% wide, 140% tall). */
 function Glow({ color, width, height }: { color: string; width: number; height: number }) {
   const rx = width * 1.2;
   const squash = (height * 1.4) / rx;
@@ -112,7 +107,6 @@ function Glow({ color, width, height }: { color: string; width: number; height: 
   );
 }
 
-/** Fine Ink grain and a soft sheen from the top left. */
 function CardGrain({ width, height }: { width: number; height: number }) {
   const sheen = cssGradientLine(160, width, height);
   return (
@@ -133,7 +127,6 @@ function CardGrain({ width, height }: { width: number; height: number }) {
   );
 }
 
-/** Pale diagonal bands at 135°, scaled with the card, with a gap 4 wider. */
 function Stripes({ color, width, height }: { color: string; width: number; height: number }) {
   const band = stripeBand(width);
   const period = band * 2 + stripes.gap;
@@ -154,7 +147,6 @@ function Stripes({ color, width, height }: { color: string; width: number; heigh
   );
 }
 
-/** An Ink dot grid that fades out from the top right. */
 function Dots({ width, height }: { width: number; height: number }) {
   const grid = dotGrid(width);
   const path = useMemo(() => {
@@ -188,7 +180,6 @@ function Dots({ width, height }: { width: number; height: number }) {
   );
 }
 
-/** A light streak crosses the card in the first 40% of every 5 s. */
 function CardSweep({ width, height, clock }: { width: number; height: number; clock: SharedValue<number> }) {
   const streak = streakWidth(width);
   const { from, to, skew, motion } = cardSweep;
@@ -215,11 +206,9 @@ function CardSweep({ width, height, clock }: { width: number; height: number; cl
   );
 }
 
-/** A slow iridescent drift in soft light, with a white bloom at the top right. */
 function Holo({ width, height, clock }: { width: number; height: number; clock: SharedValue<number> }) {
   const { angle, size, motion } = holo;
   const x = useDerivedValue(() => motionProgress(clock.get(), motion));
-  // The gradient spans a box three times the card, centred on it across and slid along it.
   const line = useDerivedValue(() => cssGradientLine(angle, width * size, height * size, -(size - 1) * width * x.get(), (-(size - 1) * height) / 2));
   const start = useDerivedValue(() => line.get().start);
   const end = useDerivedValue(() => line.get().end);

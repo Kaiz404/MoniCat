@@ -15,7 +15,6 @@ import {
 } from '@repo/core';
 import { deviceCalendar } from '@/lib/dates/device-calendar';
 
-/** The next bill due and what is set aside for the rest of the month (D1 names debts due here). */
 export function BillsStrip({
   month,
   currency,

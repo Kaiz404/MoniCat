@@ -14,7 +14,6 @@ export type SetupStep = {
   onPress: () => void;
 };
 
-/** V2H-HomeFirstRun: the three setup steps; the first one not done is filled. */
 export function SetupTiles({ steps }: { steps: readonly SetupStep[] }) {
   const tokens = useThemeTokens();
   const current = steps.findIndex((step) => !step.done);

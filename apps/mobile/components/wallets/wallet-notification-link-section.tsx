@@ -22,7 +22,6 @@ type Props = {
   sharedPackageWalletNames?: string[];
 };
 
-/** "Alerts from": the app whose notifications become this wallet's captures. */
 export function WalletNotificationLinkSection({
   value,
   onChange,

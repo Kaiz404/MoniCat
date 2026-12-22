@@ -40,7 +40,6 @@ const GUIDE_TOP = 38;
 const LINES_IN = FadeIn.duration(180);
 const LINES_OUT = FadeOut.duration(180);
 
-/** One balance line: `area` is the soft fill under it, or null for none. */
 export type BalanceLineSpec = {
   id: string;
   values: Float64Array;
@@ -51,10 +50,6 @@ export type BalanceLineSpec = {
   dotSize: number;
 };
 
-/**
- * The balance plot under the net worth card and a wallet's chart: closing balances on the shared
- * zoom, so a new `target` glides the axes on one spring, and a finger shows the tooltip.
- */
 export function BalancePlot({
   index,
   target,
@@ -74,7 +69,6 @@ export function BalancePlot({
   pickKey: string;
   currency: string;
   now: Date;
-  /** What a screen reader hears for a day. */
   reading: (day: number) => string;
 }) {
   const tokens = useThemeTokens();
@@ -249,10 +243,7 @@ function BalanceLine({
   );
 }
 
-/**
- * The tooltip, mounted only while a finger scrubs. Guide and dots move on the UI thread from
- * `point` and the live viewport; only the callout's words wait for React.
- */
+/** Guide and dots move on the UI thread from `point` and the live viewport; only the callout's words wait for React. */
 function Scrub({
   lines,
   point,
@@ -266,7 +257,6 @@ function Scrub({
 }: {
   lines: readonly BalanceLineSpec[];
   point: SharedValue<number>;
-  /** The day each scrub point reads. */
   days: Float64Array;
   zoom: Zoom;
   frame: Frame;

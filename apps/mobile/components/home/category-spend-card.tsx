@@ -49,7 +49,6 @@ const PIXELS: Frame = { left: 0, right: 1, top: 0, base: 0 };
 const FONT = fontFaces.display.expo;
 const FONT_BOLD = fontFaces['display-bold'].expo;
 
-/** A bar's outline: square at the base, its top corners rounded. */
 function barOutline(bar: CategoryBar, base: number) {
   const r = Math.min(bar.radius, (base - bar.top) / 2);
   const { x, top, width } = bar;
@@ -446,22 +445,15 @@ function Breakdown({
 }
 
 export type CategorySpendHandle = {
-  /** Back to the whole period: the page scrolled. */
   clear: () => void;
   /** A finger landed on the page: back to the whole period unless it landed on this card. */
   touched: () => void;
-  /** Every category of `period`, nothing picked: the hero's Spent side. */
   showAll: (period: SpendPeriod) => void;
 };
 
 /** `shown` is the hero's period while Other has opened the card on it; null is the saved choice. */
 type CardView = { shown: SpendPeriod | null; pick: number | null; expanded: boolean };
 
-/**
- * Spent by category: stacked bars in category colours under their own period picker, then the
- * period's breakdown. A tap picks a bar and a drag moves the pick from bar to bar, the list following;
- * the x or a second tap goes back, and so do a scroll, a tap elsewhere and Home losing focus.
- */
 export function CategorySpendCard({
   ledger,
   categoriesById,

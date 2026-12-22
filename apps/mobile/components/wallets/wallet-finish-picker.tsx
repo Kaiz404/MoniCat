@@ -14,11 +14,6 @@ import { useMotionClock } from '@/lib/theme/motion-clock';
 const SWATCH_WIDTH = 70;
 const SWATCH_HEIGHT = 46;
 
-/**
- * CU-EW A: Edit wallet's Finish, under Colour. One side-scrolling row of 70 by 46 cards in the
- * wallet's colour, each named, the pick ringed in Ink. Shine and Holo share one clock that runs while
- * the form has focus.
- */
 export function WalletFinishPicker({
   value,
   color,

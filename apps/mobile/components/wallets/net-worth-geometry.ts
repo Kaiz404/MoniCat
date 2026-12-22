@@ -24,10 +24,7 @@ export type NetWorthView = ViewPrefs['net_worth_view'];
 
 export type WalletLineStyle = { color: string; dash: number[] | undefined };
 
-/**
- * What one range and view shows, in data space: days from the index's first day across (today at
- * `to`), minor units up.
- */
+/** Data space: days from the index's first day across (today at `to`), minor units up. */
 export type NetWorthTarget = {
   from: number;
   to: number;
@@ -35,7 +32,6 @@ export type NetWorthTarget = {
   high: number;
   axis: AxisRow[];
   ticks: TickMark[];
-  /** Where a scrub lands; each reads a day. */
   points: ScrubPoints;
   accessibilityLabel: string;
 };
@@ -43,13 +39,8 @@ export type NetWorthTarget = {
 export const NET_WORTH_TOP = 44;
 export const NET_WORTH_BASE = 142;
 const LONG_RANGE_DAYS = 180;
-/** Wallets that share a colour stay apart by pattern, in list order. */
 const DASHES = [undefined, [7, 5], [1, 6], [12, 5, 1, 5]];
 
-/**
- * Each wallet's line in the tint of its bubble on the Wallets list, so a line reads as its wallet
- * without a key. `tints` is the theme's, so dark mode takes the dark list's tints.
- */
 export function walletLineStyles(
   wallets: readonly { id: string; cardStyleId: string | null; type: string }[],
   tints: Readonly<Record<BubbleTint, string>>,
@@ -72,21 +63,14 @@ function spanDate(day: DayKey, long: boolean): string {
   return long ? `${monthShort(monthOf(day))} ${day.slice(0, 4)}` : shortDate(day);
 }
 
-/** Every day in the range; days on which a transaction moved a balance tick. */
 export function netWorthScrubPoints(index: BalanceIndex, from: number, to: number): ScrubPoints {
   const points: [number, number, boolean][] = [];
   for (let day = from; day <= to; day++) points.push([day, day, index.changed[day] === 1]);
   return scrubPoints(points);
 }
 
-/** The smallest axis step as a share of the largest balance shown. */
 const FLAT_PADDING = 0.02;
 
-/**
- * The bottom and step of a three-line axis that covers `low` to `high`: the step is a nice number,
- * and the bottom sits on a multiple of the step, or of its half or fifth when that is nice too, so
- * every line reads a round amount without the axis doubling past the line.
- */
 function axisSpan(low: number, high: number): { floor: number; unit: number } {
   // A flat or near-flat series still gets a step in proportion to its size, so the axis never reads in ringgit apart.
   let unit = niceCeil(Math.max(100, (high - low) / 2, Math.max(Math.abs(high), Math.abs(low)) * FLAT_PADDING));
@@ -100,11 +84,6 @@ function axisSpan(low: number, high: number): { floor: number; unit: number } {
   }
 }
 
-/**
- * One range and view of the net worth chart, or of one wallet's balance. The first day sits on the
- * left edge and the window's last day (today unless `back` steps older) on the right, and the
- * axis snaps to a nice unit around the lowest and highest balance shown.
- */
 export function netWorthTarget({
   index,
   now,
@@ -124,7 +103,6 @@ export function netWorthTarget({
   /** Wallet id to the name the key shows, in key order. */
   names: Record<string, string>;
   currency: string;
-  /** What the screen reader calls the total line. */
   title?: string;
 }): NetWorthTarget {
   const { from, to } = balanceViewport(index, now, range, deviceCalendar, back);
@@ -177,7 +155,6 @@ export function netWorthTarget({
   };
 }
 
-/** The screen reader's value for a day: its date, then what each line reads there. */
 export function dayReading(
   index: BalanceIndex,
   day: number,

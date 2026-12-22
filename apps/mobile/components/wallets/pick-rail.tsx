@@ -7,12 +7,8 @@ import {
 
 import { Text } from '@/components/ui/text';
 
-/** The page's side padding: the rail runs edge to edge and its first item lines up with the page. */
 const INSET = 20;
 
-/**
- * CU-EW A: a caps label over one side-scrolling row of choices. It opens with the pick in view.
- */
 export function PickRail({
   label,
   selected,
@@ -20,7 +16,6 @@ export function PickRail({
   children,
 }: {
   label: string;
-  /** The index of the picked child. */
   selected: number;
   gap: number;
   children: ReactNode;

@@ -12,7 +12,6 @@ type Props = {
   onChange: (cardStyleId: string) => void;
 };
 
-/** CU-EW A: Colour, one side-scrolling row of 34 circles in the tint each colour puts on the card, the pick ringed in Ink. */
 export function WalletColourSwatches({ value, onChange }: Props) {
   const picked = pickedWalletColour(value);
   const styles = WALLET_CARD_STYLES.filter((style) => PICKABLE_WALLET_COLOURS.some((colour) => colour.id === style.id));

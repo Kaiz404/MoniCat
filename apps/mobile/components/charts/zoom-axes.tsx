@@ -14,17 +14,12 @@ import { Text } from '@/components/ui/text';
 import { AXIS_LABEL_OVERHANG, AXIS_WIDTH, PLOT_HEIGHT } from './pace-geometry';
 import { xAt, yAt, type Frame, type Zoom } from './zoom';
 
-/** Labels and lines fade over this long as they arrive or leave, sliding with the zoom throughout. */
 const TICK_SWAP_MS = 150;
 export const LABEL_IN = FadeIn.duration(TICK_SWAP_MS);
 
-/**
- * A y value the axis marks: its gridline (`line`) and its label (`text`), either of which may be
- * missing. Rows ride their value, so they slide with the marks as the y domain zooms.
- */
 export type AxisRow = { value: number; text: string | null; line: 'solid' | 'dashed' | null };
 
-/** An x label anchored to a day position, in days from the index's first day. */
+/** `u` is in days from the index's first day. */
 export type TickMark = { u: number; label: string };
 
 const TICK_WIDTH = 60;
@@ -36,10 +31,7 @@ const TICK_FADE = 8;
 const rowKey = (row: AxisRow) => `${row.value}:${row.text}:${row.line}`;
 const tickKey = (tick: TickMark) => `${tick.u}:${tick.label}`;
 
-/**
- * Items the target dropped, kept mounted until their fade ends so they keep sliding with the
- * zoom; a layout `exiting` animation would freeze them where they were.
- */
+/** Keeps dropped items mounted until their fade ends; a layout `exiting` animation would freeze them mid-zoom. */
 function useLeaving<T>(items: readonly T[], keyOf: (item: T) => string): T[] {
   const [leaving, setLeaving] = useState<T[]>([]);
   const previous = useRef(items);
@@ -64,7 +56,6 @@ function useLeaving<T>(items: readonly T[], keyOf: (item: T) => string): T[] {
   return leaving.filter((item) => !kept.has(keyOf(item)));
 }
 
-/** True after the first render, so what a chart shows on mount does not fade in. */
 function useMounted(): boolean {
   const mounted = useRef(false);
   useEffect(() => {
@@ -73,7 +64,6 @@ function useMounted(): boolean {
   return mounted.current;
 }
 
-/** 1 while an item stays, easing to 0 once it leaves; from 0 if it arrived after mount. */
 function useShown(leaving: boolean, appear: boolean) {
   const shown = useSharedValue(appear ? 0 : 1);
   useEffect(() => {
@@ -82,7 +72,6 @@ function useShown(leaving: boolean, appear: boolean) {
   return shown;
 }
 
-/** A row's pixel y on the live y domain, and how much of it shows inside the plot's height. */
 function rowAt(value: number, low: number, high: number, frame: Frame): { y: number; inside: number } {
   'worklet';
   const y = yAt(value, low, high, frame);
@@ -90,10 +79,6 @@ function rowAt(value: number, low: number, high: number, frame: Frame): { y: num
   return { y, inside: Math.max(0, 1 - outside / TICK_FADE) };
 }
 
-/**
- * The y labels, each riding its value on the live y domain. The target's new values slide in
- * from where they sit on the old scale as they fade in; dropped ones keep sliding as they fade.
- */
 export function YLabels({
   rows,
   zoom,
@@ -169,7 +154,6 @@ function YLabel({
   );
 }
 
-/** The gridlines, each riding its value like its label: solid in Hairline, dashed in Sand light. */
 export function YGrid({
   rows,
   zoom,
@@ -262,10 +246,6 @@ function GridLine({
   );
 }
 
-/**
- * The x axis: each tick slides with its date as the chart zooms, the target range's set fades in
- * and the old set fades out, and Today stays bold where today is.
- */
 export function ZoomTicks({
   ticks,
   todayU,
@@ -327,7 +307,6 @@ function Tick({
   u: number;
   label: string;
   leaving: boolean;
-  /** Fades in on mount; false for the ticks shown when the chart first appears. */
   appear: boolean;
   /** Null for the Today tick itself. */
   todayU: number | null;

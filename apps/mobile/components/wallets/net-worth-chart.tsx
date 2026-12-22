@@ -34,16 +34,10 @@ const VIEWS: readonly { value: NetWorthView; label: string }[] = [
   { value: 'by-wallet', label: 'By wallet' },
 ];
 
-/** The card and everything under it slide together when the key opens below the chart. */
 export const netWorthLayout = LinearTransition.springify()
   .stiffness(springs.sheet.stiffness)
   .damping(springs.sheet.damping);
 
-/**
- * The Wallets card: net worth now, its closing balance over a chosen range, as one line or one per
- * wallet. The balances are indexed once; a range change zooms the axes on one spring. The number
- * stays on the live balance, and the callout and key read the scrubbed day.
- */
 export function NetWorthChart({
   now,
   currency,
@@ -55,7 +49,7 @@ export function NetWorthChart({
   now: Date;
   currency: string;
   totalMinor: number;
-  /** Main-currency wallets, in list order. */
+  /** In list order. */
   wallets: readonly FinanceWallet[];
   balances: Readonly<Record<string, number>>;
   transactions: readonly FinanceTransaction[];

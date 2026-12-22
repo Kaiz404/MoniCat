@@ -14,18 +14,10 @@ import { tickGovernor, type TickKind } from '@/lib/haptics/tick-governor';
 
 import { uAt, type Frame, type Zoom } from './zoom';
 
-/**
- * The points a scrub lands on, left to right. `at` is where each sits on the x axis, in the
- * zoom's data space; `ids` is what it reads: a day, or a bar's bucket.
- */
-/**
- * Every day (or bar) the tooltip can stop on, in order. `marks` flags the ones with transactions,
- * which tick strong; the rest tick light, and `tickGovernor` spaces them out on a fast glide.
- */
+/** `at` is in the zoom's data space; `ids` is a day or a bar's bucket; `marks` flags points with transactions, which tick strong. */
 export type ScrubPoints = { at: Float64Array; ids: Float64Array; marks: Uint8Array };
 
 const HOLD_MS = 200;
-/** A finger this far up or down is scrolling the page. */
 const SCROLL_PX = 12;
 
 const TIP_IN = FadeIn.duration(100);
@@ -41,11 +33,7 @@ export function scrubPoints(
   };
 }
 
-/**
- * The next stop for a screen reader from `selected`, `by` one way or the other: only the points
- * with transactions and the last one, so stepping through a year is not 365 swipes. Null past
- * either end.
- */
+/** Steps only through points with transactions and the last one, so a year is not 365 swipes. */
 export function readerStep({ ids, marks }: ScrubPoints, selected: number, by: 1 | -1): number | null {
   const last = ids.length - 1;
   for (let i = ids.indexOf(selected) + by; i >= 0 && i <= last; i += by) {
@@ -54,7 +42,7 @@ export function readerStep({ ids, marks }: ScrubPoints, selected: number, by: 1 
   return null;
 }
 
-/** The point nearest `u`, by binary search; a tie goes left. `at` is ascending and not empty. */
+/** `at` is ascending and not empty; a tie goes left. */
 export function nearestPoint(at: Float64Array, u: number): number {
   'worklet';
   let low = 0;
@@ -67,17 +55,7 @@ export function nearestPoint(at: Float64Array, u: number): number {
   return low > 0 && u - at[low - 1]! <= at[low]! - u ? low - 1 : low;
 }
 
-/**
- * The scrub on a zooming chart. The tooltip shows the moment a finger lands and snaps to the
- * nearest point on the live viewport, so it works mid-zoom. A sideways drag, or a 200 ms hold and
- * then any direction, keeps it following the finger; a vertical swipe hands the page its scroll
- * and hides it at once. `point` (an index into `points`) moves on the UI thread; React hears only
- * when it changes, with a tick spaced by `tickGovernor`, and once more with null when the finger lets go.
- *
- * With `keeps`, the point outlasts the finger (Spent by category's picked bar): a touch alone reaches
- * nothing, so a tap stays the chart's own and a scroll that starts on it changes nothing; landing on
- * the point already picked is silent; letting go says nothing.
- */
+/** With `keeps`, the point outlasts the finger, so a tap stays the chart's own. */
 export function useChartScrub({
   testID,
   points,
@@ -127,8 +105,7 @@ export function useChartScrub({
         scheduleOnRN(reach, ids[next]!, true, 'data');
         return;
       }
-      // One touch update a frame, so one offer a frame however many days it passed: a day with
-      // transactions among them makes it a strong one. The governor spaces the ticks out.
+      // One touch update a frame, so one tick offer a frame however many days it passed.
       const was = nearestPoint(at, before);
       const low = Math.min(was, next);
       const high = Math.max(was, next);
@@ -138,7 +115,6 @@ export function useChartScrub({
     };
     const end = (scrolled: boolean) => {
       'worklet';
-      // A scroll takes the tooltip away at once; a lift lets it fade.
       if (scrolled) shown.set(0);
       if (!sticky) scheduleOnRN(lift);
     };
@@ -177,10 +153,7 @@ export function useChartScrub({
   return { gesture, point, shown };
 }
 
-/**
- * Mounts the tooltip's parts while a finger is down: in quickly, out over 150 ms. `shown` drops
- * to 0 on a scroll, so the fade-out never flashes it back.
- */
+/** `shown` drops to 0 on a scroll, so the fade-out never flashes it back. */
 export function Tip({ shown, children }: { shown: SharedValue<number>; children: ReactNode }) {
   const style = useAnimatedStyle(() => ({ opacity: shown.get() }));
   return (

@@ -6,24 +6,17 @@ import { chartStep } from '@/lib/haptics';
 import { heldPick, NO_PICK, type HeldPick, type PickEvent } from '@repo/core';
 
 const HOLD_MS = 200;
-/** A finger this far up or down is scrolling the page. */
 const SCROLL_PX = 12;
 
 type PickBlurScope = {
   /** The chart's own touch, so the page's touch that follows it keeps the pick. */
   touchedChart: () => void;
-  /** Adds a chart's way to drop its pick; returns its removal. */
   watch: (clear: (quiet: boolean) => void) => () => void;
 };
 
-/** The page round a chart, which drops the chart's pick when the user turns to anything else. */
 export const PickBlur = createContext<PickBlurScope | null>(null);
 
-/**
- * A held pick lasts while the chart has the user's attention. Spread `pageProps` on the page's scroll
- * view and provide `scope` round it: a touch anywhere else on the page or a scroll puts every chart
- * inside back to its total with a soft tick, and leaving the screen does so quietly.
- */
+/** Spread `pageProps` on the page's scroll view and provide `scope` round it. */
 export function usePickBlur() {
   const clears = useRef(new Set<(quiet: boolean) => void>());
   const onChart = useRef(false);
@@ -58,13 +51,6 @@ export function usePickBlur() {
   return { scope, pageProps };
 }
 
-/**
- * Scrub, hold, clear (G3, #284), for Home's rings and the Budget ring. Landing on a part picks it,
- * a sideways drag or a 200 ms hold then any direction slides the pick between parts with a tick each,
- * and lifting keeps it. A tap on the picked part, the middle or off the parts clears it with a soft
- * tick, as does the page round it (`PickBlur`); a new `scope` starts with nothing picked. A vertical
- * swipe hands the page its scroll.
- */
 export function useHeldPick<K extends string | number>({
   testID,
   scope,
@@ -124,12 +110,10 @@ export function useHeldPick<K extends string | number>({
   return {
     picked,
     gesture,
-    /** A screen reader's activate on a part: a tap on it. */
     toggle: (key: K) => {
       send({ kind: 'down', at: key });
       send({ kind: 'up' });
     },
-    /** A screen reader's activate on the middle. */
     clear: () => send({ kind: 'clear' }),
     /** Spread on the chart's outer view, so the page round it keeps the pick. */
     onTouchStart: blurScope?.touchedChart,

@@ -38,7 +38,7 @@ const LAST: Record<Exclude<ChartRange, '1m'>, string> = {
   all: 'All time',
 };
 
-/** What went in, out of, and between this wallet from `first` to `last`, local `YYYY-MM-DD` days. */
+/** `first` and `last` are local `YYYY-MM-DD` days. */
 export function walletFlows(
   walletId: string,
   transactions: readonly FinanceTransaction[],
@@ -64,11 +64,7 @@ export function walletFlows(
   return { inMinor, outMinor, movedMinor };
 }
 
-/**
- * The balance before the window's first day, so the change counts that day as In and Out do. The
- * index holds closing balances only, so on its own first day the opening is that day's close less
- * the day's own entries.
- */
+/** The index holds closing balances only, so on its own first day the opening is that day's close less the day's own entries. */
 function openingBalance(
   index: BalanceIndex,
   from: number,
@@ -90,7 +86,6 @@ function shortDate(date: Date, now: Date): string {
   return `${date.getDate()} ${monthShort(deviceCalendar.monthKey(date))}${year}`;
 }
 
-/** The window's name: its month on 1M, "Last 30 days" while it ends today, else its dates. */
 function windowLabel(range: ChartRange, back: number, start: Date, end: Date, now: Date): string {
   if (range === '1m') {
     const year = start.getFullYear() === now.getFullYear() ? '' : ` ${start.getFullYear()}`;
@@ -100,11 +95,6 @@ function windowLabel(range: ChartRange, back: number, start: Date, end: Date, no
   return `${shortDate(start, now)} to ${shortDate(end, now)}`;
 }
 
-/**
- * The wallet page's chart: the wallet's closing balance over a range, on the same plot and chips
- * as net worth. Earlier and Later step the range back through time a window at a time (a calendar
- * month on 1M), and each step glides the axes on the shared zoom.
- */
 export function WalletBalanceChart({
   wallet,
   balanceMinor,
@@ -113,9 +103,7 @@ export function WalletBalanceChart({
   color,
 }: {
   wallet: FinanceWallet;
-  /** The wallet's own colour: the line takes it a third of the way to the text colour, the fill a soft tint. */
   color: string;
-  /** The live balance the history walks back from. */
   balanceMinor: number;
   transactions: readonly FinanceTransaction[];
   now: Date;

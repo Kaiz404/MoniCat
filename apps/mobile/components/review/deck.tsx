@@ -150,12 +150,10 @@ import { useMerchantAliases, usePlaceMemories } from '@/hooks/use-user-lists';
 const UNDER_SCALE = 0.96;
 /** The next card waits unseen until the top card moves, which keeps its repeated ids out of a device test's view. */
 const UNDER_REVEAL_REACH = 0.08;
-/** `XA-Review` tilts the card 12° per card width it travels. */
 const TILT_PER_WIDTH_DEG = 12;
 const CARD_INSET = 24;
 const CARD_MARGIN = 8;
 const LIFT = '0 12px 32px rgba(23,24,26,0.18)';
-/** A card this many of its own widths away is off the screen. */
 const OFFSTAGE_X = 1.6;
 const ARRIVE_FADE_MS = 180;
 
@@ -178,7 +176,6 @@ const UNDER_HANDLERS: ReviewCardHandlers = {
 
 const noExit = () => ({ id: '', flown: false, done: false });
 
-/** A restored card comes back along the path it left by, or fades in with no path to retrace. */
 function arriveFrom(side: SwipeSide | null, width: number, reduceMotion: boolean) {
   const fromX = side === 'right' ? width * OFFSTAGE_X : -width * OFFSTAGE_X;
   const tilt = `${Math.sign(fromX) * OFFSTAGE_X * TILT_PER_WIDTH_DEG}deg`;
@@ -231,10 +228,7 @@ function reconcile(
   return next.length === queue.length && next.every((p, i) => p === queue[i]) ? queue : next;
 }
 
-/**
- * The deck's cards and this session's results, for the All caught up sentence. The card for
- * `firstId` goes first; a capture that arrives while the page is open joins the back.
- */
+/** The card for `firstId` goes first; a capture that arrives while the page is open joins the back. */
 export function useReviewSession(firstId: string | undefined) {
   const live = useSelector(() => {
     const list = listAwaitingReview();
@@ -305,7 +299,6 @@ function duplicateText(match: DuplicateMatch, currency: string): string {
   return `You may already have this: ${target.merchant ?? 'a payment'} ${amount} on ${dateLabel(deviceCalendar.dayKey(target.at), deviceCalendar.dayKey(new Date()))}.`;
 }
 
-/** The other capture this card already counts, as the evidence line says it. */
 function countedOnceText(proposal: ProposedTransaction): string | null {
   const absorbed = proposal.pairing?.absorbed;
   if (!absorbed) return null;
@@ -354,7 +347,6 @@ function walletIdOf(proposal: ProposedTransaction, edits: ReviewEdits, wallets: 
     : resolveInitialWalletId(proposal, wallets, getDefaultWalletId());
 }
 
-/** How much of the way the card underneath is to taking over, 0 to 1. */
 function underReach(
   coveredBy: string | null,
   topId: SharedValue<string | null>,
@@ -368,12 +360,7 @@ function underReach(
   return Math.min(1, Math.max(arrive.get(), Math.abs(x.get()) / (width * SWIPE_ENGAGE_SHARE)));
 }
 
-/**
- * One card of the deck, under a key of its own, so the card underneath is the same mounted card
- * when it comes on top: `topId` flips with the x and y reset, so nothing shows between the two.
- * Each slot owns its pan: mounting a detector writes a new handler tag onto the gesture it holds,
- * so a gesture shared between detectors sends the next card's enabled config to the wrong view.
- */
+/** Keyed per card, so the card underneath is the same mounted card when it comes on top. Each slot owns its pan: mounting a detector writes a new handler tag onto its gesture, so a gesture shared between detectors sends the next card's config to the wrong view. */
 function DeckSlot({
   id,
   coveredBy,
@@ -389,7 +376,6 @@ function DeckSlot({
   children,
 }: {
   id: string;
-  /** The card on top of this one, or null for the top card. */
   coveredBy: string | null;
   topId: SharedValue<string | null>;
   x: SharedValue<number>;
@@ -398,7 +384,6 @@ function DeckSlot({
   arrive: SharedValue<number>;
   width: number;
   makePan: (id: string, enabled: boolean) => PanGesture;
-  /** Whether the card on top can be dragged right now. */
   dragEnabled: boolean;
   entering: ComponentProps<typeof Animated.View>['entering'];
   /** Top card only. Beside the card, not around it, so the card keeps its place when it comes on top. */
@@ -463,10 +448,6 @@ function DeckSlot({
   );
 }
 
-/**
- * While the finger holds the card: the drag shadow under it, and a ring in the colour of the
- * way it is headed that firms to 4 once the decision is armed (`XA-Review`).
- */
 function useCardLift(
   x: SharedValue<number>,
   selection: SharedValue<SwipeSelection>,
@@ -510,7 +491,6 @@ function useCardLift(
   };
 }
 
-/** Flings the top card off toward its decision; the spring keeps the release velocity. */
 function flyOut(
   decision: ReviewDecision,
   x: SharedValue<number>,
@@ -590,7 +570,6 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
   const topId = useSharedValue<string | null>(top?.id ?? null);
   const held = useSharedValue(false);
   const arrive = useSharedValue(0);
-  /** Each card's map, in the card's coordinates: a drag that starts there is the map's. */
   const exit = useRef(noExit());
   const reduceMotion = useReducedMotion();
   const [arrival, setArrival] = useState<{
@@ -634,7 +613,6 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
     () => ({ transactionsById: Object.fromEntries(ledger.map((row: FinanceTransaction) => [row.id, row])) }),
     [ledger],
   );
-  /** The payment a scanned receipt is, when the user already has it: Confirm puts the lines on it. */
   const receiptPaymentOf = useCallback(
     (proposal: ProposedTransaction) => (proposal.pairing ? null : alertForReceipt(ledgerById, proposal, deviceCalendar, lookups.aliases)),
     [ledgerById, lookups.aliases],

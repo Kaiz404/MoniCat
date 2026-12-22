@@ -41,15 +41,11 @@ export type WalletFormValues = {
   type: WalletKind;
   currency: string;
   cardStyleId: string;
-  /** A new wallet starts Soft. */
   finish: WalletFinish;
   link: WalletAlertLink;
 };
 
-/**
- * Edit carries the live wallet and its alert link: its Alerts and Use as default save as they
- * change, so Save changes writes only the name, type, colour and finish.
- */
+/** Edit's Alerts and Use as default save as they change, so Save changes writes only the name, type, colour and finish. */
 export type WalletFormMode =
   | { kind: 'new' }
   | {
@@ -76,10 +72,6 @@ export function newWalletValues(currency: string): WalletFormValues {
   };
 }
 
-/**
- * V2H-WalletForm, CU-EW A: one form for New wallet and Edit wallet. The wallet's card at the top is
- * the one place its name, type and icon show, and they edit on it; Colour and Finish rows sit under.
- */
 export function WalletForm({
   mode,
   initial,
@@ -102,8 +94,7 @@ export function WalletForm({
   const sharedWith = useWalletNamesLinkedTo(values.link.notificationPackage, null);
   const style = getWalletCardStyle(values.cardStyleId);
   const name = values.name.trim();
-  // Onboarding's first wallet is the form trimmed to name, balance, colour and finish (OB5-05). Read
-  // once, since saving moves the guide on while the form is still sliding away.
+  // Read once: saving moves the guide on while the form is still sliding away.
   const [trimmed] = useState(() => {
     const guide = currentGuide();
     return mode.kind === 'new' && guide.kind === 'step' && guide.step === 'wallet_made';

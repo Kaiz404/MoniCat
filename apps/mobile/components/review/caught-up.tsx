@@ -42,7 +42,6 @@ export function CaughtUp({ sentence }: { sentence: string }) {
   );
 }
 
-/** Opened with nothing waiting. */
 export function NothingToReview() {
   return (
     <View

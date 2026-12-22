@@ -30,22 +30,17 @@ import { reorderSlot } from '@repo/core';
 import { springs } from '@repo/design';
 import { glideSnap, holdCommit, scrubStep } from '@/lib/haptics';
 
-/** XW-WalletCards-Reorder: hold this long to lift a card; moving first scrolls the strip instead. */
 const HOLD_MS = 500;
-/** Within this much of the strip's edge the strip scrolls under the lifted card. */
 const EDGE_ZONE = 56;
 const SETTLE = { duration: 180 };
 const SHADOW = 'rgba(23,24,26,';
 
-/** The horizontal strip a lifted card can scroll, and where its group sits in that strip's content. */
 export type EdgeScroll = {
   ref: AnimatedRef<Animated.ScrollView>;
   offset: SharedValue<number>;
-  /** The group's start and end in the strip's content, and the content's width. */
   start: number;
   end: number;
   contentWidth: number;
-  /** Padding kept past the group's ends when the strip stops at a divider. */
   pad: number;
 };
 
@@ -56,10 +51,8 @@ type Options = {
   axis: 'x' | 'y';
   /** `hold`: the whole item lifts after a 500 ms hold. `handle`: a drag on its handle moves it at once. */
   start: 'hold' | 'handle';
-  /** Lifted scale; the others fade to 60% when `dim` is on. */
   liftScale: number;
   dim: boolean;
-  /** A surface the lifted item takes, rounded 18, when it has none of its own (a list row). */
   liftColor?: string;
   gestureId: (id: string) => string;
   onMove: (order: string[]) => void;
@@ -71,7 +64,6 @@ type Reorder = Omit<Options, 'ids' | 'onMove' | 'edge'> & {
   active: SharedValue<string | null>;
   lifted: SharedValue<string | null>;
   lift: SharedValue<number>;
-  /** The lifted item's position along the axis, under the finger and then settling into its slot. */
   base: SharedValue<number>;
   reduceMotion: boolean;
   gesture: (id: string) => PanGesture;
@@ -85,10 +77,6 @@ function moved(order: readonly string[], from: number, to: number): string[] {
   return next;
 }
 
-/**
- * One reorderable group: items sit in slots `step` apart, a lifted item follows the finger 1:1, and the
- * others slide into the gap on the sheet spring with a tick on each swap. A drop saves the new order.
- */
 export function useReorder({ ids, onMove, edge, ...options }: Options): Reorder {
   const { step, axis, start } = options;
   const reduceMotion = useReducedMotion();
@@ -187,7 +175,7 @@ export function useReorder({ ids, onMove, edge, ...options }: Options): Reorder 
     };
     const pan = Gesture.Pan().withTestId(options.gestureId(id));
     const armed = start === 'hold' ? pan.activateAfterLongPress(HOLD_MS) : pan.minDistance(0);
-    // `armed` is no longer a `Gesture.Pan()` chain, so the Babel plugin won't mark these: each says so itself.
+    // `armed` is not a `Gesture.Pan()` chain, so the Babel plugin won't mark these as worklets; each says so itself.
     return armed
       .onStart((event) => {
         'worklet';
@@ -208,7 +196,6 @@ export function useReorder({ ids, onMove, edge, ...options }: Options): Reorder 
 
 const ItemGesture = createContext<PanGesture | null>(null);
 
-/** One slot of a group, placed by its index in the live order. */
 export function ReorderItem({
   reorder,
   id,
@@ -266,7 +253,6 @@ export function ReorderItem({
   return <GestureDetector gesture={gesture}>{item}</GestureDetector>;
 }
 
-/** The part of a `handle` item that drags it. */
 export function ReorderHandle({ children }: { children: ReactNode }) {
   const gesture = use(ItemGesture);
   if (!gesture) return children;

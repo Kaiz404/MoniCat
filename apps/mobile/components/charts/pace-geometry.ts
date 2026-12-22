@@ -15,10 +15,7 @@ import {
 
 export type PaceChartMode = 'pace' | 'daily';
 
-/**
- * Spend per day of `month` so far, in minor units: index 0 is day 1 and the
- * last entry is today. `pace` adds them up.
- */
+/** Minor units per day: index 0 is day 1 and the last entry is today. */
 export type DaySeries = { month: MonthKey; values: readonly number[] };
 
 export type AxisLabel = { y: number; text: string; tone: 'meta' | 'ink' | 'mint' };
@@ -26,7 +23,6 @@ export type AxisLabel = { y: number; text: string; tone: 'meta' | 'ink' | 'mint'
 export type ChartPoint = {
   x: number;
   y: number;
-  /** Callout lines. */
   date: string;
   value: string;
   accessibilityLabel: string;
@@ -46,14 +42,11 @@ export type PaceGeometry = {
   baseline: number;
   labels: AxisLabel[];
   points: ChartPoint[];
-  /** Pace: the line through `points`, from the baseline at day 0. */
   line: { x: number; y: number }[];
-  /** Pace: the even-pace line ends at the budget at month end. */
   evenPace: { x1: number; y1: number; x2: number; y2: number } | null;
   /** Pace: the budget gridline and its end dot. Daily: the even-pace line. */
   budgetY: number | null;
   bars: ChartBar[];
-  /** Bars thin out once there are too many for the full width. */
   barWidth: number;
   ticks: { x: number; text: string; today: boolean }[];
   accessibilityLabel: string;
@@ -61,7 +54,7 @@ export type PaceGeometry = {
 
 export const PLOT_HEIGHT = 150;
 export const AXIS_WIDTH = 44;
-/** RM1,800 is wider than the axis. The board lets it overflow left into the card's padding, and numberOfLines would cut it. */
+/** The board lets a wide label like RM1,800 overflow left into the card's padding; numberOfLines would cut it. */
 export const AXIS_LABEL_OVERHANG = 16;
 const AXIS_LABEL_HEIGHT = 16;
 export const BAR_WIDTH = 12;
@@ -90,10 +83,6 @@ function cumulative(values: readonly number[]): number[] {
   return values.map((value) => (total += value));
 }
 
-/**
- * Pure layout for the spent-vs-budget line and daily bars on
- * a `width` × 150 plot whose first 44 are the axis column (tokens.md Charts).
- */
 export function paceGeometry({
   mode,
   series,
@@ -110,7 +99,6 @@ export function paceGeometry({
   width: number;
   /** False for a past month: the last value is its last day, not today. */
   endsToday?: boolean;
-  /** Leads the screen-reader sentence, e.g. "Transport spending so far in October". */
   what?: string;
 }): PaceGeometry {
   const { month } = series;
@@ -237,7 +225,6 @@ export function paceGeometry({
   };
 }
 
-/** Callout left edge: centred on `x`, kept inside the plot right of the axis. */
 export function calloutLeft(x: number, width: number): number {
   'worklet';
   return Math.max(AXIS_WIDTH + 4, Math.min(width - 100, x - 50));

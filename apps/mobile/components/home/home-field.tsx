@@ -20,22 +20,14 @@ import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import { useHomeLook } from '@/lib/theme/home-look';
 import { useMotionClock } from '@/lib/theme/motion-clock';
 
-/** How far the field's corners curve down into the sides below its flat edge. */
 export const FIELD_CORNER = 34;
 
-/** The flat edge at `edge` whose corners curve down into the sides (tokens.md § Home field and hero). */
 export function fieldPath(width: number, edge: number) {
   const c = FIELD_CORNER;
   return `M0,0 L0,${edge + c} Q0,${edge} ${c},${edge} L${width - c},${edge} Q${width},${edge} ${width},${edge + c} L${width},0 Z`;
 }
 
-/**
- * Home's field: the theme's one-hue gradient with the chosen background drawn on it (still grain by
- * default), from the top of the scroll to a flat edge at `edge`. It scrolls with the content behind
- * the header, hero and wallet strip. A moving background runs only while `running` (the page has
- * focus and the field is in view) and holds its still pose under Reduce Motion. Its moving marks get
- * a canvas of their own between the still ones and the grain, so a frame redraws only what moves.
- */
+/** Moving marks get a canvas of their own between the still ones and the grain, so a frame redraws only what moves. */
 export function HomeField({ edge, running = true }: { edge: number; running?: boolean }) {
   const tokens = useThemeTokens();
   const { background } = useHomeLook();
@@ -121,12 +113,7 @@ export function HomeField({ edge, running = true }: { edge: number; running?: bo
   );
 }
 
-/**
- * A page whose top sits on a field (Home and today's summary on the Home field, a wallet on its
- * own colour): the field's flat edge sits `gap` under the band laid out with `onBandLayout`, and the
- * status bar takes `barStyle` while the field is under it and the page's colour once it has gone. Pass `backdrop` to `Page`, `onScroll`
- * to its `PageScroll`, and render `statusBar`.
- */
+/** Pass `backdrop` to `Page`, `onScroll` to its `PageScroll`, and render `statusBar`. */
 export function useFieldBand(
   gap: number,
   draw: (edge: number, running: boolean) => ReactNode = (edge, running) => (
@@ -137,7 +124,6 @@ export function useFieldBand(
   ),
   barStyle?: 'light' | 'dark',
 ) {
-  // A pale field (Peach and Oat in light mode) takes the dark status bar.
   const fieldBar = useFieldTones().light ? 'dark' : 'light';
   const contentTop = usePageContentTop();
   const insets = useSafeAreaInsets();
@@ -150,12 +136,10 @@ export function useFieldBand(
       return () => setFocused(false);
     }, []),
   );
-  // The content starts 12 under the header row.
   const edge = contentTop - 12 + bandBottom + gap;
   const running = focused && underField;
   return {
     backdrop: draw(bandBottom ? edge : contentTop + 440, running),
-    /** The page has focus and the field is in view, for drawings that move only while they are seen. */
     running,
     onBandLayout: (event: LayoutChangeEvent) => {
       const { y, height } = event.nativeEvent.layout;

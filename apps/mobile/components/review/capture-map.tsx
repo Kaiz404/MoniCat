@@ -54,10 +54,6 @@ function Pin({ category }: { category: ChipLook | null }) {
   );
 }
 
-/**
- * The `RV-C` band: a still Google map of where the capture happened across the card's top edge,
- * pinned in the category's look. Tapping it opens the place sheet, where the map pans and zooms.
- */
 export function CaptureMap({
   place,
   category,

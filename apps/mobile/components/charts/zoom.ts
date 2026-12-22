@@ -11,11 +11,7 @@ import { springs } from '@repo/design';
 /** The plot's pixel box: x from `left` to `right`, values from `base` (the low end) up to `top`. */
 export type Frame = { left: number; right: number; top: number; base: number };
 
-/**
- * What a chart shows for one range, in data space. x is in days from the index's first day, y in
- * minor units; `shift` is subtracted from every value first (Home's line reads "spent since the
- * range start").
- */
+/** x is in days from the index's first day, y in minor units; `shift` is subtracted from every value first. */
 export type ZoomTarget = { from: number; to: number; low: number; high: number; shift: number };
 
 export type Zoom = {
@@ -24,9 +20,8 @@ export type Zoom = {
   low: SharedValue<number>;
   high: SharedValue<number>;
   shift: SharedValue<number>;
-  /** The draw-in on first mount, 0 to 1; held at 1 under Reduce Motion. */
+  /** 0 to 1; held at 1 under Reduce Motion. */
   reveal: SharedValue<number>;
-  /** Reduce Motion: the marks fade in on mount and after each jump. */
   fade: SharedValue<number>;
 };
 
@@ -50,7 +45,6 @@ export function yAt(value: number, low: number, high: number, frame: Frame): num
   return frame.base - (span > 0 ? (value - low) / span : 0) * (frame.base - frame.top);
 }
 
-/** Finger x back to days, for the scrub. */
 export function uAt(x: number, from: number, to: number, frame: Frame): number {
   'worklet';
   return from + ((x - frame.left) / (frame.right - frame.left)) * (to - from);
@@ -66,7 +60,6 @@ function clamp01(value: number): number {
   return Math.max(0, Math.min(1, value));
 }
 
-/** The value at a fractional day, along the straight segment between two days. */
 function valueAt(values: Float64Array, u: number): number {
   'worklet';
   const day = Math.floor(u);
@@ -77,11 +70,7 @@ function valueAt(values: Float64Array, u: number): number {
 
 export type LinePath = { d: string; startX: number; endX: number };
 
-/**
- * The line through `values[k]` at day k, cut to the viewport (cut at `reveal` of the way across
- * while it draws in). Inside it keeps at most one point per pixel column, the column's last, so a
- * frame costs the plot's width however long the history is. NaN days leave a gap.
- */
+/** Keeps at most one point per pixel column, so a frame costs the plot's width however long the history is. NaN days leave a gap. */
 export function linePath(
   values: Float64Array,
   from: number,
@@ -146,17 +135,12 @@ export function linePath(
   return { d, startX, endX };
 }
 
-/** The soft fill under a line, down to the plot's base. */
 export function areaPath({ d, startX, endX }: LinePath, frame: Frame): string {
   'worklet';
   return d === '' ? '' : `${d} L${round(endX)},${frame.base} L${round(startX)},${frame.base} Z`;
 }
 
-/**
- * The viewport and y domain on the UI thread. Each change of target retargets the running
- * `value` spring from wherever it is, so a glide through the range chips never restarts it.
- * Reduce Motion jumps and fades the marks in over 180 ms.
- */
+/** Each target change retargets the running spring from wherever it is, so a glide through the range chips never restarts it. */
 export function useZoom(target: ZoomTarget, reduceMotion: boolean): Zoom {
   const from = useSharedValue(target.from);
   const to = useSharedValue(target.to);
