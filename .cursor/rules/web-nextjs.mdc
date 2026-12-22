@@ -10,7 +10,7 @@ Read `docs/WEB.md` (the design handoff: boards, layouts, rules) and `docs/web/PL
 
 ## Data
 
-- **The web is a Supabase client like the phone.** It reads and writes Postgres directly under RLS with the publishable key. There are no API route handlers for app data, and none may be added: secret-key operations (account deletion, QR sign-in) are Supabase Edge Functions both apps call, and AI goes to the Go backend.
+- **The web is a Supabase client like the phone.** It reads and writes Postgres directly under RLS with the publishable key. There are no API route handlers for app data, and none may be added: secret-key operations (account deletion, QR sign-in) are Supabase Edge Functions both apps call, and AI goes to the Go backend. `src/app/__tests__/route-handlers.test.ts` fails on any `route.ts` but the auth callback.
 - Synced rows are soft-deleted (`deleted = true`), never `DELETE`d, or phones never learn of the delete.
 - Never sum across currencies; money is `MinorAmount` from `@repo/types`.
 - Ledger data loads into the browser (the shared store, `docs/adr/0003-web-shares-the-legend-state-store.md`); only the landing page, auth and the shell render on the server.

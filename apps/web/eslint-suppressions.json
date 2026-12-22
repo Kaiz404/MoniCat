@@ -1,0 +1,110 @@
+{
+  "src/components/activity/activity-screen.tsx": {
+    "react-hooks/purity": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 3
+    }
+  },
+  "src/components/activity/detail-pane.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/components/home/get-app-banner.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/components/home/home-screen.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/components/home/wallet-strip.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/components/ledger/resize-handle.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/components/ledger/side-panel.tsx": {
+    "react-hooks/refs": {
+      "count": 2
+    }
+  },
+  "src/components/onboarding/guide-bar.tsx": {
+    "react-hooks/refs": {
+      "count": 2
+    }
+  },
+  "src/components/places/place-map.tsx": {
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "src/components/receipt/receipt-row.tsx": {
+    "react-hooks/refs": {
+      "count": 2
+    }
+  },
+  "src/components/receipt/receipt-viewer.tsx": {
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "src/components/review/capture-pane.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/components/settings/categories-section.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/components/shell/command-palette.tsx": {
+    "react-hooks/immutability": {
+      "count": 1
+    }
+  },
+  "src/components/shell/shell.tsx": {
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "src/components/split/split-view.tsx": {
+    "react-hooks/refs": {
+      "count": 3
+    }
+  },
+  "src/components/states/back-by.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/components/wallets/wallet-form.tsx": {
+    "react-hooks/use-memo": {
+      "count": 1
+    }
+  },
+  "src/lib/held-pick.ts": {
+    "react-hooks/refs": {
+      "count": 2
+    }
+  },
+  "src/lib/ledger/use-ledger.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/lib/screen-keys.ts": {
+    "react-hooks/refs": {
+      "count": 1
+    }
+  }
+}

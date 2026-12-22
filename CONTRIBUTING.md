@@ -53,6 +53,10 @@ You rarely need it: the web and the phone use the deployed backend. To run it, y
 | The web in a real browser, every route and both themes                           | `pnpm --filter web verify`                                                           | Docker and the Supabase CLI. It runs against a local Supabase stack it starts itself, with no secrets ([supabase/README.md › Local stack](supabase/README.md#local-stack), [web-verify skill](.claude/skills/web-verify/SKILL.md)) |
 | By hand                                                                          | `pnpm --filter web dev`                                                              | Your own account                                                                                                                                                                                                                   |
 
+### Lint baselines
+
+`apps/web/eslint-suppressions.json` and `apps/mobile/eslint-suppressions.json` hold the lint errors that predate a rule, so the rule fails every new violation without blocking on old ones. Never add to them. When a change fixes a suppressed violation, lint fails until you shrink the file: run `pnpm exec eslint --prune-suppressions <the lint script's paths>` in that app and commit the result.
+
 Agents follow [moni-verify](.claude/skills/moni-verify/SKILL.md) for the full verification contract and [moni-taste](.claude/skills/moni-taste/SKILL.md) before any change a user sees.
 
 ## Ship

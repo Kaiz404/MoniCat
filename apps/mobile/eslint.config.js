@@ -14,13 +14,12 @@ module.exports = defineConfig([
     languageOptions: { globals: { __dirname: 'readonly' } },
   },
   {
+    linterOptions: { reportUnusedDisableDirectives: 'error' },
     rules: {
-      // Existing effect-driven sync and live-time UI intentionally use these
-      // patterns. Keep dependency validation enabled; only disable the React
-      // Compiler rules they are incompatible with.
-      'react-hooks/purity': 'off',
-      'react-hooks/refs': 'off',
-      'react-hooks/set-state-in-effect': 'off',
+      // Errors, not warnings, so eslint-suppressions.json can hold the violations that predate them.
+      'react-hooks/purity': 'error',
+      'react-hooks/refs': 'error',
+      'react-hooks/set-state-in-effect': 'error',
       // TypeScript already checks namespace members; the rule cost ~13 s of a 33 s cold lint.
       'import/namespace': 'off',
     },

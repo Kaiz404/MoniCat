@@ -1,7 +1,6 @@
 import { computed, type Observable } from '@legendapp/state';
 import type { MinorAmount } from '@repo/types';
 import {
-  balanceLinesByCurrency,
   balanceTotals,
   budgetProgress,
   categoryExpensesByCurrency,
@@ -20,7 +19,6 @@ import {
   type CategoryChoice,
   type CategoryExpense,
   type CategoryListRow,
-  type CurrencyLine,
   type CurrencyTotal,
   type DebtWithBalance,
   type FinanceCategory,
@@ -166,7 +164,6 @@ type FinanceOverview = {
   categoryNames: Record<string, string>;
   categoriesById: Record<string, FinanceCategory>;
   categoryExpensesByCurrency: Record<string, CategoryExpense[]>;
-  balanceLines: CurrencyLine[];
 };
 
 const overviewCache = new Map<string, Observable<FinanceOverview>>();
@@ -185,7 +182,6 @@ export function financeOverview$(userId: string | null): Observable<FinanceOverv
       categoryNames,
       categoriesById,
       categoryExpensesByCurrency: categoryExpensesByCurrency(transactions, categoriesById),
-      balanceLines: balanceLinesByCurrency(wallets, transactions),
     };
   });
 }

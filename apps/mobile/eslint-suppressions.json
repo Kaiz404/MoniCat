@@ -1,0 +1,156 @@
+{
+  "app/(tabs)/index.tsx": {
+    "react-hooks/refs": {
+      "count": 4
+    }
+  },
+  "app/budget/edit.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "app/capture/say.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "app/categories/form.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "app/chat.tsx": {
+    "react-hooks/refs": {
+      "count": 2
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 5
+    }
+  },
+  "app/transaction/[id]/index.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "app/transaction/[id]/split.tsx": {
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "app/transaction/new.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 3
+    }
+  },
+  "app/wallet/[id].tsx": {
+    "react-hooks/refs": {
+      "count": 8
+    }
+  },
+  "components/brand/mascot-rig.tsx": {
+    "react-hooks/purity": {
+      "count": 1
+    },
+    "react-hooks/refs": {
+      "count": 2
+    }
+  },
+  "components/capture/capture-result-card.tsx": {
+    "react-hooks/refs": {
+      "count": 3
+    }
+  },
+  "components/capture/place-sheet.tsx": {
+    "react-hooks/refs": {
+      "count": 2
+    }
+  },
+  "components/charts/held-pick.tsx": {
+    "react-hooks/refs": {
+      "count": 10
+    }
+  },
+  "components/charts/pace-chart.tsx": {
+    "react-hooks/refs": {
+      "count": 2
+    }
+  },
+  "components/charts/scrub.tsx": {
+    "react-hooks/purity": {
+      "count": 2
+    },
+    "react-hooks/refs": {
+      "count": 9
+    }
+  },
+  "components/charts/zoom-axes.tsx": {
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "components/chat/hold-to-talk.tsx": {
+    "react-hooks/refs": {
+      "count": 3
+    }
+  },
+  "components/habit/evening-sync.tsx": {
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "components/home/spent-hero.tsx": {
+    "react-hooks/refs": {
+      "count": 4
+    }
+  },
+  "components/review/added-for-you.tsx": {
+    "react-hooks/purity": {
+      "count": 1
+    }
+  },
+  "components/review/deck.tsx": {
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "components/split/split-sheets.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/ui/grow-in.tsx": {
+    "react-hooks/refs": {
+      "count": 2
+    }
+  },
+  "components/ui/in-place-field.tsx": {
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "components/ui/segmented.tsx": {
+    "react-hooks/refs": {
+      "count": 5
+    }
+  },
+  "components/wallets/notification-source.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "components/wallets/reorder.tsx": {
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "hooks/use-notification-listener.ts": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "lib/wallets/balance-confirmation.ts": {
+    "react-hooks/purity": {
+      "count": 1
+    }
+  }
+}

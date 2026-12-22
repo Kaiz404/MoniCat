@@ -43,7 +43,10 @@ export const nextJsConfig = [
     },
     settings: { react: { version: "detect" } },
     rules: {
-      ...pluginReactHooks.configs.recommended.rules,
+      // Every hook rule is an error, so `eslint --suppress-all` can baseline today's violations.
+      ...Object.fromEntries(
+        Object.keys(pluginReactHooks.configs.flat.recommended.rules).map((rule) => [rule, "error"]),
+      ),
       // React scope no longer necessary with new JSX transform.
       "react/react-in-jsx-scope": "off",
     },

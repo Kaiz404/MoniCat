@@ -4,7 +4,6 @@ import type { Calendar } from '../calendar';
 import { countsAsSpending, debtBalance, walletEffect, spendOf } from '../ledger';
 import { byCategoryRank } from './category-order';
 import { hideShadowedPresets } from './category-presets';
-import { transactionWalletIds } from './projection';
 import type {
   FinanceBudget,
   FinanceCategory,
@@ -18,11 +17,6 @@ import type {
 export type CurrencyTotal = {
   currency: CurrencyCode;
   amountMinor: MinorAmount;
-};
-export type FinanceChartPoint = { x: Date; yMinor: MinorAmount };
-export type CurrencyLine = {
-  currency: CurrencyCode;
-  points: FinanceChartPoint[];
 };
 export type BudgetProgress = {
   categoryId: string;
@@ -287,42 +281,6 @@ export function categoryExpensesByCurrency(
       ];
     }),
   );
-}
-
-export function balanceLinesByCurrency(
-  wallets: FinanceWallet[],
-  transactions: FinanceTransaction[],
-): CurrencyLine[] {
-  const byCurrency = new Map<CurrencyCode, FinanceWallet[]>();
-  for (const wallet of wallets)
-    byCurrency.set(wallet.currency, [...(byCurrency.get(wallet.currency) ?? []), wallet]);
-  const output: CurrencyLine[] = [];
-  for (const [currency, group] of byCurrency) {
-    const walletIds = new Set(group.map((wallet) => wallet.id));
-    let running = addMinor(...group.map((wallet) => wallet.initialBalanceMinor));
-    const relevant = [...transactions]
-      .filter(
-        (transaction) =>
-          transaction.currency === currency &&
-          (walletIds.has(transaction.walletId) ||
-            (transaction.transferToWalletId !== null &&
-              walletIds.has(transaction.transferToWalletId))),
-      )
-      .sort((a, b) => a.transactionDate.localeCompare(b.transactionDate));
-    const points: FinanceChartPoint[] = [];
-    if (!relevant.length) points.push({ x: new Date(), yMinor: running });
-    for (const transaction of relevant) {
-      for (const walletId of transactionWalletIds(transaction).filter((id) => walletIds.has(id))) {
-        running = addMinor(running, walletEffect(transaction, walletId));
-      }
-      points.push({
-        x: new Date(transaction.transactionDate),
-        yMinor: running,
-      });
-    }
-    output.push({ currency, points });
-  }
-  return output.sort((a, b) => a.currency.localeCompare(b.currency));
 }
 
 /**
