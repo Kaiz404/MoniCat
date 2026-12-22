@@ -1,3 +1,4 @@
+import { failureLine } from '@repo/core';
 import { randomUUID } from 'expo-crypto';
 
 import { AI_UNAVAILABLE_REASON } from '@/lib/ai/client/mock';
@@ -9,16 +10,7 @@ import { appendMessage, readMessage, replaceMessage, type ChatMessage } from './
 function friendlyFailure(reason: string): string {
   console.warn('[chat] failed:', reason);
   if (reason === AI_UNAVAILABLE_REASON) return "Moni can't answer in this build yet. You can still add spends here.";
-  if (/network request failed|failed to fetch|timed? ?out|keys are not loaded|backend error \(5\d\d\)/i.test(reason)) {
-    return "Moni can't answer right now. Check your connection and try again.";
-  }
-  if (/rate limit|too many/i.test(reason)) {
-    return 'Moni is busy right now. Try again in a minute.';
-  }
-  if (/not authenticated|invalid or expired token|missing bearer/i.test(reason)) {
-    return 'Sign in again, then try once more.';
-  }
-  return "Moni couldn't answer that. Try asking another way.";
+  return failureLine(reason);
 }
 
 export function startTurn(chatId: string, thinking: string) {

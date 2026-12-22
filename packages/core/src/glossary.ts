@@ -193,6 +193,11 @@ export function dayLabel(day: DayKey, today: DayKey): string {
   return relativeDay(day, today) ?? dateLabel(day, today);
 }
 
+/** "Aisyah", "Aisyah and Ben", "Aisyah, Ben and Chen"; empty for no one. */
+export function andList(names: readonly string[]): string {
+  return names.length < 2 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+}
+
 /**
  * How long ago a past day was, beside its date: "3 days ago", "2 weeks ago", "5 months ago".
  * Null for today and yesterday, which the date already says, and for a day still to come.

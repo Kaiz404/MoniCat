@@ -130,20 +130,6 @@ export function splitCardView(
   };
 }
 
-function nameList(names: readonly string[]): string {
-  if (names.length <= 1) return names[0] ?? '';
-  return `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
-}
-
-export function recordedLine(view: SplitCardView, categoryName: string | null): string {
-  const me = view.people.find((person) => person.key === ME);
-  const mine = formatMoney(me?.amountMinor ?? 0, view.currency);
-  const owe = view.people.filter((person) => person.key !== ME).map((person) => person.name);
-  const counts = categoryName ? `${categoryName} now counts your ${mine}.` : `Your share of ${mine} now counts.`;
-  if (!owe.length) return counts;
-  return `${counts} ${nameList(owe)} ${owe.length === 1 ? 'is' : 'are'} in Debts.`;
-}
-
 export function billsLine(
   ids: readonly string[],
   transactionsById: Readonly<Record<string, FinanceTransaction | undefined>>,

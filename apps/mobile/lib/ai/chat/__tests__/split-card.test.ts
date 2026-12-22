@@ -1,7 +1,7 @@
-import type { FinanceTransaction } from '@repo/core';
+import { recordedLine, type FinanceTransaction } from '@repo/core';
 import type { CurrencyCode, MinorAmount, SplitDefinition } from '@repo/types';
 
-import { billsLine, recordedLine, splitCardView } from '@/lib/ai/chat/split-card';
+import { billsLine, splitCardView } from '@/lib/ai/chat/split-card';
 
 const MYR = 'MYR' as CurrencyCode;
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
@@ -73,7 +73,7 @@ describe('the split card', () => {
       { key: 'aisyah', name: 'Aisyah', amountMinor: 3147, beforeMinor: 3000, had: 'Prawns, Shared dishes' },
       { key: 'ben', name: 'Ben', amountMinor: 5370, beforeMinor: null, had: 'Prawns, 2 beers, Shared dishes' },
     ]);
-    expect(recordedLine(view!, 'Food & Dining')).toBe('Food & Dining now counts your RM14.83. Aisyah and Ben are in Debts.');
+    expect(recordedLine(view!, 'Food & Dining', 'share')).toBe('Food & Dining now counts your RM14.83. Aisyah and Ben are in Debts.');
   });
 
   it('nets several bills per person, with each bill as a row of the grid (C3)', () => {

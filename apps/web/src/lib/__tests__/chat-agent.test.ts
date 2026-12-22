@@ -1,6 +1,7 @@
+import { recordedLine } from '@repo/core';
 import type { SplitDefinition } from '@repo/types';
 import { describe, expect, it } from 'vitest';
-import { addOffer, agentMessage, agentOn, choicesFor, recordedLine, splitByChat, splitCardView, type BillRef } from '../chat-agent';
+import { addOffer, agentMessage, agentOn, choicesFor, splitByChat, splitCardView, type BillRef } from '../chat-agent';
 
 const DINNER = '00000000-0000-4000-8000-000000000001';
 const ROOM = '00000000-0000-4000-8000-000000000002';
@@ -145,8 +146,8 @@ describe('recordedLine', () => {
   const view = splitCardView(DINNER_SPLIT, [bill(DINNER, 'Kedai Laut', 13000)], null)!;
 
   it('says where your share counts and who is in Debts', () => {
-    expect(recordedLine(view, 'Food')).toBe('Food now counts your RM10.84. Aisyah and Ben are in Debts.');
-    expect(recordedLine(view, null)).toBe('Spending now counts your RM10.84. Aisyah and Ben are in Debts.');
+    expect(recordedLine(view, 'Food', 'spending')).toBe('Food now counts your RM10.84. Aisyah and Ben are in Debts.');
+    expect(recordedLine(view, null, 'spending')).toBe('Spending now counts your RM10.84. Aisyah and Ben are in Debts.');
   });
 });
 

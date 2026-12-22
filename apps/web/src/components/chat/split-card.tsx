@@ -1,10 +1,10 @@
 'use client';
 
-import { formatMoney } from '@repo/core';
+import { formatMoney, recordedLine } from '@repo/core';
 import { ME } from '@repo/types';
 import { Icon } from '@/components/icon';
 import { Bubble } from '@/components/ledger/glyph';
-import { recordedLine, recordedSplit, splitCardView } from '@/lib/chat-agent';
+import { recordedSplit, splitCardView } from '@/lib/chat-agent';
 import type { ChatMessage } from '@/lib/chat-thread';
 import type { Ledger } from '@/lib/ledger/use-ledger';
 import { billRefs, editSplitCard, recordSplitCard, undoSplitCard } from './ask';
@@ -122,7 +122,7 @@ export function SplitCard({ message, ledger }: { message: SplitMessage; ledger: 
           </div>
         )}
       </div>
-      {recorded && <p className="chat-bubble chat-bubble-moni motion-rise">{recordedLine(view, categoryName)}</p>}
+      {recorded && <p className="chat-bubble chat-bubble-moni motion-rise">{recordedLine(view, categoryName, 'spending')}</p>}
     </>
   );
 }

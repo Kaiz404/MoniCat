@@ -1,5 +1,6 @@
 import {
   dayOfMonth,
+  failureLine,
   monthShort,
   monthOf,
   type AnswerCard,
@@ -188,14 +189,8 @@ export function questionBefore(messages: readonly ChatMessage[], answerId: strin
   return null;
 }
 
-/** The thread only shows these; the gateway's reason stays in the console. */
 export function friendlyFailure(reason: string): string {
-  if (reason === 'no AI gateway') return "Moni can't answer on this site yet. You can still add spends with Add.";
-  if (/network request failed|failed to fetch|timed? ?out|keys are not loaded|backend error \(5\d\d\)/i.test(reason))
-    return "Moni can't answer right now. Check your connection and try again.";
-  if (/rate limit|too many/i.test(reason)) return 'Moni is busy right now. Try again in a minute.';
-  if (/not authenticated|invalid or expired token|missing bearer/i.test(reason)) return 'Sign in again, then try once more.';
-  return "Moni couldn't answer that. Try asking another way.";
+  return reason === 'no AI gateway' ? "Moni can't answer on this site yet. You can still add spends with Add." : failureLine(reason);
 }
 
 type ViewNames = {

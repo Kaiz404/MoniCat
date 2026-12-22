@@ -5,6 +5,7 @@ import { createCalendar, daysBetween } from '../calendar';
 import type { ChartRange } from '../chart-range';
 import {
   amountDraft,
+  andList,
   amountPlaceholder,
   axisMoney,
   chartTicks,
@@ -169,6 +170,15 @@ describe('day words', () => {
     };
     expect(label('Asia/Kuala_Lumpur')).toBe('Today');
     expect(label('America/New_York')).toBe('Yesterday');
+  });
+});
+
+describe('andList', () => {
+  it('joins names with commas and a last and', () => {
+    expect(andList([])).toBe('');
+    expect(andList(['Aisyah'])).toBe('Aisyah');
+    expect(andList(['Aisyah', 'Ben'])).toBe('Aisyah and Ben');
+    expect(andList(['Aisyah', 'Ben', 'Chen'])).toBe('Aisyah, Ben and Chen');
   });
 });
 

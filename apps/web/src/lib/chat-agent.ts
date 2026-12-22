@@ -1,5 +1,5 @@
 import { formatMoney, isSplitRefusal, planSplit, type FinanceProjection, type FinanceSplit } from '@repo/core';
-import { ME, type SplitDefinition, type SplitPlan } from '@repo/types';
+import type { SplitDefinition, SplitPlan } from '@repo/types';
 
 /** `chatStepRequestSchema`'s cap on the message. */
 const MESSAGE_MAX = 2000;
@@ -157,18 +157,6 @@ export function splitCardView(
       : null,
     spreadExtras: definition.sources.some((source) => source.method === 'items' && source.extrasMinor !== 0),
   };
-}
-
-function andList(names: readonly string[]): string {
-  return names.length < 2 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
-}
-
-export function recordedLine(view: SplitCardView, categoryName: string | null): string {
-  const mine = view.people.find((person) => person.key === ME)?.amountMinor ?? 0;
-  const owing = view.people.filter((person) => person.key !== ME && person.amountMinor > 0).map((person) => person.name);
-  const counts = `${categoryName ?? 'Spending'} now counts your ${formatMoney(mine, view.currency)}.`;
-  if (!owing.length) return counts;
-  return `${counts} ${andList(owing)} ${owing.length === 1 ? 'is' : 'are'} in Debts.`;
 }
 
 /** B4's answers to Moni's one question: each person in the split, then Everyone. Null unless Moni asked. */

@@ -76,10 +76,8 @@ describe('lookingAt', () => {
 
 describe('friendlyFailure', () => {
   it('turns a gateway reason into the words the thread shows', () => {
+    expect(friendlyFailure('no AI gateway')).toBe("Moni can't answer on this site yet. You can still add spends with Add.");
     expect(friendlyFailure('Failed to fetch')).toBe("Moni can't answer right now. Check your connection and try again.");
-    expect(friendlyFailure('rate limit exceeded')).toBe('Moni is busy right now. Try again in a minute.');
-    expect(friendlyFailure('invalid or expired token')).toBe('Sign in again, then try once more.');
-    expect(friendlyFailure('chat analysis failed')).toBe("Moni couldn't answer that. Try asking another way.");
   });
 });
 

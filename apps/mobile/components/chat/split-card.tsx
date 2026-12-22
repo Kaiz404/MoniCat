@@ -18,7 +18,6 @@ import {
 } from '@/lib/ai/chat/draft-actions';
 import type { ChatMessage } from '@/lib/ai/chat/messages';
 import {
-  recordedLine,
   recordedSplitId,
   splitCardView,
   type SplitCardView,
@@ -30,7 +29,7 @@ import { tid } from '@/lib/test-ids';
 import { showToast } from '@/lib/toast/toast-store';
 import { resolveTransactionIcon } from '@/lib/transactions/icon';
 import { ME } from '@repo/types';
-import { formatMoney } from '@repo/core';
+import { formatMoney, recordedLine } from '@repo/core';
 
 import { SoftBubble } from './ink-card';
 import { useMerchantAliases } from '@/hooks/use-user-lists';
@@ -370,7 +369,7 @@ export function SplitCard({ message }: { message: SplitMessage }) {
             variant="body"
             className="px-1 text-foreground"
           >
-            {recordedLine(view, sameCategory ? (category?.name ?? null) : null)}
+            {recordedLine(view, sameCategory ? (category?.name ?? null) : null, 'share')}
           </Text>
         </Animated.View>
       ) : null}
