@@ -7,7 +7,6 @@ import { Bubble, Glyph } from '@/components/ledger/glyph';
 import type { Ledger } from '@/lib/ledger/use-ledger';
 import './split.css';
 
-/** R2: a debt a split made shows the bills it came from, each with this person's part, linking to the bill on Activity. */
 export function SplitBills({ ledger, debt }: { ledger: Ledger; debt: FinanceDebt }) {
   const { projection, calendar, now, aliases, walletNames } = ledger;
   const split = debt.splitId ? projection.splitsById[debt.splitId] : undefined;

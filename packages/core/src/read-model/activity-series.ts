@@ -15,7 +15,7 @@ function monthDays(now: Date, calendar: Calendar): { key: string; day: number }[
 
 /**
  * Running total per category from the 1st to today, in one currency: spending for
- * expense categories, money in for income ones. Same exclusions as Activity's day totals.
+ * expense categories, money in for income ones.
  */
 export function categoryMonths(
   transactions: readonly FinanceTransaction[],

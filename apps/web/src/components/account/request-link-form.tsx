@@ -9,10 +9,7 @@ import { OFFLINE } from '@/lib/auth-form';
 
 type Sent = { kind: 'idle' } | { kind: 'sending' } | { kind: 'sent'; email: string } | { kind: 'offline' };
 
-/**
- * W2-Parts "On the public site, without the app": Moni emails a sign-in link that comes back to this
- * page. It answers the same way whether or not the email has an account, so it never says which is which.
- */
+/** It answers the same way whether or not the email has an account, so it never says which is which. */
 export function RequestLinkForm() {
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState<Sent>({ kind: 'idle' });

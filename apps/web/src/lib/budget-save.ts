@@ -9,8 +9,8 @@ import { updateProfilePreferences } from '@repo/data';
 import { decimalToMinor, minorToNumber, userPreferencesSchema, type MinorAmount } from '@repo/types';
 
 /**
- * Shows the monthly total at once, then writes `preferences.monthly_budget` in whole units, as the
- * phone's Edit budgets does; a refused write puts the old one back. Null goes back to the budgets' sum.
+ * Shows the monthly total at once, then writes `preferences.monthly_budget` in whole units; a refused
+ * write puts the old one back. Null goes back to the budgets' sum.
  */
 export async function saveMonthlyTotal(totalMinor: MinorAmount | null): Promise<boolean> {
   const store = moniStore();
@@ -27,7 +27,6 @@ export async function saveMonthlyTotal(totalMinor: MinorAmount | null): Promise<
   }
 }
 
-/** Set budget on Moni's suggestion in chat: one category's budget, or the monthly total, with Undo. */
 export async function saveSuggestedBudget(target: SuggestTarget, amountMinor: MinorAmount, ledger: Ledger): Promise<boolean> {
   const text = `${suggestTargetName(target)} set to ${formatMoney(amountMinor, ledger.currency)}`;
   if (target.kind === 'total') {

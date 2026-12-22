@@ -5,7 +5,6 @@ import {
   type CategorySlice,
 } from '../read-model/category-periods';
 
-/** The Spent by category card's plot (tokens.md § Spent by category card). */
 const BAR_MAX = 26;
 const RADIUS_MAX = 8;
 const SEGMENT_GAP = 1.5;
@@ -45,7 +44,6 @@ export type CategoryBarChart = {
   gridlines: { y: number; label: string }[];
   bars: CategoryBar[];
   labels: BarLabel[];
-  /** The picked bar's axis capsule. */
   pill: { x: number; y: number; width: number; height: number; text: string } | null;
 };
 

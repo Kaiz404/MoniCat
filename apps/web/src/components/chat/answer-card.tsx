@@ -12,7 +12,6 @@ import { reviewHref } from '@/lib/review-view';
 type CardMessage = Extract<ChatMessage, { kind: 'card' }>;
 type LedgerCard = Exclude<AnswerCard, { kind: 'captures' }>;
 
-/** The phone's card title, shown when the model gave no caption. */
 function titleFor(card: LedgerCard, categoryName: string, currency: string, today: string): string {
   const money = (minor: number) => formatMoney(minor, currency);
   switch (card.kind) {
@@ -30,10 +29,6 @@ function titleFor(card: LedgerCard, categoryName: string, currency: string, toda
   }
 }
 
-/**
- * The month so far by week, against a week of even pace (W2-Chat's "FOOD & DINING BY WEEK"): the bars
- * grow in, and a tooltip follows the pointer.
- */
 function WeekChart({ card, ledger, today }: { card: Extract<LedgerCard, { kind: 'category_spend' | 'budget_progress' }>; ledger: Ledger; today: string }) {
   const categoryId = card.kind === 'category_spend' ? card.categoryId : null;
   const category = categoryId ? ledger.projection.categoriesById[categoryId] : undefined;
@@ -93,7 +88,6 @@ function WeekChart({ card, ledger, today }: { card: Extract<LedgerCard, { kind: 
   );
 }
 
-/** The bills still due this month from the asked one on, soonest first, the asked one marked. */
 function BillList({ card, ledger, today }: { card: Extract<LedgerCard, { kind: 'bill_due' }>; ledger: Ledger; today: string }) {
   const ahead = card.ahead?.length ? card.ahead : [{ name: card.name, amount: card.amount, dueDate: card.dueDate }];
   return (
@@ -112,7 +106,6 @@ function BillList({ card, ledger, today }: { card: Extract<LedgerCard, { kind: '
   );
 }
 
-/** A Moni answer: the ledger's numbers, the model's reply as its caption (the phone's `answer`). */
 export function AnswerCardView({ message, ledger }: { message: CardMessage; ledger: Ledger }) {
   const { card } = message;
   const today = ledger.calendar.dayKey(message.at);

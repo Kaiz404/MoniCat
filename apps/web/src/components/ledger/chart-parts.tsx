@@ -26,7 +26,6 @@ export function useSize<T extends HTMLElement>(): [(element: T | null) => void, 
   return [setElement, size];
 }
 
-/** The money labels in the axis column, right-aligned, one per gridline. */
 export function AxisLabels({ labels, axis }: { labels: readonly ChartLabel[]; axis: number }) {
   return (
     <>
@@ -39,7 +38,6 @@ export function AxisLabels({ labels, axis }: { labels: readonly ChartLabel[]; ax
   );
 }
 
-/** Dates under the plot, Today in bold. */
 export function TickRow({ ticks }: { ticks: readonly ChartTickMark[] }) {
   return (
     <div className="chart-ticks" aria-hidden="true">
@@ -52,10 +50,6 @@ export function TickRow({ ticks }: { ticks: readonly ChartTickMark[] }) {
   );
 }
 
-/**
- * The pointer tooltip (W2-Features, Hover tooltips on charts): nothing at rest; pointing snaps to the
- * nearest day, and the Ink callout follows the pointer along the top of the plot.
- */
 export function useHoverDay<D extends { x: number }>(days: readonly D[]) {
   const [day, setDay] = useState<D | null>(null);
   const handlers = {

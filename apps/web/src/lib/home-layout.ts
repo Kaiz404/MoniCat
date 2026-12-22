@@ -1,5 +1,5 @@
 /**
- * Customise Home (W2-Home, editing): Spent stays first; the other four cards sit in fixed slots, swap
+ * Spent stays first; the other four cards sit in fixed slots, swap
  * by dragging one onto another, and each can be hidden. The phone layout shows them in the same order.
  * Wallets has no card: the wallet strip above them and All wallets in the sidebar show them.
  */

@@ -10,7 +10,6 @@ import type { Ledger } from '@/lib/ledger/use-ledger';
 
 const SHOWN = 5;
 
-/** Recent: the newest five in any currency (three in the phone layout), each opening its detail. */
 export function RecentCard({ ledger }: { ledger: Ledger }) {
   const { run } = useShellApi();
   const { transactions, aliases, projection, walletNames, now, calendar } = ledger;
@@ -65,7 +64,6 @@ export function RecentCard({ ledger }: { ledger: Ledger }) {
   );
 }
 
-/** Recent before the first pull: the title and See all at once, a block row where each of the five rows lands. */
 export function RecentCardBlocks() {
   return (
     <section aria-label="Recent" aria-busy="true" className="card recent-card" data-card="recent">

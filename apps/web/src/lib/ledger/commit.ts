@@ -17,15 +17,10 @@ import {
 import { dismissToast, forgetUndo, showToast } from '@/components/shell/shell-store';
 import { moniStore } from '@/lib/moni-store';
 
-/** Who writes and when, for a plan made now. */
 export function planContext(userId: string): PlanContext {
   return { userId, now: new Date().toISOString(), newId: () => crypto.randomUUID() };
 }
 
-/**
- * What a review decision reads: the live wallets, the transactions an attach can reach, and the
- * auto-add rules as the store holds them now.
- */
 export function reviewView(view: Pick<LedgerView, 'walletsById' | 'transactionsById'>): ReviewView {
   const rows = (moniStore().autoAddRules$.peek() ?? {}) as Record<string, StoredRow<'auto_add_rules'> | undefined>;
   return {
@@ -82,7 +77,7 @@ export function commit<Result>(
     undone = true;
     onUndone?.();
   };
-  // Offline the row is safe in this tab's store and syncs on reconnect (W2-States, Connection).
+  // Offline the row is safe in this tab's store and syncs on reconnect.
   const text = typeof navigator !== 'undefined' && !navigator.onLine ? "Saved in this tab. Syncs when you're back online." : typeof done === 'string' ? done : done(plan.result);
   const toastId = showToast({ text, tone: 'done', undo: putBack });
   return {

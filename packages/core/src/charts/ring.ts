@@ -27,7 +27,6 @@ const TURN = 360;
 
 const degrees = (radians: number) => (radians * 180) / Math.PI;
 
-/** The angle two points on the centre line span when `chord` apart. */
 const chordAngle = (chord: number, radius: number) =>
   degrees(2 * Math.asin(Math.min(1, chord / (2 * radius))));
 
@@ -125,7 +124,6 @@ export type SpentCentre = {
   over: boolean;
 };
 
-/** What the Budget ring's middle reads at rest, the same on the phone and the web. */
 export function spentCentre(totalMinor: number, budgetMinor: number | null, currency: string): SpentCentre {
   const whole = totalMinor === 0;
   const total = whole ? axisMoney(0, currency) : formatMoney(totalMinor, currency);

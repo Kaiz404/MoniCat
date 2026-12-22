@@ -34,7 +34,6 @@ const TAXI = '00000000-0000-4000-8000-000000000002';
 const SPLIT = '00000000-0000-4000-8000-0000000000a1';
 const NOW = new Date('2026-12-06T12:00:00+08:00');
 
-/** `split`: the dinner already recorded as this split. */
 function ledger({ split }: { split?: SplitDefinition } = {}): Ledger {
   const calendar = createCalendar('Asia/Kuala_Lumpur');
   const projection = projectFinance({

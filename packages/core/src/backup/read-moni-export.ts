@@ -22,7 +22,6 @@ import {
   type TableName,
 } from './moni-export';
 
-/** A row Moni could not take, with where it is so the user can find it. */
 export type RowProblem = { line: number; reason: string };
 
 export type MoniFileRow = { line: number; fields: RawRow };

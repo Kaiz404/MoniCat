@@ -5,20 +5,16 @@ import { formatMoney } from '../glossary';
 import type { MoneyLedger } from '../money-month/month';
 import { spendByMonth } from '../money-month/spend-by-month';
 
-/** What Moni is asked to suggest: the month's total, or one category's budget. */
 export type SuggestTarget = { kind: 'total' } | { kind: 'category'; id: string; name: string };
 
-/** Moni sizing a budget in chat (#139): its questions, all asked at once, and the answers so far. */
 export type BudgetAsk = {
   target: SuggestTarget;
   questions: BudgetQuestion[];
   answers: string[];
 };
 
-/** A budget step Moni waits on in the thread: which budget, or one of its questions. */
 export type BudgetStep = { kind: 'pick'; targets: readonly SuggestTarget[] } | { kind: 'question'; ask: BudgetAsk };
 
-/** What a reply to the open step leads to. */
 export type BudgetReply =
   /** A budget was picked: Moni asks its questions about it. */
   | { kind: 'ask'; target: SuggestTarget }
@@ -36,7 +32,6 @@ export function suggestTargetName(target: SuggestTarget): string {
   return target.kind === 'total' ? 'Monthly total' : target.name;
 }
 
-/** The words the user's request goes into the thread as. */
 export function budgetRequestText(target: SuggestTarget | null): string {
   if (!target) return 'Suggest a budget';
   return target.kind === 'total' ? 'Suggest a monthly total' : `Suggest a budget for ${target.name}`;
@@ -62,7 +57,6 @@ export function budgetTargets(
   return [{ kind: 'total' }, ...ranked.map(({ category }) => ({ kind: 'category' as const, id: category.id, name: category.name }))];
 }
 
-/** The targets the pick shows as chips: Monthly total and the categories that matter most. */
 export function budgetPickChips(targets: readonly SuggestTarget[]): SuggestTarget[] {
   return targets.slice(0, 1 + PICK_CHIP_CATEGORIES);
 }

@@ -1,6 +1,3 @@
-/**
- * Deterministic finance metrics snapshot for chat analysis.
- */
 import {
   addMinor,
   minorToNumber,
@@ -199,11 +196,9 @@ export function buildPendingProposalsSnapshot(
 /** What the chat snapshot reads: the user's rows, already filtered to the user. */
 export type FinanceSnapshotInput = {
   transactions: readonly TxForMetrics[];
-  /** Category id to name, for the user's and the preset categories. */
   categoryNames: Record<string, string>;
   budgets: readonly BudgetForMetrics[];
   proposals?: readonly ProposalForMetrics[];
-  /** One facts block per currency (`buildFinanceFactsByCurrency`). */
   facts?: Record<string, FinanceFacts>;
   now: Date;
   calendar: Calendar;

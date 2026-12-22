@@ -1,13 +1,7 @@
 import { layerMoves, motionCss, type FieldArt, type FieldTone, type MarkLayer, type MotionSpec, type NoiseLayer } from '@repo/design';
 import type { CSSProperties, ReactNode } from 'react';
 
-/**
- * Home's field backgrounds drawn from `@repo/design`'s field art, the spec the phone draws too.
- * `FieldSvg` draws layers into an SVG at their resting pose: the still marks, a tile, and every mark
- * under Reduce Motion. `LiveLayer` draws a moving layer as its own elements, each moving only by
- * `transform` and `opacity` (home-field.css), so the browser rasterises a mark once and the grain and
- * the gradient never repaint while it moves.
- */
+/** Moving marks change only `transform` and `opacity`, so the browser rasterises each once and the grain and gradient never repaint. */
 
 const TONES: Record<FieldTone, string> = {
   lt: 'var(--color-field-grain-light)',
@@ -43,12 +37,10 @@ function Noise({ id, layer, w, h }: Ids & { layer: NoiseLayer; w: number; h: num
   );
 }
 
-/** The noise a background lays over its marks. */
 export function FieldNoise({ id, layers, w, h }: Ids & { layers: NoiseLayer[]; w: number; h: number }) {
   return layers.map((layer, i) => <Noise key={i} id={`${id}-n${i}`} layer={layer} w={w} h={h} />);
 }
 
-/** Layers in an SVG at their resting pose. */
 export function FieldSvg({ id, layers, w, h }: Ids & { layers: MarkLayer[]; w: number; h: number }) {
   return layers.map((layer, i) => <StillLayer key={i} id={`${id}-l${i}`} layer={layer} w={w} h={h} />);
 }
@@ -168,7 +160,6 @@ function StillBlobs({ id, layer }: Still<'blobs'>) {
   );
 }
 
-/** One beam in field space: its gradient, its blur and its turn about its top centre. */
 function BeamShape({ id, layer, beam }: Ids & { layer: Layer<'beams'>; beam: Layer<'beams'>['items'][number] }) {
   const colour = TONES[beam.tone];
   return (
@@ -240,7 +231,6 @@ function StillSweep({ id, layer }: Still<'sweep'>) {
   );
 }
 
-/** A moving layer as its own elements, posed at rest; home-field.css runs each one. */
 /** `strength` is the background's mark opacity, folded into each element so no wrapper needs an offscreen pass. */
 export function LiveLayer({ id, layer, w, h, strength }: Ids & { layer: MarkLayer; w: number; h: number; strength: number }): ReactNode {
   switch (layer.kind) {
@@ -290,7 +280,6 @@ function LiveTwinkle({ layer, twinkle, w, h, strength }: { layer: Layer<'dots'>;
   );
 }
 
-/** A ring that grows from a tenth of its size, its stroke with it, and fades out. */
 function LiveRipple({ layer, ring, strength }: { layer: Layer<'ripples'>; ring: Layer<'ripples'>['items'][number]; strength: number }) {
   const size = 2 * (layer.r + layer.stroke);
   return (
@@ -312,7 +301,6 @@ function LiveRipple({ layer, ring, strength }: { layer: Layer<'ripples'>; ring: 
   );
 }
 
-/** A soft blob blurred once by CSS; only its box moves. */
 function LiveBlob({ layer, blob, motion, strength }: { layer: Layer<'blobs'>; blob: Layer<'blobs'>['items'][number]; motion: MotionSpec; strength: number }) {
   const p = motion.rest;
   return (
@@ -333,7 +321,6 @@ function LiveBlob({ layer, blob, motion, strength }: { layer: Layer<'blobs'>; bl
   );
 }
 
-/** A beam rasterised once in its own box, swaying about the field's top centre. */
 function LiveBeam({ id, layer, beam, w, strength }: Ids & { layer: Layer<'beams'>; beam: Layer<'beams'>['items'][number]; w: number; strength: number }) {
   const turn = (beam.rot * Math.PI) / 180;
   const [cx, cy] = [beam.x + beam.w / 2, beam.y];
@@ -371,7 +358,6 @@ function LiveBeam({ id, layer, beam, w, strength }: Ids & { layer: Layer<'beams'
   );
 }
 
-/** A leaf in a box of its own, turning about its base. */
 function LiveLeaf({ layer, leaf, strength }: { layer: Layer<'leaves'>; leaf: Layer<'leaves'>['items'][number]; strength: number }) {
   const pad = layer.veinWidth;
   const width = 2 * (leaf.half + pad);
@@ -416,7 +402,6 @@ function LiveStreak({ layer, streak, strength }: { layer: Layer<'sweep'>; streak
   );
 }
 
-/** The moving layers of a background, which the field draws on their own; the rest go in its SVG. */
 export function splitLayers(art: FieldArt) {
   return { still: art.layers.filter((layer) => !layerMoves(layer)), moving: art.layers.filter(layerMoves) };
 }

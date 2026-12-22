@@ -1,6 +1,6 @@
 import { receiptDetailsSchema, type ReceiptDetails } from '@repo/types';
 
-/** A public URL the phone stored for an upload before the bucket went private (#72). */
+/** A public URL the phone stored for an upload before the bucket went private. */
 const PUBLIC_URL = /^https?:\/\/[^/]+\/storage\/v1\/object\/public\/receipts\/(.+)$/;
 const DEVICE_FILE = /^[a-z][a-z0-9+.-]*:/i;
 
@@ -17,7 +17,7 @@ export function receiptPath(stored: string | null | undefined): string | null {
   return DEVICE_FILE.test(value) ? null : value;
 }
 
-/** The scanned receipt's lines stored on a transaction (#208); null when it has none or they don't parse. */
+/** The scanned receipt's lines stored on a transaction; null when it has none or they don't parse. */
 export function receiptDetails(transaction: { metadata: Record<string, unknown> | null | undefined }): ReceiptDetails | null {
   const parsed = receiptDetailsSchema.safeParse(transaction.metadata?.receipt);
   return parsed.success ? parsed.data : null;

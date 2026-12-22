@@ -29,7 +29,6 @@ const FILTERS: { key: MerchantFilter; label: string }[] = [
   { key: 'named', label: 'Named' },
 ];
 
-/** Code, name and category widths for the first load's block rows (W2-States). */
 const BLOCK_ROWS = [
   [120, 96, 84],
   [96, 120, 70],
@@ -46,11 +45,6 @@ function aliasRows(): MerchantAliasRow[] {
   );
 }
 
-/**
- * Settings › Merchant names (W2-Data): each bank code with the name you gave it, edited in its cell,
- * its payments and usual category. Ticks bring the Ink bulk bar: Rename names many codes at once, Use
- * Moni's guess names each by its guess, Forget names soft-deletes them. Every write is a plan with Undo.
- */
 export function MerchantsSection() {
   const { toName, named, ledger } = useMerchantNames();
   const [filter, setFilter] = useState<MerchantFilter>('all');

@@ -1,6 +1,5 @@
 import { NAV, type Destination } from './nav';
 
-/** The shell-wide keys (W2-Parts' shortcuts dialog, "Anywhere" and "Go to"). Screens add their own later. */
 export type ShortcutAction =
   | { kind: 'palette' }
   | { kind: 'close' }
@@ -20,7 +19,6 @@ export type KeyInput = {
   typing: boolean;
 };
 
-/** True after G, waiting for the section letter. */
 export type KeyState = { afterG: boolean };
 
 export const INITIAL_KEY_STATE: KeyState = { afterG: false };

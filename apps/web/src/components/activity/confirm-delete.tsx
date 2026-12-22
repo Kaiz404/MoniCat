@@ -8,7 +8,6 @@ import { rowAmount } from '@/lib/ledger/format';
 
 const SHOWN = 3;
 
-/** The confirm before a delete lists the rows that go and what it does to the month. */
 export function ConfirmDelete({ items, currency, onCancel, onDelete }: { items: readonly ActivityEntry[]; currency: string; onCancel: () => void; onDelete: () => void }) {
   const words = deleteWords(items, currency);
   return (

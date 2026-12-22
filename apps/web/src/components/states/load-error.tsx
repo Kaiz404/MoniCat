@@ -6,10 +6,7 @@ import { moniStore } from '@/lib/moni-store';
 import '@/components/ledger/ledger.css';
 import './states.css';
 
-/**
- * W2-States, Couldn't load: said in the place of what failed, never as an empty or a zero (M4). No cat,
- * because the place holds data. Moni tries again when the window regains focus, and Try again does it now.
- */
+/** Said in the place of what failed, never as an empty or a zero (M4). */
 export function LoadError({ what }: { what: string }) {
   useEffect(() => {
     const retry = () => void moniStore().retryNow();
@@ -30,7 +27,6 @@ export function LoadError({ what }: { what: string }) {
   );
 }
 
-/** A whole screen whose read failed: its page keeps its title and the card says what couldn't load. */
 export function ScreenLoadError({ label, what }: { label: string; what: string }) {
   return (
     <section className="card card-error screen-error" aria-label={label}>

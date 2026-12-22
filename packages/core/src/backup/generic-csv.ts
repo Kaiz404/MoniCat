@@ -26,7 +26,6 @@ export type GenericTable = {
   brokenLines: number[];
 };
 
-/** One readable row of a generic CSV, not yet matched against what Moni holds. */
 export type ImportRow = {
   line: number;
   /** Local `YYYY-MM-DD`. */

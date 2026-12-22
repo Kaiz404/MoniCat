@@ -18,7 +18,6 @@ export function niceCeil(value: number): number {
   return step * power;
 }
 
-/** The day nearest `x`, for a pointer over the plot. */
 export function nearestDay<T extends { x: number }>(days: readonly T[], x: number): T | null {
   let best: T | null = null;
   for (const day of days) if (!best || Math.abs(day.x - x) < Math.abs(best.x - x)) best = day;

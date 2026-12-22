@@ -135,7 +135,6 @@ function writeColumns(widths: ColumnWidths) {
   }
 }
 
-/** The table's dragged column widths as the CSS its grid reads; an untouched column keeps the board's. */
 function columnStyle(widths: ColumnWidths): CSSProperties {
   return Object.fromEntries(Object.entries(widths).map(([key, width]) => [`--col-${key}`, `${width}px`])) as CSSProperties;
 }
@@ -148,11 +147,7 @@ function writeViews(views: SavedView[]) {
   }
 }
 
-/**
- * W2-Activity: the running chart, saved views, filters, the table (or the grouped list) with sortable
- * columns, ticks and the Ink bulk bar, a category edited in its cell, menus on right-click and ⋯, 25 rows
- * a page and the transaction in the side panel. The view lives in the URL; the open row is the path (/activity/<id>).
- */
+/** The view lives in the URL; the open row is the path (/activity/<id>). */
 export function ActivityScreen() {
   const ledger = useLedger();
   const { pane, run } = useShellApi();
@@ -227,7 +222,6 @@ export function ActivityScreen() {
     if (path !== pathname) router[id && !openId ? 'push' : 'replace'](`${path}${activityQueryString(query, new URLSearchParams(params.toString()), view)}`, { scroll: false });
   };
   const close = useStepBack(Boolean(openId), () => openRow(null));
-  // Split it yourself (#209, #211) is a step inside the first bill's panel, opened by `openSplit` from here, the bulk bar or Moni chat.
   const splitting = Boolean(open) && splitAsk !== null && splitAsk.billIds[0] === open?.id;
   const endSplit = () => setShell({ split: null });
   // Make it a bill (#153) is a step inside the open transaction's panel; moving to another row leaves it.
@@ -236,7 +230,6 @@ export function ActivityScreen() {
     if (billFor && billFor !== openId) setBillFor(null);
   }, [openId]); // eslint-disable-line react-hooks/exhaustive-deps
   const makingBill = Boolean(open) && billFor === open?.id && !splitting;
-  // The open bill form or in-place value reports unsaved typing; every way off it asks first (#264).
   const [panelChanged, setPanelChanged] = useState(false);
   const leave = useDiscardGuard(panelChanged, () => (endSplit(), close()));
   const billOf = (transaction: FinanceTransaction) =>
@@ -273,7 +266,6 @@ export function ActivityScreen() {
     go(viewQuery(saved, query, views));
   };
   const setFilters = (next: Partial<ActivityFilters>) => go({ ...next, page: 1 });
-  // W2-Parts: a delete asks first, with what it takes off the month; Undo still comes in the toast.
   const [confirming, setConfirming] = useState<{ ids: readonly string[]; label: string } | null>(null);
   const removeRows = (ids: readonly string[], label: string) => setConfirming({ ids, label });
   const confirmRemove = () => {
@@ -1090,7 +1082,6 @@ export function ActivityScreen() {
   );
 }
 
-/** A bulk bar action: its icon and word, or only the icon with the word as a tooltip when the bar is narrow. */
 function BulkAction({ label, icon, kbd, render }: { label: string; icon: ReactNode; kbd?: string; render: ReactElement }) {
   return (
     <Tooltip type="label" delay={300}>

@@ -96,7 +96,6 @@ export function planRestore(file: MoniFile, store: StoreSnapshot, userId: string
       return true;
     });
   }
-  /** The file's row as this user's store row, without the columns only the file has. */
   const owned = (fields: RawRow): RawRow => {
     const row: RawRow = { ...fields, user_id: userId, deleted: false };
     delete row.yours;

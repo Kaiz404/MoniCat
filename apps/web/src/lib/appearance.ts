@@ -11,10 +11,7 @@ import {
   type ThemeId,
 } from '@repo/design';
 
-/**
- * Appearance (canvas page Customisation, board CU-Web): a theme recolours Home's field and the accent key,
- * a background textures the field. Both live in this browser only, like light and dark.
- */
+/** A theme and a background live in this browser only, like light and dark. */
 export const FIELD_THEME_KEY = 'moni-field-theme';
 export const FIELD_BACKGROUND_KEY = 'moni-field-background';
 
@@ -57,11 +54,9 @@ function bothModes(at: string, id: ThemeId): string {
   ].join('\n');
 }
 
-/** Every theme as CSS variables over tokens.css, from @repo/design's themeCssVariables. */
 export function fieldThemeCss(): string {
   const others = themeIds.filter((id) => id !== DEFAULT_THEME).map((id) => bothModes(`html[data-field-theme='${id}']`, id));
   return [bothModes('html', DEFAULT_THEME), ...others].join('\n');
 }
 
-/** One list, the still backgrounds first and the moving ones last, as the phone's single row. */
 export const BACKGROUND_ROW = [...backgroundIds.filter((id) => !backgrounds[id].moving), ...backgroundIds.filter((id) => backgrounds[id].moving)];

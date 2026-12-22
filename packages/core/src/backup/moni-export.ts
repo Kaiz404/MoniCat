@@ -29,7 +29,6 @@ export const TABLE_ORDER: readonly TableName[] = [
   'transactions',
 ];
 
-/** The synced table behind each table of a MoniCat export. */
 export const STORE_TABLE_NAMES = {
   wallets: 'wallets',
   categories: 'categories',
@@ -45,7 +44,6 @@ export const EXPORT_VERSION = 1;
 
 type Names = { wallets: Map<string, string>; categories: Map<string, string>; debts: Map<string, string> };
 
-/** What a column shown for people reads besides its row: other tables' names, and the days to count in. */
 type ShowContext = { names: Names; calendar: Calendar };
 
 export type ColumnKind = 'text' | 'money' | 'bool' | 'number' | 'json' | 'instant';
@@ -78,7 +76,6 @@ function jsonOf(raw: unknown): Record<string, unknown> {
   }
 }
 
-/** Section title in the file, and the columns of each table. */
 export const TABLES: Record<TableName, { title: string; columns: Column[] }> = {
   wallets: {
     title: 'Wallets',

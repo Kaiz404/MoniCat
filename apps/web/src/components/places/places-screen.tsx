@@ -31,7 +31,6 @@ function Frame({ children }: { children: ReactNode }) {
   );
 }
 
-/** Where you spend (W2-Places), pushed from Home's card: the map, the side card with the places or a place, Day by day, Without a place. */
 export function PlacesScreen() {
   const ledger = useLedger();
   const state = loadState(ledger, ['transactions'], false);

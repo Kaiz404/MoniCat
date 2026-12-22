@@ -1,4 +1,3 @@
-/** The currency a person in a region most likely spends. */
 const REGION_CURRENCY: Record<string, string> = {
   MY: 'MYR', SG: 'SGD', ID: 'IDR', TH: 'THB', PH: 'PHP', VN: 'VND', BN: 'BND', IN: 'INR', PK: 'PKR', BD: 'BDT',
   LK: 'LKR', NP: 'NPR', CN: 'CNY', HK: 'HKD', TW: 'TWD', JP: 'JPY', KR: 'KRW', AU: 'AUD', NZ: 'NZD', US: 'USD',

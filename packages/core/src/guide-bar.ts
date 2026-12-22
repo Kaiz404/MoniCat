@@ -5,10 +5,8 @@ import { GUIDE_STEPS, type Guide, type GuideStep } from './onboarding';
 /** The guide, or `loading` while the first read of an account the app has no record of is out. */
 export type GuideNow = Guide | { kind: 'loading' };
 
-/** The screens the guide bar shows on: the four tab roots and a wallet's own page. */
 export type GuideScreen = 'home' | 'activity' | 'budget' | 'debts' | 'wallet';
 
-/** The control the guide makes glow, when it shows on its screen. */
 export type GlowTarget = 'home.new-wallet' | 'nav.plus' | 'home.first-wallet' | 'home.ask' | 'wallet.alerts';
 
 export type TourStep = Extract<GuideStep, `tour_${string}`>;
@@ -105,14 +103,12 @@ export function screenAfter(step: TourStep): GuideScreen {
   return next ? TOUR_STOPS[next].screen : 'home';
 }
 
-/** The celebrations a change in the guide earns, and what each says in the bar. */
 export const GUIDE_MOMENTS = {
   'first-entry': "That's your first one",
   finished: "You're all set",
 } as const;
 export type GuideMomentKind = keyof typeof GUIDE_MOMENTS;
 
-/** The moment a change in the guide earns, if any. */
 export function momentFor(before: GuideNow | undefined, after: GuideNow): GuideMomentKind | null {
   if (before?.kind !== 'step' || after.kind === 'off' || after.kind === 'loading') return null;
   if (before.step === 'first_entry' && (after.kind === 'finishing' || isAfter(after.step, 'first_entry'))) return 'first-entry';

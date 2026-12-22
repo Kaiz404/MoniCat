@@ -9,7 +9,6 @@ import {
   type ProposalForMetrics,
 } from './finance-metrics';
 
-/** What Moni chat reads to answer one question. */
 export type ChatSnapshotInput = {
   projection: Pick<
     FinanceProjection,

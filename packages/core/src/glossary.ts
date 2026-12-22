@@ -1,4 +1,3 @@
-/** The words and numbers docs/redesign/glossary.md fixes: money, days, due phrases, months, chart ticks. */
 import { decimalToMinor, minorToNumber, type MinorAmount } from '@repo/types';
 
 import {
@@ -20,7 +19,7 @@ const MINUS = '−';
 
 /**
  * The symbol money prints with, from the shared currency table: "RM", "US$", "₺"; the code for a
- * currency with no symbol of its own. A dollar always names its country (owner, 21 Nov 2026).
+ * currency with no symbol of its own. A dollar always names its country.
  */
 export function currencySymbol(currency: string): string {
   return currencyInfo(currency).symbol;
@@ -106,7 +105,7 @@ export function amountDraft(amount: MinorAmount | number, currency: string): str
 /**
  * Glossary money: symbol with no space, or a code and a space ("CHF 1,234.00"), thousands commas,
  * U+2212 for negatives, and the currency's decimals ("RM96.50", "¥1,234") everywhere money is
- * written (rule C8, #235).
+ * written.
  */
 export function formatMoney(amount: MinorAmount | number, currency: string): string {
   return money(minorToNumber(amount), currency, currencyDecimals(currency));
@@ -159,7 +158,6 @@ const MONTH_NAMES = [
   'December',
 ];
 
-/** "October". */
 export function monthName(month: MonthKey): string {
   return MONTH_NAMES[Number(month.slice(5, 7)) - 1] ?? '';
 }
@@ -169,7 +167,6 @@ export function monthShort(month: MonthKey): string {
   return monthName(month).slice(0, 3);
 }
 
-/** "Fri". */
 export function weekdayShort(day: DayKey): string {
   return WEEKDAYS[weekday(day)] ?? '';
 }
@@ -296,7 +293,7 @@ function wholeMonthsApart(from: DayKey, to: DayKey): number {
 
 /**
  * The date ticks a range shows over days `first` to `last` of an index that starts on `firstDay`
- * (tokens.md Charts). There is no first-day tick, since the range chip already says the span. The
+ * There is no first-day tick, since the range chip already says the span. The
  * chart adds Today itself and hides any tick too close to it.
  */
 export function chartTicks({

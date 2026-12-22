@@ -41,7 +41,6 @@ function useShown(): boolean {
   );
 }
 
-/** "Sign in with your phone": shows a rotating code, polls until the phone approves, then signs in. */
 export function QrPanel({ next }: { next: string }) {
   const router = useRouter();
   const [state, dispatch] = useReducer(qrReducer, { kind: 'starting' });

@@ -7,7 +7,7 @@ import { useShellApi } from '@/components/shell/shell-context';
 import { moniStore } from '@/lib/moni-store';
 
 /**
- * A first wallet sets the main currency when none is stored, as on the phone. Home shows it at once;
+ * A first wallet sets the main currency when none is stored. Home shows it at once;
  * the server keeps a currency already stored, and a failed write puts the old one back.
  */
 export async function adoptFirstWalletCurrency(currency: string): Promise<void> {

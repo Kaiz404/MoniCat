@@ -33,35 +33,26 @@ import { moniStore } from '@/lib/moni-store';
 import { answerBudgetStep, openBudgetStep } from './budget-ask';
 import { append, editMessages, replace, replaceWithAll, startNewChat } from './thread';
 
-/** What a question is asked from: the ledger as it is, and the view (Activity's query, ticks and open row). */
 export type AskFrom = {
   ledger: Ledger;
-  /** Activity's query when the question comes from Activity, else null. */
   query: ActivityQuery | null;
   ticked: readonly string[];
   /** The one category the view shows, which a spending question without one is about. */
   viewCategoryId: string | null;
-  /** The row open in Activity's detail pane, else null. */
   openRowId: string | null;
 };
 
 type SplitMessage = Extract<ChatMessage, { kind: 'split' }>;
 
-/**
- * Opens a new Moni chat with these bills as chips above the composer and the composer focused, `text`
- * typed in it: "Tell Moni who had what" and Split from a selection (B1, C2).
- */
 export function askMoniAbout(billIds: string[], text?: string): void {
   startNewChat();
   setShell((shell) => ({ chatBills: [...new Set(billIds)], chatDraft: text ?? shell.chatDraft }));
 }
 
-/** Takes one chip off the next message. */
 export function detachBill(id: string): void {
   setShell((shell) => ({ chatBills: shell.chatBills.filter((each) => each !== id) }));
 }
 
-/** A bill as the chips and the agent read it: its Activity title, amount and receipt mark. */
 function billRef(ledger: Ledger, id: string): BillRef | null {
   const transaction = ledger.projection.transactionsById[id];
   if (!transaction || transaction.userId !== ledger.userId) return null;
@@ -83,7 +74,6 @@ export function billRefs(ledger: Ledger, ids: readonly string[]): BillRef[] {
   return ids.flatMap((id) => billRef(ledger, id) ?? []);
 }
 
-/** What the agent's tools read: the ledger, the calendar and the budget the screens show. */
 function toolContext(ledger: Ledger, now: Date): ToolContext {
   return {
     projection: ledger.projection,
@@ -133,10 +123,6 @@ function categoriesOf(ledger: Ledger) {
     .map((category) => ({ id: category.id, name: category.name }));
 }
 
-/**
- * One message from the composer. A request to move rows becomes a draft from the ledger (nothing is
- * sent); a spend points to Add; a question asks Moni's AI.
- */
 export async function ask(text: string, from: AskFrom): Promise<void> {
   const question = text.trim();
   if (!question) return;
@@ -170,10 +156,6 @@ export async function ask(text: string, from: AskFrom): Promise<void> {
   await answer(question, from, bills);
 }
 
-/**
- * The phone's `answer`: the card's numbers come from the ledger; the model's reply is its caption.
- * With the agent on, Moni may run tools first, and their cards and drafts lead.
- */
 async function answer(question: string, from: AskFrom, bills: readonly string[]): Promise<void> {
   const { ledger, viewCategoryId } = from;
   const id = append({ role: 'moni', kind: 'thinking' });
@@ -221,7 +203,6 @@ function fail(id: string, reason: string) {
   replace(id, { role: 'moni', kind: 'text', text: friendlyFailure(reason), tone: 'error', analysis: false });
 }
 
-/** Adds a tool's line under the thinking dots, once per tool in a row. */
 function addStep(id: string, label: string) {
   editMessages((messages) =>
     messages.map((message) =>
@@ -232,11 +213,6 @@ function addStep(id: string, label: string) {
   );
 }
 
-/**
- * Agentic Ask Moni: the question with the bills it points at, a loop of tool rounds on this tab's
- * ledger, then a split draft, a category draft, a tool's card or the reply. A follow-up to an open
- * split card sends that split along and, when Moni drafts a new one, folds the old card away (B3).
- */
 async function answerWithTools(
   id: string,
   request: ChatAnalyzeRequest,
@@ -303,7 +279,6 @@ function setSplit(id: string, state: SplitState) {
   editMessages((messages) => messages.map((message) => (message.id === id && message.kind === 'split' ? { ...message, state } : message)));
 }
 
-/** Record (B5): the split's one write plan, with the toast's Undo and Ctrl Z. The card reads Recorded from the ledger. */
 export function recordSplitCard(id: string, ledger: Ledger): void {
   const message = getShell().chat.find((each) => each.id === id);
   if (message?.kind !== 'split' || message.state.phase !== 'open') return;
@@ -324,7 +299,6 @@ export function undoSplitCard(id: string, ledger: Ledger): void {
   if (split) undoSplit(ledger.userId, split.id);
 }
 
-/** Edit: the split page on the same bills, filled from the card. */
 export function editSplitCard(id: string): void {
   const message = getShell().chat.find((each) => each.id === id);
   if (message?.kind !== 'split') return;
@@ -338,7 +312,6 @@ function setDraft(id: string, state: DraftState) {
   editMessages((messages) => messages.map((message) => (message.id === id && message.kind === 'draft' ? { ...message, state } : message)));
 }
 
-/** Approve: one write plan for every row, with the toast's Undo and Ctrl Z; undoing reopens the draft. */
 export function approveDraft(id: string, ledger: Ledger): void {
   const message = getShell().chat.find((each) => each.id === id);
   if (message?.kind !== 'draft' || message.state.phase !== 'open') return;

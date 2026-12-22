@@ -20,8 +20,8 @@ const hasRows = (table: Record<string, { deleted?: boolean | null }> | undefined
   Object.values(table ?? {}).some((row) => row && !row.deleted);
 
 /**
- * Where the guide stands. The web turns on no bank alerts, so alerts and battery are skipped, and the
- * wallet and the first entry count the moment they are in the store.
+ * The web turns on no bank alerts, so alerts and battery are skipped, and the wallet and the first
+ * entry count the moment they are in the store.
  */
 export const guide$ = computed<GuideNow>(() => {
   const record = record$.get();
@@ -37,7 +37,7 @@ export const guide$ = computed<GuideNow>(() => {
 });
 
 /**
- * Home holds back its cards while the guide is on, as the phone's guided Home does, while a newcomer's
+ * Home holds back its cards while the guide is on, while a newcomer's
  * first read is out (only an account the server counted as new waits on it), and until "You're all set"
  * has played, so the cards come back after the celebration rather than under it.
  */
@@ -53,15 +53,11 @@ export function useGuideHolds(seed: GuideSeed): boolean {
   return loaded ? holds : seed.kind !== 'off';
 }
 
-/** What alerts became, when the phone answered them, for the bar that opens the tour. */
 export const alertsOutcome$ = computed(() => record$.get()?.progress?.alerts?.outcome ?? null);
 
 let loads = 0;
 
-/**
- * Starts the guide from where the server's page found it. Only a newcomer is read: the read records
- * `signed_up`, so the server's clock decides who is new.
- */
+/** Only a newcomer is read: the read records `signed_up`, so the server's clock decides who is new. */
 export async function loadGuide(userId: string, seed: GuideSeed): Promise<void> {
   const load = ++loads;
   if (seed.kind !== 'new') {
@@ -106,7 +102,6 @@ export function markGuideStep(...mark: OnboardingMark): void {
     .catch(() => {});
 }
 
-/** The screen the bar names for a path: the four tab roots. Every other page shows no bar. */
 export function guideScreenOf(pathname: string): GuideScreen | null {
   switch (pathname) {
     case '/home':
@@ -129,14 +124,13 @@ export const GUIDE_SCREEN_PATH: Record<Exclude<GuideScreen, 'wallet'>, string> =
   debts: '/debts',
 };
 
-/** A celebration in the bar's place: the first entry and the end of the guide. */
 export type GuideMoment = { kind: GuideMomentKind; id: number };
 
 export const moment$ = observable<GuideMoment | null>(null);
 let nextMoment = 1;
 let watching = false;
 
-/** Starts watching the guide for the moments its steps earn. Safe to call on every mount. */
+/** Safe to call on every mount. */
 export function watchGuideMoments(): void {
   if (watching) return;
   watching = true;

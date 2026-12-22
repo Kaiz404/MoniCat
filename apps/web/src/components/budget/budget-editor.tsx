@@ -1,12 +1,8 @@
 'use client';
 
-/** A budget being typed: which category, where the edit started, and the half-typed text. */
 export type BudgetEdit = { categoryId: string; at: 'table' | 'pane'; draft: string };
 
-/**
- * The capsule a budget is typed into, with the system keyboard: Enter saves, Esc cancels. Its keys
- * stop here so the screen's own Esc (close the pane) never runs as well.
- */
+/** Its keys stop here so the screen's own Esc (close the pane) never runs as well. */
 export function BudgetEditor({
   name,
   draft,

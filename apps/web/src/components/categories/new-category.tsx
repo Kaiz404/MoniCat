@@ -13,15 +13,11 @@ import { applyPlan } from '@/lib/ledger/commit';
 import type { Ledger } from '@/lib/ledger/use-ledger';
 import './new-category.css';
 
-/** A category pick's last row: it opens New category, and the pick takes the one it makes. */
 export function newCategoryAction(run: () => void): SelectAction {
   return { label: 'New category', lead: <Bubble icon="plus" color={null} dashed size={26} glyph={14} />, run };
 }
 
-/**
- * The phone's category form as a dialog over the pick that asked (V2A-CategoryPick's New category): name, icon
- * and colour for a category of the pick's type. `onClose` gets the category it made, or null when it closes without one.
- */
+/** `onClose` gets the category it made, or null when it closes without one. */
 export function NewCategoryDialog({
   ledger,
   type,

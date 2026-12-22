@@ -6,7 +6,6 @@ import { addMinor, type DebtActivityKind, type DebtStatus, subtractMinor, type M
 
 import { typedUnitMinor } from './glossary';
 
-/** The fields of a transaction the ledger rules read. */
 export type LedgerTransaction = {
   type: 'income' | 'expense' | 'transfer';
   /** Kept out of every analysis: a balance correction, or a row the user excluded. */
@@ -27,7 +26,6 @@ export function countsAsSpending(transaction: LedgerTransaction): boolean {
   return transaction.type === 'expense' && isOwnMoney(transaction);
 }
 
-/** The fields `spendOf` reads. */
 export type SpendAmount = Pick<LedgerTransaction, 'type'> & { amountMinor: MinorAmount; myShareMinor: MinorAmount | null };
 
 /**
@@ -60,7 +58,6 @@ type WalletMove = Pick<LedgerTransaction, 'type'> & {
   amountMinor: MinorAmount;
 };
 
-/** Whether a transaction moves money in or out of `walletId`. */
 export function touchesWallet(
   transaction: Pick<WalletMove, 'walletId' | 'transferToWalletId'>,
   walletId: string,
@@ -83,7 +80,6 @@ export function walletEffect(transaction: WalletMove, walletId: string): MinorAm
 
 export type LedgerDebtActivity = { kind: DebtActivityKind; amountMinor: MinorAmount };
 
-/** What a debt has seen: lent or borrowed, paid back, written off, and what is still owed. */
 export type DebtTotals = {
   principalMinor: MinorAmount;
   repaidMinor: MinorAmount;

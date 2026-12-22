@@ -1,4 +1,3 @@
-/* Split it yourself in the side panel (A1 to A5, C4): rows straight on the panel, Your share and Record pinned at its foot. */
 .split-view {
   gap: 14px;
 }
@@ -67,8 +66,6 @@
   color: var(--color-muted);
 }
 
-/* ---------- people ---------- */
-
 .split-people {
   display: flex;
   flex-wrap: wrap;
@@ -135,8 +132,6 @@
 .split-stack .split-face + .split-face {
   margin-left: -7px;
 }
-
-/* ---------- tabs and rows ---------- */
 
 .split-tabs {
   display: flex;
@@ -286,8 +281,6 @@ label.split-row:focus-within {
   height: 36px;
 }
 
-/* ---------- items without a receipt, new items ---------- */
-
 .split-no-items {
   display: flex;
   flex-direction: column;
@@ -323,8 +316,6 @@ label.split-row:focus-within {
   flex: none;
   text-align: right;
 }
-
-/* ---------- popovers: Who was there (A5) and who had an item (A3) ---------- */
 
 .split-pop {
   width: 320px;
@@ -396,8 +387,6 @@ label.split-row:focus-within {
   gap: 8px;
 }
 
-/* ---------- the pinned foot ---------- */
-
 .split-foot {
   position: sticky;
   bottom: -24px;
@@ -436,8 +425,6 @@ html[data-layout='phone'] .split-foot {
   background: var(--color-background);
 }
 
-/* ---------- Split's two ways (S02) ---------- */
-
 .split-choice {
   gap: 8px;
 }
@@ -457,8 +444,6 @@ html[data-layout='phone'] .split-foot {
   background: var(--color-sand);
   color: var(--color-ink-2);
 }
-
-/* ---------- a split bill's detail (R1): your share leads, who owes you below ---------- */
 
 .pane-share {
   margin: -2px 0 8px;

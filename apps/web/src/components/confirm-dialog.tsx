@@ -11,10 +11,8 @@ import {
 import { Glyph } from '@/components/ledger/glyph';
 
 /**
- * W2-Parts' confirm before a write that takes something away: the title, what it does, Cancel (focused,
- * Esc) and the red action. Undo still comes in the toast after. ui-sdk's alert dialog keeps Tab inside,
- * and makes the page under it inert. The answer goes back at once, so a second Esc reaches the screen.
- * Keys stop here, so J, K or R never act on the screen underneath while it asks.
+ * The answer goes back at once, so a second Esc reaches the screen. Keys stop here, so J, K or R never act
+ * on the screen underneath while it asks.
  */
 export function ConfirmDialog({
   title,

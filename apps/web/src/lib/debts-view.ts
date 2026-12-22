@@ -12,17 +12,12 @@ import {
 } from '@repo/core';
 import type { MinorAmount } from '@repo/types';
 
-/** The mint strip's heading for the net position. */
 export function netLabel(summary: Pick<DebtSummary, 'netMinor'>): string {
   if (summary.netMinor > 0) return 'Overall, you are owed';
   if (summary.netMinor < 0) return 'Overall, you owe';
   return 'Everyone is square';
 }
 
-/**
- * A debt row's line under the name: what it is for ("Concert tickets"), else when it started ("Lent Sun 27 Sep",
- * "Noted Thu 1 Oct" when no money moved), or for a closed debt "Settled, Lunch".
- */
 export function personMeta(line: DebtLine, today: string, startedDay: string): string {
   const words = SIDE_WORDS[line.debt.direction];
   if (line.state === 'open') return line.debt.note ?? `${line.noted ? words.noted : words.started} ${dateLabel(startedDay, today)}`;
@@ -39,7 +34,6 @@ function debtCount(count: number, kind = ''): string {
   return `${count} ${kind}${count === 1 ? 'debt' : 'debts'}`;
 }
 
-/** The bar under the balance: what came back so far, and what is still to go. */
 export function repaidWords(line: DebtLine): { left: string; right: string } {
   const money = (minor: number) => formatMoney(minor, line.debt.currency);
   if (line.state === 'written_off') return { left: `${money(line.repaidMinor)} of ${money(line.principalMinor)} paid back`, right: 'Written off' };
@@ -49,7 +43,6 @@ export function repaidWords(line: DebtLine): { left: string; right: string } {
   };
 }
 
-/** The confirm before a write-off, in the phone's words: who stops owing and what stays. */
 export function writeOffWords(line: DebtLine): { title: string; line: string } {
   const name = line.debt.counterpartyName;
   return {
@@ -58,7 +51,6 @@ export function writeOffWords(line: DebtLine): { title: string; line: string } {
   };
 }
 
-/** The confirm before deleting a debt: what goes, and on an open debt how Write off differs. */
 export function deleteWords(line: DebtLine): { title: string; line: string } {
   return {
     title: `Delete the debt with ${line.debt.counterpartyName}?`,
@@ -119,7 +111,6 @@ export function timeline(
 export const SIDE_LABEL: Record<DebtSide, string> = { owed_to_me: SIDE_WORDS.owed_to_me.tile, i_owe: SIDE_WORDS.i_owe.tile };
 export const STATUS_LABEL: Record<DebtStatusChoice, string> = { open: 'Open', closed: 'Settled' };
 
-/** A filter chip's value: its default when every choice is ticked, else the one choice ticked. */
 export function tickedLabel<T extends string>(picked: readonly T[], labels: Record<T, string>, every: string): string {
   return picked.length === 1 ? labels[picked[0]!] : every;
 }
@@ -143,7 +134,6 @@ export function readChoices<T extends string>(value: string | null, every: reado
 
 export type FilterOption<T extends string> = { value: T; label: string; meta: string };
 
-/** Owed to you and You owe, each with its amount, as the phone's picker. */
 export function sideOptions(summary: Pick<DebtSummary, 'owedToMeMinor' | 'iOweMinor' | 'currency'>): FilterOption<DebtSide>[] {
   return [
     { value: 'owed_to_me', label: SIDE_LABEL.owed_to_me, meta: formatMoney(summary.owedToMeMinor, summary.currency) },
@@ -170,17 +160,11 @@ export function owedBar(summary: Pick<DebtSummary, 'owedToMeMinor' | 'iOweMinor'
 /** A debt's wallet choice: a wallet's id, `NO_WALLET` when no money moved, or null before one is chosen. */
 export const NO_WALLET = 'none';
 
-/** Where a debt's money went, in the phone's words for each side. */
-/** The wallet field's label and value: "Wallet" and "Not used" when no money moved, else the side's label and the wallet. */
 export function walletField(label: string, choice: string | null, walletName: (id: string) => string | undefined): { label: string; value: string | null } {
   if (choice === NO_WALLET) return { label: 'Wallet', value: 'Not used' };
   return { label, value: choice ? (walletName(choice) ?? null) : null };
 }
 
-/**
- * The wallet a repayment starts on: one this debt already moved through, else none chosen for a debt
- * recorded with no wallet, else the usual wallet.
- */
 export function repayWallet(
   line: Pick<DebtLine, 'noted'>,
   activities: readonly Pick<FinanceDebtActivity, 'walletId'>[],

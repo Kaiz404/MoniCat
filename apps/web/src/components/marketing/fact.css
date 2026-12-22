@@ -1,4 +1,3 @@
-/* A fact the owner has not confirmed yet: the boards' "[CONFIRM: …]" highlight. */
 mark.confirm {
   background: var(--color-attention-fill);
   color: var(--color-on-lemon);

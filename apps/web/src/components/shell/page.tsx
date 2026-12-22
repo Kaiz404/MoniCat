@@ -8,10 +8,8 @@ import { OfflineBanner } from '@/components/states/connection';
 import { useShellApi } from './shell-context';
 import { MeFace } from './me-face';
 
-/** How the page sits in the phone layout: a tab root (in the tab bar) or a page pushed over one. */
 type PhoneRole = 'home' | 'tab' | 'tab-with-moni' | 'pushed';
 
-/** The command field from W2-Home's header: opens Ctrl K. */
 function CommandField({ text }: { text: string }) {
   const { run } = useShellApi();
   return (
@@ -49,20 +47,14 @@ export function Page({
 }: {
   title: string;
   sub?: string;
-  /** The page this one is pushed from, over the title: "Home ›". */
   crumb?: { label: string; href: string };
   phone: PhoneRole;
-  /** Where the phone layout's back button goes from a pushed page. */
   back?: string;
-  /** The page's own controls, before the command field (Customise, List | Table). */
   actions?: ReactNode;
   /** Null leaves the command field out, as Customise Home does. */
   commandText?: string | null;
-  /** The phone Home header's date line over the greeting. */
   phoneSub?: string;
-  /** The phone layout's title when it differs from the desktop's, as on a Settings section. */
   phoneTitle?: string;
-  /** The phone Home header's right end: the hero's period capsule (#171). */
   phoneEnd?: ReactNode;
   children: ReactNode;
 }) {

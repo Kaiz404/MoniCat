@@ -2,7 +2,6 @@ import type { FinanceProposal } from '@repo/core';
 import { AskMoniMark } from '@/components/brand';
 import { Glyph } from '@/components/ledger/glyph';
 
-/** Where a capture came from, as W2-Review draws it: the Lemon bell for a bank alert, the cat for Moni chat, a receipt. */
 export function SourceBubble({ capture, size }: { capture: Pick<FinanceProposal, 'id' | 'sourceType'>; size: number }) {
   if (capture.sourceType === 'text') {
     return (

@@ -56,9 +56,7 @@ export function useHeldPick<K>({
 
   const hovered = hover.scope === scope ? hover.key : null;
   return {
-    /** What the chart shows: the part under a hovering mouse, else the held one. */
     picked: hovered ?? pick.picked,
-    /** Spread on the chart's element. */
     chartProps: {
       ref: (node: Element | null) => {
         chart.current = node;

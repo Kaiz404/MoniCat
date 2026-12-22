@@ -66,7 +66,6 @@ export function DebtsScreen() {
   return <DebtsLoaded ledger={ledger} />;
 }
 
-/** A new debt starts as a record only, as on the phone: Money didn't leave my wallet. */
 function emptyDraft(name = '', direction: Side = 'owed_to_me'): DebtDraft {
   return { direction, name, amount: '', walletId: NO_WALLET, dueDate: '', note: '' };
 }
@@ -97,7 +96,6 @@ function DebtsLoaded({ ledger }: { ledger: Ledger }) {
     setParams({ person: debtId, record: null }, debtId && !selectedId && !recording ? 'push' : 'replace');
   };
   const close = useStepBack(Boolean(selectedId) || recording, () => setParams({ person: null, record: null }));
-  /** Picking the open person again closes their pane. */
   const pick = (debtId: string) => select(debtId === selectedId ? null : debtId);
   const move = (by: 1 | -1) => {
     if (!order.length) return;
@@ -343,7 +341,6 @@ function DebtsLoaded({ ledger }: { ledger: Ledger }) {
   );
 }
 
-/** The mint hero, read only: the net, then a bar of what you are owed against what you owe with each total under its end. */
 function NetStrip({ data, currency }: { data: DebtsData; currency: string }) {
   const { summary } = data;
   const bar = owedBar(summary);
@@ -383,7 +380,6 @@ function NetStrip({ data, currency }: { data: DebtsData; currency: string }) {
   );
 }
 
-/** A Records filter: Activity's chip and its popover of ticks, every choice ticked by default. */
 function TickFilter<T extends string>({
   name,
   picked,

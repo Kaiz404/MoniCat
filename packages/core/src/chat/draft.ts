@@ -58,7 +58,6 @@ function words(text: string): string[] {
   return text.toLowerCase().replace(/&/g, ' and ').match(/[a-z0-9]+/g) ?? [];
 }
 
-/** The merchant words of "my Grab rides", or an empty list for "these rows". */
 function merchantWords(phrase: string): string[] {
   return words(phrase.replace(/'s\b/gi, '')).filter((word) => !GENERIC.has(word));
 }
@@ -67,7 +66,6 @@ function nameWords(name: string): string[] {
   return words(name).filter((word) => word !== 'and');
 }
 
-/** How well `phrase` names `name`: the whole name, every word, the first word, or a start of it. */
 function nameScore(phrase: string, name: string): number {
   const asked = words(phrase.replace(/\bcategory\b/gi, '')).filter((word) => !['the', 'my', 'a'].includes(word));
   const parts = nameWords(name);
@@ -90,7 +88,6 @@ function findCategory(phrase: string, categories: readonly DraftCategory[]): Dra
   return found;
 }
 
-/** Each typed word starts a word of the merchant's name, as stored or as the user named it. */
 function namesMerchant(typed: readonly string[], row: DraftRow, name: string): boolean {
   const tokens = [...words(row.merchant ?? ''), ...words(name)];
   return typed.every((word) => tokens.some((token) => token.startsWith(word)));
@@ -173,7 +170,6 @@ function listNames(all: readonly string[]): string {
 
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
-/** Moni's line above the draft card, from the ledger like the card itself. */
 export function draftIntro(draft: CategoryDraft): string {
   const n = draft.rows.length;
   const found = `${n} ${listNames(draft.rows.map((row) => row.name))} ${plural(n, 'row', 'rows')}${draft.from ? ` in ${draft.from.name}` : ''}`;

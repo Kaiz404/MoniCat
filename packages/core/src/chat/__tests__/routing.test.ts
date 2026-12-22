@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import { classifyTextIntent, resolveRoute, type RouteIntent } from '../routing';
 
 const cases: [string, RouteIntent][] = [
-  // Logging a transaction
   ['lunch 12', 'extract'],
   ['grab 15', 'extract'],
   ['nasi lemak 8.50', 'extract'],
@@ -53,7 +52,6 @@ const cases: [string, RouteIntent][] = [
   ['could you look at my spending yesterday', 'analyze'],
   ['Lost 200 at the casino, how bad is my month', 'extract'],
 
-  // Asking about finances
   ['Can I afford RM800?', 'analyze'],
   ['can i afford rm 2400 for a new phone', 'analyze'],
   ['Could I afford a RM1500 holiday next month?', 'analyze'],
@@ -100,7 +98,6 @@ const cases: [string, RouteIntent][] = [
   ['how much was the 12 rm coffee?', 'analyze'],
   ['Transportation RM78 over?', 'analyze'],
 
-  // Both readings are plausible: ask
   ['Did I pay RM45 to TNB?', 'ambiguous'],
   ['spent RM30 on lunch, how much is left?', 'ambiguous'],
   ['paid RM78 for grab?', 'ambiguous'],

@@ -1,12 +1,12 @@
 /**
- * The money month's sentences. The numbers come from `buildMoneyMonth` (D1); each screen words
+ * The money month's sentences. The numbers come from `buildMoneyMonth`; each screen words
  * the edges its own way, and these are the only copies:
  *
  * - Budget (`budgetLine`, `leftSentence`) names bills and debts: "RM443 left for 18 days after
  *   bills and RM40 to Mei". Over budget it keeps what was set aside: "RM20 over after bills and RM40 to Mei".
  * - New transaction (`leftLine`) names nothing: "RM443 left for 18 days", or "RM20 over".
  *
- * No line says safe to spend a day (owner, 3 Dec 2026).
+ * No line says safe to spend a day.
  */
 import type { MinorAmount } from '@repo/types';
 
@@ -39,7 +39,6 @@ export function setAsideLabel(left: LeftThisMonth, currency: string): string | n
   return parts.length ? `after ${parts.join(' and ')}` : null;
 }
 
-/** The line under "Spent in October": what is left and after what. */
 export function leftSentence(
   month: Pick<MoneyMonth, 'budgetMinor' | 'spentMinor' | 'currency' | 'left'>,
 ): string | null {
@@ -69,7 +68,7 @@ export type BudgetNote = {
 
 const NEAR_LIMIT = 0.75;
 
-/** The one progress label from tokens.md: "RM100 left", "RM20 over", else what was spent. */
+/** "RM100 left", "RM20 over", else what was spent. */
 export function budgetNote(
   spentMinor: MinorAmount,
   budgetMinor: MinorAmount | null,

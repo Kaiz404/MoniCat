@@ -3,7 +3,6 @@ import type { SplitPerson, SplitPlan } from '@repo/types';
 import { isSplitRefusal, planSplit } from '../split/plan';
 import type { FinanceDebt, FinanceProjection, FinanceSplit } from './types';
 
-/** The live debts a split made, one per person who owes a part. */
 export function debtsOfSplit(view: Pick<FinanceProjection, 'debtsById'>, splitId: string): FinanceDebt[] {
   return Object.values(view.debtsById).filter((debt) => debt.splitId === splitId);
 }
@@ -15,7 +14,6 @@ export type SplitOfTransaction = {
   debts: FinanceDebt[];
 };
 
-/** The split a bill is in, its amounts as the bills stand now, and the debts it made. */
 export function splitForTransaction(
   projection: Pick<FinanceProjection, 'transactionsById' | 'splitsById' | 'debtsById'>,
   transactionId: string,

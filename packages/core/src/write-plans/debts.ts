@@ -139,7 +139,6 @@ function activityWrites(
   return { insert, activity, status: debtStatus([activity, ...activities]) };
 }
 
-/** Lending, borrowing, a repayment or a write-off: the activity, its cash mirror, and the debt's new status. */
 export function planDebtActivity(
   debt: FinanceDebt,
   data: DebtActivityInput,
@@ -167,11 +166,9 @@ export type NewDebt = {
   dueDate?: string | null;
   note?: string | null;
   activityDate?: string;
-  /** The split this debt is one person's part of. */
   splitId?: string | null;
 };
 
-/** A new debt opens with its principal: the debt, the first activity and the cash that moved. */
 export function planDebt(
   data: NewDebt,
   view: Pick<LedgerView, 'walletsById'>,
@@ -236,7 +233,6 @@ function liveMirrors(
   return [...mirrors];
 }
 
-/** Removing an activity removes its cash mirror and works the debt's status out again. */
 export function planDebtActivityDelete(
   debt: FinanceDebt,
   activityId: string,
@@ -296,7 +292,7 @@ export function planDebtActivityAmount(
 
 type DebtEdit = { counterpartyName?: string; dueDate?: string | null; note?: string | null };
 
-/** The debt row's own fields: who, when it is due, its note. Unnamed fields stay as they are. */
+/** Unnamed fields stay as they are. */
 export function planDebtFields(debt: FinanceDebt, edit: DebtEdit, ctx: Pick<PlanContext, 'now'>): Planned<null> {
   const patch: StoredPatch<'debts'> = {};
   if (edit.counterpartyName !== undefined) {
@@ -359,7 +355,6 @@ export function planDebtDelete(
   );
 }
 
-/** Works a debt's status out again, for example after a restore added activity to it. */
 export function planDebtStatus(
   debtId: string,
   view: Pick<LedgerView, 'debtsById' | 'debtActivitiesById'>,

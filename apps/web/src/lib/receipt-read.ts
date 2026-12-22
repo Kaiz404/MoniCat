@@ -10,7 +10,6 @@ import type { Ledger } from '@/lib/ledger/use-ledger';
 /** The phone's `VISION_MAX_EDGE_PX`: the reader never sees a bigger photo. */
 const MAX_EDGE = 1024;
 
-/** Where reading one transaction's receipt is: reading, or failed with the photo kept for Try again. */
 type ReceiptRead = { status: 'reading' | 'failed'; file: File };
 
 let reads: Record<string, ReceiptRead | undefined> = {};
@@ -21,7 +20,6 @@ function set(id: string, read: ReceiptRead | undefined) {
   listeners.forEach((listener) => listener());
 }
 
-/** How a transaction's receipt read is going, the same in the detail pane and the split view. */
 export function useReceiptRead(id: string): ReceiptRead | undefined {
   return useSyncExternalStore(
     (listener) => {
@@ -33,7 +31,6 @@ export function useReceiptRead(id: string): ReceiptRead | undefined {
   );
 }
 
-/** The photo as a JPEG data URL no wider or taller than the phone sends. */
 async function jpegOf(file: File): Promise<string> {
   const bitmap = await createImageBitmap(file);
   const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height));
@@ -46,7 +43,7 @@ async function jpegOf(file: File): Promise<string> {
 }
 
 /**
- * Reads a receipt photo for a transaction already in the ledger and keeps only its lines (#215): the amount,
+ * Reads a receipt photo for a transaction already in the ledger and keeps only its lines: the amount,
  * shop, date and category stay as they were.
  */
 export async function readReceipt(id: string, file: File, ledger: Ledger): Promise<ReceiptDetails | null> {

@@ -4,7 +4,6 @@ import type { RawTable } from './projection';
 import { isLiveRow } from './rows';
 import type { FinanceCategory } from './types';
 
-/** The user's arrangement of each category they arranged, by category id. */
 export type CategoryPrefs = ReadonlyMap<string, CategoryPref>;
 
 const text = (value: unknown): string => (typeof value === 'string' ? value : '');
@@ -63,7 +62,6 @@ export function arrangeCategories(
   );
 }
 
-/** `ids` with `id` moved to index `to`, for Reorder's Move up and Move down. */
 export function moveCategory(ids: readonly string[], id: string, to: number): string[] {
   const next = ids.filter((each) => each !== id);
   if (next.length === ids.length) return [...ids];

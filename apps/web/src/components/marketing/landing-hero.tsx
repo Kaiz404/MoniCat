@@ -4,7 +4,6 @@ import { Moment, ReplayButton } from './moment';
 import { StorePill, WebButton } from './parts';
 import './hero.css';
 
-/** W2-LandingL1's hero: the promise, the two ways in, then the web Home rising with the phone drawing the month by category. */
 export function LandingHero() {
   return (
     <section id="hero" aria-labelledby="hero-h" className="lp-hero">

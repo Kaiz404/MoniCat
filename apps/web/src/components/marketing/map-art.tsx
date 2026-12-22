@@ -1,8 +1,4 @@
-/**
- * The drawn map from the phone's XM-Places board, redrawn at W2-Places' desktop scale (2.6 times, moved
- * so Kuala Lumpur sits where the board puts it). It is art, not geography: pins sit by their own
- * coordinates on top. Colours come from places.css, so dark mode redraws it.
- */
+/** Art, not geography: pins sit by their own coordinates on top. Colours come from places.css, so dark mode redraws it. */
 export function MapArt() {
   return (
     <svg className="map-art-layer" viewBox="0 0 884 784" preserveAspectRatio="xMidYMid slice" aria-hidden="true">

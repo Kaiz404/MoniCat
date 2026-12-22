@@ -106,7 +106,6 @@ export function balanceViewport(
   };
 }
 
-/** Whether a step older than `back` still shows a day of the index. */
 export function hasOlderWindow(
   index: BalanceIndex,
   now: Date,

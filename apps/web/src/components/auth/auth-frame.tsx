@@ -2,7 +2,6 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Cat, Wordmark } from '@/components/brand';
 
-/** W2-Auth's page: logo, the form column, the footer links, and the Deep mint panel on the right. */
 export function AuthFrame({ panel, children }: { panel: ReactNode; children: ReactNode }) {
   return (
     <div className="auth">

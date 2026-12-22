@@ -1,6 +1,4 @@
-/* Where you spend (W2-Places): the drawn map with pins, the places list or a place, Day by day and
-   Without a place. Every value comes from @repo/design's tokens.css; the map's paper colours are
-   mixed from them, so dark mode redraws the art. */
+/* The map's paper colours are mixed from @repo/design's tokens.css, so dark mode redraws the art. */
 
 /* The map is a wide band, not a square: at most 58% of the window tall and 3:4 of its own width, so Day
    by day shows its top under it and the page plainly goes on. */
@@ -35,8 +33,6 @@ html[data-layout='phone'] .places {
   margin: 4px calc(-1 * var(--spacing-screen)) 0;
   gap: 12px;
 }
-
-/* ---------- the map ---------- */
 
 .places-stage {
   grid-area: stage;
@@ -74,7 +70,6 @@ html[data-layout='phone'] .places-map {
   cursor: grabbing;
 }
 
-/* Google's own words for a one-finger drag on a map in a page that scrolls. */
 .map-hint {
   position: absolute;
   inset: 0;
@@ -96,7 +91,6 @@ html[data-layout='phone'] .places-map {
   opacity: 1;
 }
 
-/* The Google map under the pins: it takes no gestures, the layer over it moves its camera. */
 .map-ground {
   position: absolute;
   inset: 0;
@@ -200,7 +194,6 @@ html[data-layout='phone'] .places-map {
   color: var(--color-primary-foreground);
 }
 
-/* A merged pin's categories overlap, each ringed in the capsule's colour so the edges read. */
 .pin-bubbles {
   display: flex;
   align-items: center;
@@ -300,8 +293,6 @@ html[data-layout='phone'] .places-map {
     mix-blend-mode: screen;
   }
 }
-
-/* ---------- controls floating on the map ---------- */
 
 .map-float {
   background: var(--color-card);
@@ -621,8 +612,6 @@ html[data-layout='phone'] .map-banner {
   font-size: 15px;
   color: var(--color-foreground);
 }
-
-/* ---------- the places list and a place ---------- */
 
 .places-side {
   grid-area: side;
@@ -1009,7 +998,6 @@ html[data-layout='phone'] .side-step {
   white-space: nowrap;
 }
 
-/* The top amount stays inside the chart: over a bar near either end it lines up with that end. */
 .visit-top[data-edge='start'] {
   left: 0;
   transform: none;
@@ -1126,7 +1114,6 @@ html[data-layout='phone'] .side-step {
   background: var(--color-sand-light);
 }
 
-/* On the phone layout every control takes a 44 finger. */
 html[data-layout='phone'] .pay-row {
   height: 44px;
 }
@@ -1165,8 +1152,6 @@ html[data-layout='phone'] .pay-row {
   gap: 6px;
   font-size: 14px;
 }
-
-/* ---------- Day by day ---------- */
 
 .day-grid-card {
   grid-area: days;
@@ -1225,7 +1210,6 @@ html[data-layout='rail'] .day-row {
   align-items: flex-end;
 }
 
-/* Too narrow for a number a day: every other one, counted back from today. */
 @container (max-width: 760px) {
   .day-num[data-every-other] {
     visibility: hidden;
@@ -1302,8 +1286,6 @@ html[data-layout='rail'] .day-row {
 .day-empty {
   margin: 18px 10px;
 }
-
-/* ---------- Without a place ---------- */
 
 .without-card {
   grid-area: loose;
@@ -1555,7 +1537,6 @@ html[data-layout='rail'] .day-row {
   opacity: 0.4;
 }
 
-/* On the phone layout the range, Spent | Visits and the pins keep a 44 hit area. */
 html[data-layout='phone'] :is(.pseg button, .map-pin-big)::before {
   content: '';
   position: absolute;
@@ -1580,7 +1561,6 @@ html[data-layout='phone'] :is(.pseg button, .map-pin-big)::before {
   }
 }
 
-/* Map or Satellite: one round button over Fit, pressed while the satellite photos show, as Google's layer button. */
 .map-layer {
   position: absolute;
   top: 16px;
@@ -1599,7 +1579,6 @@ html[data-layout='phone'] :is(.pseg button, .map-pin-big)::before {
   position: static;
 }
 
-/* The map waits as one block the map's size; the phone's map runs edge to edge, so its block does too. */
 .places-map[data-wait] {
   background: none;
   cursor: default;

@@ -11,7 +11,6 @@ import { billRefs, editSplitCard, recordSplitCard, undoSplitCard } from './ask';
 
 type SplitMessage = Extract<ChatMessage, { kind: 'split' }>;
 
-/** A person's round initial in the split's colours: the user first, then the people in order. */
 export function Face({ name, tone, size = 32 }: { name: string; tone: number | 'me'; size?: number }) {
   return (
     <span aria-hidden="true" className="chat-split-face" data-tone={tone} style={{ width: size, height: size, fontSize: Math.round(size * 0.42) }}>
@@ -22,12 +21,6 @@ export function Face({ name, tone, size = 32 }: { name: string; tone: number | '
 
 const toneOf = (key: string, index: number) => (key === ME ? 'me' : index % 5);
 
-/**
- * Moni's split card (B2, B3, B5, C3): the bill and what it came to, one row per person with what they
- * had and their amount, then Record and Edit. Many bills add a grid of each person's part of each.
- * A follow-up folds this card into a line and shows the new one below it. Once its bills are split in
- * the ledger, from here or the split page, it shows that split as Recorded with Undo.
- */
 export function SplitCard({ message, ledger }: { message: SplitMessage; ledger: Ledger }) {
   const { previous, state } = message;
   if (state.phase === 'replaced')

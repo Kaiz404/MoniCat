@@ -1,6 +1,6 @@
 import { FIELD_THEME_SCRIPT } from './appearance';
 
-/** System, the browser's colour scheme, until the user picks light or dark, as on the phone. */
+/** System, the browser's colour scheme, until the user picks light or dark. */
 export type ThemePref = 'light' | 'dark' | 'system';
 
 export const THEMES: { pref: ThemePref; label: string }[] = [

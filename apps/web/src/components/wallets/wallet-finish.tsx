@@ -7,7 +7,6 @@ const vars = (values: Record<string, string | number>) => values as CSSPropertie
 /** `size` on the card, scaled with the finish's width, between `min` and its size on the widest finish. */
 const scaled = (size: number, min: number, widest: number) => `clamp(${min}px, ${(size / WALLET_CARD.width) * 100}cqw, ${widest}px)`;
 
-/** Today's card: two blobs, White 42% and Black 12%. On a hero they sit at the right end. */
 function Blobs({ at }: { at: 'card' | 'hero' }) {
   return (
     <svg className="finish-blobs" data-at={at} viewBox={`0 0 ${WALLET_CARD.width} ${WALLET_CARD.height}`} preserveAspectRatio={at === 'hero' ? 'xMaxYMid slice' : 'none'}>
@@ -59,11 +58,6 @@ const HOLO = vars({
   background: `linear-gradient(${holo.angle}deg, ${holo.stops.join(', ')})`,
 });
 
-/**
- * A wallet's finish over its colour (canvas CU-Wallets), drawn from `@repo/design`'s finish spec: the card's
- * own background is the colour, set as `--finish-colour` too, and this layer sits under its text. Shine and
- * Holo move only without Reduce motion, and pause while the tab is hidden.
- */
 export function FinishLayer({ finish, blobs = 'card' }: { finish: WalletFinish; blobs?: 'card' | 'hero' }) {
   return (
     <span className="finish" data-finish={finish} aria-hidden="true">

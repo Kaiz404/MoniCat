@@ -30,7 +30,6 @@ export function useExit(close: () => void) {
   };
 }
 
-/** W2-Parts "Keyboard shortcuts", on ?. Screens add their groups as they arrive. */
 export function ShortcutsDialog() {
   const { run } = useShellApi();
   const exit = useExit(() => run({ kind: 'close' }));
@@ -74,10 +73,6 @@ export function ShortcutsDialog() {
   );
 }
 
-/**
- * W2-Parts "Account menu": opens from the name at the foot of the sidebar or rail. Mode switches in
- * place. ui-sdk's menu gives it arrow keys, type-to-find, Esc and a press outside, and keeps it on screen.
- */
 export function AccountMenu({ anchor }: { anchor: DOMRect | null }) {
   const { user, run } = useShellApi();
   const { pref, setTheme } = useTheme();
@@ -158,11 +153,7 @@ export function AccountMenu({ anchor }: { anchor: DOMRect | null }) {
 const TOAST_MS: Record<ToastTone, number | null> = { done: 4000, info: 4000, undone: 2000, error: null };
 const TOAST_ICON: Record<ToastTone, string> = { done: 'check-circle', undone: 'undo', error: 'alert-circle', info: 'information-outline' };
 
-/**
- * Toasts bottom left (above the tab bar on the phone layout), one at a time. The Mint bar runs out with
- * the time left and stops while pointed at; the toast closes when the bar ends. An error stays. It is a
- * ui-sdk persistent layer: Undo works under a confirm, and pressing it never closes an open popover.
- */
+/** A ui-sdk persistent layer, so Undo works under a confirm and pressing it never closes an open popover. */
 export function Toaster() {
   const toast = useToast();
   const slot = useRef<HTMLDivElement>(null);

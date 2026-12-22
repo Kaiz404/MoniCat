@@ -29,7 +29,6 @@ export function Cat({
    * empty states only; working screens stay calm. Off under reduced motion.
    */
   alive?: boolean;
-  /** The page cat hops once as it appears. */
   hop?: boolean;
 }) {
   const live =
@@ -75,7 +74,6 @@ export function Cat({
   return art(ground);
 }
 
-/** The Ask Moni mark: the cat, never a sparkle. Paper cat on the Ink sidebar, Deep mint cat on light pages. */
 export function AskMoniMark({
   size,
   onInk = false,

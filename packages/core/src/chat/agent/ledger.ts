@@ -22,7 +22,6 @@ import { debtsWithBalance, userCategoriesById, walletsForUser } from '../../read
 import type { FinanceCategory, FinanceTransaction, FinanceWallet } from '../../read-model/types';
 import type { ToolContext } from './types';
 
-/** The most rows any tool sends the model. */
 export const MAX_ROWS = 20;
 
 const dayKeySchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -105,7 +104,6 @@ type Period = z.infer<typeof periodSchema>;
 /** Local days, both ends included; null ends are open. */
 export type DayRange = { from: DayKey | null; to: DayKey | null };
 
-/** The days a named period covers on `today`. */
 export function periodRange(period: Period, today: DayKey): { from: DayKey; to: DayKey } {
   const month = monthOf(today);
   const monday = mondayOf(today);
@@ -477,7 +475,6 @@ export function dimensionOf(ledger: AgentLedger, dimension: Dimension) {
   };
 }
 
-/** The money month the Budget tab shows, for any month and currency. */
 export function moneyMonthOf(ledger: AgentLedger, month: string, currency: string): MoneyMonth {
   const { ctx } = ledger;
   const { projection, userId, now, calendar } = ctx;

@@ -1,9 +1,3 @@
-/* The side panel (side-panel.tsx, #150). It exists only while something is open, in the shell's right slot
-   where Moni chat docks. On the sidebar and the rail it sits beside the page, which narrows to make room
-   (shell.css) and keeps at least 520 in view. On the one-column rail it covers the page with a scrim, leaving
-   240 of it in view. On the phone layout it is the pushed page, with no tab bar. Moni chat docks in its place
-   while it is open. */
-
 :root {
   --side-panel-shown: min(var(--side-panel-width, 560px), max(400px, calc(100vw - var(--content-left, 0px) - 556px)));
 }
@@ -67,7 +61,6 @@ html[data-layout='rail-one-column'] .side-panel-scrim[data-open] {
   min-height: 0;
 }
 
-/* A narrow panel wraps a field's label rather than push its value past the edge. */
 .side-panel .field-row > .label-text {
   min-width: 0;
   white-space: normal;
@@ -157,7 +150,6 @@ html[data-layout='phone'] .side-panel {
   z-index: 45;
 }
 
-/* Held sideways, the pushed page keeps the phone's 480 column, as the tab roots do. */
 @media (max-height: 499.98px) {
   html[data-layout='phone'] .side-panel {
     padding-inline: max(var(--spacing-screen), calc(50% - 240px));
@@ -183,8 +175,6 @@ html[data-layout='phone'] .shell:has(.side-panel[data-open]) .tabbar {
   }
 }
 
-/* Ticks made inside a covering side panel (X) wait under the scrim; the Ink bulk bar comes up once it closes.
-   Beside the page, the bar centres on the page. */
 html[data-layout='rail-one-column'] .shell:has(.side-panel[data-open]) .bulk-slot {
   z-index: 29;
 }

@@ -1,5 +1,3 @@
-/* All wallets and a wallet's page (V2H-Wallets, V2H-WalletDetail and V2H-WalletForm on the web). */
-
 .balance-card {
   height: 340px;
   padding: 18px 22px 14px;
@@ -185,10 +183,6 @@ html[data-layout='phone'] .wallet-line-balance {
   color: var(--color-muted);
 }
 
-/* ---------- a wallet ---------- */
-
-/* The wallet's card as the hero (SX8-11), in the wallet's own colour and finish, as its Home card wears them;
-   on the phone it is the band under the header (#177 decision 5). */
 .wallet-hero {
   position: relative;
   overflow: hidden;
@@ -321,8 +315,6 @@ html[data-layout='phone'] .wallet-hero > .finish {
   text-align: center;
 }
 
-/* ---------- New wallet and Edit wallet ---------- */
-
 .wallet-form {
   --panel-pad: 28px;
   gap: 18px;
@@ -332,7 +324,6 @@ html[data-layout='phone'] .wallet-form {
   --panel-pad: var(--spacing-screen);
 }
 
-/* The wallet's card at the panel's width (canvas CU-EW, A): its name, type, currency and balance are edited on it. */
 .wallet-face {
   position: relative;
   flex: none;
@@ -517,7 +508,6 @@ input.wallet-face-balance[aria-invalid] {
   gap: 6px;
 }
 
-/* One row each for Colour and Finish, scrolled sideways past the panel's edge when it can't hold them. */
 .wallet-rail {
   display: flex;
   gap: 12px;
@@ -621,7 +611,6 @@ input.wallet-face-balance[aria-invalid] {
   width: 100%;
 }
 
-/* All wallets' check-in lines up with the cards around it. */
 [data-screen='wallets'] .check-in {
   padding: 16px 22px 16px 18px;
   border-radius: var(--radius-card);

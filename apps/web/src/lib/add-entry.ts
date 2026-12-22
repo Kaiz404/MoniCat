@@ -13,11 +13,6 @@ import {
 } from '@repo/core';
 import { createTransactionSchema } from '@repo/types';
 
-/**
- * Add a transaction on the web (#93): the chooser, then Type it (the phone's manual page) or Ask Moni
- * (a sentence Moni reads into a Type it form for the user to check). The phone's + offers the same two
- * among its four.
- */
 export type AddMode = 'choose' | 'type' | 'ask';
 
 export type AddKind = 'expense' | 'income' | 'transfer';
@@ -59,7 +54,6 @@ export const ADD_COPY: Record<AddKind, { tab: string; save: string; wallet: stri
   transfer: { tab: 'Transfer', save: 'Add transfer', wallet: 'From', added: 'Transfer added' },
 };
 
-/** Moni's read of a sentence as the Type it form, for the user to check before Add. */
 export function formFromDraft(draft: ReadDraft, currency: string, calendar: Calendar): AddForm {
   return {
     kind: draft.kind,

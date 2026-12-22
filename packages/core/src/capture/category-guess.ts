@@ -7,7 +7,6 @@ import { isFiled } from '../ledger';
 import { merchantKey } from '../read-model/merchants';
 import type { RoutineHistoryTransaction } from './routine';
 
-/** What Moni knows about a capture when it guesses. */
 export type CategoryClues = {
   type: string | null;
   merchant: string | null;
@@ -30,7 +29,6 @@ type CapturedClues = {
   categoryHint: string | null;
 };
 
-/** A capture's clues, from a proposal or one about to become one. */
 export function captureClues(capture: CapturedClues): CategoryClues {
   const text = [capture.notificationTitle, capture.notificationBody, capture.sourceText, capture.description]
     .filter(Boolean)
@@ -211,7 +209,6 @@ function hintCategory(hint: string | null, choices: readonly GuessableCategory[]
   );
 }
 
-/** Categories by how often they were filed, most first. */
 function byCount(rows: readonly GuessHistory[], active: ReadonlySet<string>): string[] {
   const counts = new Map<string, number>();
   for (const row of rows) {

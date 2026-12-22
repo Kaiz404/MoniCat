@@ -31,32 +31,21 @@ import { useViewPref } from '@/lib/view-prefs';
 
 const LIST_MOST = 6;
 const ROW_HEIGHT = 34;
-/** A press that moves this far sideways is a drag over the bars. */
 const DRAG_PX = 6;
-/** How far the plot must move under a picked bar before that counts as a scroll. */
 const SCROLLED_PX = 8;
 
 /** `held` bars stay until they are let go; one the mouse only points at leaves with it. */
 type Pick = { index: number; held: boolean };
 
 export type CategoryBarsHandle = {
-  /** Every category of `period`, nothing picked, scrolled into view: the hero's Spent side. */
   showAll: (period: SpendPeriod) => void;
 };
 
-/** The bar's outline: square at the base, its top corners rounded. */
 function outline(bar: CategoryBar, base: number): string {
   const { x, width, top, radius } = bar;
   return `M${x},${base} V${top + radius} Q${x},${top} ${x + radius},${top} H${x + width - radius} Q${x + width},${top} ${x + width},${top + radius} V${base} Z`;
 }
 
-/**
- * Spent by category (#172, SX7-31 and SX7-40 to SX7-56): stacked bars over the card's own period, nothing
- * picked at first. The mouse over a bar lists its breakdown until it leaves; a click, Enter, the arrow keys
- * or a drag pick one that stays. The x, a second click, Esc, a scroll, a press elsewhere, the mouse leaving
- * the card and focus leaving it go back to the whole period. A new period drops the pick. While `loading`,
- * the title and period picker are live and blocks hold the plot and a full list, so the card keeps its size.
- */
 export function CategoryBarsCard({
   spend,
   categoriesById,

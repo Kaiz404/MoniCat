@@ -24,7 +24,6 @@ export function BudgetGridHead() {
   );
 }
 
-/** Budget's first load (W2-States): the header, card titles and column heads at once, a block for every value. */
 export function BudgetBlocks({ ledger }: { ledger: Ledger }) {
   const [params, setParams] = useQueryParams();
   const [savedView, saveView] = useViewPref('budget_view');
@@ -173,7 +172,6 @@ function BillsCardBlocks() {
   );
 }
 
-/** The phone's By category: a block where each row's ring, name and amount land. */
 function ByCategoryBlocks() {
   return (
     <section className="card by-category" aria-label="By category" data-only="phone">

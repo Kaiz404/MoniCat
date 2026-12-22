@@ -27,7 +27,6 @@ function waitingTotal(captures: readonly FinanceProposal[], currency: string): s
   return `${formatMoney(sumInCurrency(captures, currency), currency)} waiting`;
 }
 
-/** W2-Home's lilac card: the newest captures with Approve in place, and "Approve all N usual". A row is the merchant, the amount and when; the alert waits in the drawer (#119). */
 export function ReviewCard({ ledger }: { ledger: Ledger }) {
   const { waiting, transactions, projection, walletNames, currency, calendar, now, wallets, userId } = ledger;
   const usual = usualCaptures(waiting, transactions);
@@ -148,7 +147,6 @@ function CaughtUp() {
   );
 }
 
-/** Review's card before the first pull: its own head and rows, with blocks for the count, the total and three captures. */
 export function ReviewCardBlocks() {
   return (
     <section aria-label="Captures to review" aria-busy="true" className="card review-card" data-card="review">

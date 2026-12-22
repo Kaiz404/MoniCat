@@ -49,7 +49,6 @@ const billView = (ledger: AgentLedger, tx: FinanceTransaction): BillView => ({
   amount: money(Number(tx.amountMinor), tx.currency),
 });
 
-/** The rows' currencies in order, each with its rows. */
 function byCurrency(rows: readonly FinanceTransaction[]): [string, FinanceTransaction[]][] {
   const groups = new Map<string, FinanceTransaction[]>();
   for (const tx of rows) groups.set(tx.currency, [...(groups.get(tx.currency) ?? []), tx]);
@@ -466,7 +465,6 @@ type SplitPeople = {
   keysOf(names: readonly string[]): string[] | { error: string };
 };
 
-/** The user and the named people with their keys, or why the names can't be used. */
 function splitPeople(names: readonly string[]): SplitPeople | { error: string } {
   const placeholder = names.find((name) => PLACEHOLDER.test(name.trim()));
   if (placeholder) return { error: `${placeholder} is not a name: ask the user for their names` };
@@ -503,7 +501,6 @@ function splitPeople(names: readonly string[]): SplitPeople | { error: string } 
 /** Typed items must cover at least this share of the bill; the rest is tax, service and tip. */
 const ITEMS_MIN_SHARE = 0.7;
 
-/** How one bill is split, from its share or evenly among everyone. */
 function sourceFor(
   ledger: AgentLedger,
   bill: FinanceTransaction,

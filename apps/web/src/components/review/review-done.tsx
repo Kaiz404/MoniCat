@@ -11,14 +11,12 @@ import { moniStore } from '@/lib/moni-store';
 import { caughtUpLine, captureName } from '@/lib/review-view';
 import { Fact } from './fact';
 
-/** Puts a Not mine capture back in Review, with Undo. */
 function moveBack(proposal: ReviewedProposal) {
   const row = (moniStore().proposedTransactions$.peek() as Record<string, StoredRow<'proposed_transactions'>> | undefined)?.[proposal.id];
   if (!row) return;
   commit(planReopen({ ...row }, { transactionId: null, rule: null }, !row.deleted, { now: new Date().toISOString() }), `${captureName(proposal)} is back in Review`);
 }
 
-/** Deletes a "Don't ask about similar" rule, so the next alert like it waits in Review again. Undo puts it back. */
 function askAgain(item: AutoAddRuleItem) {
   commit(
     planned({ softDelete: [{ table: 'auto_add_rules', id: item.rule.id, at: new Date().toISOString() }] }, null),
@@ -26,10 +24,7 @@ function askAgain(item: AutoAddRuleItem) {
   );
 }
 
-/**
- * The rules "Don't ask about similar" made, beside the decisions that made them. A browser can't read
- * an Android app's icon, so each row shows the wallet that app is linked to, as the bank alerts do.
- */
+/** A browser can't read an Android app's icon, so each row shows the wallet that app is linked to. */
 function RuleList({ rules, wallets }: { rules: AutoAddRuleItem[]; wallets: Ledger['wallets'] }) {
   if (rules.length === 0) return null;
   return (
@@ -62,7 +57,6 @@ function RuleList({ rules, wallets }: { rules: AutoAddRuleItem[]; wallets: Ledge
   );
 }
 
-/** Recently reviewed: 30 days of Approve and Not mine, and Move back to Review for a Not mine. */
 export function RecentList({ ledger, titled = true }: { ledger: Ledger; titled?: boolean }) {
   const { projection, calendar, now, walletNames, aliases } = ledger;
   const lookups = { categoriesById: projection.categoriesById, walletNames, aliases };
@@ -124,11 +118,7 @@ export function RecentList({ ledger, titled = true }: { ledger: Ledger; titled?:
   );
 }
 
-/**
- * The drawer with nothing waiting (W2-Review, W2-Empty): the celebrate cat once Kai has cleared captures
- * today, with today's decisions, or else one line on where captures come from; Recently reviewed below.
- * Home's card already says there is nothing to review, so the drawer doesn't say it again.
- */
+/** Home's card already says there is nothing to review, so the drawer doesn't say it again. */
 export function CaughtUp({ ledger, now }: { ledger: Ledger; now: Date }) {
   const { calendar, currency } = ledger;
   const today = calendar.dayKey(now);

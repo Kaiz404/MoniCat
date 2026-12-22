@@ -1,7 +1,6 @@
 import type { FunctionResult } from './account-functions';
 import type { IconName } from './icons';
 
-/** W2-Parts "Delete your account": what goes, in the board's and the phone's words and icons. */
 export const DELETED: readonly { icon: IconName; text: string }[] = [
   { icon: 'receipt-text', text: 'Transactions, wallets and balances' },
   { icon: 'chart-box', text: 'Budgets, debts, rules and merchant names' },
@@ -13,7 +12,6 @@ export const DELETED: readonly { icon: IconName; text: string }[] = [
 
 const CONFIRM_WORD = 'DELETE';
 
-/** DELETE in any letter case, pasted or typed, with stray spaces. */
 export function confirmsDeletion(typed: string): boolean {
   return typed.trim().toUpperCase() === CONFIRM_WORD;
 }

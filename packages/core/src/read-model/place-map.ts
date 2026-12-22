@@ -37,10 +37,6 @@ const PIN_ROW = 36;
 /** The most category bubbles a pin stacks; past it the last slot reads "+N". */
 export const PIN_DISCS = 3;
 
-/**
- * The bubbles a pin draws for its categories, largest first: all of them up to `PIN_DISCS`, or one
- * fewer and a "+N" disc for the rest.
- */
 export function pinMix(categories: readonly PlaceCategory[]): { shown: PlaceCategory[]; more: number } {
   if (categories.length <= PIN_DISCS) return { shown: [...categories], more: 0 };
   return { shown: categories.slice(0, PIN_DISCS - 1), more: categories.length - (PIN_DISCS - 1) };
@@ -55,14 +51,12 @@ function mergeCategories(a: readonly PlaceCategory[], b: readonly PlaceCategory[
     .sort((x, y) => y.totalMinor - x.totalMinor);
 }
 
-/** A pin with one member, as `clusterPins` returns it when nothing merges. */
 export function singlePin(place: Place): PinCluster {
   return { lead: place, members: [place], totalMinor: place.totalMinor, categories: place.categories };
 }
 
 /**
- * Merges pins whose capsules would overlap on screen, largest place first, as
- * `XM-Places` draws "RM328 2". `toScreen` maps a coordinate to view pixels;
+ * Merges pins whose capsules would overlap on screen, largest place first. `toScreen` maps a coordinate to view pixels;
  * `widthOf` estimates a capsule's width from its label, member count and how many category discs
  * it stacks, and `row` is how far apart two capsules' centres must sit up and down not to touch.
  */

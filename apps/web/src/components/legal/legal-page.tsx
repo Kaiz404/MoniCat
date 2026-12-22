@@ -97,7 +97,6 @@ function LegalBlock({ block, lang }: { block: Block; lang: Lang }) {
   }
 }
 
-/** The privacy policy (English or Malay) or the terms, from `docs/legal`. */
 export function LegalPage({ id }: { id: LegalPageId }) {
   const { doc, lang, translation } = legalPage(id);
   const words = WORDS[lang];

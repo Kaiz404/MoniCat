@@ -61,7 +61,6 @@ export type Planned<Result = null> =
   | { kind: 'needsInput'; field: 'wallet' | 'destination' }
   | { kind: 'error'; message: string };
 
-/** What a plan needs beyond the ledger: who writes, when, and fresh ids. */
 export type PlanContext = {
   userId: string;
   now: string;

@@ -7,10 +7,7 @@ import { setShell } from '@/components/shell/shell-store';
 import { authErrorStatus, statusMessage } from '@/lib/auth-form';
 import { moniStore } from '@/lib/moni-store';
 
-/**
- * W2-States, Session expired: Sign in again as a dialog over the page, never a redirect, so the page,
- * its filters and anything half-typed stay behind the scrim. No cat on a security screen.
- */
+/** A dialog over the page, never a redirect, so the page, its filters and anything half-typed stay behind the scrim. */
 export function SessionDialog() {
   const { user, run } = useShellApi();
   const [password, setPassword] = useState('');

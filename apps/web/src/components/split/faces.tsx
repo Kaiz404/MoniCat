@@ -1,6 +1,5 @@
 import { ME, type SplitPerson } from '@repo/types';
 
-/** Me in Lemon, then each person in the next pastel, as the boards draw them. */
 const FACES = ['lilac', 'mint', 'peach', 'sky', 'coral', 'aqua'] as const;
 
 function faceColor(people: readonly SplitPerson[], key: string): string {
@@ -17,7 +16,6 @@ export function Face({ people, person, size = 44 }: { people: readonly SplitPers
   );
 }
 
-/** The faces on an item, overlapping as the boards draw them. */
 export function FaceStack({ people, keys }: { people: readonly SplitPerson[]; keys: readonly string[] }) {
   return (
     <span className="split-stack" aria-label={people.filter((person) => keys.includes(person.key)).map((person) => person.name).join(', ')}>

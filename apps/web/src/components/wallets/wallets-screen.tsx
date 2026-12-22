@@ -30,7 +30,6 @@ function Frame({ actions, children }: { actions?: React.ReactNode; children: Rea
   );
 }
 
-/** All wallets (V2H-Wallets on the web), from the sidebar, a wallet card's page or the phone's net worth. */
 export function WalletsScreen() {
   const ledger = useLedger();
   const late = useLateArrival(ledger.loaded);
@@ -46,10 +45,7 @@ export function WalletsScreen() {
   return <WalletsLoaded ledger={ledger} late={late} />;
 }
 
-/**
- * All wallets' first load (W2-States): Download CSV waits disabled, New wallet opens its pane once the rows land, the chart draws its grid and dates, and
- * one currency's wallets wait in blocks. The check-in is left out: it asks about a wallet the rows pick, and grows in.
- */
+/** The check-in is left out: it asks about a wallet the rows pick, and grows in. */
 function WalletsBlocks({ ledger }: { ledger: Ledger }) {
   const [, setParams] = useQueryParams();
   return (

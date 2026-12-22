@@ -10,10 +10,6 @@ import { commit, planContext } from '@/lib/ledger/commit';
 import type { Ledger } from '@/lib/ledger/use-ledger';
 import './check-in.css';
 
-/**
- * The balance check-in answered in place: That's right, Fix it, Not now. The phone layout shows it at the
- * foot of Home, as the phone does; the landscape web shows it on All wallets, beside the balances it asks about.
- */
 export function CheckInCard({ ledger, only, appear }: { ledger: Ledger; only: string; appear?: boolean }) {
   return (
     <Grow only={only} appear={appear} className="check-in-slot">

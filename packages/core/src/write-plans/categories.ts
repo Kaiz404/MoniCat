@@ -49,7 +49,7 @@ export function planCategoryCreate(
 }
 
 /**
- * Reorder's drop and its eye: the user's whole list of one type, in order, each shown or hidden. Every
+ * The user's whole list of one type, in order, each shown or hidden. Every
  * category in it gets its place, so none falls behind the ones arranged before; only what changed is written.
  */
 export function planCategoryArrangement(

@@ -7,7 +7,6 @@ import { createClient } from '@/lib/supabase/client';
 import { AuthFrame } from './auth-frame';
 import { PromoPanel } from './promo-panel';
 
-/** W2-Auth "Check your email", after Create account when the project asks for a confirmed email. */
 export function VerifyView({ email }: { email: string }) {
   const [resent, setResent] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
 

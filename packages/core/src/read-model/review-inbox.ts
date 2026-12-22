@@ -7,13 +7,12 @@ import { merchantKey, merchantName } from './merchants';
 import { transactionRow, type RowLookups, type TransactionRow } from './transaction-row';
 import type { FinanceTransaction } from './types';
 
-/** Recently reviewed reaches back this many days. */
 export const REVIEW_HISTORY_DAYS = 30;
 const DAY_MS = 86_400_000;
 
 export type ReviewStatus = { tone: 'near' | 'review' | 'onTrack'; label: string };
 
-/** The pill on a capture's source row. A warning always outranks how familiar the merchant is. */
+/** A warning always outranks how familiar the merchant is. */
 export function reviewStatus(facts: {
   hasWallet: boolean;
   paired: boolean;

@@ -150,7 +150,7 @@ export function selectBillsAhead(
   ];
 }
 
-/** What a payment's page says about bills (#136): it is one, or it can become one. */
+/** What a payment's page says about bills: it is one, or it can become one. */
 export type PaymentBill =
   | { kind: 'bill'; seriesKey: string; once: boolean }
   /** `likely` when it looks like a bill, so the page shows the offer and not only its menus. */

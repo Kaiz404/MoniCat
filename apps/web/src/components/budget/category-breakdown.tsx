@@ -17,7 +17,6 @@ import './category-breakdown.css';
 
 const LANDSCAPE = 'sidebar rail rail-one-column';
 
-/** A chart's box width, followed as the pane resizes, so the bars fill a column or the phone's page. */
 export function useBoxWidth<T extends HTMLElement>(initial: number) {
   const ref = useRef<T>(null);
   const [width, setWidth] = useState(initial);
@@ -36,11 +35,6 @@ function payments(count: number): string {
   return `${count} ${count === 1 ? 'payment' : 'payments'}`;
 }
 
-/**
- * The desktop's split of a category's month (#154, #176): By merchant with each one's payments and share,
- * and By wallet as one bar in the wallets' colours with its rows, then the month's spending days, its
- * average payment and its biggest.
- */
 export function BreakdownSections({
   breakdown,
   merchants,

@@ -1,5 +1,3 @@
-/* The balance check-in: a Lemon block that asks whether one wallet still holds its balance. */
-
 .check-in {
   display: flex;
   flex-direction: column;
@@ -85,7 +83,6 @@
   font-weight: 700;
 }
 
-/* On the phone layout the check-in's buttons keep a 44 hit area. */
 html[data-layout='phone'] :is(.check-in-btn, .not-now) {
   position: relative;
 }

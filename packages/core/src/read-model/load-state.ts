@@ -1,6 +1,6 @@
 /**
  * What a card or screen draws: its blocks while the first pull is out, its error where a table it reads
- * failed, its empty state only once the pull landed with nothing, and its content otherwise (W2-States, M4).
+ * failed, its empty state only once the pull landed with nothing, and its content otherwise.
  */
 export type LoadState = 'loading' | 'failed' | 'empty' | 'ready';
 

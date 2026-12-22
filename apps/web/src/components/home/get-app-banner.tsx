@@ -18,7 +18,6 @@ function closedAt(): number | null {
   }
 }
 
-/** W2-Responsive: on an Android phone, Home says once, under the greeting, that the app catches bank alerts. */
 export function GetAppBanner() {
   const [show, setShow] = useState(false);
   useEffect(() => setShow(showsGetApp(navigator.userAgent, closedAt(), Date.now())), []);

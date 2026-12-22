@@ -7,7 +7,7 @@ import { planned, refused, type PlanContext, type Planned, type StoredPatch, typ
 /** A bill verdict as stored, soft-deleted rows included, so a series made a bill again revives its row. */
 export type RecurringOverrideRow = StoredRow<'recurring_overrides'>;
 
-/** The payment a bill is made from (#136): its series, wallet and category. */
+/** The payment a bill is made from: its series, wallet and category. */
 export type BillSource = { seriesKey: string; walletId: string; categoryId: string | null };
 
 export type NewBill = {
@@ -27,7 +27,7 @@ export function billSeriesKey(name: string, currency: CurrencyCode): string | nu
 }
 
 /**
- * "Add a bill": a confirmed bill, due monthly or once. Made from a payment, it joins that payment's
+ * A confirmed bill, due monthly or once. Made from a payment, it joins that payment's
  * series with its wallet and category, so the payment and later ones from the merchant count against
  * it. The series' own row is reused, live or forgotten, so a series never holds two verdicts.
  */

@@ -1,6 +1,5 @@
 import { amountsLeft, canSplitBill, formatMoney, type FinanceTransaction, type SplitDraft } from '@repo/core';
 
-/** The pinned bar's words for the state the split is in. */
 export function recordBlocker(draft: SplitDraft): string | null {
   if (draft.people.length < 2) return 'Add who was there';
   for (const bill of draft.bills) {

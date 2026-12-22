@@ -21,13 +21,8 @@ import { QrPanel } from './qr-panel';
 
 type Step = 'door' | 'email' | 'password' | 'create';
 
-/** What `?error=auth` on /login opens with: the callback failed. */
 const CALLBACK_FAILED: FormStatus = { kind: 'failed', message: "MoniCat couldn't finish signing you in. Try again." };
 
-/**
- * W2-Auth's one way in (#262): Google first, email as plain text under it. Email asks for the address,
- * and Moni works out whether it signs in or creates an account.
- */
 export function LoginView({ next, initialEmail, error }: { next: string; initialEmail: string; error: string | null }) {
   const router = useRouter();
   const [step, setStep] = useState<Step>(initialEmail ? 'email' : 'door');
@@ -252,7 +247,6 @@ export function LoginView({ next, initialEmail, error }: { next: string; initial
   );
 }
 
-/** Every step's foot: the main button in one place, one plain line under it, then the terms (L8). */
 function Actions({ main, aside }: { main: ReactNode; aside?: ReactNode }) {
   return (
     <div className="auth-actions">

@@ -167,7 +167,6 @@ export function createRowSync({ account, reauth }: RowSyncOptions) {
     writes$,
     /** Fires when `wake` next runs, for a pull to drop its request on. */
     woken: () => waker.signal,
-    /** Calls `listener` each time Supabase refuses a write. */
     onRefused(listener: () => void): () => void {
       refusedListeners.add(listener);
       return () => void refusedListeners.delete(listener);

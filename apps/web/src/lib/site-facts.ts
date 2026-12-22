@@ -31,11 +31,9 @@ export const SITE_FACTS = {
   launchCountries: fact(
     'the countries and regions where it is listed on Google Play, among them the United States, Canada, Australia, New Zealand, Japan and most of Southeast Asia',
   ),
-  /** The banking apps whose alerts Moni has been tested on. */
   testedBankingApps: confirm('tested banking apps'),
   /** The owner's own address for now (owner, 6 Dec 2026); in-app reports carry most support. Replies within 3 business days (Play's rule for paid apps). */
   supportEmail: fact('kaizhe6565@gmail.com'),
-  /** The public site's host, shown in the landing page's address bar. */
   domain: fact('monicat.app'),
   /** The company or person that runs Moni and is the data controller. */
   legalEntity: fact('Chang Kai Zhe'),
@@ -43,7 +41,6 @@ export const SITE_FACTS = {
   postalAddress: fact('No. 11, Jalan Midah 7, Taman Midah, 56000 Kuala Lumpur, Malaysia'),
   /** The Play Store listing, https://play.google.com/store/apps/details?id=<package>; the package is still a placeholder. */
   googlePlayUrl: confirm('Google Play link'),
-  /** The public status page the 404, 500 and maintenance pages link to as MoniCat status. */
   statusPage: confirm('MoniCat status page'),
   /** The AI providers' retention terms, as OpenRouter's zero-data-retention routing promises them. */
   aiNoRetention: confirm('AI providers keep nothing and never train on it'),
@@ -75,16 +72,13 @@ export const SITE_FACTS = {
 
 export type SiteFactName = keyof typeof SITE_FACTS;
 
-/** The footer's line. An open owner decision: it was flagged as a soft phrase (docs/WEB.md). */
 export const TAGLINE = 'Money, sorted kindly.';
 
-/** The words a fact reads as, or its "[CONFIRM: …]" placeholder. */
 export function factText(name: SiteFactName, lang: Lang = 'en'): string {
   const value: SiteFact = SITE_FACTS[name];
   return value.confirmed ? value.text[lang] : `[CONFIRM: ${value.label}]`;
 }
 
-/** Every fact still waiting for the owner. */
 export function unconfirmedFacts(): SiteFactName[] {
   return (Object.keys(SITE_FACTS) as SiteFactName[]).filter((name) => !SITE_FACTS[name].confirmed);
 }

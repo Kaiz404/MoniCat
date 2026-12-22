@@ -12,7 +12,6 @@ import { updateBudgetDraft } from './budget-ask';
 
 type BudgetDraftMessage = Extract<ChatMessage, { kind: 'budget_draft' }>;
 
-/** Moni's suggested budget (#139): the amount edits in place, and Set budget saves it with Undo. */
 export function BudgetDraftCard({ message, ledger }: { message: BudgetDraftMessage; ledger: Ledger }) {
   const [draft, setDraft] = useState(String(Math.floor(message.amountMinor / 100)));
   const [busy, setBusy] = useState(false);

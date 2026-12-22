@@ -1,7 +1,5 @@
 @import '../ledger/ledger.css';
 
-/* W2-Activity, and its 820 and 390 forms on W2-Responsive. */
-
 .activity {
   display: flex;
   flex-direction: column;
@@ -37,8 +35,6 @@
 .toggle-lg .toggle-pill[data-at='list'] {
   transform: none;
 }
-
-/* ---------- saved views ---------- */
 
 .view-tabs {
   display: flex;
@@ -108,8 +104,6 @@
   gap: 10px;
 }
 
-/* ---------- filters ---------- */
-
 .activity-body {
   display: flex;
   flex-direction: column;
@@ -175,8 +169,6 @@
   padding: 6px;
 }
 
-/* ---------- the table ---------- */
-
 .activity-list-card {
   position: relative;
   overflow: visible;
@@ -188,7 +180,6 @@
     min(var(--col-source, 112px), 14%) min(var(--col-amount, 100px), 14%) 34px;
 }
 
-/* A column's right edge drags it wider (#95); Merchant takes what is left. */
 .th-row [role='columnheader'] {
   position: relative;
   min-width: 0;
@@ -239,7 +230,6 @@
   background: var(--color-card);
 }
 
-/* W2-Chat: the rows an open Moni chat draft would change light up behind it, Lilac with a bar. */
 .tr[data-draft],
 .lrow[data-draft] {
   position: relative;
@@ -464,8 +454,6 @@
   margin-left: auto;
 }
 
-/* ---------- the grouped list ---------- */
-
 .activity[data-show='list'] .activity-table {
   display: none !important;
 }
@@ -542,8 +530,6 @@ html[data-layout='rail'] .shell[data-pane='chat'] .toggle-lg {
   background: var(--color-sand);
 }
 
-/* ---------- footer, pages ---------- */
-
 .activity-foot {
   height: 52px;
   display: flex;
@@ -569,8 +555,6 @@ html[data-layout='rail'] .shell[data-pane='chat'] .toggle-lg {
   padding: 32px;
   text-align: center;
 }
-
-/* ---------- the detail pane ---------- */
 
 .pane-top {
   display: flex;
@@ -713,7 +697,6 @@ html[data-layout='phone'] .icon-round-line {
   min-width: 0;
 }
 
-/* Every value in the pane: one width, shape and height, editable or not (#100). */
 .field-chip {
   position: relative;
   box-sizing: border-box;
@@ -792,8 +775,6 @@ html[data-layout='phone'] .icon-round-line {
 .pane-linked {
   margin-top: 16px;
 }
-
-/* ---------- the phone layout ---------- */
 
 .phone-tools {
   display: flex;
@@ -895,7 +876,6 @@ html[data-layout='phone'] .activity {
   gap: 12px;
 }
 
-/* The phone layout's Dates chip says only the days, as the phone's Dates capsule does. */
 html[data-layout='phone'] .phone-filters .filter-label {
   display: none;
 }
@@ -970,8 +950,6 @@ html[data-layout='phone'] :is(.kind-chip, .pencil, .field-chip)::before {
 .pane-amount-loading {
   height: 46px;
 }
-
-/* ---------- Make it a bill (#153) ---------- */
 
 .pane-bill {
   color: var(--color-foreground);

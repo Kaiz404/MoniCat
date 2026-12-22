@@ -19,7 +19,6 @@ const RINGS = heroRings(
 /** Home's ranked list stops at three rows. */
 const LISTED = CATEGORIES.slice(0, 3);
 
-/** Home's rings hero with sample figures: October spent, by category. `small` fits the hero's phone. */
 export function SpentSample({ small = false, label }: { small?: boolean; label: string }) {
   return (
     <div className="spent-sample" data-small={small || undefined}>

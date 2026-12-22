@@ -13,10 +13,6 @@ import { setShell } from './shell-store';
 
 type Row = { id: string; command: Command | null; title: string };
 
-/**
- * W2-Parts' Ctrl K bar: one box searches every place and action, and Tab sends the typed words to Moni
- * chat. Results swap as you type with no animation; the arrow keys move the highlight at once.
- */
 export function CommandPalette() {
   const { run } = useShellApi();
   const router = useRouter();

@@ -16,7 +16,6 @@ import '@/components/ledger/ledger.css';
 import '@/components/ledger/table-pane.css';
 import './wallets.css';
 
-/** New wallet in the side panel over the page that opened it (`?new=wallet`), Home's strip or All wallets. */
 export function NewWalletPanel({ ledger, back }: { ledger: Ledger; back: string }) {
   const [params, setParams] = useQueryParams();
   const adding = params.get('new') === 'wallet';

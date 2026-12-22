@@ -22,7 +22,6 @@ const light: MapPalette = {
   label: '#6B665C',
 };
 
-// The same roles on the V2F-Dark ground.
 const dark: MapPalette = {
   ground: '#1D1B19',
   park: '#1B2A1F',

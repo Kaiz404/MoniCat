@@ -3,7 +3,6 @@ import type { AutoAddRule } from '@repo/types';
 import type { StoredRow } from '../write-plans/types';
 import { guessMerchantName } from './merchants';
 
-/** A "Don't ask about similar" rule as Review lists it: what it is about and what it does. */
 export type AutoAddRuleItem = { rule: AutoAddRule; name: string; line: string };
 
 function ruleOf(row: StoredRow<'auto_add_rules'>): AutoAddRule {

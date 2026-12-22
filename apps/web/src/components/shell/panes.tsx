@@ -49,10 +49,6 @@ const CHOICES: { mode: Exclude<AddMode, 'choose'>; label: string; key: string }[
 const setMode = (addMode: AddMode) => setShell({ addMode });
 const setForm = (patch: Partial<AddForm>) => setShell((shell) => ({ addForm: editForm(shell.addForm, patch) }));
 
-/**
- * Add slides over the page from the right (W2-Motion 3); under 700 wide it is the + page. It opens on
- * the phone's chooser with two of its four ways, Type it and Ask Moni, each with its key.
- */
 export function AddPane() {
   const { addMode } = useShell();
   const ledger = useLedger();
@@ -106,7 +102,6 @@ export function AddPane() {
   );
 }
 
-/** The phone's Type it (V2A-CaptureType): Expense, Income or Transfer, the amount, then the details. */
 function TypeIt({ ledger }: { ledger: Ledger }) {
   const { run } = useShellApi();
   const { addForm: form } = useShell();
@@ -284,7 +279,6 @@ function TypeIt({ ledger }: { ledger: Ledger }) {
   );
 }
 
-/** Ask Moni: a sentence Moni reads into the Type it form, for the user to check before adding. */
 function AskMoni({ ledger }: { ledger: Ledger }) {
   const { addDraft } = useShell();
   const online = useOnline();

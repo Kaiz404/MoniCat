@@ -46,10 +46,6 @@ function clampDay(day: DayKey, min?: DayKey, max?: DayKey): DayKey {
   return day;
 }
 
-/**
- * A month of days to pick from. `from` and `to` mark the chosen day or range; the arrow keys move
- * by day and week, Page Up and Page Down by month.
- */
 function MonthCalendar({
   from,
   to,
@@ -193,7 +189,6 @@ function MonthCalendar({
   );
 }
 
-/** A field that shows a day as Moni writes it and opens a calendar to change it. */
 export function DateField({
   label,
   value,
@@ -216,7 +211,6 @@ export function DateField({
   value: DayKey | null;
   today: DayKey;
   onChange: (day: DayKey) => void;
-  /** Offers No date, for a date that may be left out. */
   onClear?: () => void;
   className: string;
   placeholder?: string;
@@ -284,10 +278,6 @@ export function DateField({
   );
 }
 
-/**
- * A chip that shows a month and opens a year of months a page, with arrows between years; months
- * outside `first` to `last` are empty slots. The phone's Choose month grid (#111).
- */
 export function MonthField({
   label,
   value,
@@ -420,10 +410,6 @@ function MonthGrid({
 
 type DayRange = { from: DayKey; to: DayKey };
 
-/**
- * Presets as full-width rows, then a calendar where the first click sets From and the second sets
- * To. A preset applies at once; a custom range applies on its second click.
- */
 export function RangePicker({
   presets,
   value,

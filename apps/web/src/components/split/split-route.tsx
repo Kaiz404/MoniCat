@@ -16,7 +16,6 @@ export function SplitRoute() {
     const params = new URLSearchParams(window.location.search);
     const docked = params.has('pane');
     params.delete('pane');
-    // Activity's filters stay; anywhere else the split starts on the whole list.
     const query = pathname.startsWith('/activity') ? params.toString() : '';
     if (pathname !== target || docked) router.push(`${target}${query ? `?${query}` : ''}`, { scroll: false });
   }, [split, pathname, router]);

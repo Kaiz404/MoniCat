@@ -9,7 +9,6 @@ import { FieldNoise, FieldSvg, LiveLayer, splitLayers } from './field-textures';
 import './home-field.css';
 
 const CORNER = 34;
-/** The field's last element sits this far above the flat edge (SX7-20: 22 under the wallet strip). */
 const UNDER = 22;
 
 function edgePath(width: number, height: number, edge?: number): string {
@@ -18,13 +17,6 @@ function edgePath(width: number, height: number, edge?: number): string {
     : `M0,0 L0,${edge + CORNER} Q0,${edge} ${CORNER},${edge} L${width - CORNER},${edge} Q${width},${edge} ${width},${edge + CORNER} L${width},0 Z`;
 }
 
-/**
- * The field (tokens.md § Home field and hero) in the chosen theme: a one-hue gradient from the top to the
- * edge + 40 with the chosen background over it, Grain by default. `edge` draws the flat bottom whose corners
- * curve 34 down into the sides; without it the field is the whole box, for a panel that rounds its own corners.
- * A still background is one SVG. A moving one keeps its gradient and still marks in one SVG and its grain in
- * another on top, with each moving mark between them as its own element, so nothing else repaints as it moves.
- */
 function FieldPaint({ width, height, edge }: { width: number; height: number; edge?: number }) {
   const id = useId().replace(/:/g, '');
   const { background } = useAppearance();
@@ -83,7 +75,6 @@ function FieldPaint({ width, height, edge }: { width: number; height: number; ed
 
 const TILE_FIELD = { width: 390, height: 520 };
 
-/** A background as a small square in the field's current colours, for Appearance. It holds still. */
 export function FieldTile({ background, size }: { background: BackgroundId; size: number }) {
   const id = useId().replace(/:/g, '');
   const art = useMemo(() => fieldArt(background, TILE_FIELD.width, TILE_FIELD.height), [background]);
@@ -104,7 +95,6 @@ export function FieldTile({ background, size }: { background: BackgroundId; size
   );
 }
 
-/** A wallet's band: its colour with its finish, in the field's shape. */
 function TintPaint({ width, height, edge, tint, finish }: { width: number; height: number; edge: number; tint: string; finish: WalletFinish }) {
   return (
     <div className="tint-paint" style={{ width, height, clipPath: `path('${edgePath(width, height, edge)}')`, background: tint, '--finish-colour': tint } as CSSProperties}>
@@ -113,11 +103,6 @@ function TintPaint({ width, height, edge, tint, finish }: { width: number; heigh
   );
 }
 
-/**
- * The phone layout's field: from the top of the page, full bleed, behind the header and every element
- * marked `data-on-field`, ending 22 under the lowest of them (#171, SX7-20). A `tint` paints the band in
- * the wallet's colour and finish instead of the field, as a wallet's page does (#177).
- */
 export function PhoneField({ tint, ink, finish = 'soft' }: { tint?: string; ink?: 'on-category' | 'foreground'; finish?: WalletFinish } = {}) {
   const ref = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState<{ width: number; edge: number } | null>(null);
@@ -156,7 +141,6 @@ export function PhoneField({ tint, ink, finish = 'soft' }: { tint?: string; ink?
   );
 }
 
-/** The field as a panel in landscape: it fills its box, and the panel rounds the corners. */
 export function PanelField() {
   const ref = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState<{ width: number; height: number } | null>(null);

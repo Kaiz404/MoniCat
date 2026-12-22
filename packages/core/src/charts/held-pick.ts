@@ -1,5 +1,5 @@
 /**
- * A chart's pick that outlasts the finger (G3, #284): Home's rings and the Budget ring, phone and web.
+ * A chart's pick that outlasts the finger: Home's rings and the Budget ring, phone and web.
  * Landing on a part picks it, sliding moves the pick, and lifting keeps it. A tap clears it on the part
  * already picked, the middle or off the parts; so do `clear` events (a scroll, a touch elsewhere, blur).
  */

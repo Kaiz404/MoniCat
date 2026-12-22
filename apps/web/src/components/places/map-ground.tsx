@@ -7,7 +7,6 @@ import { useTheme } from '@/components/use-theme';
 import { loadMaps, MAPS_KEY, onKeyRejected, type GoogleMap } from '@/lib/google-maps';
 import type { MapView } from '@/lib/places-view';
 
-/** Over the satellite photos only place and area names show: no road lines, road names, shops or transit. */
 const SATELLITE_LABELS: readonly MapStyleRule[] = [
   { featureType: 'road', stylers: [{ visibility: 'off' }] },
   { featureType: 'poi', stylers: [{ visibility: 'off' }] },
@@ -21,11 +20,6 @@ export function useMapsUsable(): boolean {
   return Boolean(MAPS_KEY) && !refused;
 }
 
-/**
- * The Google map under Where you spend's pins, styled like the phone's. It takes no gestures (the layer over it does): its camera
- * follows the pins' own frame and the page's zoom and pan, so a pin sits on its real street. Without a
- * usable key the ground is plain, with Map unavailable, as on the phone.
- */
 export function MapGround({ frame, view, box, satellite = false }: { frame: FitFrame | null; view: MapView; box: Box | null; satellite?: boolean }) {
   const usable = useMapsUsable();
   const host = useRef<HTMLDivElement>(null);

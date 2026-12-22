@@ -17,7 +17,6 @@ export function deadline(ms: number, cut?: AbortSignal): { signal: AbortSignal; 
   };
 }
 
-/** Waits `ms`, or until `cut` fires. */
 export async function sleep(ms: number, cut: AbortSignal): Promise<void> {
   const wait = deadline(ms, cut);
   if (!wait.signal.aborted) await new Promise((resolve) => wait.signal.addEventListener('abort', resolve));

@@ -25,7 +25,6 @@ export type ReadContext = {
   defaultWalletId: string | null;
 };
 
-/** What Moni filled in from what it heard, read or was told, for the user to check before adding. */
 export type ReadDraft = {
   kind: 'expense' | 'income';
   merchant: string;
@@ -85,7 +84,7 @@ export function receiptFromResult(result: ExtractResult): ReceiptDetails | null 
   return receiptFromExtraction(result.extraction);
 }
 
-/** "1 item", "6 items": the check page and the Added row both say it this way. */
+/** "1 item", "6 items". */
 export function itemsLabel(count: number): string {
   return `${count} item${count === 1 ? '' : 's'}`;
 }
@@ -130,7 +129,6 @@ function walletFor(extraction: ExtractedTransaction, context: ReadContext): { wa
   return { walletId: fallback, evidence: name ? `You didn't say a wallet. Moni picked ${name}.` : null };
 }
 
-/** Turns the reader's extraction into the draft the user checks, or says why it cannot. */
 export function draftFromExtraction(result: ExtractResult, context: ReadContext, capturedAt: Date): ReadDraftResult {
   if (result.status !== 'ok') {
     return {

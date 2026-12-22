@@ -5,7 +5,6 @@ import { planned, refused, type LedgerView, type PlanContext, type Planned } fro
 
 export const BALANCE_CORRECTION_TITLE = 'Balance correction';
 
-/** The ledger row that moves a wallet from the balance Moni has to the one the user typed. */
 export type BalanceCorrection = {
   type: 'income' | 'expense';
   amountMinor: MinorAmount;

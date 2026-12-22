@@ -22,7 +22,6 @@ const MODES: { pref: ThemePref; label: string }[] = [
   { pref: 'dark', label: 'Dark' },
 ];
 
-/** A theme as a small Home: its field over the page's ground, its key as a dot. */
 function ThemeOrb({ id, mode }: { id: ThemeId; mode: 'light' | 'dark' }) {
   const colors = themes[id][mode];
   return (
@@ -62,11 +61,6 @@ function BackgroundGrid({ label, ids, value }: { label: string; ids: readonly Ba
   );
 }
 
-/**
- * Appearance (canvas CU-Web, Web3): a side panel over the live page, so Home's field changes as you pick.
- * Light or dark, the theme and the background; nothing here touches categories, sheets or cards.
- * Non-modal: the page stays in view and usable, and Esc, Close or Done put it away.
- */
 export function AppearancePanel() {
   const { run } = useShellApi();
   const exit = useExit(() => run({ kind: 'close' }));

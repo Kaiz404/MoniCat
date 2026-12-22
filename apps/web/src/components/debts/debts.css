@@ -1,6 +1,3 @@
-/* W2-Debts: the mint net position, the people table and the person pane's forms.
-   The phone layout is the mobile Debts tab: the same cards stacked, rows with the amount on the right. */
-
 
 
 .record-btn {
@@ -28,8 +25,6 @@
   max-width: 380px;
 }
 
-/* ---------- net position ---------- */
-
 .net-strip {
   background: var(--color-block-mint);
   color: var(--color-on-pastel);
@@ -42,7 +37,6 @@
   gap: 16px;
 }
 
-/* Beside a side panel the bar drops under the amount rather than run into it. */
 .net-words {
   flex: 1 0 auto;
   display: flex;
@@ -184,8 +178,6 @@ html[data-layout='phone'] .net-split {
   color: var(--color-on-pastel);
 }
 
-/* ---------- people ---------- */
-
 .people-card {
   padding-top: 6px;
   overflow: hidden;
@@ -318,8 +310,6 @@ html[data-layout='phone'] .grid-total.people-row {
   display: none;
 }
 
-/* ---------- the person pane ---------- */
-
 .person-balance {
   font-size: 40px;
   line-height: 44px;
@@ -427,8 +417,6 @@ html[data-layout='phone'] .grid-total.people-row {
 .pane-foot-actions .btn {
   padding: 0 10px 0 18px;
 }
-
-/* ---------- record a debt ---------- */
 
 .record-debt {
   display: flex;

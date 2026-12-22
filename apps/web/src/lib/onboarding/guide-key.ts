@@ -1,13 +1,11 @@
 import type { Pane } from '@/components/shell/shell-context';
 import type { Overlay } from '@/components/shell/shell-store';
 
-/** A key press as the guide bar sees it, with what is open over the page. */
 export type GuideKeyPress = {
   key: string;
   ctrl: boolean;
   meta: boolean;
   alt: boolean;
-  /** The focus is in a field. */
   typing: boolean;
   /** A dialog or popover is open, the focus in it or not. */
   dialogOpen: boolean;

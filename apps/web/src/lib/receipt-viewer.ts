@@ -32,8 +32,6 @@ export function zoomAbout(view: View, point: { x: number; y: number }, scale: nu
   return { scale: next, x: point.x - (point.x - view.x) * ratio, y: point.y - (point.y - view.y) * ratio };
 }
 
-/** A click zooms in on the point clicked, and out again when the photo is already zoomed. */
 export const clickZoom = (view: View, point: { x: number; y: number }): View => (view.scale > 1 ? RESTING : zoomAbout(view, point, CLICK_ZOOM));
 
-/** A wheel turn up zooms in and down zooms out, by a step that follows how far it turned. */
 export const wheelZoom = (view: View, point: { x: number; y: number }, deltaY: number): View => zoomAbout(view, point, view.scale * Math.exp(-deltaY / 300));

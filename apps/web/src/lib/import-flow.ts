@@ -13,10 +13,9 @@ import {
   type SyncedTable,
 } from '@repo/core';
 
-/** Import data's three steps (W2-Data's stepper). A MoniCat export skips Match columns. */
+/** A MoniCat export skips Match columns. */
 export type ImportStep = 'choose' | 'match' | 'check';
 
-/** The spreadsheet letter of a column: A, B, … Z, AA. */
 export function columnLetter(index: number): string {
   let letter = '';
   for (let n = index + 1; n > 0; n = Math.floor((n - 1) / 26)) letter = String.fromCharCode(65 + ((n - 1) % 26)) + letter;
@@ -39,7 +38,6 @@ export const MORE_FIELDS: readonly { field: MappedField; label: string }[] = [
   { field: 'currency', label: 'Currency' },
 ];
 
-/** "New", "already here" and unreadable rows a plan holds; a restore counts every table's rows. */
 export function importCounts(plan: ImportPlan): { fresh: number; here: number; problems: number } {
   const { fresh, here } = plan.kind === 'restore' ? restoreTotals(plan) : { fresh: plan.fresh.length, here: plan.here.length };
   return { fresh, here, problems: plan.problems.length };
@@ -64,7 +62,6 @@ export function dateOrderHint(table: GenericTable, mapping: ColumnMapping, calen
   return null;
 }
 
-/** A row an import wrote, by the synced table it went to. */
 type WrittenRow = { table: SyncedTable; id: string };
 
 /** The rows a plan writes: a restore's own ids, or the ids `applyPlan` gave a CSV's rows, in order. */

@@ -23,10 +23,7 @@ import {
   type StoredRow,
 } from './types';
 
-/**
- * The one transfer rule: a destination, two different wallets the ledger holds, one currency. The
- * Add page, Review and the background processor all ask it.
- */
+/** The one transfer rule: a destination, two different wallets the ledger holds, one currency. */
 export function checkTransfer(
   view: Pick<LedgerView, 'walletsById'>,
   walletId: string,

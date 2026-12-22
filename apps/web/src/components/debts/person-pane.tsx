@@ -56,7 +56,6 @@ export function PersonPane({
   onRemind: () => void;
   onWriteOff: () => void;
   onDelete: () => void;
-  /** Changes what one entry moved, lent, borrowed or paid back. */
   onEditAmount: (activityId: string, amountMinor: MinorAmount) => void;
   onRecordAgain: () => void;
   onClose: () => void;

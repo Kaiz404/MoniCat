@@ -7,11 +7,8 @@ const GROW_MS = 240;
 const GROW_EASE = 'cubic-bezier(0.2, 0, 0, 1)';
 
 /**
- * A slot whose content comes and goes or changes height after the page has drawn, such as a card that
- * only some data brings. A change of height after the first paint is animated, so what sits below slides
- * rather than jumps; content arriving in an empty slot also fades in, and the parent's gap opens with it.
- * An empty slot takes no room (no gap either). Under Reduce motion every change is instant. `appear` grows
- * the first content in too, for a slot that mounts with the data that replaced a page's loading blocks.
+ * `appear` grows the first content in too, for a slot that mounts with the data that replaced a page's
+ * loading blocks.
  */
 export function Grow({ children, only, className, appear = false }: { children: ReactNode; only?: string; className?: string; appear?: boolean }) {
   const outer = useRef<HTMLDivElement>(null);
@@ -58,7 +55,6 @@ export function Grow({ children, only, className, appear = false }: { children: 
   );
 }
 
-/** Whether the screen first drew with its data still loading, so what the data brings should grow in. */
 export function useLateArrival(loaded: boolean): boolean {
   const [late] = useState(!loaded);
   return late;

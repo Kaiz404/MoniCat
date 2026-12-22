@@ -3,10 +3,7 @@ import { Cat } from '@/components/brand';
 
 const FINDER = 7;
 
-/**
- * The sign-in link as a QR, drawn the W2-Auth way: rounded finder eyes, square modules, the Moni tile in
- * the middle. Error correction H leaves room for the tile.
- */
+/** Error correction H leaves room for the Moni tile in the middle. */
 export function QrCode({ value, size, label = 'Sign-in code' }: { value: string; size: number; label?: string }) {
   const { data, size: n } = encode(value, { ecc: 'H', border: 0 });
   const logo = Math.ceil(n * 0.24) | 1;

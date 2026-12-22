@@ -1,4 +1,3 @@
-/* The receipt full screen (the phone's ReceiptViewer): black, the photo contained, × at the top right. */
 .receipt-viewer {
   position: fixed;
   inset: 0;
@@ -69,7 +68,6 @@
   outline-offset: 2px;
 }
 
-/* The pane's row (the phone's detail link): the photo as its bubble, Receipt photo over Open the slip. */
 .receipt-row {
   display: flex;
   align-items: center;
@@ -129,7 +127,6 @@
   color: var(--color-muted);
 }
 
-/* A photo shown whole (Review's source): the press opens it, the expand mark says so. */
 .receipt-photo {
   position: relative;
   width: 100%;

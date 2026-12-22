@@ -8,7 +8,6 @@ import { AuthFrame } from './auth-frame';
 import { FieldError, PasswordField } from './fields';
 import { PromoPanel } from './promo-panel';
 
-/** Where the reset link lands (signed in by the link): set the new password, then go Home. */
 export function ResetView() {
   const router = useRouter();
   const [password, setPassword] = useState('');

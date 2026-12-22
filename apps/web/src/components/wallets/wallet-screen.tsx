@@ -62,7 +62,6 @@ function Frame({ actions, children }: { actions?: React.ReactNode; children: Rea
   );
 }
 
-/** A wallet's page (V2H-WalletDetail on the web): its balance and Edit amount, the chart, its transactions. */
 export function WalletScreen({ id }: { id: string }) {
   const ledger = useLedger();
   const wallet = ledger.wallets.find((item) => item.id === id);
@@ -94,10 +93,6 @@ export function WalletScreen({ id }: { id: string }) {
   return <WalletLoaded ledger={ledger} wallet={wallet} />;
 }
 
-/**
- * A wallet's first load (W2-States): Delete and Edit amount wait disabled, Edit wallet opens its pane once the row lands, the hero waits on the card ground until
- * the wallet's own colour is known, the chart draws its grid and dates, and the transactions wait in blocks.
- */
 function WalletBlocks({ ledger }: { ledger: Ledger }) {
   const [, setParams] = useQueryParams();
   return (
@@ -190,8 +185,6 @@ function WalletLoaded({ ledger, wallet }: { ledger: Ledger; wallet: FinanceWalle
   const typeLabel = WALLET_TYPES.find((option) => option.value === wallet.type)?.label ?? 'Wallet';
   const alertsFrom = wallet.notificationAppLabel ?? (wallet.notificationPackage ? 'your bank app' : null);
   const deleteCount = transactions.filter((transaction) => transaction.walletId === wallet.id).length;
-  /** The wallet's own colour, as its Home card wears it: the page's band (#177 decision 5). While
-   * Edit wallet is open the band wears the unsaved colour and finish, so a pick shows before Save. */
   const tintName = walletTint(editing ? draft.colourId : wallet.cardStyleId, editing ? draft.type : wallet.type);
   const tint = `var(--color-${tintName})`;
   const finish = editing ? draft.finish : wallet.finish;
@@ -404,7 +397,6 @@ function WalletLoaded({ ledger, wallet }: { ledger: Ledger; wallet: FinanceWalle
   );
 }
 
-/** The default wallet follows a delete and its Undo. */
 async function moveDefault(from: string | null, to: string | null): Promise<boolean> {
   const store = moniStore();
   const kept = await moveDefaultWallet(store.supabase, from, to).catch(() => null);

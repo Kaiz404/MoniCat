@@ -54,10 +54,6 @@ function alertText(row: FinanceTransaction): string {
   return typeof alert?.text === 'string' ? alert.text : (row.merchant ?? '');
 }
 
-/**
- * W2-Review's capture: the source beside the proposed transaction (above it in a narrow drawer), each
- * field edited in place, "Don't ask about similar" with its rule preview, and Not mine and Approve.
- */
 export function CapturePane({
   ledger,
   capture,

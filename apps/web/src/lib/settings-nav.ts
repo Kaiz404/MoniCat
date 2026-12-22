@@ -1,8 +1,4 @@
-/**
- * Settings' sections (W2-Data's section nav). Only sections that work are listed; Wallets, Rules and
- * Capture sources join when they are built. Under 700 wide the same list is the phone's Profile rows,
- * each a pushed page.
- */
+/** Under 700 wide the same list is the phone's Profile rows, each a pushed page. */
 export type SettingsSection = 'profile' | 'categories' | 'merchants' | 'import';
 
 type SettingsNavItem = { key: SettingsSection; label: string; href: `/settings/${string}` };

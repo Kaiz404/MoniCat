@@ -6,10 +6,6 @@ import { Floating } from '@/components/controls/floating';
 import { Glyph } from '@/components/ledger/glyph';
 import { openSplit } from './open-split';
 
-/**
- * S02 as a popover beside its Split button: "Split RM186.40", one line, then Tell Moni who had what (Moni chat
- * with the bills attached) or Split it yourself (the split view in the side panel).
- */
 export function SplitChoice({
   anchor,
   billIds,

@@ -19,7 +19,6 @@ function heldTable() {
   return { table$, land: () => land() };
 }
 
-/** Whether leaving the tab now would ask first. */
 function asks(warn: (event: BeforeUnloadEvent) => void): boolean {
   const event = new Event('beforeunload', { cancelable: true }) as BeforeUnloadEvent;
   warn(event);

@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest';
 import { newWalletDraft, type WalletDraft } from '@/components/wallets/wallet-form';
 import { useDiscardGuard, warnBeforeLeaving } from '../use-discard-guard';
 
-/** A New wallet panel opened with `opened`, holding `now`, whose close (Esc, ‹ Back, the scrim) is pressed once. */
 function close(opened: WalletDraft, now: WalletDraft): { closed: boolean; html: string } {
   let closed = false;
   let pressed = false;

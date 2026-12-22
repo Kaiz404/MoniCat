@@ -77,7 +77,6 @@ export type MerchantPayment = {
   walletId: string;
   categoryId: string | null;
   transactionDate: string;
-  /** Captured from a bank notification. */
   fromAlert: boolean;
 };
 

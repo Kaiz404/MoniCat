@@ -39,10 +39,6 @@ import { commit, planContext } from '@/lib/ledger/commit';
 import { SOURCE_ICONS, SOURCE_LABELS, rowAmount, sourceOf } from '@/lib/ledger/format';
 import type { Ledger } from '@/lib/ledger/use-ledger';
 
-/**
- * A transaction in the side panel (W2-Activity, #106): J and K move, each value is a chip with its popover, merchant
- * and amount edit in place, Delete is the trash at the top right. In the phone layout it is the pushed Transaction page.
- */
 export function DetailPane({
   ledger,
   transaction,
@@ -57,10 +53,8 @@ export function DetailPane({
   /** Whether it is one of the bills, or could become one (#153). */
   bill: PaymentBill | null;
   onClose: () => void;
-  /** Asks to confirm, then deletes (W2-Parts). */
   onDelete: () => void;
   onMakeBill: () => void;
-  /** Whether a value being edited in place holds typing not yet saved. */
   onChanged: (changed: boolean) => void;
 }) {
   const { projection, walletNames, aliases, calendar, now, userId, wallets } = ledger;
@@ -91,7 +85,6 @@ export function DetailPane({
   const owing = split ? split.split.definition.people.filter((person) => person.key !== ME && (shares[person.key] ?? 0) > 0) : [];
   const debtOf = (name: string) => split?.debts.find((debt) => debt.counterpartyName.trim().toLowerCase() === name.trim().toLowerCase());
   const receipt = receiptDetails(transaction);
-  // The change's toast says it saved, with Undo, in the one bottom-left slot (#103); the field shows no note of its own.
   const save = (data: UpdateTransaction, done: string) => {
     setEditing(null);
     commit(planTransactionEdit(transaction.id, data, projection, planContext(userId)), done);
@@ -415,7 +408,6 @@ export function DetailPane({
 
 const PANE_FIELDS = ['Category', 'Wallet', 'Type', 'Date', 'Place', 'Source'] as const;
 
-/** W2-States' pane_sk: a transaction opened by its link before the first pull lands, its labels real and its values blocks. */
 export function DetailPaneLoading({ onClose }: { onClose: () => void }) {
   return (
     <>

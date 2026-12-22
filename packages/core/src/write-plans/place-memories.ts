@@ -6,7 +6,6 @@ import { planned, type PlanContext, type Planned, type StoredRow } from './types
 /** A place memory as stored, soft-deleted rows included. */
 export type PlaceMemoryRow = StoredRow<'place_memories'>;
 
-/** A place the user picked for a capture: the merchant it came from and where the phone was. */
 export type PlaceChoice = { merchantKey: string | null; spot: LatLng; place: SavedPlace };
 
 /**

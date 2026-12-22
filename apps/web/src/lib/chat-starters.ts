@@ -2,14 +2,13 @@ import type { Destination } from './nav';
 
 type ChatStarter = { icon: string; title: string; words: string };
 
-/** What the docked chat can see: the view, Activity's ticked rows, and the one category in view. */
 type StarterView = { destination: Destination | null; ticked: number; category: string | null };
 
 const ASK: ChatStarter = { icon: 'chat-question-outline', title: 'Ask Moni', words: 'Where did my money go this month?' };
 const MOVE: ChatStarter = { icon: 'swap-horizontal', title: 'Move rows', words: 'Move my Grab rides to Transport' };
 
 /**
- * The empty chat's three starters (#151), led by one about the view beside it, so the first open
+ * The empty chat's three starters, led by one about the view beside it, so the first open
  * shows that Moni reads what the user is looking at. Each fills the box and waits for Enter.
  */
 export function chatStarters({ destination, ticked, category }: StarterView): ChatStarter[] {

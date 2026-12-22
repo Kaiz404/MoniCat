@@ -30,10 +30,6 @@ const AXIS = 44;
 const PLOT_H = CHART_H - 4;
 const PAGE = 6;
 
-/**
- * Six months of one category against its budget line; the month on show wears the category's colour
- * (Coral once over), and a month's spending shows under the pointer.
- */
 function HistoryChart({ line, months, currency }: { line: BudgetLine; months: readonly string[]; currency: string }) {
   const [box, width] = useBoxWidth<HTMLDivElement>(250);
   const top = chartTop(line.months, line.budgetMinor);
@@ -218,7 +214,6 @@ export function CategoryPane({
   );
 }
 
-/** The category's captures to review, then its payments, six to a page so the pane never leaves Budget. */
 function PaneRows({
   line,
   heading,

@@ -5,7 +5,6 @@ import { Block } from '@/components/states/skeleton';
 import { rowAmount } from '@/lib/ledger/format';
 import { Bubble } from './glyph';
 
-/** The phone's transaction row (tokens.md Lists and rows): bubble, title, meta, amount; no chevron. */
 export function TxnRow({
   row,
   meta,
@@ -40,7 +39,6 @@ export function TxnRow({
   );
 }
 
-/** The same row before its data: the frame and its slots, a block where the bubble, title, meta and amount land. */
 export function TxnRowBlank({ width }: { width: number }) {
   return (
     <div className="txn-row txn-row-blank" data-block="txn-row" aria-hidden="true">
