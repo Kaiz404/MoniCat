@@ -9,11 +9,7 @@ import { AskSheet } from './ask-sheet';
 
 type Guide = { title: string; icon: IconSymbolName; why: string; steps: readonly string[] };
 
-/**
- * What each phone setting is for and the taps that change it, read off the page Moni opens:
- * MoniCat's App info for battery (HyperOS names it No restrictions, under Power), and the
- * MIUI or HyperOS Autostart list.
- */
+/** HyperOS names the battery setting No restrictions, under Power. */
 function guideFor(guide: SettingsGuide, xiaomi: boolean): Guide {
   switch (guide) {
     case 'battery':
@@ -35,7 +31,6 @@ function guideFor(guide: SettingsGuide, xiaomi: boolean): Guide {
   }
 }
 
-/** "Catch every alert" (OB5-12b) and "Turn on Autostart": why, then the steps, before Settings opens. */
 export function SettingsGuideSheet({
   guide,
   onOpenSettings,

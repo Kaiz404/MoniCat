@@ -21,14 +21,12 @@ import { getRecordValues } from '@/lib/store/helpers';
 
 export type GuideBarState = { step: GuideStep; spec: GuideBarSpec };
 
-/** The bar for this screen while the guide is on a step that shows here. */
 export function useGuideBar(
   screen: GuideScreen,
   walletName: string | null = null,
 ): GuideBarState | null {
   const guide = useGuide();
   const alerts = useValue(alertsOutcome$);
-  // Home names the wallet to tap only when there is just the one.
   const onlyWallet = useValue(() => {
     const wallets = getRecordValues<{ name?: string }>(wallets$);
     return wallets.length === 1 ? (wallets[0]!.name ?? null) : null;
@@ -42,7 +40,6 @@ export function useGuideBar(
   return spec ? { step: guide.step, spec } : null;
 }
 
-/** The control the bar points at glows, but not while a moment holds the bar: it doesn't say to tap yet. */
 export function useGuideGlow(screen: GuideScreen, target: GlowTarget): boolean {
   const moment = useGuideMoment();
   const glow = useGuideBar(screen)?.spec.glow;
@@ -60,10 +57,7 @@ function openScreen(screen: GuideScreen) {
   if (screen !== 'wallet') router.navigate(TAB_PATH[screen]);
 }
 
-/**
- * On a cold start mid-tour the tabs open on Home; the stop the guide is on opens its own tab, so
- * its line shows once, where it belongs.
- */
+/** A cold start mid-tour opens on Home, so the guide's stop opens its own tab. */
 export function useTourStopOnItsTab(screen: GuideScreen | undefined): void {
   const guide = useGuide();
   const checked = useRef(false);
@@ -76,7 +70,6 @@ export function useTourStopOnItsTab(screen: GuideScreen | undefined): void {
   }, [guide, screen]);
 }
 
-/** Runs the bar's button. */
 export function actOnGuide(action: GuideAction): void {
   switch (action.kind) {
     case 'pass':

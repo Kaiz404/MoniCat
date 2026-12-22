@@ -9,7 +9,6 @@ import { supabase } from '@/lib/supabase/client';
 import { tid } from '@/lib/test-ids';
 import { showToast } from '@/lib/toast/toast-store';
 
-/** Shows the switch at once, then writes `preferences.sounds_on`; a failed write puts the old one back. */
 async function saveSoundsOn(on: boolean) {
   const previous = profilePreferences$.peek();
   profilePreferences$.set({ ...userPreferencesSchema.parse(previous ?? {}), sounds_on: on });
@@ -21,7 +20,6 @@ async function saveSoundsOn(on: boolean) {
   }
 }
 
-/** Profile's Sounds switch: the chimes and pops. On until turned off. */
 export function SoundsRow() {
   const on = useValue(() => profilePreferences$.get()?.sounds_on !== false);
   return (

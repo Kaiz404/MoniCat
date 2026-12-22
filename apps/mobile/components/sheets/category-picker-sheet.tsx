@@ -44,7 +44,6 @@ type UncountedChoice = {
   onPress: () => void;
 };
 
-/** The owner's one sparkle (moni-taste rule V5): a suggested category, at its tile's top right. */
 const SUGGESTED_MARK: IconSymbolName = 'creation';
 
 const NOTE_TONE: Record<BudgetNote['tone'], string> = {
@@ -66,7 +65,6 @@ function Tile({
   currency: string;
   selected: boolean;
   suggested: boolean;
-  /** No tile has spending or a budget, so none shows its note. */
   quiet: boolean;
   onPick: () => void;
 }) {
@@ -149,7 +147,6 @@ function Tile({
   );
 }
 
-/** V2A-CategoryPick: search, then one grid with up to three suggested tiles first, sparkle-marked, while nothing is picked or searched; three columns of Paper tiles with this month's budget bar. Tapping a tile saves and closes. */
 export function CategoryPickerSheet({
   request,
   onPick,
@@ -188,7 +185,6 @@ export function CategoryPickerSheet({
     q || request.selectedId ? [] : (request.suggestedIds ?? []),
     (tile) => tile.id,
   );
-  // With nothing spent and no budget anywhere, every tile would say "Nothing yet": say nothing.
   const allQuiet = request.categories.every((tile) => !tile.spentMinor && tile.budgetMinor == null);
   const cells: (CategoryTile | 'new')[] = request.onCreate
     ? [...listed.items, 'new']

@@ -17,11 +17,10 @@ export function useDebtWallets(currency: string): { wallets: FinanceWallet[] } {
   return { wallets };
 }
 
-/** A debt's wallet choice: a wallet's id, `NO_WALLET` when no money moved, or null before one is chosen. */
+/** `NO_WALLET` when no money moved; null before one is chosen. */
 export const NO_WALLET = 'none';
 export type DebtWalletChoice = string | null;
 
-/** Opens the wallet sheet with the no-money row on top; resolves to the choice, or null when dismissed. */
 export async function pickDebtWallet(
   title: string,
   wallets: FinanceWallet[],

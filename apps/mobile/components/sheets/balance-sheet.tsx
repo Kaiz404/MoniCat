@@ -14,7 +14,6 @@ type BalanceSheetProps = SheetFrameProps & {
   onSave: (balanceMinor: SheetRequestOf<'balance'>['balanceMinor']) => void;
 };
 
-/** The wallet page's balance correction: the amount field and one sentence about what saving adds. */
 export function BalanceSheet({ request, onSave, ...frame }: BalanceSheetProps) {
   const tokens = useThemeTokens();
   const { balanceMinor, currency } = request;

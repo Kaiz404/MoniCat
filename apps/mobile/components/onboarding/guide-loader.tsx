@@ -13,11 +13,6 @@ import {
 import { paywallStop } from '@/lib/onboarding/paywall-stop';
 import { RETRY_START_MS, retryDelay } from '@/lib/onboarding/retry-delay';
 
-/**
- * Reads the guide's record for whoever signs in, tries again after a failed read (15 s, then doubling to
- * 5 min while it keeps failing, and at once when Moni comes to the front), and records
- * `finished` once the last stop is passed.
- */
 export function GuideLoader() {
   const userId = useUserId();
   const guide = useGuide();

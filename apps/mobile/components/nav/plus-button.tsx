@@ -19,11 +19,9 @@ const PLUS_SIZE = 60;
 export const RING_SIZE = 72;
 const PLUS_ABOVE_BAR = 16;
 const REDUCED_FADE = { duration: 180 };
-/** The bar plus the part of the ringed + that rises above it. */
 export const TAB_BAR_REACH =
   TAB_BAR_HEIGHT + PLUS_ABOVE_BAR + (RING_SIZE - PLUS_SIZE) / 2;
 
-/** The pill floats 26 above the screen edge, or just above a taller system nav bar. */
 export function tabBarBottom(insetBottom: number) {
   return Math.max(26, insetBottom + 8);
 }
@@ -40,15 +38,11 @@ export function plusTop(insetBottom: number) {
 
 type PlusButtonProps = {
   testID: TestId;
-  /** Turns the plus 45° into the chooser's close button. */
   open: boolean;
   onPress: () => void;
 };
 
-/**
- * The Mint key + with room around it. The tab bar and the chooser render it at
- * the same spot, so the one in the chooser sits above the scrim as its ×.
- */
+/** The tab bar and the chooser render it at the same spot, so the chooser's sits above the scrim as its ×. */
 export function PlusButton({
   testID,
   open,
@@ -63,7 +57,6 @@ export function PlusButton({
     const target = open ? 45 : 0;
     if (turn.get() === target) return;
     if (reduceMotion) {
-      // V2F-Motion: under Reduce Motion the + cross-fades to the × without turning.
       turn.set(target);
       shown.set(0);
       shown.set(withTiming(1, REDUCED_FADE));

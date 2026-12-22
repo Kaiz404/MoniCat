@@ -21,7 +21,6 @@ import {
 } from '@/lib/notifications/evening';
 import { profilePreferences$, proposedTransactions$, wallets$ } from '@/lib/store';
 
-/** A clock that moves on whenever Moni comes back to the front, so tonight is always tonight. */
 function useForegroundNow(): Date {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
@@ -33,7 +32,6 @@ function useForegroundNow(): Date {
   return now;
 }
 
-/** Counts up each time Moni comes back to the front: the tabs mounting is the first. */
 function useForegroundVisit(): number {
   const [visit, setVisit] = useState(1);
   useEffect(() => {
@@ -45,17 +43,11 @@ function useForegroundVisit(): number {
   return visit;
 }
 
-/** How long Home has to settle before the ask, so a moment or a sheet that opens with it goes first. */
+/** Lets a moment or a sheet that opens with Home go before the ask. */
 const ASK_AFTER_MS = 1500;
 /** The tabs mounting this soon after a sign-in is the sign-in itself, not a visit. */
 const SIGN_IN_MS = 10 * 60_000;
 
-/**
- * The evening reminder ask (engagement.md: the reminder time is asked on the first evening). Each
- * open or return with the guide off counts a visit; the one that mounts the tabs straight after a
- * sign-in, and every one while the guide is on, do not. From the second visit, in the evening, for
- * an account that has logged something, with no moment or sheet up, Moni's sheet asks once.
- */
 function useEveningAsk(visit: number) {
   const { user } = useAuth();
   const userId = user?.id ?? null;
@@ -83,11 +75,6 @@ function useEveningAsk(visit: number) {
   }, [visit, phase, userId, user?.last_sign_in_at]);
 }
 
-/**
- * Keeps the evening notifications planned from the store: whenever the chain, the rhythm, today's
- * spending or what waits in Review changes. Asks about the evening reminder once, on the first
- * evening after onboarding or sign-in.
- */
 export function EveningSync() {
   const { user } = useAuth();
   const userId = user?.id ?? null;
@@ -110,7 +97,6 @@ export function EveningSync() {
   return null;
 }
 
-/** A tap on the evening notification opens today's summary, or Review; a guess or reply runs in place. */
 export function EveningNotificationTaps() {
   const response = Notifications.useLastNotificationResponse();
   useEffect(() => {

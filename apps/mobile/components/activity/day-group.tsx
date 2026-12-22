@@ -5,7 +5,6 @@ import { ListCard } from '@/components/ui/list-card';
 import { blockId, BoneLine } from '@/components/ui/skeleton';
 import { Text } from '@/components/ui/text';
 
-/** A day's heading and total over its rows; `null` for both before the rows load. */
 export function DayGroup({
   label,
   total,

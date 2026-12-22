@@ -18,17 +18,13 @@ type FieldButtonProps = {
   testID: TestId;
   label: string;
   icon?: IconSymbolName;
-  /** Held pressed in and a little dim while what it opened runs; the label never changes (#262). */
   busy?: boolean;
   onPress: () => void;
 };
 
 const HEIGHT = 56;
 
-/**
- * The cream capsule on the Mint field (OB5-01), where the Ink primary would sit dark on dark. Ink
- * text in both themes, since the field's cream does not flip.
- */
+/** Ink text in both themes, since the Mint field's cream does not flip. */
 export function FieldButton({ testID, label, icon, busy = false, onPress }: FieldButtonProps) {
   const reduceMotion = useReducedMotion();
   const held = useSharedValue(0);

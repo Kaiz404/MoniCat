@@ -11,7 +11,6 @@ import { supabase } from '@/lib/supabase/client';
 import { tid } from '@/lib/test-ids';
 import { showToast } from '@/lib/toast/toast-store';
 
-/** Shows the pick at once, then writes `preferences.currency`; a failed write puts the old one back. */
 async function saveMainCurrency(currency: string) {
   const previous = profilePreferences$.peek();
   profilePreferences$.set({

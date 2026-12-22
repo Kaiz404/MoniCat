@@ -42,10 +42,6 @@ function pickTime(time: string) {
   });
 }
 
-/**
- * Profile's Evening summary row and its sheet: how often Moni sends today's summary (the chain
- * counts on this rhythm) and at what time.
- */
 export function EveningSummaryRow() {
   const tokens = useThemeTokens();
   const { rhythm, reminderTime } = useValue(() => habitSettings(profilePreferences$.get()));

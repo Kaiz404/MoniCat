@@ -11,7 +11,6 @@ import { Text } from '@/components/ui/text';
 import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import type { TestId } from '@/lib/test-ids';
 
-/** V2H-Profile draws its bubbles as light pastels on Paper. */
 export type ProfileTint =
   | 'mint'
   | 'lemon'
@@ -32,28 +31,23 @@ export const PROFILE_TINT_CLASS: Record<ProfileTint, string> = {
 };
 
 type ProfileRowProps = {
-  /** `moni` draws the cat, the mark for Moni's AI. */
   icon: IconSymbolName | 'moni';
   tint: ProfileTint;
   title: string;
   meta?: string;
   value?: string;
-  /** Main currency shows its code in ink 700, other values stay Ink 2. */
   strongValue?: boolean;
-  /** Delete your account titles its row in Over red. */
   over?: boolean;
 } & (
   | {
       testID: TestId;
       onPress: () => void;
-      /** Chevron down for a picker, right for a page. */
       chevron?: 'down' | 'right';
       accessory?: never;
     }
   | { testID?: never; onPress?: never; chevron?: never; accessory: ReactNode }
 );
 
-/** A settings row with a meta line: 42 bubble, 16/600 title, 13 meta, trailing value 8 before the chevron. */
 export function ProfileRow(props: ProfileRowProps) {
   const tokens = useThemeTokens();
   const glyphColor =

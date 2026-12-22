@@ -23,7 +23,7 @@ const SOURCES: Record<TransactionSource, { label: string; icon: TileIcon }> = {
   camera: { label: 'Camera', icon: 'camera-outline' },
 };
 
-/** `metadata.source` of a synced row; rows from before sources existed read as Manual. */
+/** Rows saved before sources existed read as Manual. */
 export function transactionSource(metadata: unknown): TransactionSource {
   let value = metadata;
   if (typeof value === 'string') {
@@ -46,12 +46,9 @@ export type Tile = {
   name: string;
   label: string;
   value: string;
-  /** What the screen reader hears when `value` is shortened: the full wallet name (V2A-TxnDetail). */
   spoken?: string;
   icon?: TileIcon;
-  /** The category's or wallet's own 32 bubble, leading the label and value as on Type it. */
   bubble?: ReactNode;
-  /** `pick` opens a picker sheet (Sand, chevron down); `link` opens a page (Paper, chevron right). */
   action: { kind: 'pick' | 'link'; onPress: () => void } | null;
 };
 

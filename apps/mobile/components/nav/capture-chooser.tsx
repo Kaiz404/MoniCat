@@ -73,16 +73,12 @@ const ORDER = [
   'ask',
 ] as const satisfies readonly CaptureChoice[];
 
-/** The circle's top sits 23 below the last row, as V2A-Capture draws it. */
 const ROWS_TO_CLOSE = 23;
-/** The sheet's own bottom padding above the inset. */
 const SHEET_BOTTOM_PADDING = 20;
 
 /**
- * The + opens the chooser. A pick settles the sheet, which starts its drop, and
- * the push follows in the same task, so the page slides in over the falling
- * sheet (V2A-CaptureFlow-VA): the tabs layout hosts the chooser, under pushed
- * pages, with no frame of the bare origin between them.
+ * A pick settles the sheet and the push follows in the same task, so the page slides in over the
+ * falling sheet with no frame of the bare origin between them.
  */
 export async function openCaptureChooser() {
   const choice = await openSheet({ kind: 'chooser' });
@@ -94,17 +90,12 @@ function isFirstEntryStep(guide: GuideNow): boolean {
   return guide.kind === 'step' && guide.step === 'first_entry';
 }
 
-/** Onboarding's first entry is Say it or Scan, read by Moni; the other two wait until it is in. */
 const GUIDED_CHOICES = new Set<CaptureChoice>(['type', 'scan', 'say']);
 
 type CaptureChooserSheetProps = SheetFrameProps & {
   onPick: (choice: CaptureChoice) => void;
 };
 
-/**
- * "Add a transaction" from V2A-Capture: four Paper capsule rows over a scrim
- * that covers the tab bar. Only the + stays above it, turned into the ×.
- */
 export function CaptureChooserSheet({
   onPick,
   ...frame

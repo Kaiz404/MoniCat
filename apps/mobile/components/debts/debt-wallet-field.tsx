@@ -8,10 +8,6 @@ import { PickerField } from '@/components/ui/picker-field';
 import type { TestId } from '@/lib/test-ids';
 import { compactWalletNames, type FinanceWallet } from '@repo/core';
 
-/**
- * Where a debt's money went: a wallet, or "Wallet: Not used" when no money moved. Empty shows
- * Choose until the user picks.
- */
 export function DebtWalletField({
   testID,
   label,
@@ -22,7 +18,6 @@ export function DebtWalletField({
 }: {
   testID: TestId;
   label: string;
-  /** The sheet's top row, such as "Money didn't leave my wallet". */
   noneLabel: string;
   wallets: FinanceWallet[];
   choice: DebtWalletChoice;

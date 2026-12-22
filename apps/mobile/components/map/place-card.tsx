@@ -26,11 +26,6 @@ type PlaceCardProps = {
   onOpen: () => void;
 };
 
-/**
- * The selected place, fixed in the sheet: the owner asked for it to stay part
- * of the page rather than a card that can be swiped away (canvas thread
- * f08b2d0e). It takes its colour from the place's biggest category.
- */
 export function PlaceCard({ place, look, currency, sentence, onOpen }: PlaceCardProps) {
   const tokens = useThemeTokens();
   const amount = formatMoney(place.totalMinor, currency);
@@ -98,7 +93,6 @@ export function PlaceCard({ place, look, currency, sentence, onOpen }: PlaceCard
   );
 }
 
-/** The selected place's card before the places load: its frame on Paper, every line blank. */
 export function PlaceCardBlank() {
   return (
     <View

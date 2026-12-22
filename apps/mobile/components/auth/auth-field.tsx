@@ -20,15 +20,12 @@ type AuthFieldProps = Omit<TextInputProps, 'testID' | 'className'> & {
   label: string;
   icon?: IconSymbolName;
   hint?: string;
-  /** A problem with this field, in words, under it; it also marks the field invalid. */
   error?: string;
-  /** Wrong details: Over border and icon; the message sits below the last field. */
   invalid?: boolean;
   trailing?: ReactNode;
   ref?: Ref<TextInputInstance>;
 };
 
-/** V2H-Login field: 13/600 label over a 52-tall Paper field with a 1.5 Hairline border. */
 export function AuthField({
   testID,
   label,

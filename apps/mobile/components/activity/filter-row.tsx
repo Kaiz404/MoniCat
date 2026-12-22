@@ -16,7 +16,6 @@ const RESIZE = LinearTransition.springify()
 const LABEL_IN = FadeIn.duration(180);
 const CLEAR_OUT = FadeOut.duration(140);
 
-/** A picker capsule: the current choice and a chevron, Ink once it narrows what shows. */
 export function FilterTrigger({
   testID,
   name,
@@ -25,7 +24,6 @@ export function FilterTrigger({
   onPress,
 }: {
   testID: TestId;
-  /** What it filters, for the screen reader: "Type". */
   name: string;
   label: string;
   active: boolean;
@@ -67,7 +65,6 @@ export function FilterTrigger({
   );
 }
 
-/** Activity's filters, one picker each, in one row that scrolls sideways edge to edge, so each label shows in full. The dates clear with ×. */
 export function FilterRow({
   rangeLabel,
   rangeActive,

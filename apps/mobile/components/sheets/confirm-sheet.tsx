@@ -12,7 +12,6 @@ type ConfirmSheetProps = SheetFrameProps & {
   onConfirm: () => void;
 };
 
-/** Medium sheet that fits its content, with two pinned actions split 50/50, the safe one first. */
 export function ConfirmSheet({
   request,
   onConfirm,

@@ -12,7 +12,6 @@ import { tid } from '@/lib/test-ids';
 
 const PAGE_IN = FadeIn.duration(160);
 
-/** An arrow to the next page; at the last page in its direction it leaves its space empty. */
 function Arrow({
   direction,
   label,
@@ -79,15 +78,9 @@ type GridPickerProps = {
   selectedId: string | null;
   startPage: number;
   onPick: (id: string) => void;
-  /** Under the grid, such as No date. */
   footer?: ReactNode;
 };
 
-/**
- * A compact picker for a fixed set: months, a decade of years, or a month of days, a page at a
- * time with arrows between pages. A page with a label always shows it, such as Choose month's
- * year when every month is in one year (#142). Tapping a cell picks it and closes.
- */
 export function GridPickerSheet({
   title,
   layout,
@@ -184,10 +177,7 @@ export function GridPickerSheet({
   );
 }
 
-/**
- * The grid picker mounted by a page rather than the sheet host, for the due dates: the host's
- * `date` kind only lists past days. It stays mounted through its exit, and Back closes it.
- */
+/** Page-mounted for the due dates, since the sheet host's `date` kind only lists past days. */
 export function PageGridPicker({
   open,
   onDismiss,

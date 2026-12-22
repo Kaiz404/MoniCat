@@ -13,7 +13,6 @@ import { showToast } from '@/lib/toast/toast-store';
 import { backupTables, buildMoniExport, exportFileName } from '@repo/core';
 import { readStoreSnapshot } from '@repo/data';
 
-/** One CSV of everything Moni keeps, handed to the Android share sheet. Profile and Delete your account share it. */
 export function useExportCsv(userId: string | null) {
   const [busy, setBusy] = useState(false);
   const share = async () => {
@@ -32,7 +31,6 @@ export function useExportCsv(userId: string | null) {
   return { busy, share };
 }
 
-/** Export data on Profile. */
 export function ExportDataRow({ userId }: { userId: string | null }) {
   const tokens = useThemeTokens();
   const { busy, share } = useExportCsv(userId);

@@ -11,10 +11,6 @@ import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import type { SheetRequestOf } from '@/lib/sheet/sheet-store';
 import { tid } from '@/lib/test-ids';
 
-/**
- * A title, one short line and a few ways to go on, each a capsule row as the + chooser draws them:
- * Split's two ways (S02), and how to add a receipt.
- */
 export function WaysSheet({
   request,
   onPick,

@@ -14,7 +14,6 @@ const DISC = {
   lemon: { className: 'h-[52px] w-[52px] items-center justify-center rounded-full bg-block-lemon', glyph: 'foreground' },
 } as const;
 
-/** A sheet that asks for one thing: an icon disc, a line or two, the pinned action and Not now. */
 export function AskSheet({
   name,
   title,
@@ -24,7 +23,6 @@ export function AskSheet({
   children,
   ...frame
 }: SheetFrameProps & {
-  /** The testID part after `sheet`. */
   name: string;
   title: string;
   icon: IconSymbolName;

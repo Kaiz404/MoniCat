@@ -57,7 +57,6 @@ export type PickerOption = {
   name: string;
   meta?: string;
   leading?: ReactNode;
-  /** The Mint-tinted Suggested row (XA-Review's wallet sheet). */
   suggested?: boolean;
 };
 
@@ -71,7 +70,6 @@ function Bubble({ children }: { children: ReactNode }) {
 
 const MARK_IN = FadeIn.duration(120);
 
-/** One picker row: its leading bubble, name and meta, and a radio mark, or a checkbox where several can be picked. */
 function OptionRow({
   option,
   selected,
@@ -139,16 +137,12 @@ type OptionPickerSheetProps = SheetFrameProps & {
   options: PickerOption[];
   selectedId: string | null;
   onPick: (id: string) => void;
-  /** Shows the search field and filters on name and meta. */
   searchPlaceholder?: string;
   size?: 'fit' | 'large';
-  /** Below the rows, such as while more of them load. */
   footer?: ReactNode;
-  /** What the sheet says when it has no options at all. */
   empty?: string;
 };
 
-/** Option rows with a radio mark, straight on the sheet. Tapping a row saves and closes. */
 export function OptionPickerSheet({
   title,
   note,
@@ -293,11 +287,7 @@ export function WalletSheet({
   );
 }
 
-/**
- * Several choices at once: rows tick and untick, and nothing changes until Apply. No filter opens
- * with every row ticked; Select all and Clear sit in the title row, and ticking every row applies
- * as no filter (an empty list).
- */
+/** No filter is an empty list: it opens with every row ticked, and ticking every row applies as none. */
 function MultiPickSheet({
   title,
   options,
@@ -404,7 +394,6 @@ export function WalletsSheet({
   );
 }
 
-/** Plain choices ticked together, such as the Debts filters. */
 export function ChoicesSheet({
   request,
   onApply,

@@ -74,7 +74,6 @@ function BarButton({
   );
 }
 
-/** The Lemon bar both the guide's steps and its moments sit in: Moni, a few words, one button. */
 function Bar({
   id,
   testID,
@@ -123,10 +122,6 @@ function Bar({
   );
 }
 
-/**
- * The Lemon guide bar (OB5): Moni, the step in a few words, and Next or Done when the step is a
- * look rather than a tap. Later sits in the bar too, quieter, so it never floats over the page.
- */
 export function GuideBar({ state }: { state: GuideBarState }) {
   const { spec, step } = state;
   const button = spec.button;
@@ -150,7 +145,6 @@ export function GuideBar({ state }: { state: GuideBarState }) {
   );
 }
 
-/** A moment takes the bar with a celebrating cat, until a touch or, at the finish, a few seconds. */
 function MomentBar({ moment }: { moment: GuideMoment }) {
   useEffect(() => {
     celebrate();
@@ -187,10 +181,6 @@ function MomentBar({ moment }: { moment: GuideMoment }) {
   );
 }
 
-/**
- * The guide bar over a tab root, just above the tab bar. It steps aside while the keyboard is up
- * and while a tab has taken the tab bar over, as Activity's selection does.
- */
 export function TabGuideBar() {
   const insets = useSafeAreaInsets();
   const screen = TAB_SCREENS[usePathname()];

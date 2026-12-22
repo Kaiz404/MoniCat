@@ -20,7 +20,6 @@ const TINTS: ProfileTint[] = ['lemon', 'aqua', 'mint', 'peach', 'lilac'];
 
 type Held = { currency: string; wallets: number; totalMinor: MinorAmount };
 
-/** The currencies the user holds a wallet in, most wallets first; the current pick is always listed. */
 function useHeldCurrencies(selected: string): Held[] {
   const userId = useUserId();
   return useValue(() => {
@@ -52,11 +51,7 @@ function useHeldCurrencies(selected: string): Held[] {
   });
 }
 
-/**
- * V2H-Profile's Main currency sheet: only the currencies the user holds a
- * wallet in, each with its wallet count and total. It lives in a Modal so its
- * scrim covers the Profile header, as the kit's host does for its sheets.
- */
+/** In a Modal so its scrim covers the Profile header. */
 export function MainCurrencySheet({
   visible,
   open,

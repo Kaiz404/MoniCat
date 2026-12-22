@@ -32,10 +32,6 @@ const GLYPHS: Record<FinanceDebtActivity['kind'], IconSymbolName> = {
 /** Amounts must stay below this: the column is DECIMAL(12,2). */
 const MAX_MINOR = 1_000_000_000_000;
 
-/**
- * Every activity on a debt, newest first. What was lent, borrowed or paid back edits in place, with its
- * wallet row; a written-off debt keeps its amounts.
- */
 export function DebtHistory({
   debt,
   activities,

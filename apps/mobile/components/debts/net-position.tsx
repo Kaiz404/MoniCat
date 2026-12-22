@@ -10,10 +10,6 @@ const SIDES = [
   { side: 'i_owe', glyph: 'arrow-top-right' },
 ] as const;
 
-/**
- * The Mint hero, read only: where the user stands overall, then a bar that sizes what they are
- * owed against what they owe, with each total under its end (XD-DebtsFilter-B).
- */
 export function NetPosition({ summary }: { summary: DebtSummary }) {
   const tokens = useThemeTokens();
   const { netMinor, currency } = summary;

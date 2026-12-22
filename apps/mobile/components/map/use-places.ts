@@ -23,7 +23,6 @@ const UNCATEGORISED: CategoryLook = {
   color: null,
 };
 
-/** The ledger rows, lookups, and main currency every map screen reads. */
 export function usePlaceSources() {
   const userId = useUserId();
   const currency = useMainCurrency();
@@ -55,7 +54,6 @@ export function usePlaceSources() {
   };
 }
 
-/** "Groceries, Food & Dining +2": the two biggest categories at a place. */
 export function placeCategoryLine(
   place: Place,
   look: (categoryId: string | null) => CategoryLook,

@@ -17,7 +17,6 @@ import {
 } from '@repo/core';
 import { deviceCalendar } from '@/lib/dates/device-calendar';
 
-/** Activity's dates: a preset applies at once; From and To apply on the button. */
 export function RangeSheet({
   request,
   onPick,

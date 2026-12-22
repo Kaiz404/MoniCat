@@ -4,8 +4,7 @@ import { AppState } from 'react-native';
 import { supabase } from '@/lib/supabase/client';
 
 /**
- * Supabase's React Native pattern: the access token refreshes on a timer only while Moni is in the
- * front. It lives in the UI tree because the client also loads in the headless runtime, which has no
+ * Lives in the UI tree because the client also loads in the headless runtime, which has no
  * foreground; there `getSession()` and the store's `reauth` refresh an expired token on demand.
  */
 export function ForegroundTokenRefresh() {

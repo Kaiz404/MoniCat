@@ -12,7 +12,7 @@ export function ReviewStrip({
   onPress,
 }: {
   count: number;
-  /** Main-currency total of the captures, or null when none is in it. */
+  /** In the main currency; null when there are no captures. */
   amount: string | null;
   onPress: () => void;
 }) {

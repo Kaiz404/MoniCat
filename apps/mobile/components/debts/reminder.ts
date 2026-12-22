@@ -16,7 +16,6 @@ function subscribe(listener: () => void) {
   };
 }
 
-/** Whether a debt's reminder went out today, kept on this phone only. */
 export function useRemindedToday(): (debtId: string) => boolean {
   useSyncExternalStore(subscribe, () => version);
   const today = deviceCalendar.dayKey(new Date());
@@ -31,7 +30,6 @@ export function reminderMessage(line: DebtLine, now = new Date()): string {
   return `Hi ${name}, a reminder about ${what}${due ? `, due ${dateLabel(due, deviceCalendar.dayKey(now))}` : ''}. Thanks!`;
 }
 
-/** D5: Moni can't send messages, so Remind hands a prefilled one to the Android share sheet. */
 export async function sendReminder(line: DebtLine): Promise<void> {
   const result = await Share.share({ message: reminderMessage(line) });
   // Android resolves sharedAction even when the sheet is closed, so a

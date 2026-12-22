@@ -17,7 +17,6 @@ import {
 import { tid, type Screen } from '@/lib/test-ids';
 import { currencySymbol, moneySign } from '@repo/core';
 
-/** The amount's sign and colour: expense `−` in ink, income `+` in deep mint, a transfer in Meta, a debt plain. */
 export type AmountDirection =
   | 'expense'
   | 'income'
@@ -33,7 +32,6 @@ const TONE: Record<AmountDirection, string> = {
 
 type AmountPageProps = {
   screen: Screen;
-  /** Captures close with ×; amounts reached from a detail page go back with ‹. */
   header: 'task' | 'pushed';
   title: string;
   /** Digits and at most one point, as `pressAmountKey` builds them. */
@@ -45,9 +43,7 @@ type AmountPageProps = {
   direction: AmountDirection;
   /** Null keeps its line blank so nothing moves when one arrives; left out, the page has no line. */
   sentence?: AmountSentence | null;
-  /** The control above the amount, such as a segmented control. */
   control?: ReactNode;
-  /** Picker fields and the note, between the amount and the keypad. */
   children?: ReactNode;
   action: {
     label: string;
@@ -59,7 +55,6 @@ type AmountPageProps = {
   };
 };
 
-/** The keypad and the main button. While a text tile is typed in, the keypad steps aside and the button rides above the keyboard while the fields stay where they are. */
 function AmountBottom({
   screen,
   typing,
@@ -89,11 +84,6 @@ function AmountBottom({
   );
 }
 
-/**
- * The one page for new money (V2P-AmountPage): the amount fills the top, the
- * fields sit under it, and the Paper keypad and one 56 primary button stay at
- * the bottom. Type it, a debt, a repayment and lending more use it.
- */
 export function AmountPage({
   screen,
   header,

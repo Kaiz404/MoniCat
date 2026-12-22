@@ -5,7 +5,6 @@ import { Text } from '@/components/ui/text';
 import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import type { LoginStatus } from '@/lib/auth/login-mode';
 
-/** The inline error line under the fields: wrong details, or a form problem in words. */
 export function LoginError({ message }: { message: string }) {
   const tokens = useThemeTokens();
   return (
@@ -30,7 +29,6 @@ export function LoginError({ message }: { message: string }) {
   );
 }
 
-/** The V2H-Login state frames that sit above the form. */
 export function LoginNotice({ status }: { status: LoginStatus }) {
   const tokens = useThemeTokens();
   switch (status.kind) {

@@ -14,7 +14,6 @@ const TONES: Record<CapturedNotificationStatus, StatusTone> = {
   ignored: 'quiet',
 };
 
-/** The capture log's status, one colour per glossary status. */
 export function CaptureStatusLabel({ status }: { status: CapturedNotificationStatus }) {
   return (
     <StatusText

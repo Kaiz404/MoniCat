@@ -10,11 +10,9 @@ import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import { tid } from '@/lib/test-ids';
 
 type MapHeaderProps = {
-  /** testID scope: `map.places.back` on the map, `map.place.back` on a place. */
   scope: 'places' | 'place';
   title: string;
   subtitle?: string;
-  /** Left out when the page has no map for it to act on. */
   action?: {
     name: string;
     icon: IconSymbolName;
@@ -23,15 +21,10 @@ type MapHeaderProps = {
   };
 };
 
-/** Paper fill so a header circle reads over map tiles. */
 function OnMap({ children }: { children: React.ReactNode }) {
   return <View className="rounded-full bg-card">{children}</View>;
 }
 
-/**
- * The pushed-page header floating over a map, as XM-Places and XM-Detail draw
- * it: a cream fade behind the back button, title, and one trailing action.
- */
 export function MapHeader({ scope, title, subtitle, action }: MapHeaderProps) {
   const insets = useSafeAreaInsets();
   const tokens = useThemeTokens();

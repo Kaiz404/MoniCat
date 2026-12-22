@@ -77,7 +77,6 @@ function captureSource(proposal: FinanceProposal, walletName: string | null): st
   return 'a capture';
 }
 
-/** Captures waiting for review that were pinned here, kept out of the totals. */
 export function PendingHere({
   proposals,
   nameOf,
@@ -123,7 +122,6 @@ export function PendingHere({
   );
 }
 
-/** "What you bought": one bar split by category share, then a legend row each. */
 export function WhatYouBought({
   categories,
   totalMinor,
@@ -205,7 +203,6 @@ export function WhatYouBought({
   );
 }
 
-/** The ink card with one thing Moni worked out about this place. */
 export function MoniNoticed({ sentence, onAsk }: { sentence: string; onAsk: () => void }) {
   const tokens = useThemeTokens();
   return (

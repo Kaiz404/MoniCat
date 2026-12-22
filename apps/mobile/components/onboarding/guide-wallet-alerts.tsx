@@ -17,10 +17,6 @@ import { continueAlerts } from '@/lib/onboarding/alerts-step';
 import { tid } from '@/lib/test-ids';
 import type { WalletAlertLink } from '@/lib/wallets/wallet-link';
 
-/**
- * OB5-11 on a wallet's own page while the guide is on alerts: Alerts from, glowing, with the one AI
- * line. Its row carries the step on from wherever it stopped.
- */
 export function GuideWalletAlerts({
   wallet,
   link,
@@ -28,7 +24,6 @@ export function GuideWalletAlerts({
 }: {
   wallet: FinanceWallet;
   link: WalletAlertLink;
-  /** Keeps the row after the step has moved on, while the page stays the guide's. */
   held: boolean;
 }) {
   const guide = useGuideBar('wallet', wallet.name);
@@ -81,7 +76,6 @@ export function GuideWalletAlerts({
   );
 }
 
-/** The guide bar pinned over the wallet page's bottom. */
 export function GuideWalletBar({
   walletName,
 }: {

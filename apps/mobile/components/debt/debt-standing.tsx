@@ -65,7 +65,6 @@ function RepaidBar({
   );
 }
 
-/** An open debt: what's left and how much came back. */
 export function OpenStanding({ line }: { line: DebtLine }) {
   const { debt, balanceMinor } = line;
   const words = SIDE_WORDS[debt.direction];
@@ -94,10 +93,6 @@ export function OpenStanding({ line }: { line: DebtLine }) {
   );
 }
 
-/**
- * V2P-DebtSettle: the Mint card once everything is paid back. `pop` grows the
- * celebrating cat in, for the moment it settles on this page.
- */
 export function SquareCard({
   line,
   pop = false,
@@ -178,7 +173,6 @@ export function SquareCard({
   );
 }
 
-/** A debt let go of: nothing left, no money moved. */
 export function WrittenOff({ line }: { line: DebtLine }) {
   const { debt, principalMinor, repaidMinor, lastAt } = line;
   const day = dayLabel(

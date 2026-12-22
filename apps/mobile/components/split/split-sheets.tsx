@@ -12,7 +12,6 @@ import { tid } from '@/lib/test-ids';
 import type { SplitPerson } from '@repo/types';
 import { amountDraft, amountPlaceholder, currencyDecimals, fitTypedAmount, formatMoney, parseTypedAmount } from '@repo/core';
 
-/** A sheet the split page owns: it stays mounted through its exit, and Back closes it. */
 function PageSheet({ open, onDismiss, children }: { open: boolean; onDismiss: () => void; children: (frame: { open: boolean; onDismiss: () => void; onExited: () => void }) => ReactNode }) {
   const [mounted, setMounted] = useState(open);
   if (open && !mounted) setMounted(true);
@@ -48,7 +47,6 @@ function Tick({ on }: { on: boolean }) {
 
 export type Candidate = { name: string; meta?: string };
 
-/** A5 "Who was there?": a name field, then the people in the split and from your debts, ticked. */
 export function WhoSheet({
   open,
   onDismiss,
@@ -171,10 +169,7 @@ export function WhoSheet({
 
 export type ItemPick = { label: string; amountMinor: number; people: string[] };
 
-/**
- * A3: who had an item, by face. When the items don't add up to the receipt, its name and price edit
- * here too; `item` null adds a new one.
- */
+/** `item` null adds a new item. */
 export function ItemSheet({
   open,
   which,
