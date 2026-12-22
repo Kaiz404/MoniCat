@@ -4,7 +4,7 @@ The client for the Go AI gateway (`apps/backend`), shared by the phone and the w
 
 | Module | What it does |
 | --- | --- |
-| `client.ts` | `createAiClient({ baseUrl, getAccessToken, encodeImage })` returns an `AiClient`: text, receipt and notification extraction, and Moni chat's analysis. |
+| `client.ts` | `createAiClient({ baseUrl, getAccessToken, encodeImage })` returns an `AiClient`: text, receipt and notification extraction, Moni chat's analysis, one step of agentic Ask Moni (`chatStep`) and budget suggestions (`suggestBudget`). |
 | `places.ts` | `createPlacesClient({ baseUrl, getAccessToken })` searches places through the gateway's Google Places proxy. |
 | `post.ts` | One POST with the bearer token and a timeout (100 s for AI, 8 s for Places). It never throws. |
 | `runtime.d.ts` | Declares `fetch`, `AbortController` and the timers, which React Native, browsers and Node all have, because the shared tsconfig has no DOM library. |
@@ -18,15 +18,15 @@ The client for the Go AI gateway (`apps/backend`), shared by the phone and the w
 
 ## Adapters
 
-The web uses it for Moni chat (`apps/web/src/lib/ai.ts`, `apps/web/src/components/chat/ask.ts`).
+The web creates it in `apps/web/src/lib/ai.ts` (`webAiClient`) for Moni chat and receipt reading. With no gateway URL, it answers `unavailable`.
 
 | | Phone | Web |
 | --- | --- | --- |
 | `baseUrl` | `EXPO_PUBLIC_AI_API_URL` (`apps/mobile/lib/ai/client/config.ts`) | `NEXT_PUBLIC_AI_API_URL` |
 | `getAccessToken` | The MMKV-backed Supabase session | The `@supabase/ssr` browser session |
-| `encodeImage` | `buildImagePayload` (`expo-image-manipulator`, `lib/ai/client/image-payload.ts`) | Written with web receipt capture |
+| `encodeImage` | `buildImagePayload` (`expo-image-manipulator`, `apps/mobile/lib/ai/client/image-payload.ts`) | Passes a JPEG data URL through (`apps/web/src/lib/receipt-read.ts` makes it) |
 
-With no gateway URL the phone uses `mockAiClient` (`lib/ai/client/mock.ts`), the second adapter of `AiClient`, which serves the e2e fixtures and otherwise answers `unavailable`. The web origin must be in the gateway's `CORS_ALLOWED_ORIGINS`.
+With no gateway URL the phone uses `mockAiClient` (`apps/mobile/lib/ai/client/mock.ts`), the second adapter of `AiClient`, which serves the e2e fixtures and otherwise answers `unavailable`. The web origin must be in the gateway's `CORS_ALLOWED_ORIGINS`.
 
 ```bash
 pnpm --filter @repo/ai test         # Vitest, with fetch stubbed

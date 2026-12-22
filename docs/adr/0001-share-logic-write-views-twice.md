@@ -4,7 +4,7 @@ Date: 19 Nov 2026. Status: accepted.
 
 ## Context
 
-Moni has a mature Expo phone app and is getting a full web app. Components that look alike behave differently on a desktop: a segmented control glides on the phone and clicks on the web, a hold menu becomes a right-click, sheets become popovers, and rows gain hover, checkboxes and J/K. The domain rules (what counts as spending, money formatting, the budget month, chart maths) must agree on both.
+MoniCat has an Expo phone app and a Next.js web app with the same features. Components that look alike behave differently on a desktop: a segmented control glides on the phone and clicks on the web, a hold menu becomes a right-click, sheets become popovers, and rows gain hover, checkboxes and J/K. The domain rules (what counts as spending, money formatting, the budget month, chart maths) must agree on both.
 
 ## Decision
 
