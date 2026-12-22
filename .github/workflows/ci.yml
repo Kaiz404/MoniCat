@@ -172,6 +172,46 @@ jobs:
           mapfile -t functions < <(sed -n 's/^\[functions\.\(.*\)\]$/\1/p' supabase/config.toml)
           npx --yes supabase@3.7.0 functions deploy "${functions[@]}" --project-ref "$PROJECT_REF" --use-api --yes
 
+  # Builds and deploys the AI gateway to Cloud Run when apps/backend differs from the commit the live
+  # image was built from, so a run that replaced a waiting one still ships every backend change.
+  deploy-backend:
+    name: Deploy backend
+    needs: gate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      REGION: asia-southeast3
+      SERVICE: moni-ai-backend
+      IMAGE: asia-southeast3-docker.pkg.dev/moni-487408/cloud-run-source-deploy/moni-ai-backend:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v3
+      - id: plan
+        run: |
+          live=$(gcloud run services describe "$SERVICE" --region "$REGION" --format='value(spec.template.spec.containers[0].image)')
+          sha=${live##*:}
+          if git cat-file -e "$sha^{commit}" 2>/dev/null && git diff --quiet "$sha" HEAD -- apps/backend; then
+            echo "apps/backend unchanged since the live image ($sha)"
+            echo changed=false >>"$GITHUB_OUTPUT"
+          else
+            echo changed=true >>"$GITHUB_OUTPUT"
+          fi
+      - if: steps.plan.outputs.changed == 'true'
+        run: |
+          gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+          docker build -t "$IMAGE" apps/backend
+          docker push "$IMAGE"
+          gcloud run deploy "$SERVICE" --image "$IMAGE" --region "$REGION" --quiet
+
   deploy-web:
     name: Deploy web
     needs: [gate, deploy-supabase]

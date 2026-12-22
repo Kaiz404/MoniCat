@@ -270,6 +270,7 @@ CI reads these from **Repository > Settings > Secrets and variables > Actions**.
 | Variable | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_AI_API_URL`, `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | The gate's web build and `pnpm env:pull`. Keep them equal to the Vercel project's. |
 | Variable | `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `EXPO_PUBLIC_AI_API_URL`, `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`, `EXPO_PUBLIC_REVENUECAT_API_KEY` | PR preview, the Android debug build and `pnpm env:pull`. They are compiled into the app, so they never hold a private credential. |
 | Variable | `SUPABASE_PROJECT_REF`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` | Where the deploy jobs deploy. |
+| Variable | `GCP_WORKLOAD_IDENTITY_PROVIDER`, `GCP_DEPLOY_SERVICE_ACCOUNT` | Deploy backend: the Workload Identity provider and the `github-deployer` service account it signs in as. Not secrets. |
 | Secret | `SUPABASE_ACCESS_TOKEN` | Deploy Supabase: a personal access token of a member of the Supabase project. |
 | Secret | `VERCEL_TOKEN` | Deploy web: a token scoped to the team that owns `moni-web`. |
 | Secret | `MOBILE_ENV` | Deploy mobile: the whole `apps/mobile/.env` the Play build and the daily app are built with. |

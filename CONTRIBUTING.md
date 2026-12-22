@@ -74,12 +74,11 @@ git push origin main
 
 1. **Gate.** The same `scripts/verify/gate.sh`. If it fails, nothing below runs.
 2. **Deploy Supabase.** Applies new migrations in `supabase/migrations/` and redeploys the Edge Functions. Web and mobile wait for it, so they never ship ahead of their schema.
-3. **Deploy web.** A production deploy of the Vercel project `moni-web`, live on https://monicat.app.
-4. **Deploy mobile.** An over-the-air update to the Play build and the owner's daily app, which testers get on their second launch. When the change touches native code (a new native module, a config plugin, a native setting in `app.json`), CI instead builds, signs and releases a new version to Play's internal track, which takes about 25 minutes.
+3. **Deploy backend.** When `apps/backend` differs from the commit the live image was built from, builds it and deploys it to the Cloud Run service `moni-ai-backend` ([apps/backend/README.md](apps/backend/README.md#deploy-google-cloud-run)).
+4. **Deploy web.** A production deploy of the Vercel project `moni-web`, live on https://monicat.app.
+5. **Deploy mobile.** An over-the-air update to the Play build and the owner's daily app, which testers get on their second launch. When the change touches native code (a new native module, a config plugin, a native setting in `app.json`), CI instead builds, signs and releases a new version to Play's internal track, which takes about 25 minutes.
 
 Watch it with `gh run list -L 3` or in the repository's Actions tab. If two pushes land close together, the later run ships both.
-
-The AI backend deploys outside this workflow. A push to `main` that touches `apps/backend/**` starts the Google Cloud Build trigger `Moni-Backend`, which deploys it to Cloud Run whether or not the gate passes ([apps/backend/README.md](apps/backend/README.md#deploy-google-cloud-run)).
 
 The same workflow also has an **Android debug build** job (Expo prebuild and Gradle `assembleDebug`, 17 to 28 minutes) that runs only on a manual run (**Actions › CI › Run workflow**) or an `android/v*` tag pushed by hand, and uploads `app-debug.apk` for seven days. The `Supabase usage` workflow checks the project's daily request count every morning ([supabase/README.md](supabase/README.md#usage)).
 

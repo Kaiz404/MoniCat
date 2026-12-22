@@ -93,7 +93,7 @@ go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...
 
 ## Deploy (Google Cloud Run)
 
-The Cloud Build trigger `Moni-Backend` deploys the backend on every push to `main` that touches `apps/backend/**`. It runs the root `cloudbuild.yaml`, which builds this Dockerfile and runs `gcloud run deploy --image` for the service `moni-ai-backend` in `asia-southeast3`. The trigger is outside GitHub Actions, so the gate does not hold it back. Run the gate before you push a backend change.
+CI's Deploy backend job (`.github/workflows/ci.yml`) ships the backend after the gate passes, when `apps/backend` differs from the commit the live image was built from. It builds this Dockerfile, pushes the image to Artifact Registry tagged with the commit, and runs `gcloud run deploy --image` for the service `moni-ai-backend` in `asia-southeast3`. It signs in to Google Cloud as `github-deployer` through Workload Identity Federation (pool `github`, provider `monicat`), which trusts only this repository's id and `main`, so there is no key to rotate.
 
 `asia-southeast3` (Bangkok) is the cheapest Cloud Run region near Malaysia. The service runs with min instances 0, max 1, concurrency 20, a 300 s request timeout, 1 CPU with startup boost and 256 MiB, and allows unauthenticated calls because the backend checks the JWT itself. Max 1 instance keeps the in-memory rate limits and the Places daily cap correct, and scale-to-zero is fine because the phone queues AI work. The startup probe is TCP on 8080. Check a deployed service with `GET /health`. Cloud Run's frontend answers `/healthz` itself with a 404 that never reaches the container.
 
