@@ -184,6 +184,7 @@ async function extractImage(imageUri: string, caption: string, turn: Turn) {
     if (userId && queueItem.imageUri)
       enqueueImageUpload({ target: 'proposal', id, localUri: queueItem.imageUri, userId });
   } catch {
+    // The receipt photo uploads later; the draft does not wait for it.
   }
   void processQueue();
 

@@ -124,7 +124,9 @@ export async function drainImageUploadQueue(): Promise<number> {
       const path = await uploadReceiptImage(item.localUri, item.userId, item.id);
       // An Undo may have sent the photo back to its capture while it uploaded: the next drain links it there.
       if (path && stillQueued(item) && (await link(item, path))) done.add(item);
-    } catch {}
+    } catch {
+      // A failed upload stays queued for the next drain.
+    }
   }
   removeUploaded(done);
   return done.size;

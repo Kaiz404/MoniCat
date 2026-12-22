@@ -194,6 +194,7 @@ export function PagedTransactions({
   const days = useMemo(() => groupActivityDays(current.rows, deviceCalendar, currency), [current.rows, currency]);
   return (
     <View className="gap-3.5">
+      {/* Turning the page swaps every row at once, so the old rows leave without animating. */}
       <LayoutAnimationConfig
         key={current.page}
         skipExiting

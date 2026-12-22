@@ -25,5 +25,7 @@ export async function keepAppIconOnline(packageName: string, iconUri: string): P
   try {
     const userId = await getUserId();
     if (userId) await upload(userId, packageName, iconUri);
-  } catch {}
+  } catch {
+    // Best effort; the wallet still shows the icon from the phone.
+  }
 }

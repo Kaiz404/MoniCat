@@ -20,6 +20,7 @@ module.exports = defineConfig([
       'react-hooks/purity': 'error',
       'react-hooks/refs': 'error',
       'react-hooks/set-state-in-effect': 'error',
+      'no-empty': ['error', { allowEmptyCatch: false }],
       // TypeScript already checks namespace members; the rule cost ~13 s of a 33 s cold lint.
       'import/namespace': 'off',
     },

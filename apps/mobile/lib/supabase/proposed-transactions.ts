@@ -127,7 +127,9 @@ export async function pruneIncompleteProposals(): Promise<number> {
     try {
       softDelete(row.id);
       pruned++;
-    } catch {}
+    } catch {
+      // The row is already gone.
+    }
   }
 
   return pruned;
