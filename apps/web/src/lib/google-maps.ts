@@ -8,7 +8,6 @@ export const MAPS_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY?.trim() || n
 
 export type LatLngLiteral = { lat: number; lng: number };
 
-/** The few calls Moni makes on a `google.maps.Map`. */
 export type GoogleMap = {
   moveCamera(camera: { center: LatLngLiteral; zoom: number }): void;
   setOptions(options: { styles: readonly MapStyleRule[]; backgroundColor?: string; mapTypeId?: 'roadmap' | 'hybrid' }): void;

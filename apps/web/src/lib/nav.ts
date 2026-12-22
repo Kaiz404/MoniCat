@@ -13,7 +13,6 @@ type NavItem = {
   label: string;
   href: string;
   icon: IconName;
-  /** The letter after G that goes here. */
   go: string;
   /**
    * Main sections sit in the sidebar, the rail and the phone tab bar. Home's pages sit in the sidebar and
@@ -33,10 +32,8 @@ export const NAV: readonly NavItem[] = [
   { key: 'settings', label: 'Settings', href: '/settings', icon: 'cog-outline', go: 's', section: 'account' },
 ];
 
-/** The phone tab bar's four: Home, Activity, Budget and Debts. */
 export const MAIN_NAV = NAV.filter((item) => item.section === 'main');
 
-/** The sidebar and the rail: the four, then Wallets and Map. */
 export const SIDE_NAV = NAV.filter((item) => item.section === 'main' || item.section === 'home-page');
 
 export function navItem(key: Destination): NavItem {

@@ -11,12 +11,10 @@ export function agentOn(flag = process.env.NEXT_PUBLIC_MONI_AGENT): boolean {
   return flag !== 'off';
 }
 
-/** "Tell Moni who had what": only where Moni chat can draft a split, with the agent on and an AI gateway set. */
 export function splitByChat(agent = process.env.NEXT_PUBLIC_MONI_AGENT, gateway = process.env.NEXT_PUBLIC_AI_API_URL): boolean {
   return agentOn(agent) && Boolean(gateway?.trim());
 }
 
-/** A bill as the agent and the chips read it. */
 export type BillRef = {
   id: string;
   name: string;
@@ -84,7 +82,6 @@ function planOf(definition: SplitDefinition, bills: readonly BillRef[]): SplitPl
 type SplitCardPerson = {
   key: string;
   name: string;
-  /** What they had: the items only some had, the bills they are in. */
   had: string;
   amountMinor: number;
   /** Their amount on the card this one changed, when it differs. */
@@ -93,15 +90,12 @@ type SplitCardPerson = {
 
 type SplitCardView = {
   currency: string;
-  /** The bill's name, or how many bills. */
   title: string;
   totalMinor: number;
-  /** The one bill's category, for the card's bubble. */
   categoryId: string | null;
   people: SplitCardPerson[];
   /** Each person's part of each bill, in `people` order; null for one bill. */
   grid: { id: string; name: string; parts: number[] }[] | null;
-  /** True when tax, service or rounding is spread by what each had. */
   spreadExtras: boolean;
 };
 
@@ -116,7 +110,6 @@ function sentence(parts: readonly string[]): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-/** What one person had on one bill. */
 function hadOn(source: SplitDefinition['sources'][number], key: string, everyone: number): string[] {
   if (source.method !== 'items') return [];
   const mine = source.items.filter((item) => item.people.includes(key));
@@ -124,7 +117,6 @@ function hadOn(source: SplitDefinition['sources'][number], key: string, everyone
   return mine.some((item) => item.people.length >= everyone) ? [...own, 'shared items'] : own;
 }
 
-/** The split card (B2, C3): one row per person, net over every bill, and the grid behind it for many bills. */
 export function splitCardView(
   definition: SplitDefinition,
   bills: readonly BillRef[],
@@ -171,7 +163,6 @@ function andList(names: readonly string[]): string {
   return names.length < 2 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
 }
 
-/** B5's line under a recorded split: where your share counts and who is now in Debts. */
 export function recordedLine(view: SplitCardView, categoryName: string | null): string {
   const mine = view.people.find((person) => person.key === ME)?.amountMinor ?? 0;
   const owing = view.people.filter((person) => person.key !== ME && person.amountMinor > 0).map((person) => person.name);
@@ -186,7 +177,6 @@ export function choicesFor(reply: string, definition: SplitDefinition | null): s
   return [...definition.people.map((person) => person.name), 'Everyone'];
 }
 
-/** Moni's offer for a spend it handed to Add, from the user's words: "lunch 12" is "Add lunch RM12.00?". */
 export function addOffer(text: string, currency: string): string {
   const words = text.trim();
   const symbol = formatMoney(0, currency).replace(/[\d.,]/g, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

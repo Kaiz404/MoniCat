@@ -5,7 +5,6 @@ export type FormStatus =
   | { kind: 'idle' }
   | { kind: 'busy'; via: 'email' | 'password' | 'google' }
   | { kind: 'wrongDetails' }
-  /** The email can't be an address; the line sits under the Email field. */
   | { kind: 'badEmail' }
   | { kind: 'offline' }
   | { kind: 'failed'; message: string };
@@ -57,7 +56,6 @@ export function authErrorStatus(mode: 'signIn' | 'createAccount', message: strin
   return { kind: 'failed', message: "MoniCat couldn't create your account. Try again." };
 }
 
-/** Continue with email's account check failed: offline, its rate limit in its own words, or anything else. */
 export function emailCheckStatus(message: string): FormStatus {
   if (NETWORK.test(message)) return { kind: 'offline' };
   if (/too many/i.test(message)) return { kind: 'failed', message };

@@ -26,13 +26,11 @@ export type ActivityFilters = {
   /** Whole or decimal ringgit, both ends kept. */
   min: number | null;
   max: number | null;
-  /** Merchant, note, category or the start of an amount. */
   q: string;
 };
 
 export type ActivityQuery = ActivityFilters & {
   show: 'table' | 'list';
-  /** A built-in view or the id of a saved one. */
   saved: string;
   sort: SortKey;
   dir: 'asc' | 'desc';
@@ -116,7 +114,6 @@ export function filtersOf(query: ActivityQuery): ActivityFilters {
   const { from, to, kind, wallets, categories, sources, min, max, q } = query;
   return { from, to, kind, wallets, categories, sources, min, max, q };
 }
-/** One Activity row with what filtering and sorting read; built from the read model by the screen. */
 export type ActivityItem = {
   id: string;
   /** ISO time. */
@@ -202,7 +199,6 @@ export function selectActivity(
     });
 }
 
-/** A sort header's click: the same column flips, another starts descending. */
 export function nextSort(query: Pick<ActivityQuery, 'sort' | 'dir'>, key: SortKey): Pick<ActivityQuery, 'sort' | 'dir'> {
   return { sort: key, dir: query.sort === key && query.dir === 'desc' ? 'asc' : 'desc' };
 }
@@ -236,7 +232,6 @@ export function parseSavedViews(raw: string | null): SavedView[] {
 
 const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-/** "1 to 14 Oct", or "28 Sep to 14 Oct" across a month, from two local days. */
 function dayRange(from: string, to: string): string {
   const [, fromMonth, fromDay] = from.split('-').map(Number);
   const [, toMonth, toDay] = to.split('-').map(Number);
@@ -244,10 +239,6 @@ function dayRange(from: string, to: string): string {
   return fromMonth === toMonth ? `${fromDay} to ${toDay} ${month(toMonth)}` : `${fromDay} ${month(fromMonth)} to ${toDay} ${month(toMonth)}`;
 }
 
-/**
- * W2-Empty's line for filters that match nothing, naming them in plain words so it is clear why:
- * "No Gifts paid with Touch 'n Go from 1 to 14 Oct."
- */
 export function noMatchLine(
   filters: ActivityFilters,
   range: { from: string; to: string },
@@ -286,7 +277,6 @@ export function deleteWords(
   };
 }
 
-/** The Ink bar's CSV: the ticked rows, spending as a negative amount. */
 export function activityCsv(rows: readonly Pick<ActivityItem, 'day' | 'title' | 'category' | 'wallet' | 'source' | 'kind' | 'amountMinor' | 'currency'>[]): string {
   return [
     'Date,Merchant,Category,Wallet,Source,Amount,Currency',

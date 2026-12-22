@@ -36,7 +36,6 @@ export function activityItems(ledger: Ledger): ActivityEntry[] {
   });
 }
 
-/** The default span a view covers: this month so far. */
 export function monthSoFar(ledger: Pick<Ledger, 'calendar' | 'now'>): { from: string; to: string } {
   return { from: firstDayOf(ledger.calendar.monthKey(ledger.now)), to: ledger.calendar.dayKey(ledger.now) };
 }

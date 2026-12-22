@@ -1,7 +1,6 @@
 import { NO_CATEGORY_NAME, formatMoney, type CategorySlice, type FinanceCategory } from '@repo/core';
 import { legacyColor } from '@repo/types';
 
-/** How a slice of spending draws: its name, the bubble's glyph and colour, and the fill a ring or bar takes. */
 type CategoryLook = { name: string; icon: string | null; color: string | null; fill: string };
 
 const OTHER_FILL = 'var(--color-category-other)';
@@ -16,7 +15,6 @@ export function categoryLook(slice: CategorySlice, categoriesById: Readonly<Reco
   return { name: category.name, icon: category.icon, color, fill: color ?? NO_CATEGORY_FILL };
 }
 
-/** "RM1,204.70" as the hero sets it: the unit and the cents small and raised beside the whole amount. */
 export function amountParts(minor: number, currency: string): { unit: string; whole: string; cents: string } {
   const text = formatMoney(minor, currency);
   const match = /^([^\d]*)([\d,]+)(\.\d+)?$/.exec(text);

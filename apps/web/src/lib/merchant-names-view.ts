@@ -1,7 +1,6 @@
 import { merchantNameList, type FinanceTransaction, type MerchantEntry } from '@repo/core';
 import type { MerchantAlias, ViewPrefs } from '@repo/types';
 
-/** W2-Data's Merchant names table: every code to name and every name given, in one list. */
 export type MerchantFilter = 'all' | 'toName' | 'named';
 export type MerchantSort = ViewPrefs['merchants_sort'];
 

@@ -61,7 +61,6 @@ export type Ledger = {
   aliases: MerchantAlias[];
   /** The user's category order and hidden flags, for Reorder's plan; `projection` already ranks by them. */
   categoryPrefs: CategoryPrefs;
-  /** What `money` was read from, for Moni chat's snapshots. */
   moneyRows: MoneyLedgerRows;
   money: MoneyLedger;
   /** This month in the main currency. */
@@ -72,9 +71,7 @@ export type Ledger = {
   reviewed: ReviewedProposal[];
   /** Budget rows as stored, soft-deleted ones included, for the budget plans. */
   budgetRows: BudgetRow[];
-  /** The "Don't ask about similar" rules, listed beside Recently reviewed. */
   autoAddRules: AutoAddRuleItem[];
-  /** The wallet the profile picks for new entries, if any. */
   defaultWalletId: string | null;
   /** Where each part's first pull stands and how many rows it holds, so a card can say it couldn't load. */
   reads: Record<LedgerPart, TableRead>;
@@ -180,7 +177,6 @@ export function useLedger(): Ledger {
   return ledger;
 }
 
-/** Builds the ledger once per change for every `useLedger` under it. */
 export function LedgerProvider({ children }: { children: ReactNode }) {
   return <LedgerContext.Provider value={useBuiltLedger()}>{children}</LedgerContext.Provider>;
 }

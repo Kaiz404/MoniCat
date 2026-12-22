@@ -53,7 +53,6 @@ export function useGuideHolds(seed: GuideSeed): boolean {
   return loaded ? holds : seed.kind !== 'off';
 }
 
-/** What alerts became, when the phone answered them, for the bar that opens the tour. */
 export const alertsOutcome$ = computed(() => record$.get()?.progress?.alerts?.outcome ?? null);
 
 let loads = 0;
@@ -106,7 +105,6 @@ export function markGuideStep(...mark: OnboardingMark): void {
     .catch(() => {});
 }
 
-/** The screen the bar names for a path: the four tab roots. Every other page shows no bar. */
 export function guideScreenOf(pathname: string): GuideScreen | null {
   switch (pathname) {
     case '/home':
@@ -129,7 +127,6 @@ export const GUIDE_SCREEN_PATH: Record<Exclude<GuideScreen, 'wallet'>, string> =
   debts: '/debts',
 };
 
-/** A celebration in the bar's place: the first entry and the end of the guide. */
 export type GuideMoment = { kind: GuideMomentKind; id: number };
 
 export const moment$ = observable<GuideMoment | null>(null);

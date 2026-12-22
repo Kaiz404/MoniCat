@@ -12,9 +12,6 @@ import type { ChatHistoryMessage, SplitDefinition } from '@repo/types';
 import { parseActivityQuery } from './activity-query';
 import { destinationOf, navItem } from './nav';
 
-/**
- * A draft in Moni chat moves from open to done (with the Undo that puts the rows back) or kept.
- */
 export type DraftState = { phase: 'open' } | { phase: 'done'; undo: () => void } | { phase: 'kept' };
 
 /**
@@ -27,16 +24,13 @@ type Base = { id: string; at: string };
 
 export type ChatMessage = Base &
   (
-    /** `bills`: the bills attached as chips when it was sent. */
     | { role: 'user'; kind: 'text'; text: string; bills?: readonly string[] }
-    /** `steps`: each tool's line as it starts, for an agentic question. */
     | { role: 'moni'; kind: 'thinking'; steps?: readonly string[] }
     /**
      * `analysis` marks a reply from the gateway: the only Moni turns sent back as history. `choices`:
      * Moni's one question about a split, answered with a tap (B4).
      */
     | { role: 'moni'; kind: 'text'; text: string; tone: 'done' | 'error'; analysis: boolean; choices?: readonly string[] }
-    /** Moni's split draft (B2): `reply` is the model's words, `previous` the draft it changed. */
     | {
         role: 'moni';
         kind: 'split';
@@ -53,7 +47,6 @@ export type ChatMessage = Base &
      * read them as a spend: Moni mid-conversation (it offers the spend), or routing before Moni saw them.
      */
     | { role: 'moni'; kind: 'add'; text: string; by: 'moni' | 'router' }
-    /** Suggest a budget (#139): which budget, then Moni's questions one at a time, then the amount. */
     | { role: 'moni'; kind: 'budget_pick'; text: string; targets: SuggestTarget[] }
     | { role: 'moni'; kind: 'budget_question'; text: string; choices: string[]; ask: BudgetAsk }
     | {
@@ -85,7 +78,6 @@ export function chatDay(chat: Chat): string | null {
   return first ? localDay(new Date(first.at)) : null;
 }
 
-/** Its first question, trimmed; empty while it has none. */
 export function chatTitle(chat: Chat): string {
   const asked = chat.messages.find((message) => message.role === 'user');
   return asked ? asked.text.trim().replace(/\s+/g, ' ').slice(0, 80) : '';
@@ -187,7 +179,6 @@ export function reportableAnswer(message: ChatMessage): string | null {
   return null;
 }
 
-/** The user's last message before the answer with `answerId`: the question it answered. */
 export function questionBefore(messages: readonly ChatMessage[], answerId: string): string | null {
   const at = messages.findIndex((message) => message.id === answerId);
   for (let index = at - 1; index >= 0; index--) {
@@ -222,10 +213,6 @@ function span(from: string | null, to: string | null): string | null {
   return from ? `from ${label(from)}` : `to ${label(to!)}`;
 }
 
-/**
- * "Looking at …" in Moni chat's header: the section, and on Activity what the URL and the ticks say
- * (the open row, the built-in view, categories, dates, a search, ticked rows).
- */
 export function lookingAt(pathname: string, params: URLSearchParams, ticked: number, names: ViewNames): string {
   const where = destinationOf(pathname);
   if (!where) return 'Moni';

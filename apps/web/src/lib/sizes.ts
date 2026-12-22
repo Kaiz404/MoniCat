@@ -36,7 +36,6 @@ export function clampSize(span: Span, value: number): number {
   return Math.round(Math.min(span.max, Math.max(span.min, value)));
 }
 
-/** A stored width, or the default when it's missing or not a number. */
 export function parseSize(span: Span, stored: string | null): number {
   const value = Number(stored);
   return stored !== null && stored !== '' && Number.isFinite(value) ? clampSize(span, value) : span.initial;
@@ -81,7 +80,6 @@ export function sizeForKey(span: Span, value: number, key: string, shift: boolea
   }
 }
 
-/** The size after dragging `dx` pixels from where the drag started. */
 export function sizeForDrag(span: Span, start: number, dx: number, grows: 'left' | 'right'): number {
   return clampSize(span, start + (grows === 'left' ? -dx : dx));
 }

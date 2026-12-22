@@ -8,7 +8,6 @@ export type PlacesQuery = {
   categoryId: string | null;
   walletId: string | null;
   view: 'pins' | 'heat';
-  /** The ground under the pins: Google's street map, or its satellite photos with labels. */
   layer: 'map' | 'satellite';
   sort: 'spent' | 'visits';
   placeId: string | null;
@@ -38,19 +37,16 @@ export function sortPlaces(places: readonly Place[], sort: PlacesQuery['sort']):
 }
 
 
-/** "6 visits for Groceries, Food +2": how many payments, then the two biggest categories. */
 export function placeMeta(place: Place, categoryName: (id: string | null) => string): string {
   const names = place.categories.map((category) => categoryName(category.categoryId));
   const more = names.length > 2 ? ` +${names.length - 2}` : '';
   return `${plural(place.count, 'visit')} for ${names.slice(0, 2).join(', ')}${more}`;
 }
 
-/** "Kuala Lumpur, 6 payments on 4 days". */
 export function placeSub(place: Place): string {
   return `${place.area ? `${place.area}, ` : ''}${plural(place.count, 'payment')} on ${plural(place.days, 'day')}`;
 }
 
-/** The summary's sentence: the hot spot and its share, or where all of it went. */
 export function hotSpot(places: readonly Place[]): string {
   if (!places.length) return '';
   const top = places.reduce((best, place) => (place.totalMinor > best.totalMinor ? place : best));
@@ -63,7 +59,6 @@ export type MapView = { zoom: number; x: number; y: number };
 
 export const FIT: MapView = { zoom: 1, x: 0, y: 0 };
 
-/** How far the view may zoom out and in from Fit. */
 export type ZoomLimits = { min: number; max: number };
 
 export const DEFAULT_LIMITS: ZoomLimits = { min: 1 / 16, max: 64 };
@@ -76,7 +71,6 @@ export function zoomLimits(fitZoom: number): ZoomLimits {
   return { min: Math.min(1, 2 ** (5 - fitZoom)), max: Math.max(1, 2 ** (20 - fitZoom)) };
 }
 
-/** Where a fitted point lands on screen under a view: scaled about the box's centre, then panned. */
 export function toView(point: Point, view: MapView, box: Box): Point {
   return {
     x: box.width / 2 + (point.x - box.width / 2) * view.zoom + view.x,
@@ -90,7 +84,6 @@ function clampPan(view: MapView, box: Box): MapView {
   return { zoom: view.zoom, x: clamp(view.x, (view.zoom * box.width) / 2), y: clamp(view.y, (view.zoom * box.height) / 2) };
 }
 
-/** Zooms by `factor` and keeps `focus` (a screen point) where it is, as a map does under a wheel or a pinch. */
 export function zoomView(view: MapView, factor: number, focus: Point, box: Box, limits: ZoomLimits = DEFAULT_LIMITS): MapView {
   const zoom = Math.max(limits.min, Math.min(limits.max, view.zoom * factor));
   const centre = { x: box.width / 2, y: box.height / 2 };
@@ -109,10 +102,6 @@ export function panView(view: MapView, by: Point, box: Box): MapView {
   return clampPan({ zoom: view.zoom, x: view.x + by.x, y: view.y + by.y }, box);
 }
 
-/**
- * Two fingers moving from `from` to `to`: the map zooms by how far apart they went about where they
- * started, then follows their middle, so the ground stays under both fingers.
- */
 export function pinchView(start: MapView, from: readonly [Point, Point], to: readonly [Point, Point], box: Box, limits: ZoomLimits = DEFAULT_LIMITS): MapView {
   const apart = (pair: readonly [Point, Point]) => Math.hypot(pair[0].x - pair[1].x, pair[0].y - pair[1].y) || 1;
   const middle = (pair: readonly [Point, Point]) => ({ x: (pair[0].x + pair[1].x) / 2, y: (pair[0].y + pair[1].y) / 2 });
@@ -137,7 +126,6 @@ export function wheelGlides(deltaY: number, deltaMode: number): boolean {
   return deltaMode !== 0 || Math.abs(deltaY) >= 50;
 }
 
-/** The view at `zoom` with a fitted point in the middle of the box. */
 export function centreOn(point: Point, zoom: number, box: Box): MapView {
   return clampPan({ zoom, x: -(point.x - box.width / 2) * zoom, y: -(point.y - box.height / 2) * zoom }, box);
 }
@@ -169,10 +157,6 @@ export function clearOfFloats(base: Insets, box: Box, floats: readonly Float[], 
   return insets;
 }
 
-/**
- * Whether a capsule `pin` wide and tall, centred on `point`, shows whole: inside the map's `box` and
- * under no floating control, so a finger can take all of it.
- */
 export function pinClear(point: Point, pin: Box, box: Box, floats: readonly Float[]): boolean {
   const left = point.x - pin.width / 2;
   const right = point.x + pin.width / 2;
@@ -182,15 +166,10 @@ export function pinClear(point: Point, pin: Box, box: Box, floats: readonly Floa
   return !floats.some((float) => float.right > float.left && right > float.left && left < float.right && bottom > float.top && top < float.bottom);
 }
 
-/** Whether a screen point sits inside the box less `inset` on every side, where a picked pin can stay put. */
 function inView(point: Point, box: Box, inset: number): boolean {
   return point.x >= inset && point.x <= box.width - inset && point.y >= inset && point.y <= box.height - inset;
 }
 
-/**
- * The view for a place just picked: where it already sits well inside the map on a pin of its own, the
- * map stays put; otherwise it zooms in by halves until its pin stands alone (`alone`), and centres it.
- */
 export function viewForPick(view: MapView, point: Point, box: Box, alone: (zoom: number) => boolean, limits: ZoomLimits = DEFAULT_LIMITS): MapView {
   const shown = toView(point, view, box);
   if (alone(view.zoom) && inView(shown, box, Math.min(box.width, box.height) * 0.15)) return view;
@@ -224,18 +203,14 @@ export function miniMapPins(places: readonly Place[], at: (point: LatLng) => Poi
   }));
 }
 
-/** A heat blob's width: 56 at nothing, 206 for the biggest place, by the square root of its share. */
 export function heatSize(totalMinor: number, maxMinor: number): number {
   return Math.round(56 + 150 * Math.sqrt(maxMinor > 0 ? totalMinor / maxMinor : 0));
 }
 
-/** One bar of a place's By day chart: a day, or whole weeks once the range runs past `MAX_COLUMNS` days. */
 type VisitColumn = {
   key: string;
-  /** "22 Jul", "Week of 22 Jul" or "2 weeks from 22 Jul". */
   name: string;
   totalMinor: MinorAmount;
-  /** The column's largest day's category, which colours its bar. */
   categoryId: string | null;
   /** The axis label under it, or null when it would crowd its neighbour. */
   tick: string | null;

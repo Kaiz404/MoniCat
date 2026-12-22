@@ -17,7 +17,6 @@ import {
 import { dismissToast, forgetUndo, showToast } from '@/components/shell/shell-store';
 import { moniStore } from '@/lib/moni-store';
 
-/** Who writes and when, for a plan made now. */
 export function planContext(userId: string): PlanContext {
   return { userId, now: new Date().toISOString(), newId: () => crypto.randomUUID() };
 }

@@ -27,7 +27,6 @@ export async function saveMonthlyTotal(totalMinor: MinorAmount | null): Promise<
   }
 }
 
-/** Set budget on Moni's suggestion in chat: one category's budget, or the monthly total, with Undo. */
 export async function saveSuggestedBudget(target: SuggestTarget, amountMinor: MinorAmount, ledger: Ledger): Promise<boolean> {
   const text = `${suggestTargetName(target)} set to ${formatMoney(amountMinor, ledger.currency)}`;
   if (target.kind === 'total') {

@@ -14,7 +14,6 @@ export function parseReviewView(value: string | null): ReviewView | null {
   return value === 'list' || value === 'recent' ? value : 'deck';
 }
 
-/** Home with the Review drawer open, at one capture when it names one. */
 export function reviewHref(captureId?: string): string {
   return captureId ? `/home?review=deck&capture=${encodeURIComponent(captureId)}` : '/home?review=deck';
 }
@@ -26,7 +25,6 @@ export function oldReviewHref(view: string | null, capture: string | null): stri
   return view === 'recent' ? RECENTLY_REVIEWED_HREF : reviewHref(capture ?? undefined);
 }
 
-/** A capture's name on a row or a toast: the merchant, else what Moni read, else "Capture". */
 export function captureName(capture: Pick<Capture, 'merchant' | 'description'>): string {
   return capture.merchant?.trim() || capture.description?.trim() || 'Capture';
 }
@@ -37,15 +35,10 @@ export function waitingLine(waiting: readonly Capture[], currency: string): stri
   return `${formatMoney(sumInCurrency(waiting, currency), currency)} not counted yet`;
 }
 
-/** The list's toolbar count, beside its sort control: "3 waiting". */
 export function waitingCount(count: number): string {
   return `${count} waiting`;
 }
 
-/**
- * The toast after Approve: one capture names its category ("Added to Food & Dining"), several are
- * counted, a saved rule says so, and a ticked capture that still needs a wallet is named.
- */
 export function approvedText({
   approved,
   category,

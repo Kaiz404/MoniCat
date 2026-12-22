@@ -57,7 +57,6 @@ function bothModes(at: string, id: ThemeId): string {
   ].join('\n');
 }
 
-/** Every theme as CSS variables over tokens.css, from @repo/design's themeCssVariables. */
 export function fieldThemeCss(): string {
   const others = themeIds.filter((id) => id !== DEFAULT_THEME).map((id) => bothModes(`html[data-field-theme='${id}']`, id));
   return [bothModes('html', DEFAULT_THEME), ...others].join('\n');

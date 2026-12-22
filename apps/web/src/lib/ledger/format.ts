@@ -1,24 +1,20 @@
 import { clockTime, dayLabel, formatSignedMoney, type Calendar, type TransactionRow } from '@repo/core';
 import type { ProposedTransaction } from '@repo/types';
 
-/** "Today", "Yesterday" or "Mon 12 Oct" for a row's day. */
 export function rowDay(at: string, now: Date, calendar: Calendar): string {
   return dayLabel(calendar.dayKey(at), calendar.dayKey(now));
 }
 
-/** A row's when: "7:31 pm" today, else "Yesterday" or "Mon 12 Oct". */
 export function rowWhen(at: string, now: Date, calendar: Calendar): string {
   return calendar.dayKey(at) === calendar.dayKey(now) ? clockTime(at, calendar) : rowDay(at, now, calendar);
 }
 
 type AmountTone = 'expense' | 'income' | 'transfer';
 
-/** −RM45.90 for spending, +RM350.00 in Deep mint for income, unsigned Meta for a transfer. */
 export function rowAmount(row: Pick<TransactionRow, 'kind' | 'amountMinor' | 'currency'>): { text: string; tone: AmountTone } {
   return { text: formatSignedMoney(row.kind, row.amountMinor, row.currency), tone: row.kind };
 }
 
-/** Where a capture came from, for the Review card's meta: "Moni chat", "Receipt", or the bank's alert. */
 export function captureSource(proposal: Pick<ProposedTransaction, 'sourceType' | 'notificationTitle'>): string {
   switch (proposal.sourceType) {
     case 'text':
@@ -30,7 +26,6 @@ export function captureSource(proposal: Pick<ProposedTransaction, 'sourceType' |
   }
 }
 
-/** The Source column: how a transaction arrived, from its metadata. */
 export const SOURCE_LABELS = {
   manual: 'Manual',
   voice: 'Voice',

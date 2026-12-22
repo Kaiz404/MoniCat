@@ -2,7 +2,6 @@ import type { Destination } from './nav';
 
 type ChatStarter = { icon: string; title: string; words: string };
 
-/** What the docked chat can see: the view, Activity's ticked rows, and the one category in view. */
 type StarterView = { destination: Destination | null; ticked: number; category: string | null };
 
 const ASK: ChatStarter = { icon: 'chat-question-outline', title: 'Ask Moni', words: 'Where did my money go this month?' };

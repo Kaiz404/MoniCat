@@ -32,7 +32,6 @@ export function safeNextPath(next: string | null): string {
 /** Pages that stay up during an update: the maintenance page itself and the legal documents it links. */
 const DURING_MAINTENANCE = ['/maintenance', '/privacy', '/privacy/ms', '/terms'];
 
-/** While an update runs (`until` is set), every other page shows the maintenance page. */
 export function showsMaintenance(pathname: string, until: string | undefined): boolean {
   return Boolean(until) && !DURING_MAINTENANCE.includes(pathname);
 }

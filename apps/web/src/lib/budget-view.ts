@@ -10,7 +10,6 @@ import {
 } from '@repo/core';
 import { minorToNumber, PLAN_LIMIT_MINOR, type MinorAmount } from '@repo/types';
 
-/** One line of the Budgets table and the category pane: this month against its budget and its past. */
 export type BudgetLine = {
   categoryId: string;
   name: string;
@@ -29,7 +28,6 @@ type BudgetTable = {
   lines: BudgetLine[];
   /** The month's budget: the user's monthly total, else the sum of category budgets. */
   budgetMinor: MinorAmount | null;
-  /** The category budgets added up ("RM1,300 of it in categories"). */
   inCategoriesMinor: MinorAmount;
   spentMinor: MinorAmount;
   lastMonthMinor: MinorAmount;
@@ -98,7 +96,6 @@ export function parseBudgetDraft(text: string, currency: string): MinorAmount | 
   return whole === 0 ? null : (whole as MinorAmount);
 }
 
-/** The pane's chart: a rounded top for the y axis that leaves room above the tallest bar and the budget. */
 export function chartTop(values: readonly number[], budgetMinor: number | null): number {
   const most = minorToNumber(Math.max(0, ...values, budgetMinor ?? 0));
   if (most === 0) return 10_000;

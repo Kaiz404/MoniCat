@@ -30,7 +30,6 @@ type ResultGroup = { group: CommandGroup; items: Command[] };
 
 const GROUP_ORDER: readonly CommandGroup[] = ['Go to', 'Actions'];
 
-/** At most this many rows per group while typing, as W2-Parts draws the results. */
 const ROWS_PER_GROUP = 3;
 
 export function buildCommands({ resolvedTheme }: { resolvedTheme: 'light' | 'dark' }): Command[] {

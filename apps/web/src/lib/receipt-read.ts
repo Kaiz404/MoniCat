@@ -10,7 +10,6 @@ import type { Ledger } from '@/lib/ledger/use-ledger';
 /** The phone's `VISION_MAX_EDGE_PX`: the reader never sees a bigger photo. */
 const MAX_EDGE = 1024;
 
-/** Where reading one transaction's receipt is: reading, or failed with the photo kept for Try again. */
 type ReceiptRead = { status: 'reading' | 'failed'; file: File };
 
 let reads: Record<string, ReceiptRead | undefined> = {};
