@@ -25,3 +25,8 @@ export function suggestedCurrency(locale: string, zone: string): string | null {
   const region = zoned ?? /[-_]([A-Z]{2})\b/.exec(locale)?.[1];
   return (region && REGION_CURRENCY[region]) || null;
 }
+
+/** The currency a first wallet starts in: the device's suggestion, else US dollars. */
+export function deviceCurrency(locale: string, zone: string): string {
+  return suggestedCurrency(locale, zone) ?? 'USD';
+}

@@ -1,5 +1,5 @@
 import { useValue } from '@legendapp/state/react';
-import { mainCurrencyOf, suggestedCurrency, toFinanceWallet, type FinanceWallet } from '@repo/core';
+import { mainCurrencyOf, toFinanceWallet, type FinanceWallet } from '@repo/core';
 import { adoptMainCurrency, fetchProfilePreferences } from '@repo/data';
 import { userPreferencesSchema, type CurrencyCode } from '@repo/types';
 import { profilePreferences$, wallets$ } from '@/lib/store';
@@ -19,11 +19,6 @@ export function useMainCurrency(): CurrencyCode {
 
 export function useHasWallet(): boolean {
   return useValue(() => getRecordValues<{ deleted?: boolean }>(wallets$).some((wallet) => !wallet.deleted));
-}
-
-export function deviceCurrency(): CurrencyCode {
-  const { locale, timeZone } = Intl.DateTimeFormat().resolvedOptions();
-  return (suggestedCurrency(locale, timeZone ?? '') ?? 'USD') as CurrencyCode;
 }
 
 /** Matches the web's wallet step: the server keeps a currency already stored, and a failed write puts the old one back. */
