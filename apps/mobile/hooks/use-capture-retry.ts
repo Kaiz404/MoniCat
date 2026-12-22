@@ -8,10 +8,6 @@ function retry() {
   void processQueue();
 }
 
-/**
- * Queued captures, including ones the headless task took, retry when the app opens, when it
- * returns to the foreground, and when the phone comes back online.
- */
 export function useCaptureRetry() {
   const { isConnected, isInternetReachable } = useNetworkState();
   const online = isConnected !== false && isInternetReachable !== false;

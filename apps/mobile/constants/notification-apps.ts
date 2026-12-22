@@ -1,9 +1,6 @@
 /**
- * Finance apps Moni already knows. Any app on the phone can be linked: this list only puts these
- * first in the picker and names a package no wallet or listing has a label for.
- *
- * `packageName` is the current Play Store id. `aliases` holds legacy or
- * incorrect ids still seen on devices / in old wallet links.
+ * Any app on the phone can be linked: this list only puts these first in the picker and names a
+ * package no wallet or listing has a label for. `aliases` holds old ids still seen on devices.
  */
 
 export type NotificationAppOption = {
