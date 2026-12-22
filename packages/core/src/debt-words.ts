@@ -13,7 +13,6 @@ export const SIDE_WORDS = {
     noted: 'Noted',
     principal: 'Lent',
     repaid: 'Paid you back',
-    /** The repayment action: the debt page's pinned button and the amount page's segment. */
     repay: 'Paid back',
     more: 'Lend more',
     again: 'Lend again',

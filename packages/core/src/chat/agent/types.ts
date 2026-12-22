@@ -13,11 +13,9 @@ export type ToolContext = {
   now: Date;
   calendar: Calendar;
   mainCurrency: string;
-  /** `profile_preferences.monthly_budget`; absent falls back to the sum of category budgets, as the app does. */
+  /** `profile_preferences.monthly_budget`; absent falls back to the sum of category budgets. */
   monthlyBudget?: string | number | null;
-  /** The user's bill and subscription verdicts, for bills and recurring series as the app shows them. */
   overrides?: readonly RecurringOverride[];
-  /** The names the user gave merchants. */
   aliases?: readonly Pick<MerchantAlias, 'rawKey' | 'displayName'>[];
 };
 
@@ -38,7 +36,6 @@ export type ToolOutput = {
 
 export type AgentTool<Schema extends z.ZodType = z.ZodType> = {
   name: string;
-  /** What the model reads to pick the tool. */
   description: string;
   input: Schema;
   /** The step line the app shows while the tool runs, e.g. "Looking at your spending". Never from the model. */

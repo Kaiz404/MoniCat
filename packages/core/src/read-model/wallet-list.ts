@@ -8,7 +8,6 @@ import type { FinanceProposal, FinanceWallet } from './types';
 
 export type WalletTint = 'sand' | 'mint' | 'lemon' | 'lilac' | 'peach' | 'coral' | 'sky' | 'aqua';
 
-/** The wallet types the form offers, each with its MDI glyph. */
 export const WALLET_TYPES = [
   { value: 'bank', label: 'Bank', icon: 'bank' },
   { value: 'cash', label: 'Cash', icon: 'cash' },
@@ -90,7 +89,6 @@ const LIST_TYPE: Record<string, string> = {
   other: 'Wallet',
 };
 
-/** The line under a wallet's name on All wallets: its type, and whether bank alerts reach it. */
 export function walletListMeta(wallet: Pick<FinanceWallet, 'type' | 'currency'>, main: boolean, alertsOn: boolean): string {
   const type = LIST_TYPE[wallet.type] ?? 'Wallet';
   if (!main) return `${type}, ${currencyName(wallet.currency).plural}`;

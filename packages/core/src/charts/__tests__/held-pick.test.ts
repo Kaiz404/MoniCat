@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import { heldPick, NO_PICK, type HeldPick, type PickEvent } from '../held-pick';
 
-/** The pick after each event in turn, from nothing picked. */
 function picks(events: PickEvent<string>[], from: HeldPick<string> = NO_PICK) {
   const seen: (string | null)[] = [];
   let state = from;

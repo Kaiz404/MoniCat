@@ -17,7 +17,6 @@ export type { PlaceRangeKey };
 
 export type PlaceRange = {
   key: PlaceRangeKey;
-  /** Segment label: "Last 7 days". */
   label: string;
   /** Sentence tail: "in the last 7 days", "so far". */
   words: string;
@@ -207,7 +206,6 @@ export function placesTotal(places: readonly Place[]): MinorAmount {
   return addMinor(0, ...places.map((place) => place.totalMinor));
 }
 
-/** The map ranges: rolling 7 and 30 days ending today, and every day. */
 export function placeRanges(now: Date, calendar: Calendar): PlaceRange[] {
   const today = calendar.dayKey(now);
   const back = (days: number): DaySpan => ({
@@ -295,7 +293,6 @@ export type PlaceDay = {
   weekend: boolean;
 };
 
-/** Each day of a span: the columns of Day by day and the bars of a place's visits. */
 export function placeDays(span: DaySpan): PlaceDay[] {
   const count = daysBetween(span.from, span.to) + 1;
   return Array.from({ length: Math.max(count, 0) }, (_, index) => {
@@ -316,7 +313,6 @@ export type PlaceDayTotal = {
   categoryId: string | null;
 };
 
-/** What a place took on each day it was paid, by day key. */
 export function placeByDay(place: Place, calendar: Calendar): Record<DayKey, PlaceDayTotal> {
   const days: Record<DayKey, PlaceDayTotal & { largest: MinorAmount }> = {};
   for (const transaction of [...place.transactions].reverse()) {

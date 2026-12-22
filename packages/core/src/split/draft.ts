@@ -17,7 +17,7 @@ export type Holders = string[] | null;
 
 export type DraftItem = { label: string; amountMinor: number; people: Holders };
 
-/** One bill as the split page edits it. Each way keeps its own state, so switching ways loses nothing. */
+/** Each way keeps its own state, so switching ways loses nothing. */
 export type BillDraft = {
   transactionId: string;
   totalMinor: number;
@@ -58,7 +58,6 @@ function freshBill(bill: SplitBill): BillDraft {
   };
 }
 
-/** Keeps `people` in split order, and turns nobody or everybody into everyone. */
 function holders(people: readonly string[], keys: readonly string[]): Holders {
   const kept = keys.filter((key) => people.includes(key));
   return kept.length === 0 || kept.length === keys.length ? null : kept;
@@ -118,9 +117,7 @@ export type SplitAction =
   | { type: 'toggleEvenly'; bill: string; person: string }
   | { type: 'amount'; bill: string; person: string; amountMinor: number }
   | { type: 'receipt'; bill: string; receipt: ReceiptDetails }
-  /** The face picker done with these people ticked. */
   | { type: 'itemPeople'; bill: string; index: number; people: string[] }
-  /** The face picker's tap on one face. */
   | { type: 'toggleItemPerson'; bill: string; index: number; person: string }
   /** A face tapped in Items: starts that person's turn, or ends it. */
   | { type: 'turn'; person: string }

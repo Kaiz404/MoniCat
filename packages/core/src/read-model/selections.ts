@@ -102,7 +102,6 @@ export function walletsForUser(
     .sort((a, b) => a.displayOrder - b.displayOrder || a.name.localeCompare(b.name));
 }
 
-/** A wallet's starting balance moved by every transaction that touches it. */
 export function walletBalance(
   wallet: FinanceWallet,
   transactions: readonly FinanceTransaction[],
@@ -140,7 +139,6 @@ export function filterTransactions(
   return filter.limit ? sorted.slice(0, filter.limit) : sorted;
 }
 
-/** The presets and the user's own categories, by id. */
 export function userCategoriesById(
   categoriesById: Record<string, FinanceCategory>,
   userId: string | null,
@@ -152,7 +150,6 @@ export function userCategoriesById(
   );
 }
 
-/** Active category names by id, the presets' and the user's own. */
 export function categoryNameMap(
   categoriesById: Record<string, FinanceCategory>,
   userId: string | null,
@@ -352,7 +349,6 @@ export function budgetProgress({
     );
 }
 
-/** The user's debts with what is still owed on each; `activitiesOf` gives a debt's activities. */
 export function debtsWithBalance(
   debtsById: Record<string, FinanceDebt>,
   userId: string | null,

@@ -15,7 +15,7 @@ import { monthName, monthShort, shortDate, weekdayShort } from '../glossary';
 import { countsAsSpending, spendOf } from '../ledger';
 import type { FinanceTransaction } from './types';
 
-/** The periods Home reads spending over (docs/REDESIGN.md § Locked look). One period covers the same days on the hero and the card. */
+/** One period covers the same days on the hero and the card. */
 export type { SpendPeriod };
 
 const PERIOD_LABEL: Record<SpendPeriod, string> = {
@@ -48,7 +48,6 @@ export function periodSaid(period: SpendPeriod): string {
   return PERIOD_SAID[period];
 }
 
-/** Today's bars on the card: eight blocks of three hours. */
 const BLOCK_HOURS = 3;
 const BLOCKS = 24 / BLOCK_HOURS;
 
@@ -60,7 +59,6 @@ export type CategoryLedger = {
   days: ReadonlyMap<DayKey, ReadonlyMap<string | null, number>>;
   /** Today's spending by three-hour block of the local clock, midnight first. */
   todayBlocks: readonly ReadonlyMap<string | null, number>[];
-  /** The block of `todayBlocks` holding now. */
   nowBlock: number;
 };
 
@@ -153,15 +151,11 @@ export function totalOf(amounts: readonly CategoryAmount[]): number {
   return amounts.reduce((sum, amount) => sum + amount.amountMinor, 0);
 }
 
-/** A category's part of a split, or the categories folded into Other. */
 export type CategorySlice =
   | { kind: 'category'; categoryId: string | null; amountMinor: number }
   | { kind: 'other'; count: number; amountMinor: number };
 
-/**
- * Up to `most` parts, biggest first: past that, the top `most - 1` and Other, always last. The hero's
- * rings (`heroRings`), a bar and the breakdown list take 6 (the top five and Other).
- */
+/** Up to `most` parts, biggest first: past that, the top `most - 1` and Other, always last. */
 export function foldSlices(amounts: readonly CategoryAmount[], most: number): CategorySlice[] {
   const sorted = [...amounts].sort((a, b) => b.amountMinor - a.amountMinor);
   const kept = sorted.length <= most ? sorted : sorted.slice(0, most - 1);
@@ -183,9 +177,7 @@ export type CategoryBucket = {
   unit: BucketUnit;
   start: DayKey;
   end: DayKey;
-  /** Holds today. */
   current: boolean;
-  /** Still to come: drawn as a faint stub. */
   future: boolean;
   amounts: CategoryAmount[];
   totalMinor: number;
@@ -199,7 +191,6 @@ export type CategoryBucket = {
   head: string;
 };
 
-/** "10 Oct", "5-11 Oct" or "28 Sep-4 Oct". */
 function span(start: DayKey, end: DayKey): string {
   if (start === end) return shortDate(start);
   if (monthOf(start) === monthOf(end)) return `${Number(start.slice(8))}-${shortDate(end)}`;
@@ -244,19 +235,17 @@ function bucket(ledger: CategoryLedger, unit: Exclude<BucketUnit, 'hours'>, star
   return { unit, start, end, current, future, amounts, totalMinor: totalOf(amounts), ...labels };
 }
 
-/** "3", "am" for 3; 24 is "12", "am". */
 function clock(hour: number): [string, string] {
   return [String(hour % 12 || 12), hour % 24 < 12 ? 'am' : 'pm'];
 }
 
-/** "6-9 pm", "9 am-12 pm". */
 function clockSpan(start: number, end: number): string {
   const [from, fromHalf] = clock(start);
   const [to, toHalf] = clock(end);
   return fromHalf === toHalf ? `${from}-${to} ${toHalf}` : `${from} ${fromHalf}-${to} ${toHalf}`;
 }
 
-/** Today in three-hour blocks. A payment dated later today keeps its block, so the bars add up to the day. */
+/** A payment dated later today keeps its block, so the bars add up to the day. */
 function blocks(ledger: CategoryLedger): CategoryBucket[] {
   const { today, nowBlock } = ledger;
   return ledger.todayBlocks.map((totals, at) => {

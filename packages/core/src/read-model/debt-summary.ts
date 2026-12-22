@@ -12,7 +12,6 @@ type Activity = Pick<
 > &
   Partial<Pick<FinanceDebtActivity, 'walletId'>>;
 
-/** One debt with the money that moved on it: what every debts screen reads. */
 export type DebtLine = {
   debt: FinanceDebt;
   principalMinor: MinorAmount;
@@ -127,7 +126,7 @@ export type DebtStatusChoice = 'open' | 'closed';
 export const DEBT_SIDES = ['owed_to_me', 'i_owe'] as const satisfies readonly DebtSide[];
 export const DEBT_STATUS_CHOICES = ['open', 'closed'] as const satisfies readonly DebtStatusChoice[];
 
-/** What the Debts list shows. An empty list shows every choice, as Activity's wallet filter does. */
+/** What the Debts list shows. An empty list shows every choice. */
 export type DebtFilter = { sides: readonly DebtSide[]; statuses: readonly DebtStatusChoice[] };
 
 /** The ticked choices in their own order, an empty list read as every one. */

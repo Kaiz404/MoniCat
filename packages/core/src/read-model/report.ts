@@ -87,7 +87,7 @@ function monthRange(month: MonthKey): ReportRange {
 
 /**
  * A past month against the whole month before. The running month against the same days of the
- * month before, as Activity's "than Sep by now" does.
+ * month before.
  */
 export function comparisonFor(month: MonthKey, now: Date, calendar: Calendar): ReportComparison {
   const previous = shiftMonth(month, -1);
@@ -188,7 +188,6 @@ function withName(transaction: FinanceTransaction, aliases: Aliases): FinanceTra
     : transaction;
 }
 
-/** A month's spending in one currency, newest first, under the names the user gave their merchants. */
 function namedMonthSpend(
   transactions: readonly FinanceTransaction[],
   month: MonthKey,

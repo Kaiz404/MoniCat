@@ -1,7 +1,3 @@
-/**
- * The daily habit (`docs/redesign/engagement.md` "Core loop"): the chain of days the user showed up,
- * the win-back ladder that picks each evening's notification, and the guesses a manual user taps.
- */
 import type { CurrencyCode, HabitRhythm, MinorAmount, RecurringOverride } from '@repo/types';
 
 import { addDays, type Calendar, type DayKey, dayNumber, monthOf, weekday } from './calendar';
@@ -136,7 +132,6 @@ export function eveningPlan(
   });
 }
 
-/** Home's fresh-start card: Moni stopped asking, and this lapse's card was not closed yet. */
 export function showsFreshStart(chain: HabitChain, seenFor: DayKey | null | undefined): boolean {
   return chain.lastDay !== null && chain.overdue >= WIN_BACK.stop && seenFor !== chain.lastDay;
 }

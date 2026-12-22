@@ -84,7 +84,7 @@ export function receiptFromResult(result: ExtractResult): ReceiptDetails | null 
   return receiptFromExtraction(result.extraction);
 }
 
-/** "1 item", "6 items": the check page and the Added row both say it this way. */
+/** "1 item", "6 items". */
 export function itemsLabel(count: number): string {
   return `${count} item${count === 1 ? '' : 's'}`;
 }

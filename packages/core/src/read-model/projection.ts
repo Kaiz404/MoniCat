@@ -80,7 +80,6 @@ function mapRows<T>(
   return mapped;
 }
 
-/** Every category, ranked and marked hidden by the user's arrangement. */
 export function projectCategories(categories: RawTable, categoryPrefs: RawTable) {
   return arrangeCategories(mapRows(categories, toFinanceCategory), categoryPrefsFromRows(categoryPrefs));
 }

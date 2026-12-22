@@ -87,7 +87,6 @@ function sharePatch(transactionId: string, myShareMinor: number | null, splitId:
   };
 }
 
-/** Several plans' writes under one result, or the first refusal. */
 function together<Result>(plans: Planned<unknown>[], parts: Partial<RowWrites>, result: Result): Planned<Result> {
   const all: RowWrites = { insert: [...(parts.insert ?? [])], patch: [...(parts.patch ?? [])], softDelete: [...(parts.softDelete ?? [])] };
   for (const plan of plans) {
@@ -164,7 +163,6 @@ function debtOfPerson(
   return named(before.people.find((p) => p.key === person.key)?.name) ?? named(person.name);
 }
 
-/** Whether anything but the opening amount happened on a debt: a repayment or a write-off. */
 function hasPayments(debt: FinanceDebt, view: Pick<LedgerView, 'debtActivitiesById'>): boolean {
   return activitiesOfDebt(view, debt.id).some((activity) => activity.kind !== 'principal');
 }

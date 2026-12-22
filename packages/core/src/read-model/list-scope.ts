@@ -22,7 +22,6 @@ export type ListScope =
   | { kind: 'place'; placeId: string; range: string | null }
   | { kind: 'category'; categoryId: string; month: MonthKey | null };
 
-/** The route's params: the page title, then one scope's fields. */
 export type ListParams = {
   title?: string;
   bill?: string;

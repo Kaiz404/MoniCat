@@ -69,7 +69,6 @@ function words(text: string): string[] {
   return text.toLowerCase().match(/[a-z0-9']+/g) ?? [];
 }
 
-/** Every word of the name, or its first word when that is distinctive ("Food & Dining" → food). */
 function mentions(question: string[], name: string): number {
   const parts = words(name).filter((word) => word.length > 2);
   if (!parts.length) return 0;

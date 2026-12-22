@@ -4,7 +4,6 @@ import { type Calendar, type MonthKey, shiftMonth } from '../calendar';
 import { countsAsSpending, spendOf } from '../ledger';
 import type { FinanceTransaction } from '../read-model/types';
 
-/** Spending by category over the months up to one month, in one currency. */
 export type SpendByMonth = {
   /** Oldest first; the last is the month asked for. */
   months: MonthKey[];

@@ -24,7 +24,7 @@ export type GuideStep = (typeof GUIDE_STEPS)[number];
 /**
  * What the phone knows that the stored record may not have caught up with yet. Whether the account
  * is new is not one of them: only the server's clock stores `signed_up`, since a phone's clock can be
- * behind the account's creation (#164).
+ * behind the account's creation.
  */
 export type GuideFacts = {
   hasWallet: boolean;

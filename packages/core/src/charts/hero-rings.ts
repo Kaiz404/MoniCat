@@ -5,7 +5,6 @@ export const HERO_RINGS_MOST = 6;
 /** Between two rings, edge to edge. */
 const RING_GAP = 4;
 
-/** Home's rings hero for a period (#266): what each ring shows, how thick the rings are, and where each sits. */
 export type HeroRings = {
   /** Biggest first, Other last; empty when nothing was spent. */
   slices: CategorySlice[];
@@ -29,7 +28,6 @@ export function heroRingTracks(count: number, box: number): Pick<HeroRings, 'str
   return { stroke, radii: Array.from({ length: rings }, (_, ring) => outer - ring * (stroke + RING_GAP)) };
 }
 
-/** 16 for one ring, 11 for four, 8 for six, on straight lines between, to the half pixel. */
 function ringStroke(count: number): number {
   const exact = count <= 4 ? 16 - ((count - 1) * 5) / 3 : 11 - (count - 4) * 1.5;
   return Math.round(exact * 2) / 2;

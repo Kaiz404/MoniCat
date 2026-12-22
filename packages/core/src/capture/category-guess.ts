@@ -209,7 +209,6 @@ function hintCategory(hint: string | null, choices: readonly GuessableCategory[]
   );
 }
 
-/** Categories by how often they were filed, most first. */
 function byCount(rows: readonly GuessHistory[], active: ReadonlySet<string>): string[] {
   const counts = new Map<string, number>();
   for (const row of rows) {

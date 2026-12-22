@@ -501,7 +501,6 @@ function splitPeople(names: readonly string[]): SplitPeople | { error: string } 
 /** Typed items must cover at least this share of the bill; the rest is tax, service and tip. */
 const ITEMS_MIN_SHARE = 0.7;
 
-/** How one bill is split, from its share or evenly among everyone. */
 function sourceFor(
   ledger: AgentLedger,
   bill: FinanceTransaction,

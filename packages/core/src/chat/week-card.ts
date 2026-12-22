@@ -6,11 +6,7 @@ import { monthShort } from '../glossary';
 import { countsAsSpending, type LedgerTransaction, spendOf } from '../ledger';
 import { pickAnswerCard, type AnswerCard, type AnswerSnapshot } from './answer-cards';
 
-/**
- * The web's answer card for spending (W2-Chat's "FOOD & DINING BY WEEK"): the month so far in weeks of
- * seven days from the 1st, against the even pace for a week. The phone draws the same answer as its
- * pace chart, so `pickAnswerCard` is unchanged; this only lays the ledger out by week.
- */
+/** The month so far in weeks of seven days from the 1st, against the even pace for a week. */
 export type WeekBar = { label: string; from: DayKey; to: DayKey; spentMinor: number };
 
 export type WeekSpend = {

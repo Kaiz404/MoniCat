@@ -60,7 +60,7 @@ export function planWalletDelete(walletId: string, view: LedgerView, ctx: PlanCo
 export type WalletEdit = { name: string; type: CreateWallet['type']; color: string; icon: string; cardStyleId: string; finish: WalletFinish };
 
 /**
- * Edit wallet's Save changes. A wallet keeps its currency, and its balance moves only by a correction.
+ * A wallet keeps its currency, and its balance moves only by a correction.
  * The finish is written only when the user picked another one, so a finish this version reads as
  * Soft (a newer client wrote it) survives an edit, and only once the server has the column.
  */
@@ -87,7 +87,6 @@ export function planWalletEdit(
   );
 }
 
-/** The display order that puts a new wallet after every wallet the user already arranged. */
 export function nextWalletOrder(view: Pick<LedgerView, 'walletsById'>): number {
   return Object.values(view.walletsById).reduce((last, wallet) => Math.max(last, wallet.displayOrder + 1), 0);
 }

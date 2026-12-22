@@ -6,7 +6,6 @@ import { BALANCE_CORRECTION_TITLE } from '../write-plans/balance-correction';
 import type { FinanceTransaction } from './types';
 
 const ACCOUNT_KIND = /[\s\-–—·:,]+(?:savings?|current|account|acct|e[\s-]?wallet|wallet)$/i;
-/** tokens.md Lemon: the balance correction bubble on every list. */
 const LEMON = '#F7CF3A';
 
 /** "Maybank Savings Account" reads "Maybank"; a name that is only a kind, like "Savings", stays. */
@@ -40,7 +39,6 @@ export type RowLookups = {
   walletNames: Record<string, string>;
 };
 
-/** What a transaction row shows, as the phone's rows show it (tokens.md Lists and rows). */
 export type TransactionRow = {
   id: string;
   title: string;
@@ -101,7 +99,7 @@ export function transactionRow(transaction: FinanceTransaction, { categoriesById
   return { ...base, kind: transaction.type, toWallet: null };
 }
 
-/** "of RM12.50", said beside a split bill's share (#199); null for a row that shows the whole amount. */
+/** "of RM12.50", said beside a split bill's share; null for a row that shows the whole amount. */
 export function rowBill(row: Pick<TransactionRow, 'billMinor' | 'currency'>): string | null {
   return row.billMinor == null ? null : `of ${formatMoney(row.billMinor, row.currency)}`;
 }

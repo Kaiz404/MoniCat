@@ -14,10 +14,10 @@ import { formatMoney } from '../glossary';
 import { countsAsSpending, spendOf } from '../ledger';
 import type { FinanceCategory, FinanceTransaction } from '../read-model/types';
 
-/** Six rows of seven, Monday first (`SX7-111`). */
+/** Six rows of seven, Monday first. */
 export const CALENDAR_TILES = 42;
 
-/** The window the pace falls back to when no budget sets one (owner, 2 Dec 2026). */
+/** The window the pace falls back to when no budget sets one. */
 export const PACE_AVERAGE_DAYS = 30;
 
 /** One category's share of a day, as a slice of the tile's height from the bottom. */
@@ -68,7 +68,7 @@ export type BudgetCalendarInput = {
 
 /**
  * The daily pace the calendar measures days against: the month's budget over its days, else the
- * average spend a day over the 30 days that end on `through` (owner, 2 Dec 2026). Null when neither
+ * average spend a day over the 30 days that end on `through`. Null when neither
  * has anything to say.
  */
 export function calendarPace({
@@ -96,7 +96,6 @@ export function calendarPace({
   return average > 0 ? (average as MinorAmount) : null;
 }
 
-/** The month as 42 tiles, Monday first, each counted day split into its categories' bands. */
 export function budgetCalendar({
   month,
   throughDay,

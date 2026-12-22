@@ -7,7 +7,6 @@ import type { FinanceTransaction } from './types';
 
 export type ShareOfSpend<Key> = { key: Key; spentMinor: MinorAmount };
 
-/** How one category's payments in a month split, for the web's category pane. */
 export type CategoryBreakdown = {
   daysWithSpending: number;
   payments: number;

@@ -27,7 +27,7 @@ import {
   type StoredRow,
 } from './types';
 
-/** Filed this many times, a merchant is "Usual for you"; fewer, "Seen before". Moni's routine streak. */
+/** Filed this many times, a merchant is "Usual for you"; fewer, "Seen before". */
 export const USUAL_AFTER = 3;
 
 export type Familiarity = 'usual' | 'seen' | null;
@@ -38,7 +38,6 @@ const SOURCE: Record<ProposedTransactionSourceType, TransactionSource> = {
   image: 'camera',
 };
 
-/** How many of the user's filed rows share this capture's merchant, type and currency. */
 export function timesFiled(
   proposal: Pick<ProposedTransaction, 'merchant' | 'type' | 'currency'>,
   transactions: readonly FinanceTransaction[],
@@ -58,10 +57,6 @@ export function familiarity(times: number): Familiarity {
   return times >= USUAL_AFTER ? 'usual' : times >= 1 ? 'seen' : null;
 }
 
-/**
- * The captures "Approve all usual" takes: a usual merchant with a wallet and a category picked, so
- * Approve needs nothing more. A transfer always waits for a look.
- */
 export function usualCaptures<P extends ProposedTransaction>(
   proposals: readonly P[],
   transactions: readonly FinanceTransaction[],
@@ -92,7 +87,6 @@ export function alertKey(alert: AlertDelivery): string {
   ]);
 }
 
-/** The bank alert a notification capture keeps on the ledger row it becomes, read before any edit. */
 export function captureAlert(
   proposal: AlertDelivery & Pick<ProposedTransaction, 'sourceType' | 'amountMinor' | 'currency'>,
   captureId?: string,
@@ -128,11 +122,9 @@ export type ReviewEdits = {
   categoryId?: string | null;
   walletId?: string | null;
   transferToWalletId?: string | null;
-  /** The capture was read as the wrong type. */
   type?: TransactionType;
 };
 
-/** The capture as it will be written, edits applied. A transfer has no merchant and no category. */
 export function editedProposal<P extends ProposedTransaction>(proposal: P, edits: ReviewEdits): P {
   const type = edits.type ?? proposal.type;
   const transfer = type === 'transfer';
@@ -153,17 +145,17 @@ export function editedProposal<P extends ProposedTransaction>(proposal: P, edits
 }
 
 /**
- * The capture was read as the wrong type. A category belongs to one type, so it goes; going back to
- * the type Moni read brings back the category it read with it.
+ * A category belongs to one type, so it goes; going back to the type Moni read brings back the
+ * category it read with it.
  */
 export function retypeEdits(proposal: Pick<ProposedTransaction, 'type'>, next: TransactionType): ReviewEdits {
   return next === proposal.type ? { type: undefined, categoryId: undefined } : { type: next, categoryId: null };
 }
 
 /**
- * A decision on one capture: Approve or Not mine (issue #69), or, for a scanned receipt that matches
- * a payment already in the ledger, Attach: its lines go on that payment and no second spend is added
- * (#215). `similar` is "Don't ask about similar"; `automatically` marks a capture Moni completed
+ * A decision on one capture: Approve or Not mine, or, for a scanned receipt that matches
+ * a payment already in the ledger, Attach: its lines go on that payment and no second spend is added.
+ * `similar` is "Don't ask about similar"; `automatically` marks a capture Moni completed
  * without asking.
  */
 export type ReviewDecision =
@@ -198,19 +190,13 @@ export type AttachedReceipt = { transactionId: string; metadata: Record<string, 
 /** What a decision did, plain JSON so a notification's Undo can carry it. */
 export type ReviewChanges = {
   decision: ReviewDecision['kind'];
-  /** The ledger row an Approve wrote. */
   transactionId: string | null;
   /** The payment an Attach put the receipt on, as it was before, for Undo. */
   attached?: AttachedReceipt;
-  /** The auto-add rule "Don't ask about similar" saved, and whether this decision created it. */
   rule: { id: string; created: boolean } | null;
   captureMarks: CaptureMark[];
 };
 
-/**
- * The ledger a decision reads: the wallets, the transactions an Attach can reach, and the live
- * auto-add rules for "Don't ask about similar".
- */
 export type ReviewView = Pick<LedgerView, 'walletsById' | 'transactionsById'> & {
   autoAddRules: readonly StoredRow<'auto_add_rules'>[];
 };
@@ -261,11 +247,6 @@ function liveRule(rule: SimilarRule, rules: readonly StoredRow<'auto_add_rules'>
     .sort((a, b) => (b.updated_at ?? '').localeCompare(a.updated_at ?? ''))[0];
 }
 
-/**
- * "Don't ask about similar" on its own, as the phone's Approved notification offers it after the
- * fact: saves the rule, or updates the live one for this app and merchant. Nothing to write when the
- * capture can't make a rule.
- */
 export function planSimilarRule(
   proposal: ProposedTransaction,
   edits: ReviewEdits,
@@ -382,12 +363,7 @@ function attach(
   );
 }
 
-/**
- * One decision on one capture: the rows to write and the capture log statuses the phone records.
- * Approve writes the ledger row (with the bank alert and any pairing), closes the capture, and with
- * "Don't ask about similar" saves the rule; Not mine closes the capture. A decided capture refuses a
- * second decision.
- */
+/** A decided capture refuses a second decision. */
 export function planReview(
   proposal: ProposedTransaction,
   decision: ReviewDecision,

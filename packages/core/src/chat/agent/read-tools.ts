@@ -323,7 +323,6 @@ function canonical(value: unknown): string {
   return JSON.stringify(value);
 }
 
-/** A short hash of the search a cursor belongs to. */
 function searchKey(filter: unknown, sort: string): string {
   return shortHash(canonical({ filter, sort }));
 }

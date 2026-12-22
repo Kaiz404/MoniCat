@@ -20,7 +20,7 @@ import type { FinanceTransaction } from '../types';
 const currency = 'MYR' as CurrencyCode;
 const KL = createCalendar('Asia/Kuala_Lumpur');
 const NY = createCalendar('America/New_York');
-/** Wed 14 Oct 2026, noon in Kuala Lumpur, as the boards are. */
+/** Wed 14 Oct 2026, noon in Kuala Lumpur. */
 const now = new Date('2026-10-14T04:00:00Z');
 
 function spend(instant: string, amount: number, categoryId: string | null, extra: Partial<FinanceTransaction> = {}): FinanceTransaction {

@@ -62,7 +62,6 @@ export function arrangeCategories(
   );
 }
 
-/** `ids` with `id` moved to index `to`, for Reorder's Move up and Move down. */
 export function moveCategory(ids: readonly string[], id: string, to: number): string[] {
   const next = ids.filter((each) => each !== id);
   if (next.length === ids.length) return [...ids];

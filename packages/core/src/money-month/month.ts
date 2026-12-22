@@ -34,7 +34,7 @@ export type CategorySpend = {
 
 export type DebtDue = { name: string; amountMinor: MinorAmount };
 
-/** D1: what is left of the month's budget after spending, bills still due, and debts due. */
+/** What is left of the month's budget after spending, bills still due, and debts due. */
 export type LeftThisMonth = {
   leftMinor: MinorAmount;
   daysLeft: number;
@@ -42,7 +42,7 @@ export type LeftThisMonth = {
   debtsDue: DebtDue[];
 };
 
-/** The month's ready sentences; each is null where it does not apply. See `words.ts`. */
+/** The month's ready sentences; each is null where it does not apply. */
 export type MoneyMonthWords = {
   /** Budget tab: "RM443 left for 18 days after bills and RM40 to Mei". */
   budgetLine: string | null;
@@ -69,7 +69,6 @@ export type MoneyMonth = {
   /** Of days 1 to `throughDay`, those spent at or under even pace; null without a budget. */
   paceDays: { atOrUnder: number; counted: number } | null;
   budgeted: CategorySpend[];
-  /** Categories spent in this month with no budget. */
   unbudgeted: CategorySpend[];
   /** Bills still due this month in this currency; empty for past months. */
   billsDue: UpcomingBill[];
@@ -77,7 +76,6 @@ export type MoneyMonth = {
   words: MoneyMonthWords;
 };
 
-/** The synced rows a money month reads, as stored. */
 export type MoneyLedgerRows = {
   userId: string | null;
   transactions: readonly FinanceTransaction[];

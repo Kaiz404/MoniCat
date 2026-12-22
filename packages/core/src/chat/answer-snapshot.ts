@@ -5,7 +5,6 @@ import { buildMoneyMonth, moneyLedger, type MoneyLedgerRows } from '../money-mon
 import type { FinanceWallet } from '../read-model/types';
 import type { AnswerSnapshot } from './answer-cards';
 
-/** The ledger an answer card reads, as the app holds it when a question is asked. */
 export type AnswerSnapshotInput = MoneyLedgerRows & {
   /** The main currency: the snapshot is this month in it. */
   currency: CurrencyCode;

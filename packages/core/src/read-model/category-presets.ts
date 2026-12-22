@@ -1,4 +1,3 @@
-/** The fields that decide whether a user's own category stands in for a preset. */
 export type CategoryIdentity = {
   userId: string | null;
   name: string | null;

@@ -80,7 +80,6 @@ export function walletEffect(transaction: WalletMove, walletId: string): MinorAm
 
 export type LedgerDebtActivity = { kind: DebtActivityKind; amountMinor: MinorAmount };
 
-/** What a debt has seen: lent or borrowed, paid back, written off, and what is still owed. */
 export type DebtTotals = {
   principalMinor: MinorAmount;
   repaidMinor: MinorAmount;

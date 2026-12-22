@@ -1,4 +1,4 @@
-/** The words of the ask before leaving a form with unsaved changes (#264), phone sheet and web dialog alike. */
+/** The words of the ask before leaving a form with unsaved changes, phone sheet and web dialog alike. */
 export const DISCARD_CHANGES = {
   title: 'Discard changes?',
   keep: 'Keep editing',
