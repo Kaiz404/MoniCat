@@ -21,7 +21,6 @@ export const walletTypeSchema = z.enum([
   'bank', 'cash', 'credit', 'debit', 'ewallet', 'investment', 'other',
 ]);
 
-// Full entity schema (what the DB returns)
 export const walletSchema = z.object({
   id: z.string().uuid(),
   userId: z.string().uuid(),
@@ -37,11 +36,10 @@ export const walletSchema = z.object({
   updatedAt: z.string().datetime(),
 });
 
-// Request schema (subset — what clients send)
 export const createWalletSchema = z.object({
   name: z.string().min(1).max(100),
   type: walletTypeSchema,
-  currency: currencyCodeSchema.default('MYR'),
+  currency: currencyCodeSchema.default('USD'),
   initialBalanceMinor: minorAmountSchema.default(0),
   color: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
   icon: z.string(),
@@ -49,7 +47,6 @@ export const createWalletSchema = z.object({
 
 export const updateWalletSchema = createWalletSchema.partial();
 
-// Infer TypeScript types from Zod
 export type Wallet = z.infer<typeof walletSchema>;
 export type CreateWallet = z.infer<typeof createWalletSchema>;
 export type UpdateWallet = z.infer<typeof updateWalletSchema>;

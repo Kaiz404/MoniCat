@@ -21,7 +21,7 @@ function isWalletType(value: string): value is WalletType {
   return value in WALLET_TYPE_ICON_BY_VALUE;
 }
 
-/** Stored wallet icons used to be emoji; treat non-icon-name values as legacy. */
+/** Older wallets store an emoji icon; treat any value that is not an icon name as legacy. */
 function isMaterialDesignIconName(value: string): value is IconSymbolName {
   return /^[a-z][a-z0-9-]*$/.test(value);
 }
