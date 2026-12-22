@@ -69,3 +69,69 @@ describe('haptics on iOS', () => {
     expect(haptics.performAndroidHapticsAsync).not.toHaveBeenCalled();
   });
 });
+
+describe('on an Android older than a haptic type', () => {
+  beforeEach(() => onPlatform('android'));
+
+  function freshHaptics(): typeof import('@/lib/haptics') {
+    let mod!: typeof import('@/lib/haptics');
+    jest.isolateModules(() => {
+      mod = require('@/lib/haptics');
+    });
+    return mod;
+  }
+
+  function lacks(...types: string[]) {
+    haptics.performAndroidHapticsAsync.mockImplementation((type) =>
+      types.includes(type)
+        ? Promise.reject(new Error(`This device doesn't support the selected haptic type: ${type}`))
+        : Promise.resolve(),
+    );
+  }
+
+  const flush = () => new Promise((resolve) => setImmediate(resolve));
+
+  afterEach(() => haptics.performAndroidHapticsAsync.mockImplementation(() => Promise.resolve()));
+
+  it('plays the nearest older type, and skips the missing one from then on', async () => {
+    lacks('segment-tick');
+    const { scrubStep: step } = freshHaptics();
+
+    step();
+    await flush();
+    step();
+    await flush();
+
+    expect(haptics.performAndroidHapticsAsync.mock.calls).toEqual([
+      ['segment-tick'],
+      ['clock-tick'],
+      ['clock-tick'],
+    ]);
+  });
+
+  it('walks down the chain until a type plays', async () => {
+    lacks('segment-frequent-tick', 'text-handle-move');
+    const { chartStep: step } = freshHaptics();
+
+    step(true);
+    await flush();
+
+    expect(haptics.performAndroidHapticsAsync.mock.calls).toEqual([
+      ['segment-frequent-tick'],
+      ['text-handle-move'],
+      ['clock-tick'],
+    ]);
+  });
+
+  it('plays nothing, and throws nothing, when no type in the chain plays', async () => {
+    lacks('keyboard-tap');
+    const { keypadTap: tap } = freshHaptics();
+
+    tap();
+    await flush();
+    tap();
+    await flush();
+
+    expect(haptics.performAndroidHapticsAsync.mock.calls).toEqual([['keyboard-tap']]);
+  });
+});

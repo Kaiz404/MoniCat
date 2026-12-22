@@ -1,10 +1,35 @@
 import * as Haptics from 'expo-haptics';
 import { Platform } from 'react-native';
 
+/** Older types that feel closest, for phones whose Android predates a type: a missing type throws. */
+const OLDER: Partial<Record<Haptics.AndroidHaptics, Haptics.AndroidHaptics>> = {
+  [Haptics.AndroidHaptics.Segment_Tick]: Haptics.AndroidHaptics.Clock_Tick,
+  [Haptics.AndroidHaptics.Segment_Frequent_Tick]: Haptics.AndroidHaptics.Text_Handle_Move,
+  [Haptics.AndroidHaptics.Text_Handle_Move]: Haptics.AndroidHaptics.Clock_Tick,
+  [Haptics.AndroidHaptics.Toggle_On]: Haptics.AndroidHaptics.Context_Click,
+  [Haptics.AndroidHaptics.Toggle_Off]: Haptics.AndroidHaptics.Context_Click,
+  [Haptics.AndroidHaptics.Drag_Start]: Haptics.AndroidHaptics.Long_Press,
+  [Haptics.AndroidHaptics.Confirm]: Haptics.AndroidHaptics.Long_Press,
+  [Haptics.AndroidHaptics.Reject]: Haptics.AndroidHaptics.Long_Press,
+  [Haptics.AndroidHaptics.Gesture_End]: Haptics.AndroidHaptics.Context_Click,
+};
+
+const unsupported = new Set<Haptics.AndroidHaptics>();
+
+function playAndroid(type: Haptics.AndroidHaptics | undefined): void {
+  while (type && unsupported.has(type)) type = OLDER[type];
+  if (!type) return;
+  const tried = type;
+  Haptics.performAndroidHapticsAsync(tried).catch(() => {
+    unsupported.add(tried);
+    playAndroid(OLDER[tried]);
+  });
+}
+
 // From a worklet, call these through scheduleOnRN.
 function fire(android: Haptics.AndroidHaptics, ios?: () => Promise<void>): void {
-  if (Platform.OS === 'android') void Haptics.performAndroidHapticsAsync(android);
-  else if (ios) void ios();
+  if (Platform.OS === 'android') playAndroid(android);
+  else if (ios) ios().catch(() => {});
 }
 
 const lightImpact = () => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
