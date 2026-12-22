@@ -38,7 +38,6 @@ func amount(raw json.RawMessage, sign func(float64) float64) *float64 {
 
 func asWritten(n float64) float64 { return n }
 
-// positiveAmount keeps a number above zero.
 func positiveAmount(raw json.RawMessage) *float64 { return amount(raw, asWritten) }
 
 // discountAmount is how much came off, whichever sign the model wrote it with.

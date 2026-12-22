@@ -72,7 +72,10 @@ curl -X POST http://localhost:8080/v1/extract/text \
 ```bash
 go test ./...
 go vet ./...
+go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...
 ```
+
+`pnpm lint` runs both, and the gate fails on any staticcheck finding, unused code included.
 
 `cmd/server/tracing_test.go` checks the Langfuse spans with an in-memory exporter: one trace per request with a generation per attempt, the trace id in `X-Trace-Id`, no base64 image in any span, and no content with capture off.
 

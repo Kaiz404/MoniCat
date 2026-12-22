@@ -13,13 +13,9 @@ import (
 )
 
 type Config struct {
-	// Port the HTTP server listens on. Cloud Run injects PORT.
-	Port string
-	// SupabaseURL is the project base URL, e.g. https://xyz.supabase.co
-	SupabaseURL string
-	// OpenRouterAPIKey authenticates against OpenRouter.
-	OpenRouterAPIKey string
-	// OpenRouterBaseURL allows overriding the OpenRouter endpoint.
+	Port              string
+	SupabaseURL       string
+	OpenRouterAPIKey  string
 	OpenRouterBaseURL string
 	// GooglePlacesAPIKey is optional. Without it every Places call answers unavailable.
 	GooglePlacesAPIKey string

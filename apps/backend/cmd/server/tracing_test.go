@@ -31,7 +31,7 @@ func recordSpans(t *testing.T, capture bool) *tracetest.InMemoryExporter {
 func attrs(span tracetest.SpanStub) map[string]string {
 	out := map[string]string{}
 	for _, kv := range span.Attributes {
-		out[string(kv.Key)] = kv.Value.Emit()
+		out[string(kv.Key)] = kv.Value.String()
 	}
 	return out
 }

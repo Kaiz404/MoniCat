@@ -6,7 +6,7 @@
     "dev": "dotenv -e .env -- concurrently -k -n server,ngrok -c blue,magenta \"go run ./cmd/server\" \"wait-on tcp:127.0.0.1:8080 && ngrok http --url=slang-compound-landmass.ngrok-free.dev 8080\"",
     "dev:server": "dotenv -e .env -- go run ./cmd/server",
     "build": "go build -o bin/ ./cmd/server",
-    "lint": "go vet ./...",
+    "lint": "go vet ./... && go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...",
     "check-types": "go build ./...",
     "test": "go test ./...",
     "test:live": "dotenv -e .env -- env MONI_LIVE_TESTS=1 LANGFUSE_TRACING_ENVIRONMENT=live-test go test ./cmd/server -run Live -count=1 -v",

@@ -13,18 +13,7 @@ func FormatWalletsForPrompt(wallets []WalletContext) string {
 	if len(wallets) == 0 {
 		return "AVAILABLE_WALLETS: []"
 	}
-	type entry struct {
-		ID          string  `json:"id"`
-		Name        string  `json:"name"`
-		Type        *string `json:"type,omitempty"`
-		Currency    *string `json:"currency,omitempty"`
-		AccountHint *string `json:"accountHint,omitempty"`
-	}
-	list := make([]entry, len(wallets))
-	for i, w := range wallets {
-		list[i] = entry{ID: w.ID, Name: w.Name, Type: w.Type, Currency: w.Currency, AccountHint: w.AccountHint}
-	}
-	b, err := json.Marshal(list)
+	b, err := json.Marshal(wallets)
 	if err != nil {
 		return "AVAILABLE_WALLETS: []"
 	}
@@ -65,14 +54,12 @@ func ResolveWallet(
 
 	hint := strings.TrimSpace(strings.ToLower(joinHint(walletHint, extraContext)))
 	if hint != "" {
-		// Account-hint match: user-configured disambiguator for same-app wallets.
 		for i := range wallets {
 			ah := strings.TrimSpace(strings.ToLower(derefString(wallets[i].AccountHint)))
 			if len(ah) >= 2 && strings.Contains(hint, ah) {
 				return &wallets[i].ID
 			}
 		}
-		// Whole-word match on wallet name.
 		for i := range wallets {
 			name := strings.ToLower(strings.TrimSpace(wallets[i].Name))
 			if name == "" {
@@ -82,7 +69,6 @@ func ResolveWallet(
 				return &wallets[i].ID
 			}
 		}
-		// Substring match: hint contains wallet name.
 		for i := range wallets {
 			name := strings.ToLower(strings.TrimSpace(wallets[i].Name))
 			if name != "" && strings.Contains(hint, name) {
@@ -108,7 +94,6 @@ func ResolveWallet(
 				}
 			}
 		}
-		// Token overlap: any wallet-name token (len >= 3) present in hint.
 		hintTokens := tokenSet(hint)
 		bestID, bestScore := "", 0
 		for i := range wallets {
