@@ -105,7 +105,7 @@ Use a kit component before inventing a new one. [`apps/mobile/README.md`](../app
 | A row that opens a page | `NavRow` (`apps/mobile/components/ui/nav-row.tsx`) | Trailing value, then chevron. |
 | A pick from a fixed set | `PickerField` (`apps/mobile/components/ui/picker-field.tsx`) opening a sheet | The one field look. Its tiles share `FieldTile` with the transaction page, so wrapped values grow the row together. |
 | Typed text on a form | `TextTile` (`apps/mobile/components/amount/text-tile.tsx`) | The capture field's shape, on every form. |
-| An existing value | `InPlaceField`, `InPlaceGroup` (`apps/mobile/components/ui/in-place-field.tsx`) | One field open at a time. A save may return `{ undo }` for the saved toast. |
+| An existing value | `InPlaceField`, `InPlaceGroup` (`apps/mobile/components/ui/in-place-field.tsx`) | One field open at a time. A save may return `{ undo }` for the saved toast. On a form with Save changes the value is a plain input where it stands, saved with the rest (`apps/mobile/components/wallets/wallet-edit-card.tsx`). |
 | New money | `AmountPage` (`apps/mobile/components/amount/amount-page.tsx`) | The keypad page: Type it, Record a debt, a repayment, lending more, a new bill. No arithmetic and no currency switch; the wallet sets the currency. |
 | A filter or pick capsule | `Chip` (`apps/mobile/components/ui/chip.tsx`) | 36 tall with a 44 hit area. |
 | A few fixed options | `Segmented` (`apps/mobile/components/ui/segmented.tsx`) | Sizes `default`, `medium`, `compact`. Every one glides under the finger. |

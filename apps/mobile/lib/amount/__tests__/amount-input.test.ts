@@ -56,6 +56,14 @@ describe('amount input', () => {
 });
 
 describe('groupTypedAmount', () => {
+  it('keeps a minus typed first only for a signed field', () => {
+    const signed = { signed: true };
+    expect(groupTypedAmount('-1550.5', '', 'MYR', signed)).toBe('−1,550.5');
+    expect(groupTypedAmount('−1550', '−1,550', 'MYR', signed)).toBe('−550');
+    expect(groupTypedAmount('-', '', 'MYR', signed)).toBe('−');
+    expect(groupTypedAmount('-12', '', 'MYR')).toBe('12');
+  });
+
   it('groups thousands as the amount is typed', () => {
     const typed = [...'2281.80'].reduce<string[]>(
       (shown, key) => [...shown, groupTypedAmount(`${shown.at(-1) ?? ''}${key}`, shown.at(-1) ?? '', 'MYR')],

@@ -8,17 +8,12 @@ import { Text, useNameLines } from '@/components/ui/text';
 import { WalletBadge } from '@/components/wallets/wallet-icon';
 import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import { openSheet } from '@/lib/sheet/sheet-store';
-import {
-  createBalanceCorrection,
-  deleteTransaction,
-} from '@/lib/supabase/transactions';
-import { confirmWalletBalance } from '@/lib/supabase/wallets';
 import { tid } from '@/lib/test-ids';
 import { showToast } from '@/lib/toast/toast-store';
-import { correctBalance } from '@repo/core';
+import { saveWalletBalance } from '@/lib/wallets/save-balance';
 import type { WalletAlertLink } from '@/lib/wallets/wallet-link';
 import { walletMeta } from '@/lib/wallets/wallet-meta';
-import { currencySymbol, type FinanceWallet, formatMoney, formatSignedMoney, walletInk, walletTint } from '@repo/core';
+import { currencySymbol, type FinanceWallet, formatMoney, walletInk, walletTint } from '@repo/core';
 
 async function correctWalletBalance(wallet: FinanceWallet, balanceMinor: MinorAmount) {
   const typed = await openSheet({
@@ -27,22 +22,8 @@ async function correctWalletBalance(wallet: FinanceWallet, balanceMinor: MinorAm
     balanceMinor,
   });
   if (typed === null) return;
-  const previousCheck = wallet.balanceConfirmedAt;
-  confirmWalletBalance(wallet.id);
-  const correction = correctBalance(balanceMinor, typed);
-  if (!correction) {
-    showToast({ text: 'Balance checked' });
-    return;
-  }
   try {
-    const created = await createBalanceCorrection(wallet.id, correction);
-    showToast({
-      text: `Correction ${formatSignedMoney(correction.type, correction.amountMinor, wallet.currency)} added`,
-      undo: () => {
-        void deleteTransaction(created.id);
-        confirmWalletBalance(wallet.id, previousCheck);
-      },
-    });
+    await saveWalletBalance(wallet, balanceMinor, typed);
   } catch (error) {
     showToast({
       text: error instanceof Error ? error.message : "Couldn't save that",

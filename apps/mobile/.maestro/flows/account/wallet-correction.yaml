@@ -1,5 +1,6 @@
 # K2 balance correction: RM63.60 to RM60.00 writes a −RM3.60 correction, and Undo removes it.
-# Creates a "K2 Fix" cash wallet and leaves it corrected to RM60.00.
+# Then Edit wallet's card takes a new balance in place, saved with Save changes as a second correction.
+# Creates a "K2 Fix" cash wallet and leaves it corrected to RM55.00.
 # Opens the form and the wallet from Home, Net worth, then Wallets.
 # Undo goes straight after the save: a Maestro tap takes about 6 s, so a flow-run build holds the toast for 15 s (EXPO_PUBLIC_E2E_TOAST_MS).
 # Run: scripts/device/run-flows.sh .maestro/flows/account/wallet-correction.yaml
@@ -85,3 +86,23 @@ tags:
 - assertVisible: Balance correction
 - assertVisible: Not in budgets, K2 Fix
 - takeScreenshot: k2-l1-corrected
+
+# Edit wallet types the balance on its card, and nothing is written before Save changes.
+- tapOn:
+    id: wallet.more
+- tapOn:
+    id: wallet.menu.edit
+- assertVisible: Edit wallet
+- tapOn:
+    id: wallet.form.balance-edit
+- eraseText: 12
+- inputText: '55'
+- assertNotVisible:
+    id: wallet.form.balance-edit
+- takeScreenshot: k2-form-balance-typing
+- hideKeyboard
+- tapOn:
+    id: wallet.form.submit
+- assertVisible: Correction −RM5.00 added
+- assertVisible: RM55.00
+- takeScreenshot: k2-form-balance-saved

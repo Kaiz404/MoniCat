@@ -32,18 +32,21 @@ import {
 } from 'react-native-gesture-handler/jest-utils';
 import type { TestInstance } from 'test-renderer';
 
-import { walletById$ } from '@/lib/finance/selectors';
+import {
+  walletBalanceMinor$,
+  walletById$,
+} from '@/lib/finance/selectors';
 import { authMMKV } from '@/lib/mmkv/auth';
 import { legendMMKV } from '@/lib/mmkv/legend-store';
 import { saveAppIcon } from '@/lib/notifications/app-icon-cache';
 import { onboardingMMKV } from '@/lib/mmkv/onboarding';
-import { debts$, store, wallets$ } from '@/lib/store';
+import { debts$, store, transactions$, wallets$ } from '@/lib/store';
 import { patchRow } from '@/lib/store/helpers';
 import {
   createTransaction,
   updateTransaction,
 } from '@/lib/supabase/transactions';
-import { showToast } from '@/lib/toast/toast-store';
+import { showToast, undoToast } from '@/lib/toast/toast-store';
 import { tid } from '@/lib/test-ids';
 import {
   id,
@@ -939,8 +942,8 @@ describe('the wallet form edits on its card', () => {
     ).toBe('Type, Cash');
     expect(screen.queryByText('Name')).toBeNull();
     expect(
-      textsOf(screen.getByTestId(tid('wallet', 'form', 'balance'))),
-    ).toEqual(['RM63.60']);
+      screen.getByTestId(tid('wallet', 'form', 'balance')).props.value,
+    ).toBe('63.60');
 
     await act(() =>
       fireEvent.changeText(
@@ -950,6 +953,87 @@ describe('the wallet form edits on its card', () => {
     );
     await press(tid('wallet', 'form', 'submit'));
     expect(walletById$(cash!).get()?.name).toBe('Pocket cash');
+  });
+
+  describe('the balance', () => {
+    const balance = tid('wallet', 'form', 'balance');
+    const open = () =>
+      mount(`/wallet/edit?id=${cash}`, { profile: 'full', theme: 'light' });
+    const type = (text: string) =>
+      act(() => fireEvent.changeText(screen.getByTestId(balance), text));
+    const corrections = () =>
+      Object.values(transactions$.get() ?? {}).filter(
+        (row) =>
+          row.wallet_id === cash &&
+          !row.deleted &&
+          row.description === 'Balance correction',
+      );
+    const card = () => screen.getByTestId(tid('wallet', 'form', 'card'));
+
+    it('is typed on the card and saves with Save changes as one correction, which Undo removes', async () => {
+      await open();
+      const before = corrections().length;
+      await type('60');
+      expect(walletBalanceMinor$(cash!).get()).toBe(6360);
+      expect(corrections()).toHaveLength(before);
+
+      await press(tid('wallet', 'form', 'submit'));
+      expect(walletBalanceMinor$(cash!).get()).toBe(6000);
+      expect(corrections()).toHaveLength(before + 1);
+      expect(screen.getByText('Correction −RM3.60 added')).toBeTruthy();
+
+      await act(() => undoToast());
+      await settle();
+      expect(walletBalanceMinor$(cash!).get()).toBe(6360);
+      expect(corrections()).toHaveLength(before);
+    });
+
+    it('left alone, or typed back to what it was, writes no correction', async () => {
+      await open();
+      const before = corrections().length;
+      await type('60');
+      await type('63.6');
+      await press(tid('wallet', 'form', 'submit'));
+      expect(corrections()).toHaveLength(before);
+      expect(screen.queryByText('Balance checked')).toBeNull();
+    });
+
+    it("can't save while it can't be read", async () => {
+      await open();
+      await type('');
+      expect(
+        screen.getByTestId(tid('wallet', 'form', 'submit')).props
+          .accessibilityState.disabled,
+      ).toBe(true);
+    });
+
+    it('goes below zero, its minus before the symbol once the field is left', async () => {
+      await open();
+      await fireEvent(screen.getByTestId(balance), 'focus');
+      await type('-1550');
+      expect(screen.getByTestId(balance).props.value).toBe('−1,550');
+      await fireEvent(screen.getByTestId(balance), 'blur');
+      expect(screen.getByTestId(balance).props.value).toBe('1,550');
+      expect(textsOf(card())).toContain('−RM');
+      await press(tid('wallet', 'form', 'submit'));
+      expect(walletBalanceMinor$(cash!).get()).toBe(-155000);
+    });
+
+    it('opens in place: the same card and field, with only the pencil gone', async () => {
+      await open();
+      const [wasCard, wasField, look] = [
+        card(),
+        screen.getByTestId(balance),
+        card().props.style,
+      ];
+      await fireEvent(screen.getByTestId(balance), 'focus');
+      expect(card()).toBe(wasCard);
+      expect(screen.getByTestId(balance)).toBe(wasField);
+      expect(card().props.style).toEqual(look);
+      expect(
+        screen.queryByTestId(tid('wallet', 'form', 'balance-edit')),
+      ).toBeNull();
+    });
   });
 
   it('the type pill opens the wallet type sheet, and the pick lands on the card', async () => {
@@ -1192,6 +1276,21 @@ describe('leaving a form with unsaved changes asks first (#264)', () => {
     expect(screen.getByTestId(name).props.value).toBe('Holiday fund');
 
     await type(name, opened);
+    await press(tid('wallet', 'back'));
+    expect(screen.queryByText('Discard changes?')).toBeNull();
+    expect(onForm()).toBe(false);
+  });
+
+  it('Back with a new wallet balance typed asks, and the old balance typed back does not', async () => {
+    const balance = tid('wallet', 'form', 'balance');
+    await mount('/wallets', { profile: 'full', theme: 'light' });
+    await openEdit();
+    const opened = screen.getByTestId(balance).props.value;
+    await type(balance, '5');
+    await press(tid('wallet', 'back'));
+    expect(screen.getByText('Discard changes?')).toBeTruthy();
+    await press(tid('sheet', 'cancel'));
+    await type(balance, opened);
     await press(tid('wallet', 'back'));
     expect(screen.queryByText('Discard changes?')).toBeNull();
     expect(onForm()).toBe(false);

@@ -28,12 +28,14 @@ import { walletBalanceMinor$ } from '@/lib/finance/selectors';
 import { adoptFirstWalletCurrency, useHasWallet } from '@/lib/finance/main-currency';
 import { createWallet, editWallet } from '@/lib/supabase/wallets';
 import { tid } from '@/lib/test-ids';
+import { groupTypedAmount } from '@/lib/amount/amount-input';
 import { confirmDeleteWallet } from '@/lib/wallets/delete-wallet';
+import { saveWalletBalance } from '@/lib/wallets/save-balance';
 import {
   useWalletNamesLinkedTo,
   type WalletAlertLink,
 } from '@/lib/wallets/wallet-link';
-import { type FinanceWallet, fitTypedAmount, formChanged, formatMoney, parseTypedAmount, walletTint } from '@repo/core';
+import { amountDraft, type FinanceWallet, fitTypedAmount, formChanged, parseTypedAmount, walletTint } from '@repo/core';
 import { DEFAULT_WALLET_FINISH, type WalletFinish } from '@repo/design';
 
 type WalletFormValues = {
@@ -45,7 +47,7 @@ type WalletFormValues = {
   link: WalletAlertLink;
 };
 
-/** Edit's Alerts and Use as default save as they change, so Save changes writes only the name, type, colour and finish. */
+/** Edit's Alerts and Use as default save as they change; Save changes writes what the card and its rows hold. */
 type WalletFormMode =
   | { kind: 'new' }
   | {
@@ -84,6 +86,8 @@ export function WalletForm({
   const [opened] = useState(initial);
   const [values, setValues] = useState(initial);
   const [startingBalance, setStartingBalance] = useState('');
+  // Null until typed in, so an untouched card follows a payment that lands while it is open.
+  const [typedBalance, setTypedBalance] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const set = (patch: Partial<WalletFormValues>) =>
     setValues((current) => ({ ...current, ...patch }));
@@ -101,7 +105,12 @@ export function WalletForm({
   });
   const hasWallet = useHasWallet();
   const [firstWallet] = useState(() => mode.kind === 'new' && !hasWallet);
-  const leave = useDiscardGuard(formChanged(opened, values) || startingBalance !== '');
+  const newBalanceMinor =
+    typedBalance === null
+      ? balanceMinor
+      : parseTypedAmount(typedBalance, values.currency, { signed: true, allowZero: true });
+  const balanceChanged = newBalanceMinor !== balanceMinor;
+  const leave = useDiscardGuard(formChanged(opened, values) || startingBalance !== '' || balanceChanged);
 
   const pickType = async () => {
     const picked = await openSheet({
@@ -134,8 +143,14 @@ export function WalletForm({
 
   const cardBalance: CardBalance =
     balanceMinor === null
-      ? { kind: 'typed', value: startingBalance, onChange: setStartingBalance }
-      : { kind: 'shown', text: formatMoney(balanceMinor, values.currency) };
+      ? { kind: 'starting', value: startingBalance, onChange: setStartingBalance }
+      : {
+          kind: 'current',
+          value:
+            typedBalance ??
+            groupTypedAmount(amountDraft(balanceMinor, values.currency), '', values.currency, { signed: true }),
+          onChange: setTypedBalance,
+        };
 
   const save = async () => {
     if (mode.kind === 'new') {
@@ -188,6 +203,9 @@ export function WalletForm({
     setSaving(true);
     try {
       await editWallet(mode.wallet.id, { ...fields(), finish: values.finish });
+      if (balanceChanged && balanceMinor !== null && newBalanceMinor !== null) {
+        await saveWalletBalance(mode.wallet, balanceMinor, newBalanceMinor);
+      }
       leave(() => router.back());
     } catch (error) {
       setSaving(false);
@@ -286,7 +304,7 @@ export function WalletForm({
             label={editing ? 'Save changes' : 'Create wallet'}
             loading={saving}
             loadingLabel={editing ? 'Saving…' : 'Creating…'}
-            disabled={!name}
+            disabled={!name || (editing && newBalanceMinor === null)}
             onPress={() => void save()}
           />
         </PageActions>

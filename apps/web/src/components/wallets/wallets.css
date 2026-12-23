@@ -335,7 +335,7 @@ html[data-layout='phone'] .wallet-form {
   padding: 20px 20px 16px 22px;
   border-radius: 30px;
   background: var(--wallet-tint);
-  color: var(--color-on-category);
+  color: var(--wallet-ink);
   box-shadow: 0 18px 40px color-mix(in srgb, var(--wallet-tint) 45%, rgb(23 24 26 / 0.4));
 }
 
@@ -435,7 +435,7 @@ html[data-layout='phone'] .wallet-form {
   border: 0;
   border-radius: 9999px;
   background: rgb(255 253 248 / 0.45);
-  color: inherit;
+  color: var(--color-on-category);
   font: inherit;
   font-size: 13px;
   font-weight: 600;

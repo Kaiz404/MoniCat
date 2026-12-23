@@ -22,27 +22,35 @@ import {
 } from '@/constants/wallet-form';
 import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import { groupTypedAmount } from '@/lib/amount/amount-input';
-import { tid } from '@/lib/test-ids';
+import { tid, type TestId } from '@/lib/test-ids';
 import { useMotionClock } from '@/lib/theme/motion-clock';
 import {
   amountPlaceholder,
   currencyDecimals,
   currencySymbol,
+  walletInk,
   walletTint,
 } from '@repo/core';
 
 const WALLET_EDIT_CARD_HEIGHT = 214;
 const WALLET_NAME_MAX = 30;
 
-export type CardBalance =
-  | { kind: 'shown'; text: string }
-  | {
-      kind: 'typed';
-      value: string;
-      onChange: (value: string) => void;
-    };
+/** `current` is a wallet's own balance, which can be below zero; `starting` is a new wallet's first one. */
+export type CardBalance = {
+  kind: 'current' | 'starting';
+  value: string;
+  onChange: (value: string) => void;
+};
 
 const PILL_FILL = 'rgba(255,253,248,0.45)';
+
+const INK = {
+  'on-category': { text: 'text-on-category', line: 'border-on-category' },
+  foreground: { text: 'text-foreground', line: 'border-foreground' },
+} as const;
+
+/** The line a field on the card gets while typed in. Always there, so nothing moves when it shows. */
+const UNDERLINE = '-mb-0.5 border-b-2';
 
 export function WalletEditCard({
   walletId,
@@ -74,12 +82,14 @@ export function WalletEditCard({
   const color = tokens[tint];
   const [width, setWidth] = useState(0);
   const [naming, setNaming] = useState(false);
+  const role = walletInk(tint);
+  const ink = INK[role];
+  const inkColor = role === 'foreground' ? tokens.foreground : tokens.onCategory;
   const nameInput = useRef<TextInputInstance>(null);
-  const balanceInput = useRef<TextInputInstance>(null);
   const typeLabel =
     WALLET_TYPE_OPTIONS.find((option) => option.value === type)
       ?.label ?? type;
-  const faint = `${tokens.onCategory}80`;
+  const faint = `${inkColor}80`;
 
   return (
     <View
@@ -119,7 +129,7 @@ export function WalletEditCard({
                 ref={nameInput}
                 testID={tid('wallet', 'form', 'name')}
                 accessibilityLabel="Name"
-                className={`min-w-0 shrink p-0 text-[22px] leading-[28px] font-display-bold tracking-[-0.44px] text-on-category ${naming ? 'border-b-2 border-on-category' : ''}`}
+                className={`min-w-0 shrink p-0 text-[22px] leading-[28px] font-display-bold tracking-[-0.44px] ${ink.text} ${UNDERLINE} ${naming ? ink.line : 'border-transparent'}`}
                 value={name}
                 onChangeText={onName}
                 placeholder="Wallet name"
@@ -131,19 +141,12 @@ export function WalletEditCard({
                 onBlur={() => setNaming(false)}
               />
               {naming ? null : (
-                <Press
+                <Pencil
                   testID={tid('wallet', 'form', 'name-edit')}
-                  accessibilityLabel="Rename"
-                  pressedClassName="opacity-60"
-                  className="h-7 w-7 items-center justify-center opacity-55"
+                  label="Rename"
+                  color={inkColor}
                   onPress={() => nameInput.current?.focus()}
-                >
-                  <IconSymbol
-                    name="pencil-outline"
-                    size={16}
-                    color={tokens.onCategory}
-                  />
-                </Press>
+                />
               )}
             </View>
             <Press
@@ -175,13 +178,13 @@ export function WalletEditCard({
               className="h-7 flex-row items-center gap-0.5 opacity-70"
               onPress={onPickCurrency}
             >
-              <Text className="text-[13px] leading-4 font-display-bold text-on-category">
+              <Text className={`text-[13px] leading-4 font-display-bold ${ink.text}`}>
                 {currency}
               </Text>
               <IconSymbol
                 name="chevron-down"
                 size={14}
-                color={tokens.onCategory}
+                color={inkColor}
               />
             </Press>
           ) : (
@@ -190,70 +193,122 @@ export function WalletEditCard({
               accessibilityLabel={`Currency, ${currency}. A wallet keeps its currency.`}
               className="h-7 flex-row items-center gap-0.5 opacity-70"
             >
-              <Text className="text-[13px] leading-4 font-display-bold text-on-category">
+              <Text className={`text-[13px] leading-4 font-display-bold ${ink.text}`}>
                 {currency}
               </Text>
               <IconSymbol
                 name="lock-outline"
                 size={12}
-                color={tokens.onCategory}
+                color={inkColor}
               />
             </View>
           )}
         </View>
 
-        <View className="absolute bottom-[18px] left-[22px] right-5 flex-row items-baseline">
-          {balance.kind === 'shown' ? (
-            <Text
-              testID={tid('wallet', 'form', 'balance')}
-              numberOfLines={1}
-              className={BALANCE_CLASS}
-              style={{ fontVariant: ['tabular-nums'] }}
-            >
-              {balance.text}
-            </Text>
-          ) : (
-            <>
-              <Text
-                className={BALANCE_CLASS}
-                suppressHighlighting
-                onPress={() => balanceInput.current?.focus()}
-              >
-                {currencySymbol(currency)}
-              </Text>
-              <TextInput
-                ref={balanceInput}
-                testID={tid('wallet', 'form', 'starting-balance')}
-                accessibilityLabel={`Starting balance in ${currency}`}
-                className={`min-w-0 flex-1 p-0 ${BALANCE_TYPE}`}
-                style={{ fontVariant: ['tabular-nums'] }}
-                value={balance.value}
-                onChangeText={(text) =>
-                  balance.onChange(
-                    groupTypedAmount(text, balance.value, currency),
-                  )
-                }
-                placeholder={amountPlaceholder(currency)}
-                placeholderTextColor={faint}
-                keyboardType={
-                  currencyDecimals(currency) === 0
-                    ? 'number-pad'
-                    : 'decimal-pad'
-                }
-                returnKeyType="done"
-              />
-            </>
-          )}
+        <View className="absolute bottom-[18px] left-[22px] right-5">
+          <BalanceField
+            balance={balance}
+            currency={currency}
+            ink={ink}
+            color={inkColor}
+            faint={faint}
+          />
         </View>
       </View>
     </View>
   );
 }
 
+function Pencil({
+  testID,
+  label,
+  color,
+  onPress,
+}: {
+  testID: TestId;
+  label: string;
+  color: string;
+  onPress: () => void;
+}) {
+  return (
+    <Press
+      testID={testID}
+      accessibilityLabel={label}
+      hitSlop={8}
+      pressedClassName="opacity-60"
+      className="h-7 w-7 items-center justify-center opacity-55"
+      onPress={onPress}
+    >
+      <IconSymbol
+        name="pencil-outline"
+        size={16}
+        color={color}
+      />
+    </Press>
+  );
+}
+
+function BalanceField({
+  balance: { kind, value, onChange },
+  currency,
+  ink,
+  color,
+  faint,
+}: {
+  balance: CardBalance;
+  currency: string;
+  ink: (typeof INK)[keyof typeof INK];
+  color: string;
+  faint: string;
+}) {
+  const input = useRef<TextInputInstance>(null);
+  const [typing, setTyping] = useState(false);
+  const current = kind === 'current';
+  const whole = currencyDecimals(currency) === 0;
+  const focus = () => input.current?.focus();
+  // At rest a balance below zero reads as money does everywhere, "−RM15.50"; typed, its minus is in the field.
+  const below = current && !typing && value.startsWith('−');
+  return (
+    <View className="flex-row items-center gap-1.5">
+      <View className={`min-w-0 flex-row items-baseline ${current ? 'shrink' : 'flex-1'}`}>
+        <Text
+          className={`${BALANCE_TYPE} leading-[44px] ${ink.text}`}
+          suppressHighlighting
+          onPress={focus}
+        >
+          {`${below ? '−' : ''}${currencySymbol(currency)}`}
+        </Text>
+        <TextInput
+          ref={input}
+          testID={tid('wallet', 'form', current ? 'balance' : 'starting-balance')}
+          accessibilityLabel={`${current ? 'Balance' : 'Starting balance'} in ${currency}`}
+          className={`min-w-0 p-0 ${BALANCE_TYPE} ${ink.text} ${current ? `shrink ${UNDERLINE} ${typing ? ink.line : 'border-transparent'}` : 'flex-1'}`}
+          style={{ fontVariant: ['tabular-nums'] }}
+          value={below ? value.slice(1) : value}
+          onChangeText={(text) => onChange(groupTypedAmount(text, value, currency, { signed: current }))}
+          placeholder={amountPlaceholder(currency)}
+          placeholderTextColor={faint}
+          keyboardType={current ? 'numeric' : whole ? 'number-pad' : 'decimal-pad'}
+          returnKeyType="done"
+          onFocus={() => setTyping(true)}
+          onBlur={() => setTyping(false)}
+        />
+      </View>
+      {current && !typing ? (
+        <Pencil
+          testID={tid('wallet', 'form', 'balance-edit')}
+          label="Edit amount"
+          color={color}
+          onPress={focus}
+        />
+      ) : null}
+    </View>
+  );
+}
+
 /** No line height: Android draws the "0.00" hint without the line-height span a typed value gets, which cuts the hint's top (#260). */
 const BALANCE_TYPE =
-  'text-[38px] font-display-bold tracking-[-1.5px] text-on-category';
-const BALANCE_CLASS = `${BALANCE_TYPE} leading-[44px]`;
+  'text-[38px] font-display-bold tracking-[-1.5px]';
 
 function CardFinish({
   finish,

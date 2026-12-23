@@ -36,7 +36,7 @@ Each rule is an imperative, the owner's words and the source. Cite a rule by its
 - **L8.** Pin every page's main actions at the bottom, in thumb reach, in the same place on each page, sign-in and onboarding included. "record a debt button is literally like so high up… hard to reach"; "keep the buttons like stick to the button [bottom], its easier for users to reach, and its also more consistent and clean that way" (#82, #86, #262)
 - **L9.** Put delete as a trash icon at the header's top right. "turn it to the delete icon and put it at the top right corner" (#8, #17, #113, #133)
 - **L10.** Fit a tab's key content on a 390 × 844 first screen, without squashing charts. (`REDESIGN.md`)
-- **L11.** Keep related things together; an object's settings live on its Edit page. "one is at the top most part of the page, one is at the bottommost part" (#12, #140)
+- **L11.** Keep related things together; an object's settings live on its Edit page, which edits everything its card shows. "one is at the top most part of the page, one is at the bottommost part" (#12, #140); "inside a wallet editing page, I'm not able to edit the amount directly" (24 Dec)
 - **L12.** Edit the real thing, large and in place; customise over the live page. "strive for a minimalist and modern/clean card edit-in-place look" (6 and 7 Dec)
 - **L13.** Show records in one flat list, paged with numbers, searched in full. "I don't want it to be like an infinite scrolling interface" (#50, #134, #170)
 - **L14.** Remember every view choice (periods, sorts, view modes) on the account, phone and web; never search or filters. "i dont like that this is never saved anywhere and effectively doesnt save user preferences anywhere" (#265, 14 Dec)

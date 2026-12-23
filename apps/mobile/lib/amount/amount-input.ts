@@ -68,8 +68,21 @@ export function readAmount(typed: string, currency: string): AmountReading {
   };
 }
 
-/** Backspace on a grouping comma takes the digit before it, since the comma alone would come straight back. */
-export function groupTypedAmount(next: string, previous: string, currency: string): string {
+const SIGN = /^\s*[-−]/;
+
+/**
+ * Backspace on a grouping comma takes the digit before it, since the comma alone would come straight back.
+ * `signed` keeps a minus typed first, for a balance that can be below zero.
+ */
+export function groupTypedAmount(
+  next: string,
+  previous: string,
+  currency: string,
+  { signed = false }: { signed?: boolean } = {},
+): string {
+  if (signed && SIGN.test(next)) {
+    return `−${groupTypedAmount(next.replace(SIGN, ''), previous.replace(SIGN, ''), currency)}`;
+  }
   const bare = (text: string) => fitTypedAmount(text.replace(/[^0-9.]/g, ''), currency);
   let typed: string;
   if (next.length < previous.length) {

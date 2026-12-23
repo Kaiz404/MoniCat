@@ -165,8 +165,8 @@ The store, writes and the new-table checklist are in [`.cursor/rules/mobile-expo
 
 ### Wallets (`app/wallets.tsx`, `app/wallet/`)
 
-- `app/wallet/[id].tsx` is the wallet page; `?edit=balance` opens it with the balance sheet up (the check-in's Fix it). A balance fix writes one correction row from `correctBalance` (`packages/core/src/write-plans/balance-correction.ts`); Undo restores `balance_confirmed_at`.
-- `components/wallets/wallet-form.tsx` renders New wallet and Edit wallet. Alerts and Use as default save as they change; Save changes writes only the name, type, colour and finish.
+- `app/wallet/[id].tsx` is the wallet page; `?edit=balance` opens it with the balance sheet up (the check-in's Fix it). A balance fix there or on Edit wallet goes through `saveWalletBalance` (`lib/wallets/save-balance.ts`), which writes one correction row from `correctBalance` (`packages/core/src/write-plans/balance-correction.ts`); Undo restores `balance_confirmed_at`.
+- `components/wallets/wallet-form.tsx` renders New wallet and Edit wallet. Alerts and Use as default save as they change; Save changes writes the name, type, colour and finish, and a correction when the balance was retyped.
 - A wallet's icon is `WalletBadge` (`components/wallets/wallet-icon.tsx`): the linked app's launcher icon, else the type glyph. `keepAppIconOnline` (`lib/wallets/app-icon-upload.ts`) uploads a linked app's icon once for the web.
 
 ### Transaction detail (`app/transaction/[id]/index.tsx`)

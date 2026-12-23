@@ -1,6 +1,6 @@
 'use client';
 
-import { fitTypedAmount, parseTypedAmount, currencySymbol, formatMoney, PICKABLE_WALLET_COLOURS, pickedWalletColour, WALLET_COLOURS, WALLET_TYPES, walletColour, walletTint, type FinanceWallet } from '@repo/core';
+import { fitTypedAmount, parseTypedAmount, currencySymbol, formatMoney, PICKABLE_WALLET_COLOURS, pickedWalletColour, WALLET_COLOURS, WALLET_TYPES, walletColour, walletInk, walletTint, type FinanceWallet } from '@repo/core';
 import { DEFAULT_WALLET_FINISH, walletFinishes, walletFinishIds, type WalletFinish } from '@repo/design';
 import type { CreateWallet, MinorAmount, WalletType } from '@repo/types';
 import { Radio, RadioGroup } from '@ui-sdk/react/radio';
@@ -85,7 +85,8 @@ export function WalletForm({
   const name = draft.name.trim();
   const balanceOk = editing || startingBalance(draft) !== null;
   const ready = Boolean(name) && balanceOk;
-  const tint = `var(--color-${walletTint(draft.colourId, draft.type)})`;
+  const tintName = walletTint(draft.colourId, draft.type);
+  const tint = `var(--color-${tintName})`;
   const typeLabel = WALLET_TYPES.find((option) => option.value === draft.type)?.label ?? 'Wallet';
   const nameBefore = useRef(draft.name);
   const keys = (event: KeyboardEvent) => {
@@ -118,7 +119,7 @@ export function WalletForm({
           {editing ? 'Edit wallet' : 'New wallet'}
         </h2>
       </div>
-      <section className="wallet-face" aria-label="Card" style={{ '--wallet-tint': tint, '--finish-colour': tint } as CSSProperties}>
+      <section className="wallet-face" aria-label="Card" style={{ '--wallet-tint': tint, '--wallet-ink': `var(--color-${walletInk(tintName)})`, '--finish-colour': tint } as CSSProperties}>
         <FinishLayer finish={draft.finish} />
         <div className="wallet-face-top">
           <WalletBadge wallet={linked} size={48} radius={14}>
