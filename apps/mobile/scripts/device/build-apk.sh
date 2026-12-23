@@ -78,6 +78,8 @@ env_hash=$(printf '%s\n' "APP_VARIANT=${APP_VARIANT:-}" "MONI_UPDATE_CHANNEL=${M
 
 inputs=(apps/mobile packages package.json pnpm-lock.yaml pnpm-workspace.yaml)
 sha=$(git -C "$root" rev-parse HEAD)
+# Profile shows it. An e2e build goes without, so its screenshots match across commits.
+[[ $env_flag != --preview ]] || export EXPO_PUBLIC_COMMIT=$sha
 key=$sha
 if [[ -n $(git -C "$root" status --porcelain --untracked-files=all -- "${inputs[@]}") ]]; then
   diff_hash=$(

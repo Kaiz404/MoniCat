@@ -131,7 +131,7 @@ Widen a production rollout (5%, 20%, 50%, 100%) only after a day with no new cra
 
 ### Over-the-air updates
 
-EAS Update ships JavaScript to installed builds without Play. Each build asks one channel: `production` is the Play build, `preview` is the daily app from `build-apk.sh --preview`, and `e2e` is MoniCat E2E. The app checks at launch in the background and runs a new update from the next launch, so a tester gets a fix on their second open. Profile › Check for updates fetches it at once and restarts into it, and the line above it says when the running code was made. An install whose native code is older than the update never gets it; it needs a new build. A native change needs a Play release: a new native module, a config plugin, a native setting in `app.json`, or an SDK upgrade.
+EAS Update ships JavaScript to installed builds without Play. Each build asks one channel: `production` is the Play build, `preview` is the daily app from `build-apk.sh --preview`, and `e2e` is MoniCat E2E. The app checks at launch in the background and runs a new update from the next launch, so a tester gets a fix on their second open. Profile › Check for updates fetches it at once and restarts into it, and the line above it gives the running commit and its age. Tap that line to copy the update id and runtime, and compare them with the ones `ota.sh` printed. An install whose native code is older than the update never gets it; it needs a new build. A native change needs a Play release: a new native module, a config plugin, a native setting in `app.json`, or an SDK upgrade.
 
 Sign in once with `eas login` as `kaiz404`, or set `EXPO_TOKEN`. `eas channel:create <name>` makes a missing channel.
 

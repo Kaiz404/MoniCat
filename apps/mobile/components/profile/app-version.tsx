@@ -1,22 +1,44 @@
 import Constants from 'expo-constants';
 import * as Updates from 'expo-updates';
 import { useState } from 'react';
-import { View } from 'react-native';
+// React Native's own Clipboard: expo-clipboard is a native module, which would need a new build.
+import { Clipboard, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
+import { Press } from '@/components/ui/press';
 import { Text } from '@/components/ui/text';
 import { deviceCalendar } from '@/lib/dates/device-calendar';
+import { formatTimeAgo } from '@/lib/dates/relative-time';
 import { tid } from '@/lib/test-ids';
 import { showToast } from '@/lib/toast/toast-store';
-import { clockTime, shortDate } from '@repo/core';
+import { daysAgo } from '@repo/core';
 
-function versionLine(): string {
+/** Set by build-apk.sh and ota.sh; a development or e2e build has none. */
+const COMMIT = process.env.EXPO_PUBLIC_COMMIT;
+
+function versionLine(now: Date): string {
   const version = `Version ${Constants.expoConfig?.version ?? ''}`.trim();
+  const named = COMMIT ? `${version} (${COMMIT.slice(0, 7)})` : version;
   const made = Updates.createdAt;
-  if (!made) return version;
-  const day = deviceCalendar.dayKey(made);
-  const withYear = day.slice(0, 4) !== deviceCalendar.dayKey(new Date()).slice(0, 4);
-  return `${version} from ${shortDate(day, withYear)}, ${clockTime(made, deviceCalendar)}`;
+  if (!made) return named;
+  const age =
+    daysAgo(deviceCalendar.dayKey(made), deviceCalendar.dayKey(now)) ??
+    formatTimeAgo(made, { now: now.getTime() });
+  return `${named} from ${age}`;
+}
+
+function copyDetails() {
+  Clipboard.setString(
+    [
+      `Version ${Constants.expoConfig?.version ?? 'unknown'}`,
+      `Commit ${COMMIT ?? 'unknown'}`,
+      `Update ${Updates.updateId ?? 'none'}`,
+      `Runtime ${Updates.runtimeVersion ?? 'none'}`,
+      `Channel ${Updates.channel ?? 'none'}`,
+      `Made ${Updates.createdAt?.toISOString() ?? 'unknown'}`,
+    ].join('\n'),
+  );
+  showToast({ text: 'Version copied' });
 }
 
 /** Resolves true once an update, or a rollback, is on the phone for the next start. */
@@ -28,6 +50,7 @@ async function downloadUpdate(): Promise<boolean> {
 }
 
 export function AppVersion() {
+  const [now] = useState(() => new Date());
   const { isUpdatePending } = Updates.useUpdates();
   const [downloaded, setDownloaded] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -58,13 +81,20 @@ export function AppVersion() {
 
   return (
     <View className="items-center">
-      <Text
+      <Press
         testID={tid('profile', 'version')}
-        variant="meta"
-        className="text-center text-muted"
+        onPress={copyDetails}
+        accessibilityHint="Copies the version details"
+        pressedScale={1}
+        hitSlop={{ top: 14, bottom: 6, left: 14, right: 14 }}
       >
-        {versionLine()}
-      </Text>
+        <Text
+          variant="meta"
+          className="text-center text-muted"
+        >
+          {versionLine(now)}
+        </Text>
+      </Press>
       {Updates.isEnabled ? (
         <Button
           testID={tid('profile', 'check-updates')}

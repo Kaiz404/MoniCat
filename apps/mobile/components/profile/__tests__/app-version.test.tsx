@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { Clipboard } from 'react-native';
 import * as Updates from 'expo-updates';
 
 import { AppVersion } from '@/components/profile/app-version';
@@ -15,6 +16,9 @@ jest.mock('expo-constants', () => ({
   default: { expoConfig: { version: '1.0.0' } },
 }));
 jest.mock('expo-updates', () => ({
+  updateId: 'update-1',
+  runtimeVersion: 'runtime-1',
+  channel: 'preview',
   isEnabled: true,
   createdAt: new Date('2025-12-23T01:31:00Z'),
   useUpdates: () => ({ isUpdatePending: mockPending }),
@@ -34,9 +38,39 @@ beforeEach(() => {
   jest.clearAllMocks();
 });
 
-it('says the version and when its code was made', async () => {
+it.each([
+  ['2025-12-23T01:31:20Z', 'just now'],
+  ['2025-12-23T01:36:00Z', '5 minutes ago'],
+  ['2025-12-23T04:31:00Z', '3 hours ago'],
+  ['2025-12-24T02:00:00Z', '1 day ago'],
+  ['2025-12-26T01:31:00Z', '3 days ago'],
+  ['2026-01-07T01:31:00Z', '2 weeks ago'],
+  ['2026-03-23T01:31:00Z', '3 months ago'],
+])('at %s says its code is from %s', async (now, age) => {
+  jest.useFakeTimers({ now: new Date(now), doNotFake: ['setImmediate', 'queueMicrotask', 'nextTick'] });
+  try {
+    await render(<AppVersion />);
+    expect(screen.getByText(`Version 1.0.0 from ${age}`)).toBeTruthy();
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
+it('copies what tells one install from another', async () => {
+  const setString = jest.spyOn(Clipboard, 'setString').mockImplementation(() => {});
   await render(<AppVersion />);
-  expect(screen.getByText('Version 1.0.0 from 23 Dec 2025, 9:31 am')).toBeTruthy();
+
+  await act(async () => await fireEvent.press(screen.getByTestId('profile.version')));
+
+  expect(setString.mock.calls[0]?.[0].split('\n')).toEqual([
+    'Version 1.0.0',
+    'Commit unknown',
+    'Update update-1',
+    'Runtime runtime-1',
+    'Channel preview',
+    'Made 2025-12-23T01:31:00.000Z',
+  ]);
+  expect(showToast).toHaveBeenCalledWith({ text: 'Version copied' });
 });
 
 it('downloads a new update, then restarts only when asked', async () => {

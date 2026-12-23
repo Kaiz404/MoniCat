@@ -107,10 +107,13 @@ fi
 source "$mobile/scripts/device/app-env.sh" "$mobile" "$main_checkout" $env_mode
 [[ $channel == e2e ]] || export MONI_UPDATE_CHANNEL=$channel
 
+# Profile shows the commit; --clear-cache, since Metro would reuse a bundle with the last one inlined.
+[[ $channel == e2e ]] || export EXPO_PUBLIC_COMMIT=$sha
+
 step "publish to $channel"
 cd "$mobile"
 rm -rf dist
-"${eas[@]}" update --channel "$channel" --platform android --environment "$environment" \
+"${eas[@]}" update --channel "$channel" --platform android --environment "$environment" --clear-cache \
   --message "$message" --json --non-interactive >"$out"
 node "$here/ota.mjs" published "$out" "$runtime"
 
