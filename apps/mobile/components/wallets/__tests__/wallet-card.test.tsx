@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react-native';
 import type { FinanceWallet } from '@repo/core';
-import { walletBlobs, type WalletFinish } from '@repo/design';
+import { finishTile, walletBlobs, type WalletFinish } from '@repo/design';
 
 import { WalletCard } from '../wallet-card';
 
@@ -50,5 +50,11 @@ describe('WalletCard finish', () => {
   it('draws nothing over the colour for Plain, and no blobs for Stripes', async () => {
     expect(await drawn('plain', 'SkiaCanvas')).toHaveLength(0);
     expect(await paths('stripes')).toEqual([]);
+  });
+
+  it('draws one copy of its tile for Waves, Gingham, Sunrise and Contour', async () => {
+    for (const finish of ['waves', 'gingham', 'sunrise', 'contour'] as const) {
+      expect(await paths(finish)).toEqual(finishTile(finish)!.marks.map((mark) => mark.d));
+    }
   });
 });

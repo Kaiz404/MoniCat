@@ -61,8 +61,8 @@ export type WalletEdit = { name: string; type: CreateWallet['type']; color: stri
 
 /**
  * A wallet keeps its currency, and its balance moves only by a correction.
- * The finish is written only when the user picked another one, so a finish this version reads as
- * Soft (a newer client wrote it) survives an edit, and only once the server has the column.
+ * The colour and the finish are written only when the user picked another one, so one this version
+ * doesn't know (a newer client wrote it) survives an edit.
  */
 export function planWalletEdit(
   walletId: string,
@@ -72,6 +72,7 @@ export function planWalletEdit(
 ): Planned<null> {
   const wallet = view.walletsById[walletId];
   if (!wallet) return refused('Wallet not found');
+  const colour = edit.cardStyleId !== wallet.cardStyleId ? { color: edit.color, card_style_id: edit.cardStyleId } : {};
   const finish = edit.finish !== wallet.finish ? { finish: edit.finish } : {};
   return planned(
     {
@@ -79,7 +80,7 @@ export function planWalletEdit(
         {
           table: 'wallets',
           id: walletId,
-          patch: { name: edit.name, type: edit.type, color: edit.color, icon: edit.icon, card_style_id: edit.cardStyleId, ...finish, updated_at: ctx.now },
+          patch: { name: edit.name, type: edit.type, icon: edit.icon, ...colour, ...finish, updated_at: ctx.now },
         },
       ],
     },

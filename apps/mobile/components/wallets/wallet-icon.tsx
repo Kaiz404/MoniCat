@@ -2,10 +2,9 @@ import { Image } from 'expo-image';
 import { useEffect } from 'react';
 import { View, type ColorValue } from 'react-native';
 
-import { walletTint } from '@repo/core';
+import { walletTint, type WalletTint } from '@repo/core';
 
 import { IconSymbol } from '@/components/ui/icon-symbol';
-import type { BubbleTint } from '@/components/ui/nav-row';
 import { useAppIcon } from '@/components/wallets/notification-source';
 import { resolveWalletIcon } from '@/constants/wallet-form';
 import { useThemeTokens } from '@/hooks/use-theme-tokens';
@@ -13,7 +12,7 @@ import { tid } from '@/lib/test-ids';
 import { keepAppIconOnline } from '@/lib/wallets/app-icon-upload';
 import { useWalletAppPackage } from '@/lib/wallets/wallet-link';
 
-export const WALLET_TINT_CLASS: Record<BubbleTint, string> = {
+export const WALLET_TINT_CLASS: Record<WalletTint, string> = {
   sand: 'bg-sand',
   mint: 'bg-mint',
   lemon: 'bg-lemon',
@@ -22,6 +21,12 @@ export const WALLET_TINT_CLASS: Record<BubbleTint, string> = {
   coral: 'bg-coral',
   sky: 'bg-sky',
   aqua: 'bg-aqua',
+  pink: 'bg-pink',
+  orchid: 'bg-orchid',
+  slate: 'bg-slate',
+  sage: 'bg-sage',
+  lime: 'bg-lime',
+  caramel: 'bg-caramel',
 };
 
 type WalletIconProps = {

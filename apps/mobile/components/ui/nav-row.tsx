@@ -9,7 +9,7 @@ import { Text, useNameLines } from '@/components/ui/text';
 import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import type { TestId } from '@/lib/test-ids';
 
-export type BubbleTint =
+type BubbleTint =
   | 'sand'
   | 'mint'
   | 'lemon'

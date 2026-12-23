@@ -187,6 +187,10 @@ export const walletFinishes: Record<WalletFinish, { name: string; moving: boolea
   grain: { name: 'Grain', moving: false },
   stripes: { name: 'Stripes', moving: false },
   dots: { name: 'Dots', moving: false },
+  waves: { name: 'Waves', moving: false },
+  gingham: { name: 'Gingham', moving: false },
+  sunrise: { name: 'Sunrise', moving: false },
+  contour: { name: 'Contour', moving: false },
   shine: { name: 'Shine', moving: true },
   holo: { name: 'Holo', moving: true },
 };

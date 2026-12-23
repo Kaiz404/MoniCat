@@ -728,6 +728,16 @@ describe('planWalletEdit', () => {
     expect(patchOf(planWalletEdit('maybank', edit, newer, context()))).toEqual({ ...fields, updated_at: NOW });
   });
 
+  it('keeps a colour a newer version wrote when the user picked no other', () => {
+    const newer = view({ walletsById: { maybank: { ...wallet('maybank'), cardStyleId: 'neon-night' } } });
+    expect(patchOf(planWalletEdit('maybank', { ...edit, color: '#57D374', cardStyleId: 'neon-night' }, newer, context()))).toEqual({
+      name: 'Maybank Savings',
+      type: 'bank',
+      icon: 'bank',
+      updated_at: NOW,
+    });
+  });
+
   it('patches the name, type and colour and leaves the currency and balance alone', () => {
     expect(planWalletEdit('maybank', edit, view(), context())).toEqual({
       kind: 'writes',

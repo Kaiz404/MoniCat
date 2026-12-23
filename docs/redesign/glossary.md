@@ -17,7 +17,7 @@ The words MoniCat uses, and the words it never uses. The design canvas follows t
 | Mode | Light or dark (and System on the web): the Appearance panel's and Settings' "Mode", the moon's "Dark mode", Ctrl K's "Switch to dark mode". Never "theme". |
 | Appearance | Where theme, background and mode are chosen: Profile's row on the phone (it opens the Appearance sheet over Home); on the web Home's button, Settings › Profile, the account menu and Ctrl K (the side panel over Home). Home's "Customise" on the web is something else: arranging Home's cards. |
 | Background | The texture on Home's field: still (Plain, Grain, Linen, Contour, Reeded, Halftone, Burst, Rings, Mesh) or moving (Waves, Ripples, Leaves, Lava, Aurora, Shine, Stars). |
-| Finish | What is drawn on a wallet's card over its colour: Soft, Plain, Glow, Grain, Stripes, Dots, Shine, Holo. Set on Edit wallet. |
+| Finish | What is drawn on a wallet's card over its colour: Soft, Plain, Glow, Grain, Stripes, Dots, Waves, Gingham, Sunrise, Contour, Shine, Holo. Set on Edit wallet. |
 | Approve, Not mine | The two actions on every capture: chat draft cards, the Review card, the notification. Approve is on the right. There is no Later. |
 | Recently reviewed, Move back to review | The Review page's list of the last 30 days of Approve and Not mine, and the button on a Not mine row that returns it to the deck. |
 | Don't ask about similar | The checkbox on a capture. Moni then adds similar alerts without asking and marks them Auto. |

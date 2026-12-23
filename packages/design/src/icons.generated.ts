@@ -239,6 +239,7 @@ export const iconNames = [
   'wallet',
   'wallet-outline',
   'wallet-plus',
+  'waves',
   'weather-night',
   'web',
   'white-balance-sunny',

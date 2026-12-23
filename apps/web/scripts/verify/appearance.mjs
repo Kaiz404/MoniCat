@@ -162,7 +162,7 @@ export async function verifyAppearance(t) {
   await w.getByRole('button', { name: 'Edit wallet' }).click();
   const finishes = w.getByRole('radiogroup', { name: 'Finish' });
   await finishes.waitFor({ timeout: 20_000 });
-  check('Edit wallet offers the 8 finishes under a visible Finish label', (await finishes.getByRole('radio').count()) === 8 && (await w.getByText('Finish', { exact: true }).isVisible()));
+  check('Edit wallet offers the 12 finishes under a visible Finish label', (await finishes.getByRole('radio').count()) === 12 && (await w.getByText('Finish', { exact: true }).isVisible()));
   const picked = saved === 'holo' ? 'Dots' : 'Holo';
   await finishes.getByRole('radio', { name: picked }).click();
   check(`picking ${picked} checks it`, (await finishes.getByRole('radio', { name: picked }).getAttribute('aria-checked')) === 'true');

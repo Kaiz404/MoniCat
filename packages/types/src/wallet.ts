@@ -7,7 +7,20 @@ export const androidPackageSchema = z
   .regex(/^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$/, 'Invalid Android package name');
 
 /** Wallet card finishes, picked on New wallet and Edit wallet. Soft is the card as it was: two blobs. */
-export const walletFinishIds = ['soft', 'plain', 'glow', 'grain', 'stripes', 'dots', 'shine', 'holo'] as const;
+export const walletFinishIds = [
+  'soft',
+  'plain',
+  'glow',
+  'grain',
+  'stripes',
+  'dots',
+  'waves',
+  'gingham',
+  'sunrise',
+  'contour',
+  'shine',
+  'holo',
+] as const;
 export const walletFinishSchema = z.enum(walletFinishIds);
 export type WalletFinish = z.infer<typeof walletFinishSchema>;
 export const DEFAULT_WALLET_FINISH: WalletFinish = 'soft';

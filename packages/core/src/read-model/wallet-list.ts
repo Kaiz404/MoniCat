@@ -6,7 +6,21 @@ import { walletEffect } from '../ledger';
 
 import type { FinanceProposal, FinanceWallet } from './types';
 
-export type WalletTint = 'sand' | 'mint' | 'lemon' | 'lilac' | 'peach' | 'coral' | 'sky' | 'aqua';
+export type WalletTint =
+  | 'sand'
+  | 'mint'
+  | 'lemon'
+  | 'lilac'
+  | 'peach'
+  | 'coral'
+  | 'sky'
+  | 'aqua'
+  | 'pink'
+  | 'orchid'
+  | 'slate'
+  | 'sage'
+  | 'lime'
+  | 'caramel';
 
 export const WALLET_TYPES = [
   { value: 'bank', label: 'Bank', icon: 'bank' },
@@ -30,6 +44,13 @@ export const WALLET_COLOURS = [
   { id: 'midnight-mint', label: 'Mint shade', hex: '#236B47', tint: 'mint' },
   { id: 'rose-quartz', label: 'Peach', hex: '#FA8A48', tint: 'peach' },
   { id: 'slate-steel', label: 'Neutral', hex: '#7B8179', tint: 'sand' },
+  { id: 'lime-zest', label: 'Lime', hex: '#B7D948', tint: 'lime' },
+  { id: 'sage-leaf', label: 'Sage', hex: '#A5B592', tint: 'sage' },
+  { id: 'sky-high', label: 'Sky', hex: '#62A8EE', tint: 'sky' },
+  { id: 'storm-cloud', label: 'Slate', hex: '#94A9BD', tint: 'slate' },
+  { id: 'orchid-glow', label: 'Orchid', hex: '#D681E0', tint: 'orchid' },
+  { id: 'pink-petal', label: 'Pink', hex: '#EE8DB8', tint: 'pink' },
+  { id: 'caramel-swirl', label: 'Caramel', hex: '#C1915F', tint: 'caramel' },
 ] as const satisfies readonly { id: string; label: string; hex: string; tint: WalletTint }[];
 
 export type WalletColour = (typeof WALLET_COLOURS)[number];
@@ -69,8 +90,9 @@ export function walletInk(tint: WalletTint): 'on-category' | 'foreground' {
   return tint === 'sand' ? 'foreground' : 'on-category';
 }
 
+/** A stored colour this version doesn't know (a newer client wrote it) reads as the first. */
 export function walletColour(id: string): WalletColour {
-  return WALLET_COLOURS.find((colour) => colour.id === id)!;
+  return WALLET_COLOURS.find((colour) => colour.id === id) ?? WALLET_COLOURS[0];
 }
 
 /** "Ringgit" for a section heading, "ringgit" inside a sentence; an unknown code reads as itself. */

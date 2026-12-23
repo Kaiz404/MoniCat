@@ -142,6 +142,12 @@
   --color-coral: #ff7f70;
   --color-sky: #62a8ee;
   --color-aqua: #4cc8ba;
+  --color-pink: #ee8db8;
+  --color-orchid: #d681e0;
+  --color-slate: #94a9bd;
+  --color-sage: #a5b592;
+  --color-lime: #b7d948;
+  --color-caramel: #c1915f;
   --color-over: #b23e35;
   --color-primary-pressed: #2e2f33;
   --color-mint-pressed: #9ad3a8;
@@ -249,6 +255,12 @@
   --color-coral: #f5685a;
   --color-sky: #4ca4f5;
   --color-aqua: #30bea6;
+  --color-pink: #f07ab2;
+  --color-orchid: #cc6bdc;
+  --color-slate: #849cb3;
+  --color-sage: #97a983;
+  --color-lime: #a6cf34;
+  --color-caramel: #b88452;
   --color-over: #ff7366;
   --color-primary-pressed: #ddd8ce;
   --color-mint-pressed: #1a4530;
@@ -357,6 +369,12 @@
     --color-coral: #f5685a;
     --color-sky: #4ca4f5;
     --color-aqua: #30bea6;
+    --color-pink: #f07ab2;
+    --color-orchid: #cc6bdc;
+    --color-slate: #849cb3;
+    --color-sage: #97a983;
+    --color-lime: #a6cf34;
+    --color-caramel: #b88452;
     --color-over: #ff7366;
     --color-primary-pressed: #ddd8ce;
     --color-mint-pressed: #1a4530;

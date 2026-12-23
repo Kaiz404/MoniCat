@@ -14,6 +14,8 @@ import { useDerivedValue, type SharedValue } from 'react-native-reanimated';
 import {
   cardSweep,
   dotGrid,
+  finishTile,
+  finishTileCopies,
   holo,
   motionProgress,
   stripes,
@@ -72,6 +74,8 @@ export function FinishArt({ finish, color, width: w, height: h, clock }: FinishA
       );
     case 'holo':
       return <Holo width={w} height={h} clock={clock} />;
+    default:
+      return <Tiled finish={finish} width={w} height={h} />;
   }
 }
 
@@ -178,6 +182,27 @@ function Dots({ width, height }: { width: number; height: number }) {
       />
     </Mask>
   );
+}
+
+function Tiled({ finish, width, height }: { finish: WalletFinish; width: number; height: number }) {
+  const tile = finishTile(finish);
+  if (!tile) return null;
+  const { scale, at } = finishTileCopies(tile, width, height);
+  return at.map(({ x, y }) => (
+    <Group key={`${x},${y}`} transform={[{ translateX: x }, { translateY: y }, { scale }]}>
+      {tile.marks.map((mark) => (
+        <Path
+          key={mark.d}
+          path={mark.d}
+          color={mark.color}
+          opacity={mark.opacity}
+          style={mark.stroke ? 'stroke' : 'fill'}
+          strokeWidth={mark.stroke}
+          strokeCap="round"
+        />
+      ))}
+    </Group>
+  ));
 }
 
 function CardSweep({ width, height, clock }: { width: number; height: number; clock: SharedValue<number> }) {

@@ -24,7 +24,7 @@ describe('colour roles', () => {
   });
 
   it('gives every role a value in both themes', () => {
-    expect(colorRoleNames).toHaveLength(103);
+    expect(colorRoleNames).toHaveLength(109);
     for (const name of colorRoleNames) {
       expect(lightColors[name]).toMatch(/^#[0-9a-f]{6}([0-9a-f]{2})?$/);
       expect(darkColors[name]).toMatch(/^#[0-9a-f]{6}([0-9a-f]{2})?$/);

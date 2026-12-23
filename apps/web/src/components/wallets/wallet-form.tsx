@@ -20,13 +20,12 @@ export function newWalletDraft(currency: string): WalletDraft {
 }
 
 export function editWalletDraft(wallet: FinanceWallet): WalletDraft {
-  const known = WALLET_COLOURS.some((colour) => colour.id === wallet.cardStyleId);
   return {
     name: wallet.name,
     type: (WALLET_TYPES.some((type) => type.value === wallet.type) ? wallet.type : 'bank') as WalletType,
     currency: wallet.currency,
     balance: '',
-    colourId: known ? wallet.cardStyleId! : WALLET_COLOURS[0].id,
+    colourId: wallet.cardStyleId ?? WALLET_COLOURS[0].id,
     finish: wallet.finish,
   };
 }

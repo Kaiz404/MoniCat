@@ -1,4 +1,4 @@
-import { cardSweep, dotGrid, dots, holo, motionCss, PATTERN_MAX_WIDTH, stripeBand, stripes, WALLET_CARD, walletBlobs, walletFinishes, type WalletFinish } from '@repo/design';
+import { cardSweep, dotGrid, dots, finishTile, finishTileSvg, holo, motionCss, PATTERN_MAX_WIDTH, stripeBand, stripes, WALLET_CARD, walletBlobs, walletFinishes, type WalletFinish } from '@repo/design';
 import { useId, type CSSProperties } from 'react';
 import { usePauseWhenHidden } from '@/components/use-pause-when-hidden';
 import './wallet-finish.css';
@@ -58,6 +58,17 @@ const HOLO = vars({
   background: `linear-gradient(${holo.angle}deg, ${holo.stops.join(', ')})`,
 });
 
+function tileStyle(finish: WalletFinish): CSSProperties {
+  const tile = finishTile(finish);
+  if (!tile) return {};
+  return {
+    backgroundImage: `url("data:image/svg+xml,${encodeURIComponent(finishTileSvg(tile))}")`,
+    backgroundSize: `calc(min(100cqw, ${PATTERN_MAX_WIDTH}px) * ${tile.width / WALLET_CARD.width}) auto`,
+    backgroundRepeat: `${tile.across === 'repeat' ? 'repeat' : 'no-repeat'} ${tile.down === 'repeat' ? 'repeat' : 'no-repeat'}`,
+    backgroundPosition: `${tile.across === 'right' ? 'right' : 'left'} ${tile.down === 'bottom' ? 'bottom' : 'top'}`,
+  };
+}
+
 export function FinishLayer({ finish, blobs = 'card' }: { finish: WalletFinish; blobs?: 'card' | 'hero' }) {
   return (
     <span className="finish" data-finish={finish} aria-hidden="true">
@@ -94,7 +105,11 @@ function FinishArt({ finish, blobs }: { finish: WalletFinish; blobs: 'card' | 'h
           <span className="finish-fill finish-holo-light" />
         </>
       );
-    default:
+    case 'glow':
+    case 'stripes':
+    case 'dots':
       return <span className="finish-fill finish-pattern" style={PATTERN} />;
+    default:
+      return <span className="finish-fill" style={tileStyle(finish)} />;
   }
 }

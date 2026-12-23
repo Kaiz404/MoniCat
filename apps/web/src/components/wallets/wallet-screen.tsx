@@ -218,7 +218,7 @@ function WalletLoaded({ ledger, wallet }: { ledger: Ledger; wallet: FinanceWalle
           type: draft.type,
           color: colour.hex,
           icon: typeIcon(draft.type),
-          cardStyleId: colour.id,
+          cardStyleId: draft.colourId,
           finish: draft.finish,
         },
         projection,

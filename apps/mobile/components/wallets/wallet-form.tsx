@@ -138,7 +138,7 @@ export function WalletForm({
     type: values.type,
     color: style.swatchHex,
     icon: getWalletTypeIcon(values.type),
-    cardStyleId: style.id,
+    cardStyleId: values.cardStyleId,
   });
 
   const cardBalance: CardBalance =

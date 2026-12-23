@@ -517,6 +517,16 @@ input.wallet-face-balance[aria-invalid] {
   scrollbar-width: none;
 }
 
+.wallet-colours {
+  display: grid;
+  grid-template-columns: repeat(7, 36px);
+  justify-content: space-between;
+  max-width: 400px;
+  margin: 0;
+  padding: 6px 0;
+  overflow: visible;
+}
+
 .wallet-input {
   display: flex;
   align-items: center;
@@ -557,9 +567,16 @@ input.wallet-face-balance[aria-invalid] {
 
 .wallet-swatch {
   flex: none;
+  position: relative;
   width: 36px;
   height: 36px;
   border-radius: 9999px;
+}
+
+.wallet-swatch::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
 }
 
 .wallet-swatch[aria-checked='true'] {

@@ -98,6 +98,19 @@ describe('the colour swatches', () => {
     expect(html).toMatch(/aria-checked="true" aria-label="Mint"/);
   });
 
+  it("keep a saved colour this version doesn't know, ringing none", () => {
+    const draft = editWalletDraft({ name: 'Maybank', type: 'bank', currency: 'MYR', cardStyleId: 'neon-night', finish: 'plain' } as Parameters<typeof editWalletDraft>[0]);
+    expect(draft.colourId).toBe('neon-night');
+    const html = form({ editing: true, draft });
+    expect(html).not.toMatch(/aria-checked="true" aria-label=/);
+    expect(html).toContain('--wallet-tint:var(--color-lemon)');
+  });
+
+  it('draw a tiled finish as one background picture', () => {
+    const html = form({ editing: true, draft: { ...touchNGo, finish: 'waves' } });
+    expect(html).toMatch(/data-finish="waves"[^>]*><span class="finish-fill" style="background-image:url/);
+  });
+
   it('match the card for the colour picked', () => {
     const neutral = form({ editing: false, draft: { ...newWalletDraft('MYR'), colourId: 'slate-steel' } });
     expect(neutral).toContain('--wallet-tint:var(--color-sand)');

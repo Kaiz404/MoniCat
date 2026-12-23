@@ -2,10 +2,12 @@ import 'react-native-gesture-handler/jestSetup';
 import type { Observable } from '@legendapp/state';
 import {
   darkColors,
+  finishTile,
   lightColors,
   type ColorRole,
+  walletFinishIds,
 } from '@repo/design';
-import { WALLET_COLOURS } from '@repo/core';
+import { WALLET_COLOURS, walletInk } from '@repo/core';
 import { decimalToMinor } from '@repo/types';
 import {
   act,
@@ -183,7 +185,38 @@ function contrast(a: string, b: string) {
   return (hi! + 0.05) / (lo! + 0.05);
 }
 
+/** `over` laid on `under` at `opacity`. */
+function laid(under: string, over: string, opacity: number) {
+  const channels = [1, 3, 5].map((at) => {
+    const [a, b] = [under, over].map((hex) => parseInt(hex.slice(at, at + 2), 16));
+    return Math.round(a! + (b! - a!) * opacity).toString(16).padStart(2, '0');
+  });
+  return `#${channels.join('')}`;
+}
+
+/** Every tone a tiled finish puts under the words. Gingham's bands cross; no other finish's marks overlap. */
+function tones(ground: string) {
+  return walletFinishIds.flatMap((finish) => {
+    const marks = finishTile(finish)?.marks ?? [];
+    const alone = marks.map((mark) => laid(ground, mark.color, mark.opacity));
+    const crossed = marks.reduce((under, mark) => laid(under, mark.color, mark.opacity), ground);
+    return finish === 'gingham' ? [...alone, crossed] : alone;
+  });
+}
+
 describe('WalletHero text on its band', () => {
+  it.each(WALLET_COLOURS.map((colour) => [colour.label, colour] as const))(
+    'reads at 4.5:1 or more over each tiled finish on a %s wallet in light and dark',
+    (_label, colour) => {
+      for (const palette of [lightColors, darkColors]) {
+        const grounds = tones(palette[colour.tint]);
+        expect(grounds.length).toBeGreaterThan(8);
+        for (const ground of grounds)
+          expect(contrast(palette[walletInk(colour.tint)], ground)).toBeGreaterThanOrEqual(4.5);
+      }
+    },
+  );
+
   it.each(
     WALLET_COLOURS.map((colour) => [colour.label, colour] as const),
   )(

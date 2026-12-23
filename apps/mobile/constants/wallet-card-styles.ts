@@ -1,13 +1,11 @@
-import { WALLET_COLOURS } from '@repo/core';
-
-import type { BubbleTint } from '@/components/ui/nav-row';
+import { WALLET_COLOURS, type WalletTint } from '@repo/core';
 
 type WalletCardStyle = {
   id: string;
   label: string;
   /** The hex `wallets.color` stores for this colour. */
   swatchHex: string;
-  tint: BubbleTint;
+  tint: WalletTint;
 };
 
 export const WALLET_CARD_STYLES: WalletCardStyle[] = WALLET_COLOURS.map(({ hex, ...rest }) => ({

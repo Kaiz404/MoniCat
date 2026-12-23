@@ -37,7 +37,7 @@ tags:
 - inputText: '63.60'
 - hideKeyboard
 - tapOn:
-    id: wallet.colour.coral-bloom
+    id: wallet.colour.pink-petal
 - assertVisible: Type, Cash
 - takeScreenshot: k2-form-new
 - tapOn:

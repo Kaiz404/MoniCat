@@ -1,4 +1,3 @@
-import type { BubbleTint } from '@/components/ui/nav-row';
 import { scrubPoints, type ScrubPoints } from '@/components/charts/scrub';
 import type { AxisRow, TickMark } from '@/components/charts/zoom-axes';
 import {
@@ -16,6 +15,7 @@ import {
   niceCeil,
   shortDate,
   walletTint,
+  type WalletTint,
 } from '@repo/core';
 import type { ViewPrefs } from '@repo/types';
 import { deviceCalendar } from '@/lib/dates/device-calendar';
@@ -43,9 +43,9 @@ const DASHES = [undefined, [7, 5], [1, 6], [12, 5, 1, 5]];
 
 export function walletLineStyles(
   wallets: readonly { id: string; cardStyleId: string | null; type: string }[],
-  tints: Readonly<Record<BubbleTint, string>>,
+  tints: Readonly<Record<WalletTint, string>>,
 ): Record<string, WalletLineStyle> {
-  const seen = new Map<BubbleTint, number>();
+  const seen = new Map<WalletTint, number>();
   return Object.fromEntries(
     wallets.map((wallet) => {
       const tint = walletTint(wallet.cardStyleId, wallet.type);
