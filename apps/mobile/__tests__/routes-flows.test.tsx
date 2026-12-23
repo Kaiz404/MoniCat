@@ -472,6 +472,20 @@ describe('a Budget row opens its payments under Budget', () => {
     expect(text('budget.category.left')).toEqual(['RM59.50 left']);
     expect(screen.queryByTestId('budget.category.ask-moni')).toBeNull();
 
+    const total = screen.getByTestId('budget.category.spent');
+    await open('budget.category-budget.edit');
+    expect(screen.getByTestId('budget.category.spent')).toBe(total);
+    expect(text('budget.category.left')).toEqual(['RM59.50 left']);
+    await act(async () => {
+      await fireEvent.changeText(
+        screen.getByTestId('budget.category-budget.input'),
+        '80',
+      );
+    });
+    expect(text('budget.category.left')).toEqual(['RM39.50 left']);
+    await open('budget.category-budget.cancel');
+    expect(text('budget.category.left')).toEqual(['RM59.50 left']);
+
     await type('budget.category-budget.edit', '40');
     expect(text('budget.category.left')).toEqual(['RM0.50 over']);
     expect(noise).toEqual([]);

@@ -12,7 +12,7 @@ import { glyphOn, withAlpha } from '@/lib/theme/glyph-on';
 import type { BudgetNote } from '@repo/core';
 
 /** The text colour on a total card; a card with no colour is Sand. */
-function useCardInk(color: string | null): string {
+export function useCardInk(color: string | null): string {
   const tokens = useThemeTokens();
   return color ? glyphOn(color) : tokens.foreground;
 }
@@ -86,26 +86,32 @@ export function TotalCard({
   );
 }
 
-/** Over budget it sits on Paper in both themes, since Coral disappears on a red or orange card. */
+/**
+ * On its panel it sits on Paper in both themes, since Coral disappears on a red or orange card. The
+ * panel belongs to a saved budget that is over: it stays put while another amount is typed.
+ */
 export function CardBudgetBar({
   note,
+  panel,
   color,
   daysLeft,
   accessibilityLabel,
   leftTestID,
 }: {
   note: BudgetNote;
+  panel: boolean;
   color: string | null;
   daysLeft: string | null;
   accessibilityLabel: string;
   leftTestID: TestId;
 }) {
-  const ink = useCardInk(color);
-  const over = note.tone === 'over';
+  const cardInk = useCardInk(color);
+  const ink = panel ? lightColors.foreground : cardInk;
+  const over = panel && note.tone === 'over';
   return (
     <View
-      className={`gap-2 ${over ? 'rounded-field p-3' : ''}`}
-      style={over ? { backgroundColor: lightColors.card } : null}
+      className={`gap-2 ${panel ? 'rounded-field p-3' : ''}`}
+      style={panel ? { backgroundColor: lightColors.card } : null}
     >
       <View
         accessible
@@ -133,7 +139,7 @@ export function CardBudgetBar({
         {daysLeft ? (
           <Text
             className="text-[15px] leading-5"
-            style={{ color: over ? lightColors.foreground : ink }}
+            style={{ color: ink }}
           >
             {daysLeft}
           </Text>

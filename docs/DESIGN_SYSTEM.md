@@ -111,7 +111,7 @@ Use a kit component before inventing a new one. [`apps/mobile/README.md`](../app
 | A few fixed options | `Segmented` (`apps/mobile/components/ui/segmented.tsx`) | Sizes `default`, `medium`, `compact`. Every one glides under the finger. |
 | A switch | `Toggle` (`apps/mobile/components/ui/toggle.tsx`) | The one 52 × 32 switch. |
 | Search | `SearchField` (`apps/mobile/components/ui/search-field.tsx`) | The 52 Paper capsule; `compact` is 48. |
-| Budget progress | `ProgressBar` (`apps/mobile/components/ui/progress-bar.tsx`), `BudgetRing` (`apps/mobile/components/budget/ring.tsx`) | The bar everywhere; the ring only on By category rows. Labels come from `budgetNote` in `@repo/core`. |
+| Budget progress | `CardBudgetBar` (`apps/mobile/components/budget/total-card.tsx`), `BudgetRing` (`apps/mobile/components/budget/ring.tsx`) | The bar on a category's card; the ring only on By category rows. Labels come from `budgetNote` in `@repo/core`. |
 | A status | `StatusText` (`apps/mobile/components/ui/status-text.tsx`), `StatusPill` (`apps/mobile/components/ui/status-pill.tsx`) | Status is text in its tone's colour. The pill is only the 20-tall meta pill (Auto, To review, Not mine), with no dot. |
 | What happened and what happens next | `Banner` (`apps/mobile/components/ui/banner.tsx`), `SyncBanner` (`apps/mobile/components/providers/sync-banner.tsx`) | The capsule under the header. Offline wins over a sync error. |
 | A short confirmation | `showToast` | One toast at a time, 4 s, with Undo. Never for a delete the store can't restore. |

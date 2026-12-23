@@ -45,6 +45,7 @@ import { Press } from '@/components/ui/press';
 import { Text } from '@/components/ui/text';
 import { askingToDiscard } from '@/hooks/use-discard-guard';
 import { useThemeTokens } from '@/hooks/use-theme-tokens';
+import { glyphOn, withAlpha } from '@/lib/theme/glyph-on';
 import { springs } from '@repo/design';
 import { tid, type TestId } from '@/lib/test-ids';
 import { showToast } from '@/lib/toast/toast-store';
@@ -175,6 +176,8 @@ type InPlaceSlots = {
   ) => ReactElement;
   editor: ReactElement | null;
   open: () => void;
+  /** The amount typed so far, null while it can't be saved. */
+  typed: MinorAmount | null;
   draft: string;
   setDraft: (text: string) => void;
 };
@@ -185,6 +188,8 @@ type Common = {
   /** Sentence-case noun: TalkBack reads "Edit amount" and "Amount, editing"; the toast says "Amount saved". */
   label: string;
   onCancel?: () => void;
+  /** The text colour of a coloured card the field sits on. It then draws in that colour, 52 tall. */
+  ink?: string;
   children: ReactNode | ((slots: InPlaceSlots) => ReactNode);
 };
 
@@ -462,6 +467,7 @@ export function InPlaceField(given: InPlaceFieldProps) {
                 editable,
                 editor,
                 open,
+                typed: bound.typed,
                 draft,
                 setDraft,
               })
@@ -558,6 +564,9 @@ function Editor({
   const tokens = useThemeTokens();
   const { testID, label } = field;
   const amount = field.kind === 'amount';
+  const { ink } = field;
+  const wash = ink ? { backgroundColor: withAlpha(ink, 0.16) } : undefined;
+  const ownInk = ink ? { color: ink } : undefined;
 
   // Android hands focus to the page's next input, keyboard and all, when a focused input is
   // removed. A blur sent with the close lands after the removal, so the field closes on the blur.
@@ -606,14 +615,15 @@ function Editor({
         <Press
           testID={tid(testID, 'cancel')}
           accessibilityLabel="Cancel"
-          pressedClassName="bg-hairline"
-          className="h-11 w-11 items-center justify-center rounded-full bg-sand"
+          pressedClassName={ink ? 'bg-on-category/10' : 'bg-hairline'}
+          className={`h-11 w-11 items-center justify-center rounded-full ${ink ? '' : 'bg-sand'}`}
+          style={wash}
           onPress={cancel}
         >
           <IconSymbol
             name="close"
             size={20}
-            color={tokens.foreground}
+            color={ink ?? tokens.foreground}
           />
         </Press>
       </Animated.View>
@@ -623,14 +633,15 @@ function Editor({
           accessibilityLabel="Save"
           accessibilityState={{ disabled: !onSave }}
           disabled={!onSave}
-          pressedClassName="bg-primary-pressed"
-          className={`h-11 w-11 items-center justify-center rounded-full ${onSave ? 'bg-primary' : 'bg-inactive'}`}
+          pressedClassName={ink ? 'bg-on-category/10' : 'bg-primary-pressed'}
+          className={`h-11 w-11 items-center justify-center rounded-full ${ink ? '' : onSave ? 'bg-primary' : 'bg-inactive'}`}
+          style={ink ? { backgroundColor: onSave ? ink : withAlpha(ink, 0.4) } : undefined}
           onPress={finish(onSave)}
         >
           <IconSymbol
             name="check"
             size={22}
-            color={tokens.primaryForeground}
+            color={ink ? glyphOn(ink) : tokens.primaryForeground}
           />
         </Press>
       </Animated.View>
@@ -671,14 +682,16 @@ function Editor({
         field.kind === 'amount' ? 'none' : field.autoCapitalize
       }
       placeholderTextColor={tokens.muted}
-      cursorColor={tokens.foreground}
-      selectionColor={tokens.foreground}
+      cursorColor={ink ?? tokens.foreground}
+      selectionColor={ink ?? tokens.foreground}
       className={
-        amount
+        amount && ink
+          ? 'h-full min-w-0 flex-1 p-0 font-display-bold text-[24px] leading-[30px] text-foreground'
+          : amount
           ? 'h-full min-w-0 flex-1 p-0 font-display-bold text-[40px] leading-[44px] text-foreground'
           : 'h-full min-w-0 flex-1 p-0 font-display-semibold text-[18px] leading-[22px] text-foreground'
       }
-      style={amount ? { fontVariant: ['tabular-nums'] } : undefined}
+      style={[amount ? { fontVariant: ['tabular-nums'] } : null, ownInk]}
     />
   );
 
@@ -691,11 +704,14 @@ function Editor({
       >
         <Animated.View
           entering={FIELD_IN}
-          className={`min-w-0 flex-1 flex-row items-center gap-1 rounded-field border-2 border-foreground bg-card px-3.5 ${amount ? 'h-16' : 'h-[52px]'}`}
-          style={GROWS_FROM_VALUE}
+          className={`min-w-0 flex-1 flex-row items-center gap-1 rounded-field border-2 px-3.5 ${ink ? '' : 'border-foreground bg-card'} ${amount && !ink ? 'h-16' : 'h-[52px]'}`}
+          style={[GROWS_FROM_VALUE, ink ? { borderColor: ink } : null, wash]}
         >
           {field.kind === 'amount' ? (
-            <Text className="font-display-bold text-[28px] leading-[32px] text-muted">
+            <Text
+              className={ink ? 'font-display-semibold text-[15px] leading-5' : 'font-display-bold text-[28px] leading-[32px] text-muted'}
+              style={ownInk}
+            >
               {field.prefix}
             </Text>
           ) : null}

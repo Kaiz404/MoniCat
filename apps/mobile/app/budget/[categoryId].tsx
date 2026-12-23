@@ -1,7 +1,7 @@
 import { useValue } from '@legendapp/state/react';
 import type { MinorAmount } from '@repo/types';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useMemo, type ReactNode } from 'react';
+import { useMemo } from 'react';
 import { View } from 'react-native';
 
 import {
@@ -9,7 +9,7 @@ import {
   type BillLook,
 } from '@/components/budget/bills-list';
 import { MerchantList } from '@/components/budget/merchant-list';
-import { CardBudgetBar, CardButton, TotalCard } from '@/components/budget/total-card';
+import { CardBudgetBar, CardButton, TotalCard, useCardInk } from '@/components/budget/total-card';
 import { MoniGlyph } from '@/components/brand/mascot';
 import { openSpending } from '@/components/budget/open-spending';
 import { useMerchantNames } from '@/components/merchants/use-merchant-names';
@@ -26,12 +26,12 @@ import {
 } from '@/components/ui/in-place-field';
 import { ListCard } from '@/components/ui/list-card';
 import { Page, PageScroll } from '@/components/ui/page';
-import { ProgressBar } from '@/components/ui/progress-bar';
 import { Text } from '@/components/ui/text';
 import { TransactionRow } from '@/components/ui/transaction-row';
 import {
   lastPaymentBySeries,
   budgetNote,
+  type BudgetNote,
   cumulativeSpend,
   dailySpend,
   merchantKey,
@@ -126,6 +126,7 @@ export default function CategoryBudgetScreen() {
       )
     : [];
 
+  const ink = useCardInk(category?.color ?? null);
   if (!category)
     return (
       <Page
@@ -201,19 +202,19 @@ export default function CategoryBudgetScreen() {
   };
 
   const color = category.color ?? null;
-  const card = (foot: ReactNode) => (
-    <TotalCard
-      testIDs={{
-        total: tid('budget', 'category', 'spent'),
-        meta: tid('budget', 'category', 'meta'),
-      }}
-      total={formatMoney(spentMinor, currency)}
-      meta={`${name}, ${plural(spend.length, 'payment')}`}
-      icon={bubbleIcon}
+  const bar = (shown: BudgetNote | null, budget: MinorAmount | null) => (
+    <CardBudgetBar
+      note={shown ?? { label: `Type an amount above ${formatMoney(0, currency)}`, tone: 'quiet', ratio: null }}
+      panel={note?.tone === 'over'}
       color={color}
-    >
-      {foot}
-    </TotalCard>
+      daysLeft={isCurrent && shown ? `${plural(daysLeft, 'day')} left` : null}
+      accessibilityLabel={
+        shown && budget !== null
+          ? `${formatMoney(spentMinor, currency)} of ${formatMoney(budget, currency)}, ${shown.label}`
+          : 'No budget typed'
+      }
+      leftTestID={tid('budget', 'category', 'left')}
+    />
   );
 
   return (
@@ -252,52 +253,37 @@ export default function CategoryBudgetScreen() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <InPlaceField
-          testID={tid('budget', 'category-budget')}
-          label={`Monthly budget for ${category.name}`}
-          kind="amount"
-          currency={currency}
-          prefix={currencySymbol(currency)}
-          whole
-          max={PLAN_LIMIT_MINOR}
-          value={budgetMinor}
-          hint={(typedMinor) =>
-            typedMinor !== null ? (
-              <ProgressBar
-                spentMinor={spentMinor}
-                budgetMinor={typedMinor}
-                currency={currency}
-                title={`Spent ${formatMoney(spentMinor, currency)} of ${formatMoney(typedMinor, currency)}`}
-              />
-            ) : (
-              <Text className="pl-1 text-[13px] leading-[18px] text-muted">
-                {`Type an amount above ${formatMoney(0, currency)}.`}
-              </Text>
-            )
-          }
-          onSave={save}
+        <TotalCard
+          testIDs={{
+            total: tid('budget', 'category', 'spent'),
+            meta: tid('budget', 'category', 'meta'),
+          }}
+          total={formatMoney(spentMinor, currency)}
+          meta={`${name}, ${plural(spend.length, 'payment')}`}
+          icon={bubbleIcon}
+          color={color}
         >
-          {({ editor, open }) =>
-            editor ? (
-              <View className="gap-3.5">
-                {card(null)}
-                <View className="gap-2 rounded-card bg-card p-3.5">
-                  <Text className="pl-1 text-[13px] leading-[18px] text-muted">
-                    {`Monthly budget for ${category.name}`}
-                  </Text>
+          <InPlaceField
+            testID={tid('budget', 'category-budget')}
+            label={`Monthly budget for ${category.name}`}
+            kind="amount"
+            currency={currency}
+            prefix={`Budget ${currencySymbol(currency)}`}
+            whole
+            max={PLAN_LIMIT_MINOR}
+            value={budgetMinor}
+            ink={ink}
+            onSave={save}
+          >
+            {({ editor, open, typed }) =>
+              editor ? (
+                <View className="gap-4">
+                  {bar(typed === null ? null : budgetNote(spentMinor, typed, currency), typed)}
                   {editor}
                 </View>
-              </View>
-            ) : budgetMinor !== null && note ? (
-              card(
-                <>
-                  <CardBudgetBar
-                    note={note}
-                    color={color}
-                    daysLeft={isCurrent ? `${plural(daysLeft, 'day')} left` : null}
-                    accessibilityLabel={`${formatMoney(spentMinor, currency)} of ${formatMoney(budgetMinor, currency)}, ${note.label}`}
-                    leftTestID={tid('budget', 'category', 'left')}
-                  />
+              ) : budgetMinor !== null && note ? (
+                <View className="gap-4">
+                  {bar(note, budgetMinor)}
                   <View className="flex-row">
                     <CardButton
                       testID={tid('budget', 'category-budget', 'edit')}
@@ -305,19 +291,17 @@ export default function CategoryBudgetScreen() {
                       accessibilityLabel={`Monthly budget ${formatMoney(budgetMinor, currency)}. Edit`}
                       color={color}
                       onPress={open}
-                      glyph={(ink) => (
+                      glyph={(tint) => (
                         <IconSymbol
                           name="pencil-outline"
                           size={18}
-                          color={ink}
+                          color={tint}
                         />
                       )}
                     />
                   </View>
-                </>,
-              )
-            ) : (
-              card(
+                </View>
+              ) : (
                 <View className="flex-row gap-2">
                   <CardButton
                     testID={tid('budget', 'category', 'set-budget')}
@@ -326,11 +310,11 @@ export default function CategoryBudgetScreen() {
                     color={color}
                     strong
                     onPress={open}
-                    glyph={(ink) => (
+                    glyph={(tint) => (
                       <IconSymbol
                         name="plus"
                         size={20}
-                        color={ink}
+                        color={tint}
                       />
                     )}
                   />
@@ -340,18 +324,18 @@ export default function CategoryBudgetScreen() {
                     accessibilityLabel={`Ask Moni to suggest a budget for ${category.name}`}
                     color={color}
                     onPress={() => router.push({ pathname: '/chat', params: { suggest: category.id } })}
-                    glyph={(ink) => (
+                    glyph={(tint) => (
                       <MoniGlyph
                         size={18}
-                        color={ink}
+                        color={tint}
                       />
                     )}
                   />
-                </View>,
+                </View>
               )
-            )
-          }
-        </InPlaceField>
+            }
+          </InPlaceField>
+        </TotalCard>
 
         <View className="gap-2 rounded-card bg-card px-[18px] pb-3.5 pt-3">
           <Text

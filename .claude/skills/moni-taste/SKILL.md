@@ -47,7 +47,7 @@ Each rule is an imperative, the owner's words and the source. Cite a rule by its
 
 - **I1.** Give each kind of field one style; a group shares shape, width and height, and every value one size, never shrunk to fit. "Please keep everything consistent and equal width." (#84, #100; `FL-Fields` D, 11 Dec 2026: the category takes its own row)
 - **I2.** Make the whole row or chip the hit area, white space and chevron included. "even if the cursor hovers on the white space… it should select that option" (#98, #101)
-- **I3.** Edit values in place on the phone's own keyboard; no extra layer, no sliders. "it doesnt really make sense to have to trigger a bottom drawer sheet to edit an amount" (canvas, 18 Oct; #19, #36, #138)
+- **I3.** Edit values in place on the phone's own keyboard; no extra layer, no sliders. "it doesnt really make sense to have to trigger a bottom drawer sheet to edit an amount" (canvas, 18 Oct; #19, #36, #138) The field opens inside the card that holds the value, which stays where it is. "the card just kind of like pops out of place and it looks kind of weird" (24 Dec)
 - **I4.** Pick dates from Moni's compact grids or calendar, never long lists or native controls. "It should not be bottom of drawer like this. It's kind of weird." (#77, #81, #99, #111)
 - **I5.** Hide what can't be picked; in a fixed grid leave its cell empty. "If a button is like not a valid choice, then like why even show it?" (#141, #142)
 - **I6.** Make filters one row of triggers ("All wallets", "2 wallets") over one multi-select sheet. (#44, #45, #135)
