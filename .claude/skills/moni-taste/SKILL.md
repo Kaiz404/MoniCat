@@ -40,6 +40,7 @@ Each rule is an imperative, the owner's words and the source. Cite a rule by its
 - **L13.** Show records in one flat list, paged with numbers, searched in full. "I don't want it to be like an infinite scrolling interface" (#50, #134, #170)
 - **L14.** Remember every view choice (periods, sorts, view modes) on the account, phone and web; never search or filters. "i dont like that this is never saved anywhere and effectively doesnt save user preferences anywhere" (#265, 14 Dec)
 - **L15.** Keep one gap between every block on a page, the same top to bottom; a section heading adds no space of its own. "the spacing is inconsistent… the distance between the recents and input text box is so much bigger" (#282, 15 Dec)
+- **L16.** Make a page's summary card look nothing like the rows under it. "I don't like how the card that shows the total spendings is very similar to the individual transactions" (23 Dec)
 
 ## Inputs (I)
 

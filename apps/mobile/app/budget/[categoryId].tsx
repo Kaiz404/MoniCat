@@ -525,9 +525,15 @@ export default function CategoryBudgetScreen() {
           <MerchantList
             merchants={merchants}
             note={
-              merchantCount === 1
-                ? '1 merchant'
-                : `${merchantCount} merchants`
+              merchantCount > merchants.length
+                ? `${merchantCount} merchants`
+                : undefined
+            }
+            onSeeAll={() =>
+              router.push({
+                pathname: '/budget/merchants',
+                params: { month, categoryId: category.id },
+              })
             }
             currency={currency}
             walletNames={data.walletNames}

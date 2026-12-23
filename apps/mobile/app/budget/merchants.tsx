@@ -38,7 +38,11 @@ import {
 } from '@repo/core';
 
 export default function BudgetMerchantsScreen() {
-  const params = useLocalSearchParams<{ month?: string }>();
+  const params = useLocalSearchParams<{
+    month?: string;
+    categoryId?: string;
+  }>();
+  const { categoryId } = params;
   const data = useBudgetData();
   const [query, setQuery] = useState('');
   const scroll = useRef<ScrollViewInstance>(null);
@@ -69,9 +73,11 @@ export default function BudgetMerchantsScreen() {
         categories: everyCategory,
         aliases,
         calendar: deviceCalendar,
+        categoryId,
       }),
-    [month, currency, transactions, everyCategory, aliases],
+    [month, currency, transactions, everyCategory, aliases, categoryId],
   );
+  const category = everyCategory.find((item) => item.id === categoryId);
 
   const words = query.trim().toLowerCase();
   const spent = words
@@ -96,7 +102,7 @@ export default function BudgetMerchantsScreen() {
       headerScrolls
       screen="merchants"
       kind="pushed"
-      title="Merchants"
+      title={category?.name ?? 'Merchants'}
     >
       <PageScroll
         ref={scroll}
@@ -166,7 +172,7 @@ export default function BudgetMerchantsScreen() {
                       walletNames={walletNames}
                       onOpen={() =>
                         openSpending(
-                          { kind: 'merchant', name: merchant.name },
+                          { kind: 'merchant', name: merchant.name, categoryId },
                           month,
                         )
                       }

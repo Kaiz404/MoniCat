@@ -461,6 +461,30 @@ describe('a Budget row opens its payments under Budget', () => {
     ]);
   });
 
+  it("a category page's merchant count opens that category's merchants, each with only its payments there", async () => {
+    await mount(`/budget/${FOOD}`, {
+      profile: 'full',
+      theme: 'light',
+    });
+    const label = screen.getByTestId('budget.merchants.see-all').props
+      .accessibilityLabel as string;
+    const count = Number(/^See all (\d+) merchants$/.exec(label)?.[1]);
+    expect(count).toBeGreaterThan(3);
+    await open('budget.merchants.see-all');
+    expect(screen.getPathname()).toBe('/budget/merchants');
+    expect(screen.getAllByText('Food & Dining').length).toBeGreaterThan(0);
+    expect(text('merchants.month.label')).toEqual([
+      `${count} MERCHANTS IN OCTOBER`,
+    ]);
+    const rows = screen.getAllByTestId(/^merchants\.merchant\.[^.]+$/);
+    expect(rows).toHaveLength(count);
+    await open(rows[0]!.props.testID);
+    expect(screen.getPathname()).toBe('/budget/spending');
+    expect(text('budget.spending.meta')[0]).toMatch(
+      /^October, Food & Dining, \d+ payments?$/,
+    );
+  });
+
   it('the merchant count opens every merchant under Budget, 20 a page, searchable', async () => {
     await mount('/budget', { profile: 'full', theme: 'light' });
     expect(

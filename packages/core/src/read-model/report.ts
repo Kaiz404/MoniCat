@@ -194,16 +194,17 @@ function namedMonthSpend(
   currency: CurrencyCode,
   aliases: Aliases,
   calendar: Calendar,
+  categoryId?: string,
 ): FinanceTransaction[] {
-  return monthSpend(transactions, month, currency, calendar).map((transaction) => withName(transaction, aliases));
+  return monthSpend(transactions, month, currency, calendar, categoryId).map((transaction) => withName(transaction, aliases));
 }
 
-/** Every merchant a month's spending went to, biggest first, with the category of its newest payment. */
+/** Every merchant a month's spending went to, all of it or one category's, biggest first, with the category of its newest payment. */
 export function monthMerchants(
   input: Pick<
     ReportInput,
     'month' | 'currency' | 'transactions' | 'categories' | 'aliases' | 'calendar'
-  >,
+  > & { categoryId?: string },
 ): ReportMerchant[] {
   const current = namedMonthSpend(
     input.transactions,
@@ -211,6 +212,7 @@ export function monthMerchants(
     input.currency,
     input.aliases,
     input.calendar,
+    input.categoryId,
   );
   const categoriesById = new Map(input.categories.map((category) => [category.id, category]));
   return topMerchants(current, Infinity).merchants.map((merchant) => {
