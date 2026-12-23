@@ -49,6 +49,7 @@ import {
   id,
   serve,
   sessionStorageEntry,
+  systemCategoryId,
 } from './support/fake-backend';
 
 describe('a new Google sign-up (#190)', () => {
@@ -448,6 +449,41 @@ describe('a Budget row opens its payments under Budget', () => {
     expect(text('budget.spending.meta')[0]).toMatch(
       /^October, Food & Dining, \d+ payments?$/,
     );
+  });
+
+  it('a budget set on the category card shows there, and an edit takes it over', async () => {
+    const page = `/budget/${systemCategoryId('Healthcare')}`;
+    await mount(page, { profile: 'full', theme: 'light' });
+    expect(text('budget.category.spent')).toEqual(['RM40.50']);
+    expect(screen.queryByTestId('budget.category.left')).toBeNull();
+    const type = async (opener: string, amount: string) => {
+      await open(opener);
+      expect(text('budget.category.spent')).toEqual(['RM40.50']);
+      await act(async () => {
+        await fireEvent.changeText(
+          screen.getByTestId('budget.category-budget.input'),
+          amount,
+        );
+      });
+      await open('budget.category-budget.save');
+    };
+
+    await type('budget.category.set-budget', '100');
+    expect(text('budget.category.left')).toEqual(['RM59.50 left']);
+    expect(screen.queryByTestId('budget.category.ask-moni')).toBeNull();
+
+    await type('budget.category-budget.edit', '40');
+    expect(text('budget.category.left')).toEqual(['RM0.50 over']);
+    expect(noise).toEqual([]);
+  });
+
+  it('Ask Moni on a category with no budget opens the chat', async () => {
+    await mount(`/budget/${systemCategoryId('Healthcare')}`, {
+      profile: 'full',
+      theme: 'light',
+    });
+    await open('budget.category.ask-moni');
+    expect(screen.getPathname()).toBe('/chat');
   });
 
   it("a category page's See all stays under Budget", async () => {

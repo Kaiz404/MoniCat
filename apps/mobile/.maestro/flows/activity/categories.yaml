@@ -60,7 +60,8 @@ tags:
 - assertVisible: Pets
 
 - tapOn: Pets
-- assertVisible: No budget for Pets
+- assertVisible:
+    id: budget.category.set-budget
 - tapOn:
     id: budget.category.edit
 - assertVisible: Edit category

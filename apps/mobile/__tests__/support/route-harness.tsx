@@ -363,8 +363,8 @@ export const ROUTES: Record<string, RouteSpec> = {
   'bill/new.tsx': same('/bill/new', 'Add an amount'),
   'budget/[categoryId].tsx': differ(
     `/budget/${FOOD}`,
-    'of RM450.00',
-    'No budget for Food & Dining',
+    'Budget RM450.00',
+    'Set a budget',
   ),
   'budget/edit.tsx': same('/budget/edit', 'Monthly total'),
   'budget/list.tsx': same('/budget/list', 'Monthly total'),
@@ -493,14 +493,14 @@ export const PARAM_VISITS: [label: string, Visit][] = [
     'budget category, nonsense month',
     {
       href: `/budget/${FOOD}?month=nonsense`,
-      text: 'Spent in October',
+      text: 'October, 13 payments',
     },
   ],
   [
     'budget category, month 13',
     {
       href: `/budget/${FOOD}?month=2026-13`,
-      text: 'Spent in October',
+      text: 'October, 13 payments',
     },
   ],
   [

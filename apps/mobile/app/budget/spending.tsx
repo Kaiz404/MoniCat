@@ -1,28 +1,22 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useRef } from 'react';
-import {
-  View,
-  type ScrollViewInstance,
-} from 'react-native';
+import { View, type ScrollViewInstance } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { PagedTransactions } from '@/components/activity/paged-transactions';
+import { TotalCard } from '@/components/budget/total-card';
 import {
   useBudgetData,
   type BudgetData,
 } from '@/components/budget/use-budget';
-import { CategoryIcon } from '@/components/categories/category-icon';
 import { useTransactionHold } from '@/components/transaction/use-transaction-hold';
 import { EmptyTile, NotFound } from '@/components/ui/empty-tile';
-import type { IconSymbolName } from '@/components/ui/icon-symbol';
 import {
   Page,
   PageScroll,
   usePageContentTop,
 } from '@/components/ui/page';
-import { Text } from '@/components/ui/text';
 import { usePageNumber } from '@/lib/finance/paged';
-import { glyphOn } from '@/lib/theme/glyph-on';
 import { tid } from '@/lib/test-ids';
 import { resolveTransactionIcon } from '@/lib/transactions/icon';
 import {
@@ -184,7 +178,12 @@ function Spending({
         contentContainerClassName="gap-3 px-5 pb-8"
         showsVerticalScrollIndicator={false}
       >
-        <SpendingTotal
+        <TotalCard
+          testIDs={{
+            total: tid('budget', 'spending', 'total'),
+            meta: tid('budget', 'spending', 'meta'),
+            change: tid('budget', 'spending', 'change'),
+          }}
           total={total}
           meta={meta}
           change={change}
@@ -230,67 +229,5 @@ function Spending({
       </PageScroll>
       {hold.menu}
     </Page>
-  );
-}
-
-/** Solid in its category's colour, so it never reads as one of the payment rows under it. */
-function SpendingTotal({
-  total,
-  meta,
-  change,
-  icon,
-  color,
-}: {
-  total: string;
-  meta: string;
-  change: string | null;
-  /** Null on a day's page, which covers every category. */
-  icon: IconSymbolName | null;
-  color: string | null;
-}) {
-  const ink = color ? { color: glyphOn(color) } : null;
-  return (
-    <View
-      className={`flex-row items-center gap-3.5 rounded-card p-[18px] ${color ? '' : 'bg-sand'}`}
-      style={color ? { backgroundColor: color } : null}
-    >
-      <View className="min-w-0 flex-1 gap-1">
-        <Text
-          testID={tid('budget', 'spending', 'total')}
-          className="text-[40px] leading-[44px] font-display-bold text-foreground"
-          style={[{ letterSpacing: -1.2, fontVariant: ['tabular-nums'] }, ink]}
-          numberOfLines={1}
-          adjustsFontSizeToFit
-        >
-          {total}
-        </Text>
-        <Text
-          testID={tid('budget', 'spending', 'meta')}
-          className="text-[15px] leading-5 font-display-semibold text-foreground"
-          style={ink}
-          numberOfLines={2}
-        >
-          {meta}
-        </Text>
-        {change ? (
-          <Text
-            testID={tid('budget', 'spending', 'change')}
-            variant="meta"
-            className="text-foreground"
-            style={ink}
-            numberOfLines={2}
-          >
-            {change}
-          </Text>
-        ) : null}
-      </View>
-      {icon ? (
-        <CategoryIcon
-          icon={icon}
-          on={color}
-          size={76}
-        />
-      ) : null}
-    </View>
   );
 }

@@ -1,7 +1,7 @@
 import { useValue } from '@legendapp/state/react';
 import type { MinorAmount } from '@repo/types';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { View } from 'react-native';
 
 import {
@@ -9,7 +9,8 @@ import {
   type BillLook,
 } from '@/components/budget/bills-list';
 import { MerchantList } from '@/components/budget/merchant-list';
-import { SplitAmount } from '@/components/budget/split-amount';
+import { CardBudgetBar, CardButton, TotalCard } from '@/components/budget/total-card';
+import { MoniGlyph } from '@/components/brand/mascot';
 import { openSpending } from '@/components/budget/open-spending';
 import { useMerchantNames } from '@/components/merchants/use-merchant-names';
 import { useBudgetData } from '@/components/budget/use-budget';
@@ -18,7 +19,6 @@ import { Button } from '@/components/ui/button';
 import { NotFound } from '@/components/ui/empty-tile';
 import { HeaderIconButton } from '@/components/ui/header-icon-button';
 import { IconSymbol } from '@/components/ui/icon-symbol';
-import { AskMoniButton } from '@/components/budget/ask-moni-button';
 import {
   InPlaceField,
   InPlaceGroup,
@@ -26,14 +26,9 @@ import {
 } from '@/components/ui/in-place-field';
 import { ListCard } from '@/components/ui/list-card';
 import { Page, PageScroll } from '@/components/ui/page';
-import { Press } from '@/components/ui/press';
 import { ProgressBar } from '@/components/ui/progress-bar';
 import { Text } from '@/components/ui/text';
-import {
-  TintBubble,
-  TransactionRow,
-} from '@/components/ui/transaction-row';
-import { useThemeTokens } from '@/hooks/use-theme-tokens';
+import { TransactionRow } from '@/components/ui/transaction-row';
 import {
   lastPaymentBySeries,
   budgetNote,
@@ -43,11 +38,11 @@ import {
   monthSpend,
   topMerchants,
   currencySymbol,
-  dayLabel,
   daysInMonth,
   formatMoney,
   isMonthKey,
   monthName,
+  plural,
   transactionRow,
 } from '@repo/core';
 import { PLAN_LIMIT_MINOR } from '@/lib/finance/money';
@@ -70,19 +65,11 @@ import { withMerchantNames } from '@/lib/finance/named-rows';
 
 const SHOWN_ROWS = 5;
 
-const leftTone = {
-  plain: 'text-foreground',
-  quiet: 'text-foreground',
-  near: 'text-state-attention',
-  over: 'text-over',
-} as const;
-
 export default function CategoryBudgetScreen() {
   const params = useLocalSearchParams<{
     categoryId: string;
     month?: string;
   }>();
-  const tokens = useThemeTokens();
   const data = useBudgetData();
   const { currency, now } = data;
   const month = isMonthKey(params.month) ? params.month : deviceCalendar.monthKey(now);
@@ -213,19 +200,28 @@ export default function CategoryBudgetScreen() {
     });
   };
 
+  const color = category.color ?? null;
+  const card = (foot: ReactNode) => (
+    <TotalCard
+      testIDs={{
+        total: tid('budget', 'category', 'spent'),
+        meta: tid('budget', 'category', 'meta'),
+      }}
+      total={formatMoney(spentMinor, currency)}
+      meta={`${name}, ${plural(spend.length, 'payment')}`}
+      icon={bubbleIcon}
+      color={color}
+    >
+      {foot}
+    </TotalCard>
+  );
+
   return (
     <Page
       headerScrolls
       screen="budget"
       kind="pushed"
       title={category.name}
-      mark={
-        <TintBubble
-          icon={bubbleIcon}
-          color={category.color}
-          size={32}
-        />
-      }
       trailing={
         <View className="flex-row">
           {category.userId ? (
@@ -256,58 +252,6 @@ export default function CategoryBudgetScreen() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <View className="mt-1 gap-2">
-          <Text
-            variant="caps"
-            className="text-muted"
-          >
-            {`Spent in ${name}`}
-          </Text>
-          <View className="flex-row flex-wrap items-end gap-2">
-            <SplitAmount
-              testID={tid('budget', 'category', 'spent')}
-              text={formatMoney(spentMinor, currency)}
-              size={48}
-              className="text-foreground"
-            />
-            {budgetMinor !== null ? (
-              <Text className="mb-1 text-[17px] leading-[22px] font-display-semibold text-ink-2">
-                {`of ${formatMoney(budgetMinor, currency)}`}
-              </Text>
-            ) : null}
-          </View>
-          {note ? (
-            <>
-              <View
-                accessible
-                accessibilityRole="progressbar"
-                accessibilityLabel={`${formatMoney(spentMinor, currency)} of ${formatMoney(budgetMinor ?? 0, currency)}, ${note.label}`}
-                className="h-3 overflow-hidden rounded-full bg-track"
-              >
-                <View
-                  className={`absolute inset-y-0 left-0 rounded-full ${note.tone === 'over' ? 'bg-coral' : 'bg-ink-2'}`}
-                  style={{ width: `${(note.ratio ?? 0) * 100}%` }}
-                />
-              </View>
-              <View className="flex-row justify-between">
-                <Text
-                  testID={tid('budget', 'category', 'left')}
-                  className={`text-[15px] leading-5 font-display-bold ${leftTone[note.tone]}`}
-                >
-                  {note.label}
-                </Text>
-                {isCurrent ? (
-                  <Text className="text-[15px] leading-5 text-muted">
-                    {daysLeft === 1
-                      ? '1 day left'
-                      : `${daysLeft} days left`}
-                  </Text>
-                ) : null}
-              </View>
-            </>
-          ) : null}
-        </View>
-
         <InPlaceField
           testID={tid('budget', 'category-budget')}
           label={`Monthly budget for ${category.name}`}
@@ -333,99 +277,89 @@ export default function CategoryBudgetScreen() {
           }
           onSave={save}
         >
-          {({ editable, editor, open }) =>
+          {({ editor, open }) =>
             editor ? (
-              <View className="gap-2 rounded-card bg-card p-3.5">
-                <Text className="pl-1 text-[13px] leading-[18px] text-muted">
-                  {`Monthly budget for ${category.name}`}
-                </Text>
-                {editor}
+              <View className="gap-3.5">
+                {card(null)}
+                <View className="gap-2 rounded-card bg-card p-3.5">
+                  <Text className="pl-1 text-[13px] leading-[18px] text-muted">
+                    {`Monthly budget for ${category.name}`}
+                  </Text>
+                  {editor}
+                </View>
               </View>
-            ) : budgetMinor !== null ? (
-              <View className="h-[78px] justify-center rounded-tile bg-card pl-3.5 pr-2.5">
-                  {editable(
-                    <View className="gap-0.5">
-                      <Text className="text-[13px] leading-[18px] text-muted">Monthly budget</Text>
-                      <Text
-                        className="text-[20px] leading-6 font-display-bold text-foreground"
-                        style={{ fontVariant: ['tabular-nums'] }}
-                      >
-                        {formatMoney(budgetMinor, currency)}
-                      </Text>
-                    </View>,
-                    {
-                      className: 'min-h-11 flex-row items-center gap-1.5',
-                      accessibilityLabel: `Monthly budget ${formatMoney(budgetMinor, currency)}. Edit`,
-                    },
-                  )}
-              </View>
-            ) : (
-              <View className="items-start gap-2.5 rounded-tile border-[1.5px] border-dashed border-border-strong px-[18px] py-[22px]">
-                  <TintBubble
-                    icon={bubbleIcon}
-                    color={category.color}
+            ) : budgetMinor !== null && note ? (
+              card(
+                <>
+                  <CardBudgetBar
+                    note={note}
+                    color={color}
+                    daysLeft={isCurrent ? `${plural(daysLeft, 'day')} left` : null}
+                    accessibilityLabel={`${formatMoney(spentMinor, currency)} of ${formatMoney(budgetMinor, currency)}, ${note.label}`}
+                    leftTestID={tid('budget', 'category', 'left')}
                   />
-                  <Text
-                    variant="cardTitle"
-                    className="text-foreground"
-                  >
-                    {`No budget for ${category.name}`}
-                  </Text>
-                  <Text className="text-[14px] leading-5 text-ink-2">
-                    {[
-                      "Set one and this page shows what's left as you go.",
-                      bills[0]
-                        ? `${bills[0].name}, ${formatMoney(bills[0].amountMinor, currency)}, is due ${dayLabel(bills[0].dueDate, deviceCalendar.dayKey(now))}.`
-                        : null,
-                    ]
-                      .filter(Boolean)
-                      .join(' ')}
-                  </Text>
-                  <Press
-                    testID={tid('budget', 'category', 'set-budget')}
-                    accessibilityLabel={`Set a budget for ${category.name}`}
-                    onPress={open}
-                    radius={{ rest: 22, pressed: 16 }}
-                    pressedClassName="bg-hairline"
-                    className="h-11 flex-row items-center gap-1.5 bg-sand pl-3.5 pr-[18px]"
-                  >
-                    <IconSymbol
-                      name="plus"
-                      size={20}
-                      color={tokens.foreground}
+                  <View className="flex-row">
+                    <CardButton
+                      testID={tid('budget', 'category-budget', 'edit')}
+                      label={`Budget ${formatMoney(budgetMinor, currency)}`}
+                      accessibilityLabel={`Monthly budget ${formatMoney(budgetMinor, currency)}. Edit`}
+                      color={color}
+                      onPress={open}
+                      glyph={(ink) => (
+                        <IconSymbol
+                          name="pencil-outline"
+                          size={18}
+                          color={ink}
+                        />
+                      )}
                     />
-                    <Text className="text-[15px] leading-5 font-display-semibold text-foreground">
-                      Set a budget
-                    </Text>
-                  </Press>
-                  <AskMoniButton
+                  </View>
+                </>,
+              )
+            ) : (
+              card(
+                <View className="flex-row gap-2">
+                  <CardButton
+                    testID={tid('budget', 'category', 'set-budget')}
+                    label="Set a budget"
+                    accessibilityLabel={`Set a budget for ${category.name}`}
+                    color={color}
+                    strong
+                    onPress={open}
+                    glyph={(ink) => (
+                      <IconSymbol
+                        name="plus"
+                        size={20}
+                        color={ink}
+                      />
+                    )}
+                  />
+                  <CardButton
                     testID={tid('budget', 'category', 'ask-moni')}
                     label="Ask Moni"
                     accessibilityLabel={`Ask Moni to suggest a budget for ${category.name}`}
-                    href={{ pathname: '/chat', params: { suggest: category.id } }}
+                    color={color}
+                    onPress={() => router.push({ pathname: '/chat', params: { suggest: category.id } })}
+                    glyph={(ink) => (
+                      <MoniGlyph
+                        size={18}
+                        color={ink}
+                      />
+                    )}
                   />
-              </View>
+                </View>,
+              )
             )
           }
         </InPlaceField>
 
         <View className="gap-2 rounded-card bg-card px-[18px] pb-3.5 pt-3">
-          <View className="h-[30px] flex-row items-center justify-between">
-            <Text
-              variant="caps"
-              className="text-muted"
-            >
-              {`${name} so far`}
-            </Text>
-            <Text
-              variant="meta"
-              className="text-muted"
-            >
-              {spend.length === 1
-                ? '1 payment'
-                : `${spend.length} payments`}
-            </Text>
-          </View>
+          <Text
+            variant="caps"
+            className="py-[7px] text-muted"
+          >
+            {`${name} so far`}
+          </Text>
           <PaceChart
             screen="budget"
             mode="pace"

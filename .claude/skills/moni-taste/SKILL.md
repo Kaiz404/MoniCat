@@ -41,6 +41,7 @@ Each rule is an imperative, the owner's words and the source. Cite a rule by its
 - **L14.** Remember every view choice (periods, sorts, view modes) on the account, phone and web; never search or filters. "i dont like that this is never saved anywhere and effectively doesnt save user preferences anywhere" (#265, 14 Dec)
 - **L15.** Keep one gap between every block on a page, the same top to bottom; a section heading adds no space of its own. "the spacing is inconsistent… the distance between the recents and input text box is so much bigger" (#282, 15 Dec)
 - **L16.** Make a page's summary card look nothing like the rows under it. "I don't like how the card that shows the total spendings is very similar to the individual transactions" (23 Dec)
+- **L17.** Open a detail page on one strong card that sums the page up, with its actions inside it, side by side. "there's nothing in this page that is like capturing or like encapsulates the whole page"; "one is at the top, one is at the bottom" (24 Dec)
 
 ## Inputs (I)
 

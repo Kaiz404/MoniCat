@@ -26,7 +26,8 @@ tags:
     id: budget.back
 - assertVisible:
     id: budget.category.spent
-- assertVisible: Spent in .*
+- assertVisible:
+    id: budget.category.meta
 - assertVisible:
     id: budget.pace-chart
 - takeScreenshot: b1-l6-category
