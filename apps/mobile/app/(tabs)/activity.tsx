@@ -469,6 +469,7 @@ function SelectionBar({
         disabled={count === 0}
         onPress={onSplit}
         radius={{ rest: 24, pressed: 16 }}
+        pressedClassName="bg-on-category/10"
         className={`h-12 items-center justify-center bg-lemon px-7 ${count === 0 ? 'opacity-40' : ''}`}
       >
         <Text className="text-[16px] leading-[21px] font-display-bold text-on-category">

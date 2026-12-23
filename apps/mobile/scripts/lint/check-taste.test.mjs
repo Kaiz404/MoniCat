@@ -83,3 +83,16 @@ test('a layout transition goes on LayoutView, and only LayoutView sets it on an 
   const own = `export const LayoutView = (p) => <Animated.View {...p} layout={p.layout} />;`;
   assert.deepEqual(rules(own, 'mobile', 'apps/mobile/components/ui/layout-view.tsx'), []);
 });
+
+test('the place sheet panel in the page colour fails inside a Sheet only', () => {
+  assert.deepEqual(rules(`const A = () => <Sheet><SheetDragArea className="flex-1 bg-canvas" /></Sheet>;`), ['1 page ground in sheet']);
+  assert.deepEqual(rules(`const A = () => <Sheet><Icon color={tokens.canvas} /></Sheet>;`), ['1 page ground in sheet']);
+  assert.deepEqual(rules(`const A = () => <Sheet><View className="bg-sheet" /></Sheet>;`), []);
+  assert.deepEqual(rules(`const A = () => <Page><View className="bg-canvas" /></Page>;`), []);
+});
+
+test('a Press on a strong fill needs its own pressed fill', () => {
+  assert.deepEqual(rules('const A = () => <Press className={`h-12 bg-lemon ${x}`} />;'), ['1 default press on strong fill']);
+  assert.deepEqual(rules(`const A = () => <Press pressedClassName="bg-on-category/10" className="bg-lemon" />;`), []);
+  assert.deepEqual(rules(`const A = () => <Press className="bg-primary-foreground" />;`), []);
+});

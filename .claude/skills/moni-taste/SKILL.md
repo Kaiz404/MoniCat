@@ -94,7 +94,7 @@ Each rule is an imperative, the owner's words and the source. Cite a rule by its
 
 - **V1.** Use a plain Cream ground, one loud accent (never blue), few colours, sharp contrast. "focus on just having a relatively plain background, but have like a loud sort of accent color" (#96, #157)
 - **V2.** Give categories their colours on every surface; wallets keep bright stored colours. "I much prefer the original, bright color palettes" (#157, #175)
-- **V3.** Draw every surface from tokens, so pages match and dark mode stays dark. "which might hurt the eyes" (#18, #96, #146)
+- **V3.** Draw every surface from tokens, so pages match and dark mode stays dark. Match the surface it sits on: a drawer is `sheet`, never `canvas`, though light mode shows them the same. "which might hurt the eyes" (#18, #96, #146)
 - **V4.** Keep each tab's own look; restyle no tab to match Home. "I don't want the debt to match like the Home page" (#177)
 - **V5.** Draw nothing AI-generic: no sparkle, robot, "→" or dot-and-label chip. "very generically AI looking" (#39, #85, #109; one sparkle marks a suggested pick, #168)
 - **V6.** Show real things: an icon in every bubble, real app logos, real Google maps. "it definitely should not just be a dot" (#78, #88, #143, #148)

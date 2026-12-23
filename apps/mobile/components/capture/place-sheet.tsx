@@ -602,7 +602,7 @@ export function PlaceSheet({
           </View>
         </Animated.View>
         <SheetDragArea
-          className="flex-1 bg-canvas"
+          className="flex-1 bg-sheet"
           style={[{ zIndex: 1 }, panelStyle]}
         >
           <View

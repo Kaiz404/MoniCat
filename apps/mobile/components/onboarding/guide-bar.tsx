@@ -62,6 +62,7 @@ function BarButton({
       testID={testID}
       accessibilityLabel={label}
       radius={{ rest: 22, pressed: 14 }}
+      pressedClassName={quiet ? 'bg-on-guide/10' : 'bg-on-moni-card/15'}
       className={`h-11 justify-center px-5 ${quiet ? 'bg-on-guide/10' : 'bg-on-guide'}`}
       onPress={onPress}
     >

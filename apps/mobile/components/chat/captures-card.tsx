@@ -245,6 +245,7 @@ export function CapturesCard({ proposalIds }: { proposalIds: readonly string[] }
         testID={tid('chat', 'answer', 'open-review')}
         onPress={() => router.push('/review')}
         radius={{ rest: 22, pressed: 16 }}
+        pressedClassName="bg-on-moni-card-body"
         className="h-11 flex-row items-center gap-0.5 self-start bg-moni-card-action pl-4 pr-2.5"
       >
         <Text className="text-[15px] font-display-semibold text-on-moni-card-action">Open Review</Text>

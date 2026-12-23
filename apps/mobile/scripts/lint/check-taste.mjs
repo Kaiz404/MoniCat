@@ -122,7 +122,43 @@ const webButtonLabels = (node) => {
   );
 };
 
+const PAGE_GROUND = /(^|\s)bg-(canvas|background)(?![\w-])/;
+const PAGE_GROUND_TOKEN = /^tokens\.(canvas|background)$/;
+const STRONG_FILL =
+  /(^|[\s'"`])bg-(primary|lemon|coral|mint|mint-key|moni-card-action|on-guide|foreground)(?![\w/-])/;
+
+const inSheet = (node) => {
+  for (let n = node.parent; n; n = n.parent)
+    if (ts.isJsxElement(n) && n.openingElement.tagName.getText() === 'Sheet') return true;
+  return false;
+};
+
+const attrText = (node, name) =>
+  node.attributes.properties
+    .find((p) => ts.isJsxAttribute(p) && p.name.getText() === name)
+    ?.initializer?.getText() ?? null;
+
 export const RULES = [
+  {
+    rule: 'page ground in sheet',
+    apps: ['mobile'],
+    reason:
+      'inside a Sheet an opaque ground is bg-sheet: canvas and background match it in light and show as a black box in dark',
+    test: (node) =>
+      (stringParts(node).some((text) => PAGE_GROUND.test(text)) ||
+        (ts.isPropertyAccessExpression(node) && PAGE_GROUND_TOKEN.test(node.getText()))) &&
+      inSheet(node),
+  },
+  {
+    rule: 'default press on strong fill',
+    apps: ['mobile'],
+    reason:
+      "a Press on a strong fill sets its own pressedClassName: the default sand-light covers the fill and hides the label's colour",
+    test: (node) =>
+      jsxTag(node) === 'Press' &&
+      attrText(node, 'pressedClassName') === null &&
+      STRONG_FILL.test(attrText(node, 'className') ?? ''),
+  },
   {
     rule: 'value in button',
     apps: ['mobile', 'web'],

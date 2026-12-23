@@ -327,6 +327,7 @@ function Guesses({
                 accessibilityLabel={`${guess.label}, about ${guessAmount(guess)}${done ? ', added' : ''}`}
                 accessibilityState={{ selected: done }}
                 onPress={() => void add(guess)}
+                pressedClassName={done ? 'bg-primary-pressed' : 'bg-sand-light'}
                 className={`min-h-[64px] grow basis-[45%] flex-row items-center gap-3 rounded-tile px-3.5 py-3 ${done ? 'bg-primary' : 'bg-card'}`}
               >
                 {done ? (

@@ -347,6 +347,7 @@ function LedgerAnswer({
         <View className="-mx-2 rounded-[18px] bg-moni-card-raised px-2 py-2.5">
           <PaceChart
             screen="chat"
+            ground="moni"
             mode="pace"
             series={daily}
             budget={card.budget}

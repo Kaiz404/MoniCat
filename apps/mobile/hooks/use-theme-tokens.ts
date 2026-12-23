@@ -57,6 +57,7 @@ function buildThemeTokens(values: readonly (string | number | undefined)[]) {
     onLilac: t['on-lilac'],
     onInkMeta: t['on-ink-meta'],
     moniCard: t['moni-card'],
+    moniCardRaised: t['moni-card-raised'],
     onMoniCard: t['on-moni-card'],
     onMoniCardMeta: t['on-moni-card-meta'],
     onMoniCardBody: t['on-moni-card-body'],

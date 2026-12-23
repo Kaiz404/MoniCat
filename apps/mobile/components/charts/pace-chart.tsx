@@ -40,6 +40,9 @@ const DEFAULT_WIDTH = 314;
 const BAR_STAGGER_MS = 14;
 const PIXELS: Frame = { left: 0, right: 1, top: 0, base: 0 };
 
+type Ground = 'card' | 'moni';
+const RING: Record<Ground, string> = { card: 'border-card', moni: 'border-moni-card-raised' };
+
 type PaceChartProps = {
   screen: Screen;
   mode: PaceChartMode;
@@ -52,6 +55,8 @@ type PaceChartProps = {
   /** Leads the screen-reader sentence: "Transport spending so far in October". */
   what?: string;
   color?: string;
+  /** The surface under the chart, which the rings around its dots match. */
+  ground?: Ground;
 };
 
 export function PaceChart({
@@ -63,6 +68,7 @@ export function PaceChart({
   endsToday = true,
   what,
   color,
+  ground = 'card',
 }: PaceChartProps) {
   const geometryOf = useCallback(
     (width: number) =>
@@ -75,6 +81,7 @@ export function PaceChart({
       mode={mode}
       geometryOf={geometryOf}
       color={color}
+      ground={ground}
     />
   );
 }
@@ -84,11 +91,13 @@ function Plot({
   mode,
   geometryOf,
   color,
+  ground,
 }: {
   screen: Screen;
   mode: PaceChartMode;
   geometryOf: (width: number) => PaceGeometry;
   color?: string;
+  ground: Ground;
 }) {
   const tokens = useThemeTokens();
   const reduceMotion = useReducedMotion();
@@ -164,6 +173,7 @@ function Plot({
               animate={animate}
               tokens={tokens}
               color={color}
+              ground={ground}
             />
           )}
         </Svg>
@@ -205,6 +215,7 @@ function Plot({
               geometry={geometry}
               index={selected}
               tokens={tokens}
+              ground={ground}
             />
           </Tip>
         ) : null}
@@ -236,11 +247,13 @@ function Selection({
   geometry: { points, mode: kind, width: plotWidth },
   index,
   tokens,
+  ground,
 }: {
   screen: Screen;
   geometry: PaceGeometry;
   index: number;
   tokens: Tokens;
+  ground: Ground;
 }) {
   const at = points[index]!;
   const guideTop = 38;
@@ -260,7 +273,7 @@ function Selection({
             className="absolute h-[17px] w-[17px] items-center justify-center rounded-full bg-foreground"
             style={{ left: at.x - 8.5, top: at.y - 8.5 }}
           >
-            <View className="h-3.5 w-3.5 rounded-full border-[3px] border-card bg-foreground" />
+            <View className={`h-3.5 w-3.5 rounded-full border-[3px] bg-foreground ${RING[ground]}`} />
           </View>
           <View
             className="absolute h-5 w-7 items-center justify-center rounded-full bg-primary"
@@ -302,11 +315,13 @@ function LineMarks({
   animate: drawIn,
   tokens,
   color,
+  ground,
 }: {
   geometry: PaceGeometry;
   animate: boolean;
   tokens: Tokens;
   color?: string;
+  ground: Ground;
 }) {
   const right = g.width - 4;
   const lastPoint = g.line[g.line.length - 1];
@@ -354,8 +369,8 @@ function LineMarks({
       {fill ? (
         <Path
           d={fill}
-          fill={color ?? tokens.sand}
-          opacity={color ? 0.22 : 0.8}
+          fill={color ?? tokens.foreground}
+          opacity={color ? 0.22 : 0.1}
         />
       ) : null}
       {g.evenPace ? (
@@ -379,7 +394,7 @@ function LineMarks({
           cy={g.budgetY}
           r={5}
           fill={tokens.deepMint}
-          stroke={tokens.card}
+          stroke={ground === 'moni' ? tokens.moniCardRaised : tokens.card}
           strokeWidth={2}
         />
       ) : null}
