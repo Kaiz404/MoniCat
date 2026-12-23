@@ -10,7 +10,6 @@ export function BudgetEditor({
   onDraft,
   onSave,
   onCancel,
-  wide = false,
 }: {
   name: string;
   draft: string;
@@ -18,10 +17,9 @@ export function BudgetEditor({
   onDraft: (draft: string) => void;
   onSave: () => void;
   onCancel: () => void;
-  wide?: boolean;
 }) {
   return (
-    <div className="edit-capsule" style={wide ? { width: 128, height: 40 } : undefined} data-at={at}>
+    <div className="edit-capsule" data-at={at}>
       <span>RM</span>
       <input
         type="text"
@@ -43,7 +41,7 @@ export function BudgetEditor({
           }
         }}
       />
-      <div className="edit-hint" role="note" style={wide ? { top: 48, right: 0 } : undefined}>
+      <div className="edit-hint" role="note">
         <span className="kbd">Enter</span>Save<span className="kbd">Esc</span>Cancel
       </div>
     </div>

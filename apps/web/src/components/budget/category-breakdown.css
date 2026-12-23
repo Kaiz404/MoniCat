@@ -4,6 +4,10 @@
   gap: 24px;
 }
 
+html[data-layout='phone'] .share-cols {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .shares {
   display: flex;
   flex-direction: column;
@@ -56,6 +60,30 @@
   font-size: 12px;
   line-height: 16px;
   color: var(--color-muted);
+}
+
+.share-more {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-deep-mint);
+}
+
+html[data-layout='phone'] .share-more {
+  min-height: 44px;
+}
+
+.share-more .share-amount {
+  margin-left: auto;
+  color: var(--color-foreground);
+}
+
+.share-more:hover {
+  background: var(--color-sand-light);
 }
 
 .share-pct {

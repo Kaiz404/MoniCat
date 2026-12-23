@@ -2,6 +2,7 @@
 
 import {
   dayLabel,
+  daysInMonth,
   axisMoney,
   formatMoney,
   formatSignedMoney,
@@ -21,7 +22,8 @@ import type { Calendar } from '@repo/core';
 import { Callout } from '@/components/ledger/chart-parts';
 import { Bubble, Glyph } from '@/components/ledger/glyph';
 import { reviewHref } from '@/lib/review-view';
-import { BudgetEditor, type BudgetEdit } from './budget-editor';
+import type { BudgetEdit } from './budget-editor';
+import { CategoryCard } from './category-card';
 import { BreakdownSections, useBoxWidth } from './category-breakdown';
 import type { WalletLook } from './use-budget';
 
@@ -120,6 +122,7 @@ export function CategoryPane({
   onDraft,
   onSave,
   onCancel,
+  onAsk,
   onClose,
 }: {
   line: BudgetLine;
@@ -130,7 +133,7 @@ export function CategoryPane({
   payments: readonly FinanceTransaction[];
   detail: {
     breakdown: CategoryBreakdown;
-    merchants: { merchants: MerchantSpend[]; count: number };
+    merchants: MerchantSpend[];
     monthDays: number;
     biggest: { amountMinor: MinorAmount; day: DayKey } | null;
   };
@@ -146,6 +149,7 @@ export function CategoryPane({
   onDraft: (draft: string) => void;
   onSave: () => void;
   onCancel: () => void;
+  onAsk: () => void;
   onClose: () => void;
 }) {
   const reviewRows = isCurrent ? toReview : [];
@@ -159,44 +163,19 @@ export function CategoryPane({
           <Glyph name="chevron-left" />
         </Link>
       </div>
-      <div className="detail-head">
-        <Bubble icon={line.icon} color={line.color} size={48} glyph={26} />
-        <div className="row-text">
-          <h2 className="detail-name">{line.name}</h2>
-          <span>{meta}</span>
-        </div>
-      </div>
-      <div className="pane-money">
-        <div className="pane-money-row">
-          <span className="num hero-amount">{formatMoney(line.spentMinor, currency)}</span>
-          {line.budgetMinor !== null && (
-            <span className={`num pane-left tone-${line.note.tone}`}>{line.note.label}</span>
-          )}
-        </div>
-        {line.budgetMinor !== null && (
-          <span className="meter" data-tone={line.note.tone === 'over' ? 'over' : undefined} style={{ height: 8 }}>
-            <span style={{ width: `${Math.round((line.note.ratio ?? 0) * 100)}%` }} />
-          </span>
-        )}
-        <div className="field-row">
-          <span className="label-text">Monthly budget, every month</span>
-          {editing && edit ? (
-            <BudgetEditor name={`${line.name} budget`} draft={edit.draft} at={edit.at} onDraft={onDraft} onSave={onSave} onCancel={onCancel} wide />
-          ) : line.budgetMinor !== null ? (
-            <button type="button" className="pill-field num" onClick={onEdit} aria-label={`${line.name} monthly budget, ${formatMoney(line.budgetMinor, currency)}, edit (E)`}>
-              {formatMoney(line.budgetMinor, currency)}
-              <Glyph name="pencil-outline" size={16} />
-              <span className="kbd kbd-inline desk-nav">E</span>
-            </button>
-          ) : (
-            <button type="button" className="set-btn" onClick={onEdit}>
-              <Glyph name="plus" size={16} />
-              Set a budget
-              <span className="kbd kbd-inline desk-nav">E</span>
-            </button>
-          )}
-        </div>
-      </div>
+      <CategoryCard
+        line={line}
+        meta={meta}
+        currency={currency}
+        daysLeft={isCurrent ? daysInMonth(month) - Number(today.slice(8)) + 1 : null}
+        editable={isCurrent}
+        draft={editing && edit ? edit.draft : null}
+        onEdit={onEdit}
+        onDraft={onDraft}
+        onSave={onSave}
+        onCancel={onCancel}
+        onAsk={onAsk}
+      />
       <div className="detail-rule">
         <span className="caps">Last {months.length} months</span>
         <HistoryChart line={line} months={months} currency={currency} />

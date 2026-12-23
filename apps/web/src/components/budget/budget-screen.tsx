@@ -345,6 +345,10 @@ function BudgetLoaded({ ledger }: { ledger: Ledger }) {
               onDraft={(draft) => setEdit((current) => current && { ...current, draft })}
               onSave={save}
               onCancel={() => setEdit(null)}
+              onAsk={() => {
+                if (pane !== 'chat') run({ kind: 'ask' });
+                startBudgetAsk({ kind: 'category', id: selected.categoryId, name: selected.name }, ledger);
+              }}
               onClose={() => leave.ask()}
             />
           )}

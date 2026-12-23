@@ -105,7 +105,7 @@ export async function verifyBudgetDebts(t) {
           );
           if (size.layout === 'sidebar') {
             const keyOn = (name) => p.locator(`aside.side-panel button[aria-label$="(${name})"] .kbd`).first().textContent().catch(() => null);
-            const keys = { K: await keyOn('K'), J: await keyOn('J'), [screen === 'budget' ? 'E' : 'R']: await (screen === 'budget' ? p.locator('aside.side-panel :is(.pill-field, .set-btn) .kbd').first().textContent().catch(() => null) : p.locator('aside.side-panel button', { hasText: 'Record a repayment' }).locator('.kbd').textContent().catch(() => null)) };
+            const keys = { K: await keyOn('K'), J: await keyOn('J'), [screen === 'budget' ? 'E' : 'R']: await (screen === 'budget' ? p.locator('aside.side-panel .category-card-btn .kbd').first().textContent().catch(() => null) : p.locator('aside.side-panel button', { hasText: 'Record a repayment' }).locator('.kbd').textContent().catch(() => null)) };
             check(
               `${where}: K and J sit on the pane's chevrons and ${screen === 'budget' ? 'E on its budget' : 'R on Record a repayment'}, with no hints off to one side`,
               Object.entries(keys).every(([key, text]) => key === text) && (await p.locator('.hint-keys').count()) === 0,
@@ -263,6 +263,16 @@ export async function verifyBudgetDebts(t) {
     shares.length === 2 && shares.every((share) => near(Math.round(share.amounts.reduce((sum, text) => sum + ringgit(text) * 100, 0)) / 100, ringgit(rowSpent))),
     { shares, rowSpent },
   );
+  const more = p.locator('aside.side-panel .share-more');
+  if (await more.count()) {
+    const hidden = Number((await more.textContent()).match(/^(\d+) more/)[1]);
+    const listed = () => p.locator('aside.side-panel .shares').first().locator('li:not(.share-rest)').count();
+    const top = await listed();
+    await more.click();
+    const every = await listed();
+    await more.click();
+    check('N more places lists every merchant in place, and Show fewer folds them back', every === top + hidden && (await listed()) === top, { top, hidden, every });
+  }
   const paneHrefs =await p.locator('aside.side-panel a[href]').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
   const pager = p.locator('aside.side-panel nav[aria-label="Pages"]');
   let paged = { pages: 0 };
@@ -282,10 +292,28 @@ export async function verifyBudgetDebts(t) {
   await p.keyboard.press('k');
   await p.waitForURL(new RegExp(`category=${firstId}`)).catch(() => {});
   check('K moves back', p.url().includes(`category=${firstId}`), p.url());
+  const card = p.locator('aside.side-panel .category-card');
+  for (const [state, row, shows] of [
+    ['over', p.locator('.budget-row[data-budgeted="true"]', { has: p.locator('.tone-over') }).first(), card.locator('[data-over]')],
+    ['no-budget', p.locator('.budget-row[data-category]:not([data-budgeted="true"])').first(), card.getByRole('button', { name: 'Ask Moni to suggest' })],
+  ]) {
+    await row.locator('.row-name').click();
+    check(`the category card draws its ${state} state`, await shows.waitFor({ timeout: 3000 }).then(() => true, () => false));
+    await settle(p);
+    await shot(p, `budget-1440-light-card-${state}`);
+  }
+  await first.locator('.row-name').click();
+  await p.waitForURL(new RegExp(`category=${firstId}`));
+  await settle(p);
+  const cardBox = await p.locator('aside.side-panel .category-card').boundingBox();
   await p.keyboard.press('e');
   const paneCell = p.locator('aside.side-panel input[aria-label$="budget in ringgit, editing"]');
   await paneCell.waitFor({ timeout: 5000 }).catch(() => {});
   check('with the side panel open, E edits its budget there', await paneCell.isVisible());
+  await settle(p);
+  const editBox = await p.locator('aside.side-panel .category-card').boundingBox();
+  check('the category card keeps its place and size while its budget is typed', JSON.stringify(editBox) === JSON.stringify(cardBox), { cardBox, editBox });
+  await shot(p, 'budget-1440-light-card-editing');
   await p.keyboard.press('Escape');
   await p.keyboard.press('Escape');
   await p.waitForURL((url) => !url.search.includes('category=')).catch(() => {});

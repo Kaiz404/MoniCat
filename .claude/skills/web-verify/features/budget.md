@@ -2,7 +2,7 @@
 
 ## Sub-features
 
-The month (`?month=YYYY-MM`, arrows and a picker), Month and Calendar (`?view=calendar`). The ring of the month's spending by category with what is left, after bills and debts due (no safe to spend a day). Bills still due this month. The Budgets table: Spent, Budget (edited in its cell), Left with a bar, Last month, a total row, and No budget yet. "Copy <last month>'s spending" sets budgets from last month, with Undo. The category pane (`?category=<id>`): spent and left, Monthly budget · every month (edited in the pane too), the last 6 months against the budget line, this month's payments and captures to review. The phone layout shows the ring card, one ring per category and the bills; a ring opens the category as a page.
+The month (`?month=YYYY-MM`, arrows and a picker), Month and Calendar (`?view=calendar`). The ring of the month's spending by category with what is left, after bills and debts due (no safe to spend a day). Bills still due this month. The Budgets table: Spent, Budget (edited in its cell), Left with a bar, Last month, a total row, and No budget yet. "Copy <last month>'s spending" sets budgets from last month, with Undo. The category pane (`?category=<id>`): one card in the category's colour with spent, its budget bar and its budget typed inside it (or Set a budget and Ask Moni), the last 6 months against the budget line, every merchant behind N more places, this month's payments and captures to review. The phone layout shows the ring card, one ring per category and the bills; a ring opens the category as a page.
 
 ## How to get to it (user POV)
 
@@ -11,7 +11,7 @@ The Budget tab, or G then B. Pick a row or a ring slice for its pane.
 ## Driving it with Playwright
 
 - Rows: `.budget-row[data-category]`, with `data-budgeted`, cells `[data-col="spent|budget|left|last|avg"]`. Click `.row-name`, not the row's middle, which can land on the budget cell and start an edit. The total is `[data-testid="budget-total"]`.
-- The cell editor: `.budget-cell input`; in the pane or on the phone layout, `aside.detail input[aria-label$="budget in ringgit, editing"]`. Enter saves, Esc cancels.
+- The cell editor: `.budget-cell input`; in the pane or on the phone layout, `aside.side-panel input[aria-label$="budget in ringgit, editing"]`. Enter saves, Esc cancels.
 - Keys: J and K move, E edits the selected budget (or starts Set budgets), Esc cancels the edit, then closes the pane.
 - Compare with `seed.mjs --user web --query budgets` (category name, amount, currency).
 

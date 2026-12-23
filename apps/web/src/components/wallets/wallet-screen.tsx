@@ -46,7 +46,7 @@ import { useLedger, type Ledger } from '@/lib/ledger/use-ledger';
 import { moniStore } from '@/lib/moni-store';
 import { useScreenKeys } from '@/lib/screen-keys';
 import { BalanceCard } from './balance-card';
-import { editWalletDraft, typeIcon, WalletForm, type WalletDraft } from './wallet-form';
+import { changedBalance, editWalletDraft, typeIcon, WalletForm, type WalletDraft } from './wallet-form';
 import { FinishLayer } from './wallet-finish';
 import '@/components/ledger/ledger.css';
 import '@/components/ledger/table-pane.css';
@@ -157,14 +157,15 @@ function WalletLoaded({ ledger, wallet }: { ledger: Ledger; wallet: FinanceWalle
   const [params, setParams] = useQueryParams();
   const editing = params.get('edit') === 'wallet';
   const close = useStepBack(editing, () => setParams({ edit: null }));
-  const [draft, setDraft] = useState<WalletDraft>(() => editWalletDraft(wallet));
+  const balanceMinor = balances[wallet.id] ?? (0 as MinorAmount);
+  const [draft, setDraft] = useState<WalletDraft>(() => editWalletDraft(wallet, balanceMinor));
   const [opened, setOpened] = useState(draft);
   // Edit wallet starts from the wallet as saved each time it opens, by the button or the browser's Forward.
   const [draftFor, setDraftFor] = useState(editing);
   if (draftFor !== editing) {
     setDraftFor(editing);
     if (editing) {
-      const fresh = editWalletDraft(wallet);
+      const fresh = editWalletDraft(wallet, balanceMinor);
       setDraft(fresh);
       setOpened(fresh);
     }
@@ -173,7 +174,6 @@ function WalletLoaded({ ledger, wallet }: { ledger: Ledger; wallet: FinanceWalle
   const [amount, setAmount] = useState<string | null>(params.get('edit') === 'balance' ? '' : null);
   const [confirming, setConfirming] = useState(false);
   const [page, setPage] = useState(1);
-  const balanceMinor = balances[wallet.id] ?? (0 as MinorAmount);
   const own = useMemo(() => transactions.filter((transaction) => transaction.walletId === wallet.id || transaction.transferToWalletId === wallet.id), [transactions, wallet.id]);
   const index = useMemo(
     () => balanceIndex({ now, calendar, wallets: [{ id: wallet.id, balanceMinor: Number(balanceMinor), createdAt: wallet.createdAt }], transactions: own }),
@@ -194,23 +194,32 @@ function WalletLoaded({ ledger, wallet }: { ledger: Ledger; wallet: FinanceWalle
     if (amount !== null) amountRef.current?.focus();
   }, [amount]);
 
-  const saveAmount = () => {
-    const typed = parseTypedAmount(amount ?? '', wallet.currency, { signed: true, allowZero: true });
-    if (typed === null) return;
+  const saveBalance = (typed: MinorAmount) => {
     const correction = correctBalance(balanceMinor, typed);
-    const saved = commit(
+    return commit(
       planCheckIn(wallet.id, correction, projection, planContext(userId)),
       correction ? `Correction ${formatSignedMoney(correction.type, correction.amountMinor, wallet.currency)} added` : 'Balance checked',
     );
-    if (saved) {
+  };
+  const saveAmount = () => {
+    const typed = parseTypedAmount(amount ?? '', wallet.currency, { signed: true, allowZero: true });
+    if (typed !== null && saveBalance(typed)) {
       setAmount(null);
       if (params.get('edit')) close();
     }
   };
   const startEdit = () => setParams({ edit: 'wallet' }, 'push');
   const saveEdit = () => {
+    const typed = changedBalance(opened, draft);
+    const lookChanged = formChanged({ ...opened, balance: '' }, { ...draft, balance: '' });
+    // The correction's toast comes last, so its Undo is the one on screen.
+    if ((typed === null || lookChanged) && !saveLook()) return;
+    if (typed !== null && !saveBalance(typed)) return;
+    close();
+  };
+  const saveLook = () => {
     const colour = walletColour(draft.colourId);
-    const saved = commit(
+    return commit(
       planWalletEdit(
         wallet.id,
         {
@@ -226,7 +235,6 @@ function WalletLoaded({ ledger, wallet }: { ledger: Ledger; wallet: FinanceWalle
       ),
       'Wallet saved',
     );
-    if (saved) close();
   };
   const remove = () => {
     setConfirming(false);
@@ -388,7 +396,7 @@ function WalletLoaded({ ledger, wallet }: { ledger: Ledger; wallet: FinanceWalle
           </section>
         </div>
         <SidePanel name="wallet" label="Edit wallet" back={wallet.name} open={editing} onClose={() => leave.ask()}>
-          {editing && <WalletForm editing draft={draft} onDraft={setDraft} onSave={saveEdit} onClose={() => leave.ask()} balanceMinor={balanceMinor} alertsFrom={alertsFrom} linked={wallet} />}
+          {editing && <WalletForm editing draft={draft} onDraft={setDraft} onSave={saveEdit} onClose={() => leave.ask()} alertsFrom={alertsFrom} linked={wallet} />}
         </SidePanel>
       </div>
       {leave.dialog}

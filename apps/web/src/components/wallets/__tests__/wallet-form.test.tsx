@@ -1,13 +1,14 @@
 import { planWalletCreate } from '@repo/core';
+import type { MinorAmount } from '@repo/types';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { editWalletDraft, endRename, newWalletDraft, WalletForm, walletToCreate, type WalletDraft } from '../wallet-form';
+import { changedBalance, editWalletDraft, endRename, newWalletDraft, WalletForm, walletToCreate, type WalletDraft } from '../wallet-form';
 
 const none = () => {};
-const touchNGo: WalletDraft = { name: 'Touch N Go', type: 'ewallet', currency: 'MYR', balance: '', colourId: 'violet-dusk', finish: 'holo' };
+const touchNGo: WalletDraft = { name: 'Touch N Go', type: 'ewallet', currency: 'MYR', balance: '93.96', colourId: 'violet-dusk', finish: 'holo' };
 
 function form(props: { editing: boolean; draft: WalletDraft; alertsFrom?: string | null }) {
-  return renderToStaticMarkup(<WalletForm {...props} onDraft={none} onSave={none} onClose={none} balanceMinor={9396} />);
+  return renderToStaticMarkup(<WalletForm {...props} onDraft={none} onSave={none} onClose={none} />);
 }
 
 const count = (html: string, text: string) => html.split(text).length - 1;
@@ -41,13 +42,33 @@ describe('Edit wallet', () => {
     expect(count(html, '>Digital wallet<')).toBe(1);
   });
 
-  it('shows the balance and the locked currency on the card', () => {
-    expect(html).toContain('RM93.96');
+  it('types the balance on the card, beside the locked currency', () => {
+    expect(html).toContain('aria-label="Balance in MYR"');
+    expect(html).toContain('value="93.96"');
     expect(html).toContain('aria-label="Currency, MYR. A wallet keeps its currency."');
   });
 
   it("badges a wallet linked to a banking app with its type's glyph, as the web has no app's icon", () => {
     expect(html).toContain('data-icon="wallet"');
+  });
+
+  it('writes a balance at rest with its thousands commas', () => {
+    const at = (balance: string) => form({ editing: true, draft: { ...touchNGo, balance } });
+    expect(at('2281.80')).toContain('value="2,281.80"');
+    expect(at('-1234567.1')).toContain('value="-1,234,567.1"');
+    expect(at('1.2345')).toContain('value="1.2345"');
+  });
+
+  it('corrects only a balance that was typed', () => {
+    expect(changedBalance(touchNGo, { ...touchNGo, balance: '100' })).toBe(10000);
+    expect(changedBalance(touchNGo, { ...touchNGo, balance: '-5.50' })).toBe(-550);
+    expect(changedBalance(touchNGo, { ...touchNGo, balance: '93.960' })).toBeNull();
+    expect(changedBalance(touchNGo, { ...touchNGo, name: 'TNG' })).toBeNull();
+  });
+
+  it("can't save with no balance on the card", () => {
+    expect(form({ editing: true, draft: { ...touchNGo, balance: '' } })).toMatch(/wallet-save"[^>]*disabled/);
+    expect(html).not.toMatch(/wallet-save"[^>]*disabled/);
   });
 
   it('badges the type picked before Save', () => {
@@ -79,7 +100,7 @@ describe('New wallet', () => {
   });
 
   it("starts from a saved wallet's name and type on Edit", () => {
-    const draft = editWalletDraft({ name: 'Maybank', type: 'bank', currency: 'MYR', cardStyleId: 'citrus-pop', finish: 'plain' } as Parameters<typeof editWalletDraft>[0]);
+    const draft = editWalletDraft({ name: 'Maybank', type: 'bank', currency: 'MYR', cardStyleId: 'citrus-pop', finish: 'plain' } as Parameters<typeof editWalletDraft>[0], 9396 as MinorAmount);
     expect(form({ editing: true, draft })).toContain('data-icon="bank"');
   });
 });
@@ -99,7 +120,7 @@ describe('the colour swatches', () => {
   });
 
   it("keep a saved colour this version doesn't know, ringing none", () => {
-    const draft = editWalletDraft({ name: 'Maybank', type: 'bank', currency: 'MYR', cardStyleId: 'neon-night', finish: 'plain' } as Parameters<typeof editWalletDraft>[0]);
+    const draft = editWalletDraft({ name: 'Maybank', type: 'bank', currency: 'MYR', cardStyleId: 'neon-night', finish: 'plain' } as Parameters<typeof editWalletDraft>[0], 9396 as MinorAmount);
     expect(draft.colourId).toBe('neon-night');
     const html = form({ editing: true, draft });
     expect(html).not.toMatch(/aria-checked="true" aria-label=/);

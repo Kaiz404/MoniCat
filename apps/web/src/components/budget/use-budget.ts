@@ -25,7 +25,6 @@ import type { Ledger } from '@/lib/ledger/use-ledger';
 /** Months of history the category pane draws, this one included. */
 const HISTORY_MONTHS = 6;
 
-const PANE_MERCHANTS = 5;
 
 export type WalletLook = { name: string; icon: string; color: string | null };
 
@@ -53,8 +52,8 @@ export function useBudget(source: Ledger, requested: string | null, setup: boole
     const categoryDetail = (categoryId: string) => {
       const payments = monthSpend(categoryId).map((payment) => ({ ...payment, merchant: merchantName(payment.merchant, aliases) }));
       return {
-        breakdown: categoryBreakdown(payments, calendar, PANE_MERCHANTS),
-        merchants: topMerchants(payments, PANE_MERCHANTS),
+        breakdown: categoryBreakdown(payments, calendar, Infinity),
+        merchants: topMerchants(payments, Infinity).merchants,
         monthDays: money.throughDay,
         biggest: biggestPayment(payments, calendar),
       };

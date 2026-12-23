@@ -244,6 +244,34 @@ export async function verifyWallets(t) {
   await edit.getByRole('button', { name: /^Save changes/ }).click();
   check('the wallet takes its name back', await until('wallets', (rows) => rows.some((row) => row.name === name) && !rows.some((row) => row.name === renamed)));
 
+  await p.getByRole('button', { name: 'Edit wallet' }).click();
+  await edit.waitFor();
+  const onCard = edit.getByRole('textbox', { name: /^Balance in / });
+  const shownBalance = await onCard.inputValue();
+  await settle(p);
+  const face = await edit.locator('.wallet-face').boundingBox();
+  await onCard.click();
+  await onCard.fill('1');
+  await p.keyboard.press('Escape');
+  check('Escape on the card balance puts it back, not closing Edit wallet', (await onCard.inputValue()) === shownBalance && (await edit.isVisible()), { shownBalance });
+  await title.focus();
+  await onCard.focus();
+  await p.keyboard.type(((before + 100) / 100).toFixed(2));
+  const faceTyping = await edit.locator('.wallet-face').boundingBox();
+  await shot(p, 'wallet-1440-light-edit-balance');
+  await edit.getByRole('button', { name: /^Save changes/ }).click();
+  await edit.waitFor({ state: 'detached' }).catch(() => {});
+  await p.waitForFunction((value) => Number(document.querySelector('[data-balance-minor]')?.getAttribute('data-balance-minor')) === value, before + 100, { timeout: 5_000 }).catch(() => {});
+  const corrected = Number(await p.locator('[data-balance-minor]').getAttribute('data-balance-minor'));
+  const correctionSynced = await until('latest-transaction', isCorrection);
+  check(
+    'a balance typed on the Edit wallet card saves as one correction, and the card keeps its size',
+    corrected === before + 100 && correctionSynced && (await p.getByText(/^Correction \+.*1\.00 added$/).isVisible()) && JSON.stringify(face) === JSON.stringify(faceTyping),
+    { before, corrected, correctionSynced, face, faceTyping },
+  );
+  await p.keyboard.press('Control+z');
+  check('Ctrl Z takes that correction back off too', await until('latest-transaction', (row) => !isCorrection(row)));
+
   const phone = await pinned({ viewport: { width: 390, height: 844 }, storageState: storage });
   const pp = await phone.newPage();
   await open(pp, `${new URL(p.url()).pathname}?edit=wallet`);

@@ -414,7 +414,8 @@ html[data-layout='phone'] .wallet-form {
   box-shadow: inset 0 -2px 0 currentColor;
 }
 
-.wallet-face-name:hover input:not(:focus) {
+.wallet-face-name:hover input:not(:focus),
+.wallet-face-amount[data-editing]:hover input:not(:focus) {
   box-shadow: inset 0 -1.5px 0 color-mix(in srgb, currentColor 35%, transparent);
 }
 
@@ -487,6 +488,28 @@ input.wallet-face-balance {
   background: transparent;
   font-family: inherit;
   appearance: none;
+}
+
+.wallet-face-amount[data-editing] {
+  align-items: center;
+  width: fit-content;
+  cursor: text;
+}
+
+.wallet-face-amount[data-editing] input {
+  flex: 0 1 auto;
+  min-width: 1ch;
+  width: auto;
+  max-width: 100%;
+  field-sizing: content;
+}
+
+.wallet-face-amount .wallet-face-pencil {
+  margin-left: 6px;
+}
+
+.wallet-face-amount:focus-within .wallet-face-pencil {
+  visibility: hidden;
 }
 
 input.wallet-face-balance::placeholder {
