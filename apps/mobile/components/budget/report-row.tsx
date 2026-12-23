@@ -17,7 +17,7 @@ export function ReportRow({
   title,
   meta,
   amount,
-  amountClassName = 'text-foreground',
+  metaClassName = 'text-muted',
   hint = 'Opens these payments',
   onPress,
 }: {
@@ -28,7 +28,7 @@ export function ReportRow({
   title: string;
   meta?: string;
   amount: string;
-  amountClassName?: string;
+  metaClassName?: string;
   hint?: string;
   onPress: () => void;
 }) {
@@ -58,7 +58,8 @@ export function ReportRow({
         {meta ? (
           <Text
             variant="meta"
-            className="text-muted"
+            className={metaClassName}
+            style={{ fontVariant: ['tabular-nums'] }}
             numberOfLines={1}
           >
             {meta}
@@ -67,7 +68,7 @@ export function ReportRow({
       </View>
       <Text
         variant="rowTitle"
-        className={amountClassName}
+        className="text-foreground"
         style={{ fontVariant: ['tabular-nums'] }}
       >
         {amount}

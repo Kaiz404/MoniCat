@@ -182,9 +182,9 @@ function ByCategoryBlocks() {
         {Array.from({ length: 5 }, (_, index) => (
           <span key={index} className="by-category-row" data-block="by-category-row">
             <Block shape="circle" h={36} />
-            <b>
+            <span className="by-category-name">
               <Block w={index % 2 ? 96 : 124} h={15} />
-            </b>
+            </span>
             <span className="by-category-amount">
               <Block w={84} h={15} />
             </span>

@@ -373,7 +373,7 @@ describe('a Budget row opens its payments under Budget', () => {
   const text = (testID: string) =>
     textsOf(screen.getByTestId(testID).children);
 
-  it('By category is one list, most spent first, each budget saying what is left', async () => {
+  it('By category is one list, most spent first, each saying what was spent, a budget adding what is left', async () => {
     await mount('/budget', { profile: 'full', theme: 'light' });
     expect(screen.queryByText('No budget yet')).toBeNull();
     expect(
@@ -381,15 +381,15 @@ describe('a Budget row opens its payments under Budget', () => {
         .getAllByTestId(/^budget\.by-category\./)
         .map((row) => row.props.accessibilityLabel),
     ).toEqual([
-      'Food & Dining, RM100.20 left',
-      'Groceries, RM114.70 left',
-      'Shopping, RM50.70 left',
-      'Transportation, RM20.00 over',
+      'Food & Dining, RM100.20 left, RM349.80',
+      'Groceries, RM114.70 left, RM235.30',
+      'Shopping, RM50.70 left, RM149.30',
+      'Transportation, RM20.00 over, RM140.00',
       'Housing, RM96.50',
       'Gifts & Donations, RM45.00',
       'Healthcare, RM40.50',
-      'Entertainment, RM62.00 left',
-      'Subscriptions, RM58.20 left',
+      'Entertainment, RM62.00 left, RM38.00',
+      'Subscriptions, RM58.20 left, RM21.80',
     ]);
   });
 
@@ -429,7 +429,7 @@ describe('a Budget row opens its payments under Budget', () => {
     await leave();
     expect(
       screen.getByTestId(rowId).props.accessibilityLabel,
-    ).toBe('Food & Dining, RM90.20 left');
+    ).toBe('Food & Dining, RM90.20 left, RM359.80');
     expect(noise).toEqual([]);
   });
 

@@ -23,9 +23,9 @@ import { tid } from '@/lib/test-ids';
 
 type CategoryLine = ReportCategory & { budgetMinor: MinorAmount | null };
 
-const amountTone: Record<BudgetNote['tone'], string> = {
-  plain: 'text-foreground',
-  quiet: 'text-foreground',
+const noteTone: Record<BudgetNote['tone'], string> = {
+  plain: 'text-muted',
+  quiet: 'text-muted',
   near: 'text-state-attention',
   over: 'text-over',
 };
@@ -120,7 +120,6 @@ export function ByCategory({
       <ListCard>
         {lines.map((line) => {
           const note = budgetNote(line.spentMinor, line.budgetMinor, currency);
-          const budgeted = line.budgetMinor !== null;
           const categoryId = line.categoryId;
           return (
             <ReportRow
@@ -136,10 +135,9 @@ export function ByCategory({
                 />
               }
               title={line.name}
-              amount={
-                budgeted ? note.label : formatMoney(line.spentMinor, currency)
-              }
-              amountClassName={budgeted ? amountTone[note.tone] : undefined}
+              meta={line.budgetMinor === null ? undefined : note.label}
+              metaClassName={noteTone[note.tone]}
+              amount={formatMoney(line.spentMinor, currency)}
               hint={categoryId ? 'Opens this category' : undefined}
               onPress={() =>
                 categoryId

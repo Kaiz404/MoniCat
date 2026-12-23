@@ -29,6 +29,7 @@ Each rule is an imperative, the owner's words and the source. Cite a rule by its
 - **L2.** Give each thing one page, reused everywhere, and one way to edit it. "there are two ways to do one thing" (#15, #50, #78)
 - **L3.** Make a list row one tappable row of key facts; details live behind it. "No need for immediate action buttons." (#87, #119)
 - **L4.** Give rows in a list one layout, and a page one button and field style. "I really don't like how messy everything here is" (#86, #87)
+- **L18.** Keep a column to one kind of number in every row; put a row's extra fact in a line under its name. "the right side column should be showing the amount spent… if it has a budget, then maybe there should be a subtitle" (24 Dec)
 - **L5.** Put content straight on one surface; no card inside a card or sheet. "I don't like the box in a box design… Just make it like one sheet." (#119)
 - **L6.** Clip fills and press feedback to their container's rounded corners. "you seem to only round up the corners of the wrapper components" (#119)
 - **L7.** Keep cards a fixed size; actions never appear, grow or collapse in content. "it messes up with the layout" (#82, #138)

@@ -628,7 +628,6 @@ function ByCategory({
       </div>
       <div className="by-category-rows">
         {lines.map((line) => {
-          const budgeted = line.budgetMinor !== null;
           return (
             <button
               key={line.categoryId}
@@ -639,10 +638,13 @@ function ByCategory({
               onClick={() => onPick(line.categoryId)}
             >
               <BudgetRing icon={line.icon} color={line.color} note={line.note} />
-              <b>{line.name}</b>
-              <span className={`num by-category-amount${budgeted ? ` tone-${line.note.tone}` : ''}`}>
-                {budgeted ? line.note.label : formatMoney(line.spentMinor, currency)}
+              <span className="by-category-name">
+                <b>{line.name}</b>
+                {line.budgetMinor !== null && (
+                  <span className={`num by-category-note tone-${line.note.tone === 'plain' ? 'quiet' : line.note.tone}`}>{line.note.label}</span>
+                )}
               </span>
+              <span className="num by-category-amount">{formatMoney(line.spentMinor, currency)}</span>
               <Glyph name="chevron-right" size={20} />
             </button>
           );
