@@ -83,6 +83,11 @@ tags:
       id: profile.sign-out
 - assertNotVisible:
     id: profile.row.debug
+- scrollUntilVisible:
+    element:
+      id: profile.check-updates
+- assertVisible:
+    id: profile.version
 - takeScreenshot: k1-l10-no-debug
 
 - tapOn:

@@ -5,6 +5,7 @@ import { type ReactNode } from 'react';
 import { Linking, View } from 'react-native';
 import { useUniwind } from 'uniwind';
 
+import { AppVersion } from '@/components/profile/app-version';
 import { EveningSummaryRow } from '@/components/profile/evening-summary-row';
 import { ExportDataRow } from '@/components/profile/export-data-row';
 import { ImportDataRow } from '@/components/profile/import-data-row';
@@ -312,6 +313,8 @@ export default function ProfileScreen() {
           label="Sign out"
           onPress={() => void handleSignOut()}
         />
+
+        <AppVersion />
       </PageScroll>
     </Page>
   );
