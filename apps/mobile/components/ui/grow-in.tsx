@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
-import { View, type ViewProps, type ViewInstance, type ViewStyle } from 'react-native';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useReducedMotion,
@@ -15,26 +15,6 @@ const REST_AFTER_MS = 600;
 const FADE = { duration: 200 };
 
 type Phase = 'closed' | 'opening' | 'open' | 'closing';
-
-/** Reanimated's copy of a finished style can stay at its first frame, so a rested view drops it. */
-function GrowView({
-  rested,
-  restStyle,
-  style,
-  children,
-  ref,
-}: ViewProps & { rested: boolean; restStyle: ViewStyle; ref?: Ref<ViewInstance> }) {
-  return (
-    <View
-      ref={ref}
-      style={rested ? restStyle : style}
-    >
-      {children}
-    </View>
-  );
-}
-
-const AnimatedGrowView = Animated.createAnimatedComponent(GrowView);
 
 /** `gap` is the parent's gap, carried inside the card so a closed card adds no space. */
 export function GrowIn({
@@ -52,51 +32,69 @@ export function GrowIn({
   const [phase, setPhase] = useState<Phase>(shown ? 'open' : 'closed');
   const kept = useRef(children);
   if (shown) kept.current = children;
-  const measured = useRef(0);
-  const height = useSharedValue(0);
-  const opacity = useSharedValue(0);
+  const [height, setHeight] = useState(0);
 
   if (shown && (phase === 'closed' || phase === 'closing')) setPhase(still ? 'open' : 'opening');
   if (!shown && (phase === 'open' || phase === 'opening')) setPhase(still ? 'closed' : 'closing');
 
-  const grow = useCallback(() => {
-    height.set(withSpring(measured.current, springs.sheet));
-    opacity.set(withTiming(1, FADE));
-  }, [height, opacity]);
-
   useEffect(() => {
     if (phase === 'open' || phase === 'closed') return;
-    if (phase === 'closing') {
-      height.set(measured.current);
-      height.set(withSpring(0, springs.sheet));
-      opacity.set(1);
-      opacity.set(withTiming(0, FADE));
-    } else if (measured.current) {
-      grow();
-    }
     const timer = setTimeout(() => setPhase(phase === 'opening' ? 'open' : 'closed'), REST_AFTER_MS);
     return () => clearTimeout(timer);
-  }, [phase, height, opacity, grow]);
-
-  const style = useAnimatedStyle(() => ({ height: height.get(), opacity: opacity.get() }));
+  }, [phase]);
 
   if (phase === 'closed') return null;
-  const restStyle = { marginTop: -gap };
-  return (
-    <AnimatedGrowView
-      rested={phase === 'open'}
-      restStyle={restStyle}
-      style={[restStyle, { overflow: 'hidden' }, style]}
+  const card = (
+    <View
+      style={{ paddingTop: gap }}
+      onLayout={(event) => setHeight(event.nativeEvent.layout.height)}
     >
-      <View
-        style={{ paddingTop: gap }}
-        onLayout={(event) => {
-          measured.current = event.nativeEvent.layout.height;
-          if (phase === 'opening') grow();
-        }}
-      >
-        {kept.current}
-      </View>
-    </AnimatedGrowView>
+      {kept.current}
+    </View>
   );
+  // Reanimated writes a view's last animated height back on every commit until that view unmounts, and
+  // the blocks below then cover the card. So a card at rest is a new view that was never animated.
+  if (phase === 'open')
+    return (
+      <View
+        key="open"
+        style={{ marginTop: -gap }}
+      >
+        {card}
+      </View>
+    );
+  return (
+    <Growing
+      key={phase}
+      opening={phase === 'opening'}
+      gap={gap}
+      cardHeight={height}
+    >
+      {card}
+    </Growing>
+  );
+}
+
+function Growing({
+  opening,
+  gap,
+  cardHeight,
+  children,
+}: {
+  opening: boolean;
+  gap: number;
+  cardHeight: number;
+  children: ReactNode;
+}) {
+  const height = useSharedValue(opening ? 0 : cardHeight);
+  const opacity = useSharedValue(opening ? 0 : 1);
+
+  useEffect(() => {
+    if (opening && !cardHeight) return;
+    height.set(withSpring(opening ? cardHeight : 0, springs.sheet));
+    opacity.set(withTiming(opening ? 1 : 0, FADE));
+  }, [opening, cardHeight, height, opacity]);
+
+  const style = useAnimatedStyle(() => ({ height: height.get(), opacity: opacity.get() }));
+  return <Animated.View style={[{ marginTop: -gap, overflow: 'hidden' }, style]}>{children}</Animated.View>;
 }

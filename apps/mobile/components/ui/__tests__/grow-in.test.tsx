@@ -1,4 +1,5 @@
 import { act, render, screen } from '@testing-library/react-native';
+import { useEffect } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import * as Reanimated from 'react-native-reanimated';
 
@@ -46,6 +47,29 @@ describe('GrowIn when the animation never progresses (#275)', () => {
     expect(cardStyle()).toMatchObject(FROZEN);
     await wait(1000);
     expect(cardStyle()).toEqual({ marginTop: -12 });
+  });
+
+  it('rests in a view that was never animated, so no old height can cover the card', async () => {
+    const mounted = jest.fn();
+    function Card() {
+      useEffect(() => mounted(), []);
+      return <Text>Bank alerts</Text>;
+    }
+    const page = (shown: boolean) => (
+      <GrowIn
+        shown={shown}
+        gap={12}
+      >
+        <Card />
+      </GrowIn>
+    );
+    await render(page(false));
+    await screen.rerender(page(true));
+    expect(mounted).toHaveBeenCalledTimes(1);
+    await wait(1000);
+    expect(mounted).toHaveBeenCalledTimes(2);
+    await screen.rerender(page(true));
+    expect(mounted).toHaveBeenCalledTimes(2);
   });
 
   it('gives the space back when the card goes', async () => {
