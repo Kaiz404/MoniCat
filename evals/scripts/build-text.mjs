@@ -186,6 +186,7 @@ const hand = [
   ['SG', 'budget-setting', 'set a budget of 500 for food', SKIP, ['typed', 'non-transaction', 'amount-but-not-spend']],
   ['MY', 'mamak-tng', 'mamak 15.60 tng', ok(15.6, 'expense', { walletId: 'w-my-ewallet' }), ['typed', 'shorthand']],
   ['MY', 'cash-deposit', 'deposited two hundred ringgit cash into maybank this morning', ok(200, 'transfer', { walletId: 'w-my-cash', toWalletId: 'w-my-bank', date: TODAY }), ['asr', 'transfer', 'relative-date']],
+  ['MY', 'added-cash', 'Um, I\'ve added 48 Ringgit in cash.', ok(48, 'income', { walletId: 'w-my-cash' }), ['asr', 'income']],
   ['PH', 'jollibee-gcash', 'jollibee 289 gcash', ok(289, 'expense', { merchant: 'Jollibee', walletId: 'w-ph-ewallet' }), ['typed', 'shorthand']],
   ['PH', 'send-to-mama', 'sent 1500 to mama through gcash', ok(1500, 'expense', { walletId: 'w-ph-ewallet' }), ['typed', 'p2p']],
   ['PH', 'bdo-to-gcash', 'cash in 2000 to gcash from bdo', ok(2000, 'transfer', { walletId: 'w-ph-bank', toWalletId: 'w-ph-ewallet' }), ['typed', 'transfer']],

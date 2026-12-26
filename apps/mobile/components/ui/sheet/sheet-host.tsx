@@ -8,7 +8,7 @@ import { DeleteAccountSheet } from '@/components/profile/delete-account-sheet';
 import { CaptureChooserSheet } from '@/components/nav/capture-chooser';
 import { BackgroundLocationSheet } from '@/components/sheets/background-location-sheet';
 import { BalanceSheet } from '@/components/sheets/balance-sheet';
-import { CategoryPickerSheet } from '@/components/sheets/category-picker-sheet';
+import { CategoriesSheet, CategoryPickerSheet } from '@/components/sheets/category-picker-sheet';
 import { ConfirmSheet } from '@/components/sheets/confirm-sheet';
 import { GridPickerSheet } from '@/components/sheets/grid-picker-sheet';
 import { NotificationAccessSheet } from '@/components/sheets/notification-access-sheet';
@@ -60,6 +60,14 @@ function renderSheet(sheet: OpenSheet, frame: SheetFrameProps) {
             sheet.settle(null);
             sheet.request.onDebtPayment?.();
           }}
+        />
+      );
+    case 'categories':
+      return (
+        <CategoriesSheet
+          {...frame}
+          request={sheet.request}
+          onApply={sheet.settle}
         />
       );
     case 'wallet':

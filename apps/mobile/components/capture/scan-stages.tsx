@@ -51,9 +51,11 @@ export function CaptureReading({
 
 export function CaptureAdded({
   categoryName,
+  transfer = false,
   another,
 }: {
   categoryName: string | null;
+  transfer?: boolean;
   another: { label: string; onPress: () => void };
 }) {
   return (
@@ -83,7 +85,7 @@ export function CaptureAdded({
             variant="body"
             className="text-center text-ink-2"
           >
-            It counts in your totals now.
+            {transfer ? 'It moved between your wallets, so spending stays the same.' : 'It counts in your totals now.'}
           </Text>
         </Animated.View>
       </View>

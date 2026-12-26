@@ -90,6 +90,7 @@ Each rule is an imperative, the owner's words and the source. Cite a rule by its
 - **M4.** Never show a false value or "empty" while loading or after a failed read. (#46, #182)
 - **M5.** Never lose or block the user's work; errors keep input, Try again redoes it, and leaving a page with unsaved changes asks in a sheet first. "they end up leaving without actually saving" (#20, #46, #195, #215, #264, 9 and 14 Dec)
 - **M6.** Load with one quiet shimmer, still under Reduce motion, on a skeleton that is the real layout blanked, so nothing moves when data lands; a card the data brings grows in and pushes nothing. "adding a shimmer might be nice, but it should be tasteful, it shouldn't be too much"; "the skeleton layouts sometimes completely dont match their actual ui layout, making it look super sloppy" (12 and 15 Dec, #273)
+- **M7.** Tie what a drag shows to the finger: it fades in and out with the travel and never snaps on. "slowly fade in and out as the user swipe instead of just snapping in place" (26 Dec)
 
 ## Look and the cat (V)
 
@@ -103,6 +104,7 @@ Each rule is an imperative, the owner's words and the source. Cite a rule by its
 - **V8.** Mark Moni and its AI with the cat, one cat per screen. (#52, #109)
 - **V9.** Use the official Cat Pebble only: no tail, coin at its chest, outside the wordmark. (`@repo/brand`)
 - **V10.** Keep it calm and kind: alive only in emotional moments, silent, never sad. "it should be a nice decoration for the app" (#156, #161)
+- **V11.** Open Profile from an icon on Home, not the user's account photo. "like a profile or settings icon instead" (26 Dec)
 
 ## Permissions and trust (P)
 

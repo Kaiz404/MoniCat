@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactElement } from 'react';
 import { View } from 'react-native';
 
 import { CategoryBubble } from '@/components/categories/category-bubble';
 import { CategoryIcon } from '@/components/categories/category-icon';
+import { useMultiPick } from '@/components/sheets/multi-pick';
 import {
   IconSymbol,
   type IconSymbolName,
@@ -25,6 +26,7 @@ import {
 import type {
   CategoryTile,
   SheetRequestOf,
+  SheetResult,
 } from '@/lib/sheet/sheet-store';
 import { tid } from '@/lib/test-ids';
 import { resolveTransactionIcon } from '@/lib/transactions/icon';
@@ -59,6 +61,7 @@ function Tile({
   selected,
   suggested,
   quiet,
+  mark = 'radio',
   onPick,
 }: {
   tile: CategoryTile;
@@ -66,6 +69,7 @@ function Tile({
   selected: boolean;
   suggested: boolean;
   quiet: boolean;
+  mark?: 'radio' | 'checkbox';
   onPick: () => void;
 }) {
   const tokens = useThemeTokens();
@@ -81,8 +85,8 @@ function Tile({
   return (
     <Press
       testID={tid('sheet', 'category', tile.id)}
-      accessibilityRole="radio"
-      accessibilityState={{ selected }}
+      accessibilityRole={mark}
+      accessibilityState={mark === 'radio' ? { selected } : { checked: selected }}
       accessibilityLabel={`${tile.name}${suggested ? ', suggested' : ''}${quiet ? '' : `, ${note.label}`}`}
       className="min-w-0 flex-1 items-center gap-1 rounded-tile bg-card px-1.5 py-2"
       onPress={onPick}
@@ -100,6 +104,18 @@ function Tile({
           />
         </View>
       ) : null}
+      {mark === 'checkbox' ? (
+        <View
+          pointerEvents="none"
+          className="absolute right-2 top-2"
+        >
+          <IconSymbol
+            name={selected ? 'checkbox-marked' : 'checkbox-blank-outline'}
+            size={20}
+            color={selected ? tokens.foreground : tokens.muted}
+          />
+        </View>
+      ) : null}
       <View>
         {tile.custom && tile.color ? (
           <CategoryBubble
@@ -114,7 +130,7 @@ function Tile({
             color={tile.color}
           />
         )}
-        {selected ? (
+        {selected && mark === 'radio' ? (
           <View
             pointerEvents="none"
             className="absolute -inset-1 rounded-full border-2 border-foreground"
@@ -147,65 +163,32 @@ function Tile({
   );
 }
 
-export function CategoryPickerSheet({
-  request,
-  onPick,
-  onCreate,
-  onTransfer,
-  onDebtPayment,
-  ...frame
-}: CategoryPickerSheetProps) {
-  const tokens = useThemeTokens();
+function useCategorySearch(categories: CategoryTile[]) {
   const [query, setQuery] = useState('');
   const q = query.trim();
   const tiles = useMemo(
-    () =>
-      request.categories.filter((tile) =>
-        tile.name.toLowerCase().includes(q.toLowerCase()),
-      ),
-    [request.categories, q],
+    () => categories.filter((tile) => tile.name.toLowerCase().includes(q.toLowerCase())),
+    [categories, q],
   );
-  const uncounted: UncountedChoice[] = [];
-  if (request.onTransfer)
-    uncounted.push({
-      id: 'transfer',
-      label: 'Transfer',
-      icon: 'swap-horizontal',
-      onPress: onTransfer,
-    });
-  if (request.onDebtPayment)
-    uncounted.push({
-      id: 'debt-payment',
-      label: 'Debt payment',
-      icon: 'handshake-outline',
-      onPress: onDebtPayment,
-    });
-  const listed = suggestedFirst(
-    tiles,
-    q || request.selectedId ? [] : (request.suggestedIds ?? []),
-    (tile) => tile.id,
-  );
-  const allQuiet = request.categories.every((tile) => !tile.spentMinor && tile.budgetMinor == null);
-  const cells: (CategoryTile | 'new')[] = request.onCreate
-    ? [...listed.items, 'new']
-    : listed.items;
-  const rows: (CategoryTile | 'new' | null)[][] = [];
-  for (let i = 0; i < cells.length; i += 3) {
-    const row: (CategoryTile | 'new' | null)[] = cells.slice(
-      i,
-      i + 3,
-    );
+  return { query, setQuery, q, tiles };
+}
+
+/** The search field over three columns of tiles, the same in every category sheet. */
+function CategoryGrid({
+  search: { query, setQuery, q, tiles },
+  children,
+}: {
+  search: ReturnType<typeof useCategorySearch>;
+  children: ReactElement[];
+}) {
+  const rows: (ReactElement | null)[][] = [];
+  for (let i = 0; i < children.length; i += 3) {
+    const row: (ReactElement | null)[] = children.slice(i, i + 3);
     while (row.length < 3) row.push(null);
     rows.push(row);
   }
-
   return (
-    <Sheet
-      {...frame}
-      size="large"
-      title={request.title}
-      closeLabel="Close"
-    >
+    <>
       <View className="pb-3">
         <SearchField
           testID={tid('sheet', 'search')}
@@ -227,41 +210,14 @@ export function CategoryPickerSheet({
             key={index}
             className="flex-row gap-2"
           >
-            {row.map((cell, column) =>
-              cell === null ? (
-                <View
-                  key={`empty-${column}`}
-                  className="flex-1"
-                />
-              ) : cell === 'new' ? (
-                <Press
-                  key="new"
-                  testID={tid('sheet', 'new-category')}
-                  className="min-w-0 flex-1 items-center justify-center gap-1 rounded-tile border-[1.5px] border-hairline px-1.5 py-2"
-                  onPress={onCreate}
-                >
-                  <View className="h-11 w-11 items-center justify-center rounded-full bg-sand">
-                    <CategoryIcon
-                      on={null}
-                      icon="plus"
-                      size={22}
-                    />
-                  </View>
-                  <Text className="text-center text-sm leading-[18px] font-display-semibold text-foreground">
-                    New category
-                  </Text>
-                </Press>
-              ) : (
-                <Tile
-                  key={cell.id}
-                  tile={cell}
-                  currency={request.currency}
-                  selected={cell.id === request.selectedId}
-                  suggested={listed.suggested.has(cell.id)}
-                  quiet={allQuiet}
-                  onPick={() => onPick(cell.id)}
-                />
-              ),
+            {row.map(
+              (cell, column) =>
+                cell ?? (
+                  <View
+                    key={`empty-${column}`}
+                    className="flex-1"
+                  />
+                ),
             )}
           </View>
         ))}
@@ -273,6 +229,124 @@ export function CategoryPickerSheet({
           </View>
         ) : null}
       </SheetScrollView>
+    </>
+  );
+}
+
+/** Several categories, applied together. */
+export function CategoriesSheet({
+  request,
+  onApply,
+  ...frame
+}: SheetFrameProps & {
+  request: SheetRequestOf<'categories'>;
+  onApply: (result: SheetResult<'categories'>) => void;
+}) {
+  const search = useCategorySearch(request.categories);
+  const { picked, toggle, headerAction, actions } = useMultiPick({
+    ids: request.categories.map((tile) => tile.id),
+    selectedIds: request.selectedIds,
+    onApply: (categoryIds) => onApply({ categoryIds }),
+    onDismiss: frame.onDismiss,
+  });
+  return (
+    <Sheet
+      {...frame}
+      size="large"
+      title={request.title}
+      headerAction={headerAction}
+      actions={actions}
+    >
+      <CategoryGrid search={search}>
+        {search.tiles.map((tile) => (
+          <Tile
+            key={tile.id}
+            tile={tile}
+            currency={request.currency}
+            selected={picked.has(tile.id)}
+            suggested={false}
+            quiet
+            mark="checkbox"
+            onPick={() => toggle(tile.id)}
+          />
+        ))}
+      </CategoryGrid>
+    </Sheet>
+  );
+}
+
+export function CategoryPickerSheet({
+  request,
+  onPick,
+  onCreate,
+  onTransfer,
+  onDebtPayment,
+  ...frame
+}: CategoryPickerSheetProps) {
+  const tokens = useThemeTokens();
+  const search = useCategorySearch(request.categories);
+  const { q, tiles } = search;
+  const uncounted: UncountedChoice[] = [];
+  if (request.onTransfer)
+    uncounted.push({
+      id: 'transfer',
+      label: 'Transfer',
+      icon: 'swap-horizontal',
+      onPress: onTransfer,
+    });
+  if (request.onDebtPayment)
+    uncounted.push({
+      id: 'debt-payment',
+      label: 'Debt payment',
+      icon: 'handshake-outline',
+      onPress: onDebtPayment,
+    });
+  const listed = suggestedFirst(
+    tiles,
+    q || request.selectedId ? [] : (request.suggestedIds ?? []),
+    (tile) => tile.id,
+  );
+  const allQuiet = request.categories.every((tile) => !tile.spentMinor && tile.budgetMinor == null);
+  const cells = listed.items.map((tile) => (
+    <Tile
+      key={tile.id}
+      tile={tile}
+      currency={request.currency}
+      selected={tile.id === request.selectedId}
+      suggested={listed.suggested.has(tile.id)}
+      quiet={allQuiet}
+      onPick={() => onPick(tile.id)}
+    />
+  ));
+  if (request.onCreate)
+    cells.push(
+      <Press
+        key="new"
+        testID={tid('sheet', 'new-category')}
+        className="min-w-0 flex-1 items-center justify-center gap-1 rounded-tile border-[1.5px] border-hairline px-1.5 py-2"
+        onPress={onCreate}
+      >
+        <View className="h-11 w-11 items-center justify-center rounded-full bg-sand">
+          <CategoryIcon
+            on={null}
+            icon="plus"
+            size={22}
+          />
+        </View>
+        <Text className="text-center text-sm leading-[18px] font-display-semibold text-foreground">
+          New category
+        </Text>
+      </Press>,
+    );
+
+  return (
+    <Sheet
+      {...frame}
+      size="large"
+      title={request.title}
+      closeLabel="Close"
+    >
+      <CategoryGrid search={search}>{cells}</CategoryGrid>
       {uncounted.length > 0 ? (
         <View className="gap-1.5 pt-2.5">
           <Text

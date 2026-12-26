@@ -15,6 +15,7 @@ import { compactWalletNames } from '../read-model/transaction-row';
 import type { FinanceCategory, FinanceTransaction, FinanceWallet } from '../read-model/types';
 import { guessCategory } from './category-guess';
 import { resolveOccurredAt } from './occurred-at';
+import { saysMoneyIn, saysNewMoney, saysNoEntry, spokenCategoryHint, spokenMoney } from './spoken';
 
 export type ReadContext = {
   /** Every wallet, main-currency ones first: the first stands in when nothing else picks one. */
@@ -23,14 +24,20 @@ export type ReadContext = {
   /** Newest first. */
   history: FinanceTransaction[];
   defaultWalletId: string | null;
+  /** The sentence the user said or typed; left out for a photo. */
+  said?: string;
 };
 
 export type ReadDraft = {
-  kind: 'expense' | 'income';
+  kind: 'expense' | 'income' | 'transfer';
+  /** The shop or note; a transfer's description. */
   merchant: string;
   amountMinor: MinorAmount;
   categoryId: string | null;
+  /** The wallet it goes through, or a transfer's source. */
   walletId: string | null;
+  /** Where a transfer lands; null for the rest, or when the words don't say. */
+  toWalletId: string | null;
   /** ISO time the purchase happened. */
   transactionDate: string;
   /** The one line that says why Moni filled the fields as it did. */
@@ -91,7 +98,13 @@ export function itemsLabel(count: number): string {
 
 function categoryFor(extraction: ExtractedTransaction, kind: ReadDraft['kind'], context: ReadContext): string | null {
   return guessCategory(
-    { type: kind, merchant: extraction.merchant, text: extraction.description, sourceApp: null, categoryHint: extraction.categoryHint },
+    {
+      type: kind,
+      merchant: extraction.merchant,
+      text: extraction.description ?? context.said ?? null,
+      sourceApp: null,
+      categoryHint: extraction.categoryHint ?? (context.said ? spokenCategoryHint(context.said) : null),
+    },
     context.history,
     context.categories,
   ).prefill;
@@ -129,22 +142,104 @@ function walletFor(extraction: ExtractedTransaction, context: ReadContext): { wa
   return { walletId: fallback, evidence: name ? `You didn't say a wallet. Moni picked ${name}.` : null };
 }
 
+type Sides = { kind: ReadDraft['kind']; walletId: string | null; toWalletId: string | null; guessed: string | null };
+
+/**
+ * Both ends of a transfer. Words often name one wallet ("topped up TNG 50"), so Moni fills the other with
+ * the default, for the user to check. New money ("added 48 in cash") is income, whatever source the reader guessed. With no second wallet in that currency it is money in or out.
+ */
+function transferSides(extraction: ExtractedTransaction, context: ReadContext): Sides {
+  const find = (id: string | null | undefined) => context.wallets.find((wallet) => wallet.id === id) ?? null;
+  const moneyIn = !!context.said && saysMoneyIn(context.said);
+  let from = find(extraction.walletId);
+  let to = find(extraction.transferToWalletId);
+  if (from && to && (from.id === to.id || from.currency !== to.currency)) to = null;
+  const into = to ?? from;
+  if (into && context.said && saysNewMoney(context.said)) {
+    return { kind: 'income', walletId: into.id, toWalletId: null, guessed: null };
+  }
+  if (from && !to && moneyIn) [from, to] = [null, from];
+  if (from && to) return { kind: 'transfer', walletId: from.id, toWalletId: to.id, guessed: null };
+  const named = from ?? to;
+  if (!named) {
+    return { kind: 'transfer', walletId: find(context.defaultWalletId)?.id ?? context.wallets[0]?.id ?? null, toWalletId: null, guessed: null };
+  }
+  const others = context.wallets.filter((wallet) => wallet.id !== named.id && wallet.currency === named.currency);
+  const other = others.find((wallet) => wallet.id === context.defaultWalletId) ?? others[0];
+  if (!other) return { kind: to ? 'income' : 'expense', walletId: named.id, toWalletId: null, guessed: null };
+  return {
+    kind: 'transfer',
+    walletId: from ? from.id : other.id,
+    toWalletId: to ? to.id : other.id,
+    guessed: other.name,
+  };
+}
+
+function namedWallet(said: string, wallets: readonly FinanceWallet[]): string | null {
+  const text = ` ${said.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ')} `;
+  const byName = wallets.find((wallet) => {
+    const name = wallet.name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+    return name !== '' && text.includes(` ${name} `);
+  });
+  if (byName) return byName.id;
+  const cash = text.includes(' cash ') ? wallets.filter((wallet) => wallet.type === 'cash') : [];
+  return cash.length === 1 ? cash[0]!.id : null;
+}
+
+/** The reader sometimes passes over a sentence that plainly names money; the words themselves then fill the draft. */
+function extractionFromWords(context: ReadContext): ExtractedTransaction | null {
+  const { said } = context;
+  if (!said || saysNoEntry(said)) return null;
+  const amountMinor = spokenMoney(said);
+  if (amountMinor === null) return null;
+  return {
+    amount: amountMinor / 100,
+    type: saysMoneyIn(said) ? 'income' : 'expense',
+    currency: '',
+    merchant: null,
+    description: null,
+    walletHint: null,
+    categoryHint: null,
+    walletId: namedWallet(said, context.wallets),
+    transferToWalletHint: null,
+    transferToWalletId: null,
+    confidence: 0.5,
+    reasoning: 'Moni read the amount from your words.',
+    occurredAt: null,
+  };
+}
+
 export function draftFromExtraction(result: ExtractResult, context: ReadContext, capturedAt: Date): ReadDraftResult {
-  if (result.status !== 'ok') {
+  if (result.status === 'unavailable') return { status: 'unavailable', reason: result.reason };
+  const read = result.status === 'ok' && decimalToMinor(result.extraction.amount ?? 0) > 0 ? result.extraction : null;
+  const extraction = read ?? extractionFromWords(context);
+  if (!extraction) return { status: 'unreadable', reason: UNREADABLE };
+  const amountMinor = decimalToMinor(extraction.amount) as MinorAmount;
+  const transactionDate = resolveOccurredAt(extraction.occurredAt, capturedAt);
+
+  const sides = extraction.type === 'transfer' ? transferSides(extraction, context) : null;
+  if (sides?.kind === 'transfer') {
     return {
-      status: result.status === 'unavailable' ? 'unavailable' : 'unreadable',
-      reason: result.status === 'unavailable' ? result.reason : UNREADABLE,
+      status: 'ok',
+      draft: {
+        kind: 'transfer',
+        merchant: extraction.description ?? '',
+        amountMinor,
+        categoryId: null,
+        walletId: sides.walletId,
+        toWalletId: sides.toWalletId,
+        transactionDate,
+        evidence: sides.guessed ? `You named one wallet. Moni picked ${sides.guessed} for the other.` : extraction.reasoning,
+        itemCount: null,
+        receipt: null,
+      },
     };
   }
-  const extraction = result.extraction;
-  const amountMinor = decimalToMinor(extraction.amount ?? 0) as MinorAmount;
-  if (amountMinor <= 0 || extraction.type === 'transfer') {
-    return { status: 'unreadable', reason: UNREADABLE };
-  }
-  const kind = extraction.type;
-  const wallet = walletFor(extraction, context);
+
+  const kind = sides?.kind ?? (extraction.type === 'income' ? 'income' : 'expense');
+  const wallet = sides ? { walletId: sides.walletId, evidence: null } : walletFor(extraction, context);
   const itemCount = receiptItemCount(extraction.itemCount);
-  const read =
+  const total =
     itemCount === null
       ? null
       : `Moni read ${itemsLabel(itemCount)} and a total of ${formatMoney(amountMinor, readCurrency(wallet.walletId, extraction, context))}.`;
@@ -156,8 +251,9 @@ export function draftFromExtraction(result: ExtractResult, context: ReadContext,
       amountMinor,
       categoryId: categoryFor(extraction, kind, context),
       walletId: wallet.walletId,
-      transactionDate: resolveOccurredAt(extraction.occurredAt, capturedAt),
-      evidence: read ? [read, wallet.evidence].filter(Boolean).join(' ') : (wallet.evidence ?? extraction.reasoning),
+      toWalletId: null,
+      transactionDate,
+      evidence: total ? [total, wallet.evidence].filter(Boolean).join(' ') : (wallet.evidence ?? extraction.reasoning),
       itemCount,
       receipt: receiptFromExtraction(extraction),
     },

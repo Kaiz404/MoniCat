@@ -6,7 +6,6 @@ import { AskMoniMark } from '@/components/brand';
 import { Icon } from '@/components/icon';
 import { OfflineBanner } from '@/components/states/connection';
 import { useShellApi } from './shell-context';
-import { MeFace } from './me-face';
 
 type PhoneRole = 'home' | 'tab' | 'tab-with-moni' | 'pushed';
 
@@ -58,7 +57,6 @@ export function Page({
   phoneEnd?: ReactNode;
   children: ReactNode;
 }) {
-  const { user } = useShellApi();
   return (
     <>
       <header className="page-head" data-only="sidebar rail rail-one-column">
@@ -81,7 +79,7 @@ export function Page({
         {phone === 'home' && (
           <>
             <Link href="/settings" className="me-tile phone-me press" aria-label="Profile and settings">
-              <MeFace user={user} />
+              <Icon name="account-outline" size={22} />
             </Link>
             <div className="phone-greeting-block">
               {phoneSub && <div className="meta">{phoneSub}</div>}

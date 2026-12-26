@@ -31,6 +31,8 @@ export type ActivityFilter = {
   query: string;
   /** Empty shows every wallet; a wallet also matches transfers into it. */
   walletIds: readonly string[];
+  /** Empty or left out shows every category, and rows with none. */
+  categoryIds?: readonly string[];
   /** Keeps rows in this currency only; Activity leaves it out and lists every currency. */
   currency?: CurrencyCode;
   kind: ActivityKind;
@@ -65,7 +67,7 @@ function matchesQuery(
 }
 
 /**
- * The rows Activity shows, newest first: the currency (when given), wallet and kind filters, then a case-insensitive match on merchant, description, note, category name, or the start of
+ * The rows Activity shows, newest first: the currency (when given), wallet, category and kind filters, then a case-insensitive match on merchant, description, note, category name, or the start of
  * the amount.
  */
 export function filterActivity(
@@ -74,6 +76,7 @@ export function filterActivity(
 ): FinanceTransaction[] {
   const query = filter.query.trim().toLowerCase();
   const wallets = new Set(filter.walletIds);
+  const categories = new Set(filter.categoryIds);
   const kept: { at: number; transaction: FinanceTransaction }[] = [];
   for (const transaction of transactions) {
     if (
@@ -81,6 +84,7 @@ export function filterActivity(
       (wallets.size === 0 ||
         wallets.has(transaction.walletId) ||
         (transaction.transferToWalletId !== null && wallets.has(transaction.transferToWalletId))) &&
+      (categories.size === 0 || (transaction.categoryId !== null && categories.has(transaction.categoryId))) &&
       (filter.kind === 'all' || transaction.type === filter.kind) &&
       (query === '' || matchesQuery(transaction, query, filter.categoryNames))
     ) {

@@ -51,7 +51,7 @@ Board titles on the canvas mark the chosen variant.
 
 - Tabs: Home, Activity, the +, Budget, Debts. The + opens the chooser sheet: Type it, Scan a receipt, Say it, Ask Moni. Choosing one slides its page in from the right. The sheet covers the tab bar. The web's Add offers Type it and Ask Moni under the same names.
 - Moni chat is a pushed page, reached from the Home ask box and the + sheet. Home and Activity have no Moni header button, and their top right stays empty.
-- Profile is pushed from the Home avatar. Review is pushed from Home's review block, notifications and chat. The map is pushed from Home's Where you spend card.
+- Profile is pushed from the profile button at Home's top left. Review is pushed from Home's review block, notifications and chat. The map is pushed from Home's Where you spend card.
 - Budget and Debts are separate tabs. Debts never appear on the Budget tab, except inside what is left (D1).
 - Every period, sort and view mode is saved on the account (`view_prefs` in the profile's preferences; keys and defaults in `packages/types/src/view-prefs.ts`; taste rule L14). A pick survives a restart, sign-out and reinstall, and the phone and the web share it. It saves at once with no toast. An unknown stored value reads as the default. Search text and filters are never remembered.
 
@@ -82,7 +82,7 @@ Board titles on the canvas mark the chosen variant.
 ### Home
 
 - **Field.** A Mint field fills the top of Home behind the header, the hero and the wallet cards. Its bottom edge is flat, with corners that curve down into the sides, so the Cream sheet below starts with a rounded top. The field is a quiet gradient within one hue with a fine grain. In dark mode it stays green over near-black. The user's theme and background recolour and texture it (see Customisation).
-- **Header.** The avatar and greeting sit on the field, with the period dropdown top right. It sets the hero only.
+- **Header.** The profile button and greeting sit on the field, with the period dropdown top right. It sets the hero only.
 - **Periods.** The hero and Spent by category offer one list: Today, 7 days, 30 days, This month, 90 days, 1 year, All time (`SPEND_PERIODS` in `@repo/core`). The hero opens on 30 days and Spent by category on 7 days until the account picks another. A period covers the same days on both (`periodDays`): 90 days is the 13 calendar weeks to this one, 1 year the 12 calendar months to this one, This month the 1st to today, All time from the first spend. Spending with no category is its own slice, "No category".
 - **Rings hero** (`HR2-A`, #266). One concentric ring per category spent on, up to six, thinner as there are more. From seven categories the top five keep rings and the rest share an Other ring, always last. The biggest is outermost, and each arc's length is its share. Nothing spent shows one faint ring and RM0. A finger on a ring shows its category and amount where Spent sits and fades the others; the pick holds after the lift, and a tap again, a tap elsewhere, a scroll, a new period or leaving Home brings Spent back (#284). To the right: Spent with a chevron, the amount, and the top three categories. That whole side is one button: it scrolls to Spent by category, sets that card to the hero's period and opens its full list. This is the one place a chart changes another chart's filter. `heroRings` in `@repo/core` is the rule both apps draw. No "left for today", no daily limit, no transaction count.
 - **Wallet strip** on the field, under Net worth: fixed-size cards in each wallet's solid colour, with a type badge, the full name on up to two lines and the balance. Main-currency wallets first, then a thin divider, then other currencies in their own money. A New wallet tile ends the strip. Hold a card and drag to reorder, or use Reorder on Wallets; one order serves both, and no card crosses the currency divider. A wallet colour may echo a category colour; six more are wallets' alone (tokens.md § Customisation).
@@ -93,7 +93,7 @@ Board titles on the canvas mark the chosen variant.
 
 ### Activity
 
-Activity has no chart. It lists every transaction under a filter row (Dates, Type, Wallets, each opening a sheet), with search over every row and pages of 20 with Newer and Older. The dates are all time by default. Select sits beside To review in the header; the hold menu gains Select, and the selection bar takes the tab bar's place.
+Activity has no chart. It lists every transaction under a filter row (Dates, Type, Wallets, Categories, each opening a sheet; Categories lists the picked type's, and goes while Transfers is on), with search over every row and pages of 20 with Newer and Older. The dates are all time by default. Select sits beside To review in the header; the hold menu gains Select, and the selection bar takes the tab bar's place.
 
 ### Moni chat
 
@@ -108,7 +108,7 @@ Activity has no chart. It lists every transaction under a filter row (Dates, Typ
 - **Been here?** At a place the user has paid before, the Location field offers the shop with a Mint check that fills the shop, its usual category and the place. It goes once the user types a shop or picks a place.
 - **Scan a receipt** uses the ML Kit document scanner instead of the in-app camera the board draws (D11). While Moni reads, the receipt is large with the cat on top reading along (#52).
 - **Say it** listens on the phone. A compact **Start over** under the hint clears the words and restarts the mic; it stays inactive until Moni has heard something. When no run of the spoken words gives the amount Moni read, the hint reads "Moni heard RM9.80".
-- **The check page** after Scan or Say it reads like Type it: the amount in place, the same field rows, the same Shop or note tile. The receipt thumbnail sits beside the amount over "Receipt, 3 items", cropped to the middle of the photo (#53). Approve adds the row straight to the ledger; nothing from Scan or Say it waits in Review.
+- **The check page** after Scan or Say it reads like Type it: the amount in place, the same field rows, the same Shop or note tile. After Say it, a Type field corrects a payment to money in or a transfer, and a transfer shows From and To in place of category and place. The receipt thumbnail sits beside the amount over "Receipt, 3 items", cropped to the middle of the photo (#53). Approve adds the row straight to the ledger; nothing from Scan or Say it waits in Review.
 
 ### Review
 

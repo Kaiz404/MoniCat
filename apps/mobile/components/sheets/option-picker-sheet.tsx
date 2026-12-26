@@ -5,8 +5,7 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { sameName } from '@/components/debts/past-people';
 import { PersonAvatar } from '@/components/debts/person-avatar';
-import { Button } from '@/components/ui/button';
-import { Chip } from '@/components/ui/chip';
+import { useMultiPick } from '@/components/sheets/multi-pick';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { Press, PressRows } from '@/components/ui/press';
 import { SearchField } from '@/components/ui/search-field';
@@ -287,7 +286,6 @@ export function WalletSheet({
   );
 }
 
-/** No filter is an empty list: it opens with every row ticked, and ticking every row applies as none. */
 function MultiPickSheet({
   title,
   options,
@@ -300,60 +298,19 @@ function MultiPickSheet({
   selectedIds: readonly string[];
   onApply: (ids: string[]) => void;
 }) {
-  const [draft, setDraft] = useState<ReadonlySet<string>>(
-    () =>
-      new Set(
-        selectedIds.length > 0
-          ? selectedIds
-          : options.map((option) => option.id),
-      ),
-  );
-  const every = options.every((option) => draft.has(option.id));
-  const toggle = (id: string) => {
-    const next = new Set(draft);
-    if (!next.delete(id)) next.add(id);
-    setDraft(next);
-  };
+  const { picked, toggle, headerAction, actions } = useMultiPick({
+    ids: options.map((option) => option.id),
+    selectedIds,
+    onApply,
+    onDismiss: frame.onDismiss,
+  });
   return (
     <Sheet
       {...frame}
       size="fit"
       title={title}
-      headerAction={
-        <Chip
-          testID={tid('sheet', 'select-all')}
-          label={every ? 'Clear' : 'Select all'}
-          onPress={() =>
-            setDraft(new Set(every ? [] : options.map((option) => option.id)))
-          }
-        />
-      }
-      actions={
-        <>
-          <Button
-            testID={tid('sheet', 'cancel')}
-            className="flex-1"
-            pinned
-            variant="secondary"
-            label="Cancel"
-            onPress={frame.onDismiss}
-          />
-          <Button
-            testID={tid('sheet', 'apply')}
-            className="flex-1"
-            pinned
-            label="Apply"
-            disabled={draft.size === 0}
-            onPress={() =>
-              onApply(
-                every
-                  ? []
-                  : options.filter((option) => draft.has(option.id)).map((option) => option.id),
-              )
-            }
-          />
-        </>
-      }
+      headerAction={headerAction}
+      actions={actions}
     >
       <PressRows>
         <SheetFlatList
@@ -365,7 +322,7 @@ function MultiPickSheet({
             <OptionRow
               option={option}
               mark="checkbox"
-              selected={draft.has(option.id)}
+              selected={picked.has(option.id)}
               onPress={() => toggle(option.id)}
             />
           )}

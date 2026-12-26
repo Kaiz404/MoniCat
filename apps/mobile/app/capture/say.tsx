@@ -19,6 +19,7 @@ import {
   CaptureReading,
 } from '@/components/capture/scan-stages';
 import { useCaptureFlow } from '@/components/capture/use-capture-flow';
+import { tidySpeech } from '@repo/core';
 import { isE2eBuild } from '@/lib/app-variant';
 import { tid } from '@/lib/test-ids';
 import { askForPermission } from '@/lib/permissions/ask-for-permission';
@@ -120,7 +121,7 @@ export default function SayScreen() {
 
   const done = () => {
     stopListening();
-    void read({ source: 'voice', text: transcript.trim() });
+    void read({ source: 'voice', text: tidySpeech(transcript) });
   };
 
   const again = () => {
@@ -175,6 +176,7 @@ export default function SayScreen() {
       return flow.added ? (
         <CaptureAdded
           categoryName={flow.categoryName}
+          transfer={stage.draft.kind === 'transfer'}
           another={{ label: 'Say another', onPress: again }}
         />
       ) : null;

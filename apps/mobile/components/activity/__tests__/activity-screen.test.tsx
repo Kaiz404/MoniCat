@@ -116,7 +116,12 @@ jest.mock('@/lib/finance/selectors', () => ({
     { id: 'tng', name: 'TNG', currency: 'MYR' },
     { id: 'wise', name: 'Wise', currency: 'USD' },
   ],
-  categoriesForUser$: () => () => [],
+  categoriesForUser$: () => () =>
+    [
+      ['food', 'Food & Dining', 'expense'],
+      ['fuel', 'Fuel', 'expense'],
+      ['salary', 'Salary', 'income'],
+    ].map(([id, name, type]) => ({ id, name, type, icon: null, color: null, userId: null, hidden: false, isActive: true })),
   pendingProposals$: () => () => [],
 }));
 jest.mock('@/lib/auth/auth-context', () => ({
@@ -344,6 +349,49 @@ describe('Activity wallets', () => {
       screen.getByTestId('activity.filter.wallet'),
     ).toHaveTextContent('TNG');
     expect(shown('r1')).toBe(false);
+  });
+});
+
+describe('Activity categories', () => {
+  const chip = () => screen.queryByTestId('activity.filter.category');
+  const offered = () => (getOpenSheet()?.request as { categories: { id: string }[] }).categories.map((each) => each.id);
+  const pickType = async (type: string) => {
+    await fireEvent.press(screen.getByTestId('activity.filter.type'));
+    await settleSheet(type);
+  };
+
+  it('shows only the picked categories, and names how many', async () => {
+    mockShown = mockRows.map((each) => (each.id === 'r1' ? { ...each, categoryId: 'food' } : each));
+    await render(<ActivityScreen />);
+    expect(chip()).toHaveTextContent('All categories');
+
+    await fireEvent.press(chip()!);
+    expect(getOpenSheet()?.kind).toBe('categories');
+    await settleSheet({ categoryIds: ['food'] });
+    expect(chip()).toHaveTextContent('Food & Dining');
+    expect(shown('r1')).toBe(true);
+    expect(shown('r2')).toBe(false);
+
+    await fireEvent.press(chip()!);
+    await settleSheet({ categoryIds: ['food', 'fuel'] });
+    expect(chip()).toHaveTextContent('2 categories');
+    mockShown = mockRows;
+  });
+
+  it("offers the picked type's categories only, and none for transfers", async () => {
+    await render(<ActivityScreen />);
+    await fireEvent.press(chip()!);
+    await settleSheet({ categoryIds: ['food'] });
+
+    await pickType('income');
+    expect(chip()).toHaveTextContent('All categories');
+    await fireEvent.press(chip()!);
+    expect(offered()).toEqual(['salary']);
+    await settleSheet(null);
+
+    await pickType('transfer');
+    expect(chip()).toBeNull();
+    expect(shown('reload')).toBe(true);
   });
 });
 

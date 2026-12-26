@@ -55,6 +55,7 @@ import {
   type ReviewCardModel,
   type WalletLook,
 } from '@/components/review/review-card';
+import { useSwipeLook, type SwipeLook } from '@/components/review/use-swipe-look';
 import { Press } from '@/components/ui/press';
 import { Text } from '@/components/ui/text';
 import { useThemeTokens } from '@/hooks/use-theme-tokens';
@@ -119,7 +120,7 @@ import {
   releaseIntent,
   reviewCardReducer,
   selectionIntent,
-  selectionReach,
+  rubberband,
   SWIPE_ENGAGE_SHARE,
   swipeRoom,
   type EditField,
@@ -156,6 +157,7 @@ const CARD_MARGIN = 8;
 const LIFT = '0 12px 32px rgba(23,24,26,0.18)';
 const OFFSTAGE_X = 1.6;
 const ARRIVE_FADE_MS = 180;
+const CUE_FADE_MS = 220;
 
 const ignore = () => {};
 /** The card underneath takes no touches, so nothing here ever runs. */
@@ -201,12 +203,6 @@ function arriveFrom(side: SwipeSide | null, width: number, reduceMotion: boolean
       },
     };
   };
-}
-
-function rubberband(overshoot: number, dimension: number): number {
-  'worklet';
-  const c = 0.55;
-  return (overshoot * dimension * c) / (dimension + c * Math.abs(overshoot));
 }
 
 function reconcile(
@@ -266,7 +262,13 @@ export function useReviewSession(firstId: string | undefined) {
     leaving.current = id;
   }, []);
 
-  return { queue, results, setLeaving, decide, remove, restore, reopen };
+  /** Without the card still flying out, which is in `queue` and already in `results`. */
+  const waiting = useMemo(() => {
+    const done = new Set(results.map((outcome) => outcome.proposal.id));
+    return queue.filter((proposal) => !done.has(proposal.id));
+  }, [queue, results]);
+
+  return { queue, waiting, results, setLeaving, decide, remove, restore, reopen };
 }
 
 type ReviewSession = ReturnType<typeof useReviewSession>;
@@ -448,29 +450,19 @@ function DeckSlot({
   );
 }
 
-function useCardLift(
-  x: SharedValue<number>,
-  selection: SharedValue<SwipeSelection>,
-  room: SharedValue<SwipeRoom>,
-  held: SharedValue<boolean>,
-  size: { width: number; canApprove: boolean },
-) {
-  const { width, canApprove } = size;
+function useCardLift({ pull, engaged, held }: SwipeLook, canApprove: boolean) {
   const tokens = useThemeTokens();
   const approveRing = canApprove ? tokens.mint : tokens.lemon;
   const notMineRing = tokens.primary;
-  const shadow = useAnimatedStyle(() => ({ opacity: held.get() ? 1 : 0 }));
+  const shadow = useAnimatedStyle(() => ({ opacity: held.get() }));
   const ring = useAnimatedStyle(() => {
-    const current = selection.get();
-    const reach = selectionReach(current, { dx: x.get(), width, room: room.get() });
-    const now = selectionIntent(current, canApprove);
-    const armed = now === 'approve' || now === 'notMine';
-    const toward = current?.side === 'left' ? notMineRing : approveRing;
-    const moving = held.get() && reach > 0;
+    const toward = pull.get();
+    const right = toward >= 0;
+    const on = right ? (canApprove ? engaged.right.get() : 0) : engaged.left.get();
     return {
-      borderColor: toward,
-      borderWidth: armed ? 4 : 3,
-      opacity: moving ? (armed ? 1 : reach) : 0,
+      borderColor: right ? approveRing : notMineRing,
+      borderWidth: 3 + on,
+      opacity: held.get() * Math.abs(toward),
     };
   });
   return {
@@ -495,6 +487,7 @@ function flyOut(
   decision: ReviewDecision,
   x: SharedValue<number>,
   y: SharedValue<number>,
+  carry: SharedValue<number>,
   width: number,
   vx: number,
   vy: number,
@@ -503,7 +496,10 @@ function flyOut(
   'worklet';
   const done = (finished?: boolean) => {
     'worklet';
-    if (finished) scheduleOnRN(onFlown);
+    if (!finished) return;
+    // x goes to the next card, so the option's glow is held here to fade out on its own.
+    carry.set(decision === 'approve' ? 1 : -1);
+    scheduleOnRN(onFlown);
   };
   const clamp = { ...springs.sheet, overshootClamping: true };
   const edge = width * OFFSTAGE_X;
@@ -563,6 +559,7 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
 
   const x = useSharedValue(0);
   const y = useSharedValue(0);
+  const carry = useSharedValue(0);
   const startX = useSharedValue(0);
   const startY = useSharedValue(0);
   const room = useSharedValue<SwipeRoom>(OPEN_ROOM);
@@ -584,10 +581,11 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
     topId.set(top?.id ?? null);
     x.set(0);
     y.set(0);
+    carry.set(withTiming(0, { duration: CUE_FADE_MS }));
     selection.set(null);
     cardRef.current = idle;
     setCard(idle);
-  }, [top?.id, topId, x, y, selection]);
+  }, [top?.id, topId, x, y, carry, selection]);
 
   const checkDuplicate = useCallback((proposal: ProposedTransaction) => {
     void duplicateOf(proposal)
@@ -624,7 +622,8 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
   const cardWidth = Math.max(0, area.width - CARD_INSET * 2);
   const cardHeight = cardHeightFor(cardWidth, area.height - CARD_MARGIN * 2);
   const screen = useWindowDimensions();
-  const lift = useCardLift(x, selection, room, held, { width: cardWidth, canApprove });
+  const look = useSwipeLook({ x, carry, selection, room, held, width: cardWidth, canApprove });
+  const lift = useCardLift(look, canApprove);
 
   const setEdit = useCallback((id: string, patch: ReviewEdits) => {
     setEdits((all) => ({ ...all, [id]: { ...all[id], ...patch } }));
@@ -741,9 +740,10 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
 
   const snapBack = useCallback(() => {
     selection.set(null);
+    carry.set(withTiming(0, { duration: CUE_FADE_MS }));
     x.set(withSpring(0, springs.throw));
     y.set(withSpring(0, springs.throw));
-  }, [x, y, selection]);
+  }, [x, y, carry, selection]);
 
   const endArrival = useCallback(() => setArrival(null), []);
 
@@ -756,6 +756,7 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
         exit.current = noExit();
         setLeaving(null);
         selection.set(null);
+        carry.set(withTiming(0, { duration: CUE_FADE_MS }));
         x.set(withSpring(0, springs.sheet));
         y.set(withSpring(0, springs.sheet));
       } else {
@@ -780,7 +781,7 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
       }
       restore(outcome);
     },
-    [x, y, selection, arrive, reduceMotion, setLeaving, finishExit, endArrival, restore],
+    [x, y, carry, selection, arrive, reduceMotion, setLeaving, finishExit, endArrival, restore],
   );
 
   const toast = useCallback(
@@ -844,13 +845,15 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
     const payment = receiptPaymentOf(proposal);
     if (payment) {
       haptics.approve();
+      setLeaving(proposal.id);
       const result = await attachReceipt(proposal, payment.id);
       if (result.status === 'done') {
         decide(result.outcome);
         toast(result.outcome);
         remove(proposal.id);
-      } else if (result.status === 'error') {
-        showToast({ text: result.message, tone: 'removed' });
+      } else {
+        setLeaving(null);
+        if (result.status === 'error') showToast({ text: result.message, tone: 'removed' });
       }
       return;
     }
@@ -866,15 +869,17 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
     const match = duplicates[proposal.id];
     if (!match) return;
     haptics.approve();
+    setLeaving(proposal.id);
     const result = await samePayment(proposal, edits[proposal.id] ?? {}, match);
     if (result.status === 'done') {
       decide(result.outcome);
       toast(result.outcome);
       remove(proposal.id);
-    } else if (result.status === 'error') {
-      showToast({ text: result.message, tone: 'removed' });
+    } else {
+      setLeaving(null);
+      if (result.status === 'error') showToast({ text: result.message, tone: 'removed' });
     }
-  }, [top, duplicates, edits, decide, toast, remove, receiptPaymentOf]);
+  }, [top, duplicates, edits, setLeaving, decide, toast, remove, receiptPaymentOf]);
 
   const onIntent = useCallback(
     (next: SwipeIntent) => {
@@ -902,13 +907,13 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
       const next = send({ type: 'decide', decision, canApprove });
       if (next.kind === 'saving') {
         selection.set(releasedSelection(null, decision));
-        flyOut(decision, x, y, cardWidth, 0, 0, onFlown);
+        flyOut(decision, x, y, carry, cardWidth, 0, 0, onFlown);
         void run(decision);
       } else if (next.kind === 'needsInput') {
         void pickWallet(next.field);
       }
     },
-    [top?.id, send, canApprove, selection, x, y, cardWidth, onFlown, run, pickWallet],
+    [top?.id, send, canApprove, selection, x, y, carry, cardWidth, onFlown, run, pickWallet],
   );
 
   const screenWidth = screen.width;
@@ -956,7 +961,7 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
           // First, so the fly-out's landing finds the decision it belongs to.
           scheduleOnRN(onRelease, final);
           if (final === 'approve' || final === 'notMine') {
-            flyOut(final, x, y, cardWidth, e.velocityX, e.velocityY, onFlown);
+            flyOut(final, x, y, carry, cardWidth, e.velocityX, e.velocityY, onFlown);
           } else {
             x.set(withSpring(0, { ...springs.throw, velocity: e.velocityX }));
             y.set(withSpring(0, { ...springs.throw, velocity: e.velocityY }));
@@ -965,7 +970,7 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
         .onFinalize(() => {
           held.set(false);
         }),
-    [canApprove, cardWidth, cardHeight, screenWidth, x, y, startX, startY, room, selection, held, onIntent, onRelease, onFlown],
+    [canApprove, cardWidth, cardHeight, screenWidth, x, y, carry, startX, startY, room, selection, held, onIntent, onRelease, onFlown],
   );
 
   const onLayout = (event: LayoutChangeEvent) => {
@@ -1195,10 +1200,7 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
             ) : null}
             {editing || cardHeight === 0 ? null : (
               <EdgeCues
-                x={x}
-                selection={selection}
-                room={room}
-                width={cardWidth}
+                swipe={look}
                 centerY={centerY}
                 canApprove={canApprove}
               />

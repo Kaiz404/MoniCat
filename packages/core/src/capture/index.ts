@@ -4,3 +4,4 @@ export * from './occurred-at';
 export * from './read';
 export * from './receipt-alert';
 export * from './routine';
+export * from './spoken';

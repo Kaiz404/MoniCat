@@ -38,7 +38,7 @@ export type SwipeSelection = { side: SwipeSide; engaged: boolean } | null;
 
 export type SwipeIntent = ReviewDecision | 'needsWallet' | null;
 
-/** A resting finger wobbles a few px, so no side leans inside this and the cues hold still. */
+/** A resting finger wobbles a few px, so no side is selected inside this. */
 const SWIPE_LEAN_PX = 16;
 /** Under the lean distance, so a finger resting on that edge can't turn a side on and off. */
 const SWIPE_UNLEAN_PX = 8;
@@ -90,12 +90,27 @@ export function nextSelection(current: SwipeSelection, offset: SwipeOffset): Swi
   return leaning && current.engaged === engaged ? current : { side, engaged };
 }
 
-/** From 0 to 1. */
-export function selectionReach(selection: SwipeSelection, offset: SwipeOffset): number {
+export function rubberband(overshoot: number, dimension: number): number {
   'worklet';
-  if (!selection) return 0;
-  const reach = travelToward(selection.side, offset.dx) / swipeEngageAt(selection.side, offset);
-  return Math.min(1, Math.max(0, reach));
+  const c = 0.55;
+  return (overshoot * dimension * c) / (dimension + c * Math.abs(overshoot));
+}
+
+/**
+ * How far the card has come toward an option: 0 at rest, 1 where Approve engages, -1 where Not mine
+ * does. It moves with the card, so what it draws fades with the finger and never jumps.
+ */
+export function swipeLean(
+  x: number,
+  { width, room, canApprove }: { width: number; room: SwipeRoom; canApprove: boolean },
+): number {
+  'worklet';
+  if (width <= 0) return 0;
+  const side: SwipeSide = x >= 0 ? 'right' : 'left';
+  const travel = swipeEngageAt(side, { dx: x, width, room });
+  // With no wallet the card trails the finger, so it is less far along when the option engages.
+  const engageX = side === 'right' && !canApprove ? rubberband(travel, width) : travel;
+  return Math.min(1, Math.max(-1, x / engageX));
 }
 
 function intentOfSide(side: SwipeSide, canApprove: boolean): SwipeIntent {

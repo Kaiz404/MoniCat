@@ -29,7 +29,11 @@ export async function readCapture(
             wallets,
             ...extractDateContext(capturedAt),
           });
-    const read = draftFromExtraction(result, context, capturedAt);
+    const read = draftFromExtraction(
+      result,
+      quote.source === 'voice' ? { ...context, said: quote.text } : context,
+      capturedAt,
+    );
     return read.status === 'ok'
       ? { status: 'ok', draft: { ...read.draft, place: AUTO_PLACE } }
       : read;

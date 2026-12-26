@@ -19,9 +19,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { HeaderIconButton } from '@/components/ui/header-icon-button';
 import { useHoldMenuOpen } from '@/components/ui/hold-menu';
-import { Press } from '@/components/ui/press';
 import { Text } from '@/components/ui/text';
-import { UserAvatar } from '@/components/ui/user-avatar';
 import { tid, type Screen } from '@/lib/test-ids';
 import { holdToastFloor } from '@/lib/toast/toast-store';
 import { springs } from '@repo/design';
@@ -29,11 +27,9 @@ import { springs } from '@repo/design';
 type PageHeader =
   | {
       kind: 'home';
-      initial: string;
-      photoUrl: string | null;
       date: string;
       greeting: string;
-      onAvatarPress: () => void;
+      onProfilePress: () => void;
       trailing?: ReactNode;
     }
   | { kind: 'tabRoot'; title: string; trailing?: ReactNode }
@@ -198,21 +194,14 @@ function HeaderRow(props: PageProps) {
     case 'home':
       return (
         <>
-          <Press
+          <HeaderIconButton
             testID={tid(props.screen, 'avatar')}
-            onPress={props.onAvatarPress}
+            icon="account-outline"
+            glyphSize={22}
+            onField
             accessibilityLabel="Profile and settings"
-            radius={{ rest: 16, pressed: 12 }}
-            hitSlop={2}
-            className="h-11 w-11"
-          >
-            <UserAvatar
-              initial={props.initial}
-              photoUrl={props.photoUrl}
-              size="header"
-              onField
-            />
-          </Press>
+            onPress={props.onProfilePress}
+          />
           <View className="min-w-0 flex-1">
             <Text
               variant="meta"

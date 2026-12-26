@@ -42,6 +42,7 @@ describe('formFromDraft', () => {
           amountMinor: 1250 as MinorAmount,
           categoryId: FOOD,
           walletId: CASH,
+          toWalletId: null,
           transactionDate: '2026-10-13T04:00:00.000Z',
           evidence: "You didn't say a wallet. Moni picked Cash.",
           itemCount: null,

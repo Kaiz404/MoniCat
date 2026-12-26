@@ -36,7 +36,6 @@ import {
   phoneMayLocate,
   savedLocation,
 } from '@/lib/capture/entry-place';
-import { spokenAmount } from '@/lib/capture/spoken-amount';
 import { useMainCurrency } from '@/lib/finance/main-currency';
 import {
   budgetProgress$,
@@ -50,6 +49,7 @@ import { openSheet } from '@/lib/sheet/sheet-store';
 import { ensureFinanceTimezone } from '@/lib/supabase/profile';
 import { tid, type TestId } from '@/lib/test-ids';
 import { resolveTransactionIcon } from '@/lib/transactions/icon';
+import { TRANSACTION_TYPE_COPY } from '@/lib/transactions/type-change';
 import type { EntryLocation } from '@/lib/transactions/prefetch-location';
 import {
   compactWalletNames,
@@ -59,7 +59,9 @@ import {
   formatSignedMoney,
   moneySign,
   parseDayKey,
+  spokenAmount,
   walletChoices,
+  type FinanceWallet,
 } from '@repo/core';
 import { deviceCalendar } from '@/lib/dates/device-calendar';
 import { useMerchantAliases } from '@/hooks/use-user-lists';
@@ -112,6 +114,11 @@ export function CaptureResult({
   const category = categories.find((item) => item.id === draft.categoryId);
   const wallet = wallets.find((item) => item.id === draft.walletId) ?? null;
   const currency = wallet?.currency ?? wallets[0]?.currency ?? mainCurrency;
+  const transfer = draft.kind === 'transfer';
+  const landingWallets = walletChoices(allWallets, mainCurrency, { lockedTo: currency, exclude: draft.walletId });
+  const toWallet = transfer ? (landingWallets.find((item) => item.id === draft.toWalletId) ?? null) : null;
+  const walletName = (item: FinanceWallet | null) =>
+    item ? (compactWalletNames(allWallets)[item.id] ?? item.name) : '';
   const entryPlace = {
     place: draft.place,
     here,
@@ -163,11 +170,16 @@ export function CaptureResult({
     if (picked) onEdit({ categoryId: picked });
   };
 
-  const pickWallet = async () => {
+  const pickType = async () => {
+    const picked = await openSheet({ kind: 'transactionType', selected: draft.kind });
+    if (picked && picked !== draft.kind) onEdit({ kind: picked, categoryId: null, toWalletId: null });
+  };
+
+  const pickWallet = async (side: 'from' | 'to' = 'from') => {
     const picked = await openSheet({
       kind: 'wallet',
-      title: draft.kind === 'income' ? 'Paid into' : 'Paid with',
-      wallets: wallets.map((item) => ({
+      title: transfer ? (side === 'to' ? 'To' : 'From') : draft.kind === 'income' ? 'Paid into' : 'Paid with',
+      wallets: (side === 'to' ? landingWallets : wallets).map((item) => ({
         id: item.id,
         name: item.name,
         currency: item.currency,
@@ -176,9 +188,9 @@ export function CaptureResult({
         color: item.color,
         cardStyleId: item.cardStyleId,
       })),
-      selectedId: draft.walletId,
+      selectedId: side === 'to' ? draft.toWalletId : draft.walletId,
     });
-    if (picked?.walletId) onEdit({ walletId: picked.walletId });
+    if (picked?.walletId) onEdit(side === 'to' ? { toWalletId: picked.walletId } : { walletId: picked.walletId });
   };
 
   const pickDate = async () => {
@@ -206,6 +218,100 @@ export function CaptureResult({
     const next = applyPlacePick(picked, draft.merchant);
     onEdit({ place: next.place, merchant: next.note });
   };
+
+  const categoryField = {
+    name: 'category',
+    node: (
+      <PickerField
+        testID={tid('capture', 'result', 'category')}
+        className="flex-1"
+        label="Category"
+        value={category?.name ?? ''}
+        icon="shape-outline"
+        leading={
+          category ? (
+            <TintBubble
+              size={32}
+              icon={resolveTransactionIcon(category.icon ?? 'shape-outline', draft.kind)}
+              color={category.color}
+            />
+          ) : undefined
+        }
+        onPress={() => void pickCategory()}
+      />
+    ),
+  };
+  const walletField = {
+    name: 'wallet',
+    node: (
+      <PickerField
+        testID={tid('capture', 'result', 'wallet')}
+        className="flex-1"
+        label={transfer ? 'From' : draft.kind === 'income' ? 'Into' : 'Paid with'}
+        value={walletName(wallet)}
+        spokenValue={wallet?.name}
+        icon="wallet-outline"
+        leading={wallet ? <WalletBubble wallet={wallet} /> : undefined}
+        onPress={() => void pickWallet()}
+      />
+    ),
+  };
+  const toWalletField = {
+    name: 'to',
+    node: (
+      <PickerField
+        testID={tid('capture', 'result', 'to-wallet')}
+        className="flex-1"
+        label="To"
+        value={walletName(toWallet)}
+        spokenValue={toWallet?.name}
+        icon="wallet-outline"
+        leading={toWallet ? <WalletBubble wallet={toWallet} /> : undefined}
+        onPress={() => void pickWallet('to')}
+      />
+    ),
+  };
+  const dateField = {
+    name: 'date',
+    node: (
+      <PickerField
+        testID={tid('capture', 'result', 'date')}
+        className="flex-1"
+        label="Date"
+        value={dayLabel(deviceCalendar.dayKey(draft.transactionDate), deviceCalendar.dayKey(new Date()))}
+        spokenValue={dayAndTime(draft.transactionDate)}
+        icon="calendar-today"
+        onPress={() => void pickDate()}
+      />
+    ),
+  };
+  const typeField = {
+    name: 'type',
+    node: (
+      <PickerField
+        testID={tid('capture', 'result', 'type')}
+        className="flex-1"
+        label="Type"
+        value={TRANSACTION_TYPE_COPY[draft.kind].label}
+        icon={resolveTransactionIcon(null, draft.kind)}
+        onPress={() => void pickType()}
+      />
+    ),
+  };
+  const placeField = {
+    name: 'place',
+    node: (
+      <LocationField
+        state={locationFieldState(entryPlace)}
+        onOpen={() => void pickPlace()}
+        onClear={() => onEdit({ place: { kind: 'off' } })}
+      />
+    ),
+  };
+  const typeFields = voice ? [typeField] : [];
+  const fields = transfer
+    ? [walletField, toWalletField, dateField, ...typeFields]
+    : [categoryField, walletField, dateField, ...typeFields, placeField];
 
   return flight.stage(
     <Page
@@ -265,7 +371,7 @@ export function CaptureResult({
             label="Amount"
             kind="amount"
             currency={currency}
-            prefix={`${moneySign(draft.kind === 'expense' ? 'expense' : 'income')}${currencySymbol(currency)}`}
+            prefix={`${moneySign(draft.kind)}${currencySymbol(currency)}`}
             hint={
               read.amountMinor > 0
                 ? `${currency}, ${amountRead}`
@@ -297,71 +403,7 @@ export function CaptureResult({
             }
           </InPlaceField>
         </View>
-        <FieldGrid
-          fields={[
-            {
-              name: 'category',
-              node: (
-                <PickerField
-                  testID={tid('capture', 'result', 'category')}
-                  className="flex-1"
-                  label="Category"
-                  value={category?.name ?? ''}
-                  icon="shape-outline"
-                  leading={
-                    category ? (
-                      <TintBubble
-                        size={32}
-                        icon={resolveTransactionIcon(category.icon ?? 'shape-outline', draft.kind)}
-                        color={category.color}
-                      />
-                    ) : undefined
-                  }
-                  onPress={() => void pickCategory()}
-                />
-              ),
-            },
-            {
-              name: 'wallet',
-              node: (
-                <PickerField
-                  testID={tid('capture', 'result', 'wallet')}
-                  className="flex-1"
-                  label={draft.kind === 'income' ? 'Into' : 'Paid with'}
-                  value={wallet ? (compactWalletNames(allWallets)[wallet.id] ?? wallet.name) : ''}
-                  spokenValue={wallet?.name}
-                  icon="wallet-outline"
-                  leading={wallet ? <WalletBubble wallet={wallet} /> : undefined}
-                  onPress={() => void pickWallet()}
-                />
-              ),
-            },
-            {
-              name: 'date',
-              node: (
-                <PickerField
-                  testID={tid('capture', 'result', 'date')}
-                  className="flex-1"
-                  label="Date"
-                  value={dayLabel(deviceCalendar.dayKey(draft.transactionDate), deviceCalendar.dayKey(new Date()))}
-                  spokenValue={dayAndTime(draft.transactionDate)}
-                  icon="calendar-today"
-                  onPress={() => void pickDate()}
-                />
-              ),
-            },
-            {
-              name: 'place',
-              node: (
-                <LocationField
-                  state={locationFieldState(entryPlace)}
-                  onOpen={() => void pickPlace()}
-                  onClear={() => onEdit({ place: { kind: 'off' } })}
-                />
-              ),
-            },
-          ]}
-        />
+        <FieldGrid fields={fields} />
         <TextTile
           testID={tid('capture', 'shop')}
           label="Shop or note"
@@ -424,7 +466,7 @@ export function CaptureResult({
           label="Approve"
           loading={approving}
           loadingLabel="Adding"
-          disabled={!draft.walletId || draft.amountMinor <= 0 || !!editing}
+          disabled={!draft.walletId || (transfer && !toWallet) || draft.amountMinor <= 0 || !!editing}
           onPress={onApprove}
         />
       </View>

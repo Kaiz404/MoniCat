@@ -5,6 +5,7 @@ import {
   act,
   fireEvent,
   render,
+  renderHook,
   screen,
 } from '@testing-library/react-native';
 import type React from 'react';
@@ -16,6 +17,7 @@ import {
 } from 'react-native-gesture-handler/jest-utils';
 
 import ReviewScreen from '@/app/review';
+import { useReviewSession } from '@/components/review/deck';
 import {
   toFinanceTransaction,
   emptyProjection,
@@ -426,6 +428,23 @@ describe('Review deck', () => {
       ['chime'],
     ]);
     expect(celebrate).toHaveBeenCalledTimes(1);
+  });
+
+  it('counts a decided card once while it is still flying out', async () => {
+    seed('p1');
+    seed('p2', { merchant: 'JAYA GROCER', created_at: AFTER(1) });
+    const { result } = await renderHook(() => useReviewSession(undefined));
+    const [first] = result.current.queue;
+
+    await act(async () => {
+      result.current.setLeaving('p1');
+      store.proposedTransactions$.p1.status.set('approved');
+      result.current.decide({ action: 'pair', proposal: first!, spot: null });
+    });
+
+    expect(result.current.queue.map((p) => p.id)).toEqual(['p1', 'p2']);
+    expect(result.current.waiting.map((p) => p.id)).toEqual(['p2']);
+    expect(result.current.results).toHaveLength(1);
   });
 
   describe('a likely duplicate', () => {
@@ -944,6 +963,60 @@ describe('Review deck', () => {
         expect(memories()).toHaveLength(1);
         expect(memories()[0]).toMatchObject({ updated_at: '2026-12-01T00:00:00.000Z' });
       });
+    });
+
+    const KLCC = 'Jaya Grocer, Jalan Ampang, Kuala Lumpur, Wilayah Persekutuan';
+    const map = () => screen.queryByTestId('review.map', { includeHiddenElements: true });
+
+    it.each(['approve', 'notMine'] as const)('has its map again after Undo on %s', async (action) => {
+      saveProposalLocationSnapshot('p1', spot(KLCC));
+      seed('p1');
+      await show(<ReviewScreen />);
+      expect(map()).toBeOnTheScreen();
+
+      await decide(action);
+      await act(async () => undoToast());
+
+      expect(map()).toBeOnTheScreen();
+      expect(screen.getByTestId('review.place')).toHaveTextContent('Jaya Grocer, Kuala Lumpur');
+    });
+
+    it('has its map again after Undo on Same payment', async () => {
+      const at = new Date(Date.now() - 60_000).toISOString();
+      store.transactions$.t1.set({
+        id: 't1',
+        user_id: 'user-1',
+        wallet_id: MAYBANK,
+        amount: '12.00',
+        currency: 'MYR',
+        type: 'expense',
+        merchant: 'GRAB',
+        category_id: FOOD,
+        transaction_date: at,
+        created_at: at,
+        metadata: { source: 'notification' },
+        deleted: false,
+      });
+      saveProposalLocationSnapshot('p1', spot(KLCC));
+      seed('p1', { transaction_date: new Date().toISOString() });
+      await show(<ReviewScreen />);
+
+      await act(async () => await fireEvent.press(await screen.findByTestId('review.same-payment')));
+      expect(screen.getByText('All caught up')).toBeTruthy();
+      await act(async () => undoToast());
+
+      expect(map()).toBeOnTheScreen();
+    });
+
+    it('has its map again after Move back to review', async () => {
+      saveProposalLocationSnapshot('p1', spot(KLCC));
+      seed('p1');
+      await show(<ReviewScreen />);
+
+      await decide('notMine');
+      await act(async () => await fireEvent.press(screen.getByTestId('review.history.p1.move-back')));
+
+      expect(map()).toBeOnTheScreen();
     });
 
     it('shows a Google map of the spot and no longer quotes the alert', async () => {

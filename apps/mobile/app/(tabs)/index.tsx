@@ -90,7 +90,6 @@ import {
   periodDays,
   periodSaid,
   SPEND_PERIODS,
-  userPhotoUrl,
   walletGroups,
   type FinanceTransaction,
   type RowLookups,
@@ -211,9 +210,6 @@ export default function HomeScreen() {
     firstName(user?.user_metadata?.display_name) ??
     firstName(user?.user_metadata?.full_name) ??
     firstName(user?.email?.split('@')[0]);
-  const initial = (name ?? user?.email ?? '?')
-    .charAt(0)
-    .toUpperCase();
   const groups = useMemo(
     () =>
       walletGroups(
@@ -313,11 +309,9 @@ export default function HomeScreen() {
       headerScrolls
       screen="home"
       kind="home"
-      initial={initial}
-      photoUrl={userPhotoUrl(user)}
       date={headerDate(now, deviceCalendar)}
       greeting={`${timeAwareGreeting(now)}${name ? `, ${name}` : ''}`}
-      onAvatarPress={() => router.push('/profile')}
+      onProfilePress={() => router.push('/profile')}
       trailing={
         <PeriodMenu
           name="period"

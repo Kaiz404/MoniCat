@@ -152,6 +152,7 @@ const DRAFT: ReadResult = {
     amountMinor: 1200 as never,
     categoryId: null,
     walletId: 'w1',
+    toWalletId: null,
     transactionDate: new Date().toISOString(),
     evidence: 'You said it.',
     itemCount: null,

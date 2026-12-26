@@ -83,7 +83,7 @@ Cream ground, Paper cards, Ink text and primary buttons (the Current+ palette; v
 - Meet an accessible contrast target for all text, key icons and controls in both themes.
 - Never encode money direction, category, review status or urgency with colour alone.
 - Every gesture has a visible control alternative. Long press and swipes only repeat visible controls.
-- Touch targets are at least 44 × 44 on iOS and 48 × 48 on Android. The visual can be smaller: `HeaderIconButton`, the Home avatar and Activity's Select are 44 tall with a 2 `hitSlop`; the period capsules and Home's Net worth row slop up and down to 48.
+- Touch targets are at least 44 × 44 on iOS and 48 × 48 on Android. The visual can be smaller: `HeaderIconButton` and Activity's Select are 44 tall with a 2 `hitSlop`; the period capsules and Home's Net worth row slop up and down to 48.
 - Font scaling reflows instead of clipping. `useNameLines` gives a name one more line once the font scale passes 1.1, and `HEADER_CONTROL_SCALE` caps a header control's text there so the title beside it is never cut.
 - Announce processing completion and approval results. No fast blinking, aggressive looping, or automatic dismissal of decision-critical screens.
 - Caps labels are uppercased in the string with `toUpperCase`, not `textTransform`, which on Android follows the phone's language (Turkish turns "Aiman" into "AİMAN").

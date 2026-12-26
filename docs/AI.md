@@ -27,7 +27,7 @@ Input (chat text / receipt photo / notification / + chooser scan or voice)
 
 The capture entry points that feed the queue silently, without a chat message, are the tab bar's + chooser: Scan a receipt (`apps/mobile/app/capture/scan.tsx`) and Say it (`apps/mobile/app/capture/say.tsx`).
 
-The web's Add > Ask Moni sends a typed sentence to `/v1/extract/text`, and `draftFromExtraction` (`@repo/core`, shared with the phone's Say it and Scan) fills Type it from the read for the user to check.
+The web's Add > Ask Moni sends a typed sentence to `/v1/extract/text`, and `draftFromExtraction` (`@repo/core`, shared with the phone's Say it and Scan) fills Type it from the read for the user to check. Both pass the sentence itself as `said`. When the reader skips it or finds no amount, the amount beside a currency word fills the draft (`spokenMoney`), unless the words are a question, a reminder or a plan. A transfer that names one wallet gets the other guessed from the default, and new money ("added 48 in cash") is income.
 
 ### Moni chat
 

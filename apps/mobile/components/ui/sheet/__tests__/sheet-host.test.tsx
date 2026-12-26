@@ -342,6 +342,32 @@ describe('SheetHost', () => {
     });
   });
 
+  it('ticks several categories, finds one by name without losing the ticks, and applies them together', async () => {
+    await render(<SheetHost />);
+    let answer!: Promise<{ categoryIds: string[] } | null>;
+    await act(() => {
+      answer = openSheet({
+        kind: 'categories',
+        title: 'Show categories',
+        currency: 'MYR',
+        selectedIds: [],
+        categories: [tile('food', 'Food & Dining', 0, null), tile('fuel', 'Fuel', 0, null), tile('gym', 'Gym', 0, null)],
+      });
+    });
+
+    expect(screen.getByTestId('sheet.category.gym')).toBeChecked();
+    await fireEvent.press(screen.getByTestId('sheet.select-all'));
+    expect(screen.getByTestId('sheet.apply')).toBeDisabled();
+    await fireEvent.press(screen.getByTestId('sheet.category.gym'));
+    await fireEvent.changeText(screen.getByTestId('sheet.search'), 'food');
+    expect(screen.queryByTestId('sheet.category.gym')).toBeNull();
+    await fireEvent.press(screen.getByTestId('sheet.category.food'));
+    await fireEvent.press(screen.getByTestId('sheet.apply'));
+
+    await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+    await expect(answer).resolves.toEqual({ categoryIds: ['food', 'gym'] });
+  });
+
   it('closes the category sheet before running a Not counted in budgets choice', async () => {
     await render(<SheetHost />);
     const onTransfer = jest.fn();

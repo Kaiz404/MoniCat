@@ -161,7 +161,6 @@ export default function ProfileScreen() {
           <UserAvatar
             initial={(name.charAt(0) || '?').toUpperCase()}
             photoUrl={userPhotoUrl(user)}
-            size="profile"
           />
           <View className="min-w-0 flex-1">
             <Text

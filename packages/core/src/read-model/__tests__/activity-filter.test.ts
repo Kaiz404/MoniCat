@@ -69,6 +69,13 @@ const tesco = row('tesco', 'Tesco', new Date('2026-10-13T18:00:00+08:00'));
 const ids = (rows: FinanceTransaction[]) => rows.map((r) => r.id);
 
 describe('filterActivity', () => {
+  it('keeps the picked categories only, and every row, uncategorised ones too, with none picked', () => {
+    const rows = [{ ...grab, categoryId: 'transport' }, { ...tesco, categoryId: 'food' }, grabFood];
+    expect(ids(filterActivity(rows, { ...all, categoryIds: ['transport', 'food'] }))).toEqual(['tesco', 'grab']);
+    expect(ids(filterActivity(rows, { ...all, categoryIds: ['food'] }))).toEqual(['tesco']);
+    expect(ids(filterActivity(rows, { ...all, categoryIds: [] }))).toEqual(['grab-food', 'tesco', 'grab']);
+  });
+
   it('keeps the two Grab rows for "grab", newest first', () => {
     expect(ids(filterActivity([grab, tesco, grabFood], { ...all, query: 'grab' }))).toEqual([
       'grab-food',

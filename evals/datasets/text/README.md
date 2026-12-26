@@ -1,6 +1,6 @@
 # text
 
-Typed sentences and on-device speech transcripts sent to `/v1/extract/text`. 78 items: 66 transactions (50 expense, 7 income, 9 transfer) and 12 that must be skipped. Rebuild with `node evals/scripts/build-text.mjs`. The script fetches LazyFinance at a pinned revision, checks its SHA-256, and has no randomness.
+Typed sentences and on-device speech transcripts sent to `/v1/extract/text`. 79 items: 67 transactions (50 expense, 8 income, 9 transfer) and 12 that must be skipped. Rebuild with `node evals/scripts/build-text.mjs`. The script fetches LazyFinance at a pinned revision, checks its SHA-256, and has no randomness.
 
 Every item sets `clientNow` to Wednesday 2026-11-18 19:30 in the region's time zone. `date` is labelled only when the input names a day: "yesterday" → 2026-11-17, "last friday" → 2026-11-13, "on monday" → 2026-11-16, "on the 1st" → 2026-11-01, "this morning"/"today" → 2026-11-18. `currency` is the region wallet's currency.
 
@@ -11,13 +11,13 @@ Every item sets `clientNow` to Wednesday 2026-11-18 19:30 in the region's time z
 | `LazyFinance/ExpenseDataset:test_clean` | 14 | 11 ok, 3 skipped | CC-BY-4.0 | **no** |
 | `LazyFinance/ExpenseDataset:test_apple_speech` | 14 | 12 ok, 2 skipped | CC-BY-4.0 | **no** |
 | `moni-bench` | 11 | 10 ok, 1 skipped | own | yes |
-| `moni-handwritten` | 39 | 33 ok, 6 skipped | own | yes |
+| `moni-handwritten` | 40 | 34 ok, 6 skipped | own | yes |
 
 - **LazyFinance/ExpenseDataset** v1.0.0, revision `e00137f`, <https://huggingface.co/datasets/LazyFinance/ExpenseDataset>, CC BY 4.0. These are English (`en-US`) rows from the two test splits. The card says "Never train on this split" for both, so `trainable` is false. `test_clean` rows were LLM-written and owner-reviewed (`synthetic: true`). `test_apple_speech` rows are real Apple Speech transcripts of the owner reading them (`synthetic: false`, tag `asr`). The two splits share row ids, so the clean and speech picks use disjoint ids and no expense appears twice. Region US.
 - **moni-bench**: the 11 text cases in the former backend bench, region MY. `w-maybank`, `w-tng` and `w-cash` map to `w-my-bank`, `w-my-ewallet` and `w-my-cash`.
 - **moni-handwritten**: across all 8 regions. Typed shorthand ("uber 23.40 amex"), speech-style transcripts (tag `asr`: no punctuation, numbers as words), slang (fiver, quid, bucks, 5k, 2.5k, 1.2 lakh), income, transfers between the region's own wallets, relative dates, and 6 non-transactions. Two of the non-transactions name an amount ("set a budget of 500 for food", "cancel netflix next month its 18.99 now").
 
-Typed vs speech: 25 `asr` items (14 LazyFinance speech, 11 hand-written) and 53 typed.
+Typed vs speech: 26 `asr` items (14 LazyFinance speech, 12 hand-written) and 53 typed.
 
 ## How LazyFinance labels were mapped and reviewed
 

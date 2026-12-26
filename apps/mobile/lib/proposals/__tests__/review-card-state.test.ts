@@ -8,9 +8,10 @@ import {
   releasedSelection,
   releaseIntent,
   reviewCardReducer,
+  rubberband,
   selectionIntent,
-  selectionReach,
   swipeEngageAt,
+  swipeLean,
   swipeRoom,
   type ReviewCardEvent,
   type ReviewCardState,
@@ -102,15 +103,6 @@ describe('which option a drag selects', () => {
     expect(run([{ type: 'drag', intent }])).toEqual({ kind: 'dragging' });
     expect(run([{ type: 'release', intent }])).toEqual({ kind: 'needsInput', field: 'wallet' });
   });
-
-  it('reach follows the card to the engage line, and only for its own side', () => {
-    const offset = { width: W, room: OPEN_ROOM };
-    const right: SwipeSelection = { side: 'right', engaged: false };
-    expect(selectionReach(right, { ...offset, dx: 76.95 })).toBeCloseTo(0.5);
-    expect(selectionReach(right, { ...offset, dx: 400 })).toBe(1);
-    expect(selectionReach(right, { ...offset, dx: -40 })).toBe(0);
-    expect(selectionReach(null, { ...offset, dx: 100 })).toBe(0);
-  });
 });
 
 describe('where the finger starts', () => {
@@ -173,12 +165,32 @@ describe('where the finger starts', () => {
       releaseIntent(selection, { dx: 60, dy: 0, vx: 1500, vy: 0, width: W, canApprove: true }),
     ).toBe('approve');
   });
+});
 
-  it('reach fills to the short engage line, so the cue lights when the option does', () => {
-    const offset = { width: W, room: from(340) };
-    const right: SwipeSelection = { side: 'right', engaged: false };
-    expect(selectionReach(right, { ...offset, dx: 15 })).toBe(0.5);
-    expect(selectionReach(right, { ...offset, dx: 30 })).toBe(1);
+describe('how far a swipe leans', () => {
+  const open = { width: W, room: OPEN_ROOM, canApprove: true };
+
+  it('grows from the first pixel to the engage line, and turns negative to the left', () => {
+    expect(swipeLean(0, open)).toBe(0);
+    expect(swipeLean(1.539, open)).toBeCloseTo(0.01);
+    expect(swipeLean(76.95, open)).toBeCloseTo(0.5);
+    expect(swipeLean(-76.95, open)).toBeCloseTo(-0.5);
+    expect(swipeLean(400, open)).toBe(1);
+    expect(swipeLean(-400, open)).toBe(-1);
+  });
+
+  it('fills on the short engage line beside an edge', () => {
+    expect(swipeLean(15, { ...open, room: swipeRoom(340, PHONE_WIDTH) })).toBe(0.5);
+  });
+
+  it('with no wallet, fills where the slowed card is when Pick wallet engages', () => {
+    const engageX = rubberband(swipeEngageAt('right', { dx: 1, width: W, room: OPEN_ROOM }), W);
+    expect(engageX).toBeLessThan(W * 0.45);
+    expect(swipeLean(engageX, { ...open, canApprove: false })).toBeCloseTo(1);
+  });
+
+  it('stays at rest before the card has a width', () => {
+    expect(swipeLean(0, { ...open, width: 0 })).toBe(0);
   });
 });
 

@@ -199,6 +199,7 @@ describe('draft from extraction', () => {
         amountMinor: 980,
         categoryId: 'food',
         walletId: 'cash',
+        toWalletId: null,
         transactionDate: capturedAt.toISOString(),
         evidence:
           "You didn't say a wallet. Cash paid your last 2 Kopitiam visits.",
@@ -250,6 +251,63 @@ describe('draft from extraction', () => {
         capturedAt,
       ),
     ).toEqual({ status: 'unavailable', reason: 'offline' });
+  });
+});
+
+describe('a sentence', () => {
+  const draftOf = (result: Parameters<typeof draftFromExtraction>[0], over: Partial<ReadContext>) => {
+    const read = draftFromExtraction(result, { ...context, ...over }, capturedAt);
+    return read.status === 'ok' ? read.draft : read.status;
+  };
+  const moved = { ...heard, amount: 48, type: 'transfer' as const, merchant: null, description: null };
+
+  it('keeps a transfer between two named wallets', () => {
+    expect(
+      draftOf(
+        { status: 'ok', extraction: { ...moved, walletId: 'maybank', transferToWalletId: 'cash' } },
+        { said: 'took 48 ringgit out of Maybank' },
+      ),
+    ).toMatchObject({ kind: 'transfer', amountMinor: 4800, walletId: 'maybank', toWalletId: 'cash', categoryId: null });
+  });
+
+  it('files added cash as income into Cash, even when the reader guessed where it came from', () => {
+    const said = "I've added 48 Ringgit in cash.";
+    const income = { kind: 'income', amountMinor: 4800, walletId: 'cash', toWalletId: null };
+    expect(draftOf({ status: 'ok', extraction: { ...moved, walletId: 'cash' } }, { said })).toMatchObject(income);
+    expect(
+      draftOf({ status: 'ok', extraction: { ...moved, walletId: 'maybank', transferToWalletId: 'cash' } }, { said }),
+    ).toMatchObject(income);
+  });
+
+  it('puts a top-up into the wallet named, from the default wallet', () => {
+    expect(
+      draftOf({ status: 'ok', extraction: { ...moved, walletId: 'cash' } }, { said: 'topped up cash 48 ringgit' }),
+    ).toMatchObject({ kind: 'transfer', walletId: 'maybank', toWalletId: 'cash' });
+  });
+
+  it('reads a transfer as money in when there is no other wallet', () => {
+    expect(
+      draftOf(
+        { status: 'ok', extraction: { ...moved, walletId: 'cash' } },
+        { wallets: [wallet('cash', 'Cash')], said: 'deposited 48 ringgit cash' },
+      ),
+    ).toMatchObject({ kind: 'income', amountMinor: 4800, walletId: 'cash', toWalletId: null });
+  });
+
+  it('reads the amount from the words when the reader passes over it', () => {
+    expect(
+      draftOf(
+        { status: 'skipped', reason: 'No transaction amount found in text' },
+        { wallets: [wallet('maybank', 'Maybank'), wallet('cash', 'Cash')], said: 'nasi lemak 8 ringgit cash' },
+      ),
+    ).toMatchObject({ kind: 'expense', amountMinor: 800, walletId: 'cash', categoryId: 'food' });
+  });
+
+  it('stays unreadable with no money in the words, or a plan', () => {
+    const skipped = { status: 'skipped', reason: 'none' } as const;
+    expect(draftOf(skipped, { said: 'lunch with Mei' })).toBe('unreadable');
+    expect(draftOf(skipped, { said: 'set a budget of 500 ringgit for food' })).toBe('unreadable');
+    expect(draftOf(skipped, {})).toBe('unreadable');
   });
 });
 

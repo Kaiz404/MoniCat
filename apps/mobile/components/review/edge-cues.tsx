@@ -1,79 +1,60 @@
 import { View, type ViewStyle } from 'react-native';
 import Animated, {
+  interpolate,
   interpolateColor,
   useAnimatedStyle,
-  type SharedValue,
   type AnimatedStyle,
 } from 'react-native-reanimated';
 
 import { IconSymbol, type IconSymbolName } from '@/components/ui/icon-symbol';
 import { Text } from '@/components/ui/text';
 import { useThemeTokens } from '@/hooks/use-theme-tokens';
-import {
-  selectionReach,
-  type SwipeRoom,
-  type SwipeSelection,
-  type SwipeSide,
-} from '@/lib/proposals/review-card-state';
+import type { SwipeSide } from '@/lib/proposals/review-card-state';
+
+import type { SwipeLook } from './use-swipe-look';
 
 const SIDE_WIDTH = 28;
 const SIDE_LENGTH = 128;
-const INK_SWITCH = 0.55;
 
-type CueProps = {
-  x: SharedValue<number>;
-  /** The one answer to which side is lit, so a cue can't disagree with the card. */
-  selection: SharedValue<SwipeSelection>;
-  room: SharedValue<SwipeRoom>;
-  width: number;
-  canApprove: boolean;
-};
+type CueProps = { swipe: SwipeLook; canApprove: boolean };
 
 type Look = { canvas: string; border: string; hex: string };
 
-function useCue(
-  side: SwipeSide,
-  { x, selection, room, width, canApprove }: CueProps,
-  look: Look,
-) {
+function useCue(side: SwipeSide, { swipe, canApprove }: CueProps, look: Look) {
+  const { lean } = swipe;
+  const engaged = swipe.engaged[side];
   const read = () => {
     'worklet';
-    const current = selection.get();
-    const reach = selectionReach(current, { dx: x.get(), width, room: room.get() });
-    const mine = current?.side === side;
-    const p = mine ? reach : 0;
-    const full = mine && current.engaged;
-    const on = full && (side !== 'right' || canApprove);
-    return { dimmed: !mine && reach > 0, p, on, full, fill: full ? 1 : 0.8 * p };
+    const toward = side === 'right' ? lean.get() : -lean.get();
+    const p = Math.max(0, toward);
+    const on = engaged.get();
+    return { p, on, away: Math.max(0, -toward), fill: 0.8 * p + (1 - 0.8 * p) * on };
   };
 
   const wrap = useAnimatedStyle(() => {
     const cue = read();
+    const drawn = 1 + 0.18 * cue.p;
     return {
-      opacity: cue.dimmed ? 0.3 : 1,
-      transform: [{ scale: cue.on ? 1.3 : 1 + 0.18 * cue.p }],
+      opacity: 1 - cue.away,
+      transform: [{ scale: canApprove || side === 'left' ? drawn + (1.3 - drawn) * cue.on : drawn }],
     };
   });
   const face = useAnimatedStyle(() => {
     const cue = read();
     return {
       backgroundColor: interpolateColor(cue.fill, [0, 1], [look.canvas, look.hex]),
-      borderColor: interpolateColor(cue.full ? 1 : cue.p, [0, 1], [look.border, look.hex]),
+      borderColor: interpolateColor(Math.max(cue.p, cue.on), [0, 1], [look.border, look.hex]),
     };
   });
-  const rest = useAnimatedStyle(() => {
-    const cue = read();
-    return { opacity: cue.p === 0 && !cue.full ? 1 : 0 };
-  });
-  const moving = useAnimatedStyle(() => {
-    const cue = read();
-    return { opacity: cue.p > 0 && !cue.full && cue.fill < INK_SWITCH ? 1 : 0 };
-  });
+  const rest = useAnimatedStyle(() => ({ opacity: interpolate(read().fill, [0, 0.2], [1, 0], 'clamp') }));
+  const moving = useAnimatedStyle(() => ({
+    opacity: interpolate(read().fill, [0, 0.2, 0.45, 0.65], [0, 1, 1, 0], 'clamp'),
+  }));
   const movingOn = useAnimatedStyle(() => {
     const cue = read();
-    return { opacity: !cue.full && cue.fill >= INK_SWITCH ? 1 : 0 };
+    return { opacity: interpolate(cue.fill, [0.45, 0.65], [0, 1], 'clamp') * (1 - cue.on) };
   });
-  const full = useAnimatedStyle(() => ({ opacity: read().full ? 1 : 0 }));
+  const full = useAnimatedStyle(() => ({ opacity: read().on }));
   return { wrap, face, layers: { rest, moving, movingOn, full } };
 }
 

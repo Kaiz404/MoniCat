@@ -18,6 +18,7 @@ const draft: CaptureDraft = {
   amountMinor: 1860 as MinorAmount,
   categoryId: 'groceries',
   walletId: 'cash',
+  toWalletId: null,
   transactionDate: '2026-10-14T06:04:00.000Z',
   evidence: 'Moni read a total of RM18.60.',
   itemCount: null,

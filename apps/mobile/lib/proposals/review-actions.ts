@@ -13,7 +13,8 @@ import {
   type ReviewEdits as EditsOnCapture,
   type StoredRow,
 } from '@repo/core';
-import { getProposalLocationSnapshot } from '@/lib/ai/proposal-location-cache';
+import { getProposalLocationSnapshot, saveProposalLocationSnapshot } from '@/lib/ai/proposal-location-cache';
+import type { LocationSnapshot } from '@/lib/location/location-snapshot';
 import type { PlacePick } from '@/lib/capture/entry-place';
 import type { CapturePlace } from '@/lib/proposals/capture-place';
 import { pairCapture, toAbsorbedCapture, undoPairing } from '@/lib/proposals/pairing';
@@ -51,7 +52,7 @@ export type ReviewOutcome =
     }
   | { action: 'notMine'; proposal: ProposedTransaction; row: ProposalRowSnapshot }
   | { action: 'attach'; proposal: ProposedTransaction; row: ProposalRowSnapshot; attached: AttachedReceipt }
-  | { action: 'pair'; proposal: ProposedTransaction };
+  | { action: 'pair'; proposal: ProposedTransaction; spot: LocationSnapshot | null };
 
 export type ReviewField = 'wallet' | 'destination';
 
@@ -161,9 +162,11 @@ export async function samePayment(
   if (!openRow(proposal.id)) {
     return { status: 'error', message: 'This capture was already reviewed.' };
   }
+  // Pairing deletes the capture's row, and its spot with it.
+  const spot = getProposalLocationSnapshot(proposal.id);
   try {
     await pairCapture(toAbsorbedCapture(editedProposal(proposal, edits)), match);
-    return { status: 'done', outcome: { action: 'pair', proposal } };
+    return { status: 'done', outcome: { action: 'pair', proposal, spot } };
   } catch (error) {
     return { status: 'error', message: messageOf(error, "Couldn't save. Try again.") };
   }
@@ -200,6 +203,7 @@ export async function undo(outcome: ReviewOutcome): Promise<void> {
       returnProposalReceipt(outcome.proposal, outcome.attached.transactionId);
       return;
     case 'pair':
+      if (outcome.spot) saveProposalLocationSnapshot(outcome.proposal.id, outcome.spot);
       await undoPairing(outcome.proposal.id);
       return;
   }

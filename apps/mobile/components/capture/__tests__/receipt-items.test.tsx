@@ -50,6 +50,7 @@ const draft: CaptureDraft = {
   amountMinor: 1860 as CaptureDraft['amountMinor'],
   categoryId: null,
   walletId: null,
+  toWalletId: null,
   transactionDate: new Date(2026, 9, 14, 14, 4).toISOString(),
   evidence: 'Moni read 6 items and a total of RM18.60.',
   itemCount: 6,

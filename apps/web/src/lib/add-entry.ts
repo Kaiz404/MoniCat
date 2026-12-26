@@ -59,7 +59,7 @@ export function formFromDraft(draft: ReadDraft, currency: string, calendar: Cale
     kind: draft.kind,
     amount: amountDraft(draft.amountMinor, currency),
     walletId: draft.walletId,
-    toWalletId: null,
+    toWalletId: draft.toWalletId,
     categoryId: draft.categoryId,
     day: calendar.dayKey(draft.transactionDate),
     at: draft.transactionDate,

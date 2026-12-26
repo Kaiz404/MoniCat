@@ -42,6 +42,7 @@ import {
   walletsForUser$,
 } from '@/lib/finance/selectors';
 import { pickActivityRange } from '@/lib/sheet/pick-date';
+import { toCategoryTiles } from '@/lib/sheet/category-tiles';
 import { openSheet } from '@/lib/sheet/sheet-store';
 import { useLoadState } from '@/lib/store/load-state';
 import { tid } from '@/lib/test-ids';
@@ -92,6 +93,7 @@ export default function ActivityScreen() {
   const [query, setQuery] = useState('');
   const [kind, setKind] = useState<ActivityKind>('all');
   const [walletIds, setWalletIds] = useState<readonly string[]>([]);
+  const [categoryIds, setCategoryIds] = useState<readonly string[]>([]);
   const [range, setRange] = useState<ActivityRange | null>(null);
   const searched = useDeferredValue(query);
   const listTop = useRef(0);
@@ -118,24 +120,44 @@ export default function ActivityScreen() {
       : shownWalletIds.length === 1
         ? lookups.walletNames[shownWalletIds[0]]
         : `${shownWalletIds.length} wallets`;
+  const categoryTiles = useMemo(
+    () =>
+      toCategoryTiles(
+        categories.filter((category) => category.isActive && (kind === 'all' || category.type === kind)),
+        [],
+        currency,
+      ),
+    [categories, kind, currency],
+  );
+  const shownCategories = useMemo(
+    () => categoryTiles.filter((tile) => categoryIds.includes(tile.id)),
+    [categoryTiles, categoryIds],
+  );
+  const categoryLabel =
+    shownCategories.length === 0
+      ? 'All categories'
+      : shownCategories.length === 1
+        ? shownCategories[0].name
+        : `${shownCategories.length} categories`;
   const matching = useMemo(
     () =>
       filterActivity(named, {
         query: searched,
         walletIds: shownWalletIds,
+        categoryIds: shownCategories.map((tile) => tile.id),
         kind,
         categoryNames: Object.fromEntries(
           categories.map((category) => [category.id, category.name]),
         ),
       }),
-    [named, searched, shownWalletIds, kind, categories],
+    [named, searched, shownWalletIds, shownCategories, kind, categories],
   );
   const listed = useMemo(
     () => withinRange(matching, range, deviceCalendar),
     [matching, range],
   );
   const [page, setPage] = usePageNumber(
-    JSON.stringify([searched, shownWalletIds, kind, range]),
+    JSON.stringify([searched, shownWalletIds, shownCategories.map((tile) => tile.id), kind, range]),
   );
   const reviewTotal = sumInCurrency(proposals, currency);
 
@@ -163,6 +185,17 @@ export default function ActivityScreen() {
       selectedIds: shownWalletIds,
     });
     if (picked) setWalletIds(picked.walletIds);
+  };
+
+  const pickCategories = async () => {
+    const picked = await openSheet({
+      kind: 'categories',
+      title: 'Show categories',
+      currency,
+      categories: categoryTiles,
+      selectedIds: shownCategories.map((tile) => tile.id),
+    });
+    if (picked) setCategoryIds(picked.categoryIds);
   };
 
   const toggle = (transaction: FinanceTransaction) =>
@@ -344,6 +377,15 @@ export default function ActivityScreen() {
               walletLabel={walletLabel}
               walletActive={shownWalletIds.length > 0}
               onWallet={() => void pickWallet()}
+              category={
+                categoryTiles.length
+                  ? {
+                      label: categoryLabel,
+                      active: shownCategories.length > 0,
+                      onPress: () => void pickCategories(),
+                    }
+                  : null
+              }
             />
             <View
               className="gap-3.5"

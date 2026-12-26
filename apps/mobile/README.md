@@ -179,7 +179,7 @@ The store, writes and the new-table checklist are in [`.cursor/rules/mobile-expo
 
 - Type it is the `AmountPage` with `PickerField`s. A typed expense that repeats a row or a waiting capture from the last 3 days opens the duplicate sheet (`lib/capture/type-duplicate.ts`).
 - Scan a receipt (`lib/receipts/scan-receipt.ts`) launches the ML Kit document scanner through `modules/moni-document-scanner`. Android only, and it needs Google Play Services. `lib/receipts/normalize-scan.ts` caps the image at 1024 px.
-- Say it uses `expo-speech-recognition` with the shared on-device options in `lib/speech/speech-recognition.ts`.
+- Say it uses `expo-speech-recognition` with the shared on-device options in `lib/speech/speech-recognition.ts`. They bias the recogniser to the user's wallets, currencies and usual shops, then money words, and a final result that names no money gives way to another hearing that does.
 - Both go straight to `readCapture` (no queue), and Approve writes the transaction with source `camera` or `voice`. A read that is `unavailable` is held in the queue (`lib/capture/held-capture.ts`) and becomes a proposal once Moni can read it.
 - The entry's place is `EntryPlace` (`lib/capture/entry-place.ts`). The place sheet (`components/capture/place-sheet.tsx`) searches own places, then Google through `lib/places/client.ts` (the backend's `/v1/places/*`, mock places without a backend), then `expo-location`'s geocoder. `lib/places/refresh-coords.ts` refreshes Google coordinates past 25 days and drops them past 30.
 - Location for a capture reads a granted permission and never asks (`lib/location/location-snapshot.ts`).
@@ -198,7 +198,8 @@ The store, writes and the new-table checklist are in [`.cursor/rules/mobile-expo
 - `lib/proposals/review-actions.ts` holds the decisions with no React: `approve`, `notMine`, `retypeEdits` and `undo`. Approve asks for a missing wallet before it writes, and adds the auto-add rule for Don't ask about similar unless the type was corrected.
 - `lib/proposals/review-card-state.ts` is the card's state reducer, the swipe rule and `cardFit`.
 - Approve and Not mine stamp the row and keep it; `pruneReviewHistoryDaily` (`lib/proposals/review-history.ts`) soft-deletes rows reviewed over 90 days ago (D6).
-- Each card's place is `useCapturePlaces` (`lib/proposals/capture-place.ts`): the pick on the card, else a `place_memories` match, else the phone's snapshot. The card's map (`components/review/capture-map.tsx`) keeps its own gestures: the deck's pan fails on a touch that starts inside it.
+- `useReviewSession` keeps a decided card in `queue` until it has flown out; counts read `waiting`, which leaves it out.
+- Each card's place is `useCapturePlaces` (`lib/proposals/capture-place.ts`): the pick on the card, else a `place_memories` match, else the phone's snapshot, which stays until the capture is deleted so Undo brings the map back. The card's map (`components/review/capture-map.tsx`) keeps its own gestures: the deck's pan fails on a touch that starts inside it.
 
 ### Android notifications and capture health
 

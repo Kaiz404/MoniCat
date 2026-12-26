@@ -76,6 +76,7 @@ export function FilterRow({
   walletLabel,
   walletActive,
   onWallet,
+  category,
 }: {
   rangeLabel: string;
   rangeActive: boolean;
@@ -87,6 +88,8 @@ export function FilterRow({
   walletLabel: string;
   walletActive: boolean;
   onWallet: () => void;
+  /** Null while the type has no categories, as transfers don't. */
+  category: { label: string; active: boolean; onPress: () => void } | null;
 }) {
   const tokens = useThemeTokens();
   return (
@@ -141,6 +144,15 @@ export function FilterRow({
         active={walletActive}
         onPress={onWallet}
       />
+      {category ? (
+        <FilterTrigger
+          testID={tid('activity', 'filter', 'category')}
+          name="Categories"
+          label={category.label}
+          active={category.active}
+          onPress={category.onPress}
+        />
+      ) : null}
     </ScrollView>
   );
 }

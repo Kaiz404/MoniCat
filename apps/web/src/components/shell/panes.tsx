@@ -300,7 +300,7 @@ function AskMoni({ ledger }: { ledger: Ledger }) {
     if (now.addMode !== 'ask' || now.addDraft !== asked.addDraft || now.addForm !== asked.addForm) return;
     const draft = draftFromExtraction(
       result,
-      { wallets, categories: Object.values(ledger.projection.categoriesById), history: ledger.transactions, defaultWalletId: ledger.defaultWalletId },
+      { wallets, categories: Object.values(ledger.projection.categoriesById), history: ledger.transactions, defaultWalletId: ledger.defaultWalletId, said: sentence },
       at,
     );
     if (draft.status === 'ok') {

@@ -218,7 +218,6 @@ export async function planDecision(
 export function applyReview(proposalId: string, plan: Planned<ReviewChanges>): ReviewChanges {
   const changes = commit(plan);
   markCaptures(changes.captureMarks);
-  clearProposalLocationSnapshot(proposalId);
   emitProposedTransactionsChanged();
   return changes;
 }

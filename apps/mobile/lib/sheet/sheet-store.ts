@@ -57,6 +57,16 @@ type Sheets = {
     };
     result: string;
   };
+  /** Several categories, applied together. An empty list means every category. */
+  categories: {
+    request: {
+      title: string;
+      currency: string;
+      categories: CategoryTile[];
+      selectedIds: readonly string[];
+    };
+    result: { categoryIds: string[] };
+  };
   wallet: {
     request: {
       title: string;

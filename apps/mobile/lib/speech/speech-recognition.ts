@@ -6,60 +6,54 @@ import {
 } from 'expo-speech-recognition';
 
 import { askForPermission, type Permission } from '@/lib/permissions/ask-for-permission';
-import { categories$, wallets$ } from '@/lib/store';
+import { categories$, transactions$, wallets$ } from '@/lib/store';
+import { currencyInfo, spokenMoney } from '@repo/core';
 
 const TAG = '[Moni/Speech]';
 
 const SPEECH_LOCALE = 'en-US';
 
-const STATIC_CONTEXTUAL_STRINGS = [
-  'transfer',
-  'expense',
-  'income',
-  'receipt',
-  'refund',
-  'budget',
-  'Starbucks',
-  'Subway',
-  'Grab',
-  "McDonald's",
-  'Walmart',
-  'Amazon',
-  'dollars',
-  'fifty',
-  'twenty',
-  'hundred',
-  'thousand',
-  'lunch',
-  'dinner',
-  'coffee',
-  'groceries',
-  'gas',
-  'rent',
-  'USD',
-  'SGD',
-  'EUR',
-  'GBP',
-  'MYR',
+/** Words a money sentence turns on, which a general recogniser mishears without a hint. */
+const MONEY_WORDS = [
+  'spent', 'paid', 'bought', 'cost', 'received', 'earned', 'got paid', 'refund', 'salary', 'bonus', 'allowance',
+  'added', 'deposited', 'withdrew', 'transferred', 'topped up', 'top up', 'reload', 'moved', 'lent', 'borrowed',
+  'cash', 'card', 'bank', 'wallet', 'savings', 'bill', 'rent', 'subscription', 'instalment', 'groceries',
+  'petrol', 'parking', 'toll', 'breakfast', 'lunch', 'dinner', 'coffee', 'hundred', 'thousand', 'point', 'cents',
 ];
+const MAX_HINTS = 100;
+const MAX_SHOPS = 30;
 
+type Named = { name?: string | null; deleted?: boolean | null };
+
+function rowsOf<T>(table: unknown): T[] {
+  return Object.values((table ?? {}) as Record<string, T | null>).filter((row) => row !== null);
+}
+
+function usualShops(): string[] {
+  const visits = new Map<string, number>();
+  for (const row of rowsOf<{ merchant?: string | null; deleted?: boolean | null }>(transactions$.peek())) {
+    if (row.merchant && !row.deleted) visits.set(row.merchant, (visits.get(row.merchant) ?? 0) + 1);
+  }
+  return [...visits].sort((a, b) => b[1] - a[1]).slice(0, MAX_SHOPS).map(([shop]) => shop);
+}
+
+/** The user's own names come first: the list is capped, and those are what a recogniser can't know. */
 function getSpeechContextualStrings(): string[] {
-  const dynamic: string[] = [];
-
-  const wallets = wallets$.peek() as Record<string, { name?: string; deleted?: boolean }> | null;
-  for (const row of Object.values(wallets ?? {})) {
-    if (row?.name && !row.deleted) dynamic.push(row.name);
-  }
-
-  const categories = categories$.peek() as Record<
-    string,
-    { name?: string; deleted?: boolean }
-  > | null;
-  for (const row of Object.values(categories ?? {})) {
-    if (row?.name && !row.deleted) dynamic.push(row.name);
-  }
-
-  return [...new Set([...STATIC_CONTEXTUAL_STRINGS, ...dynamic])].slice(0, 100);
+  const wallets = rowsOf<Named & { currency?: string }>(wallets$.peek()).filter((row) => !row.deleted);
+  const categories = rowsOf<Named>(categories$.peek()).filter((row) => !row.deleted);
+  const currencies = wallets.flatMap(({ currency }) => {
+    if (!currency) return [];
+    const { plural, symbol } = currencyInfo(currency);
+    return [plural, symbol];
+  });
+  const hints = [
+    ...wallets.map((row) => row.name),
+    ...currencies,
+    ...usualShops(),
+    ...MONEY_WORDS,
+    ...categories.map((row) => row.name),
+  ].filter((hint): hint is string => !!hint);
+  return [...new Set(hints)].slice(0, MAX_HINTS);
 }
 
 /** Android reports about -2 to 10; talking at the phone sits near 8. */
@@ -87,6 +81,7 @@ export function buildSpeechRecognitionOptions(
     lang: SPEECH_LOCALE,
     interimResults: true,
     continuous: true,
+    maxAlternatives: 5,
     requiresOnDeviceRecognition: onDevice,
     addsPunctuation: onDevice,
     contextualStrings: getSpeechContextualStrings(),
@@ -137,8 +132,12 @@ export function resetOfflineSpeechModel() {
   checking = null;
 }
 
+/** The likeliest hearing, unless it names no money and another does: "forty eight ringgit" over "forty eight ring it". */
 export function getTranscriptFromResult(event: ExpoSpeechRecognitionResultEvent): string {
-  return event?.results?.[0]?.transcript?.trim() ?? '';
+  const hearings = (event?.results ?? []).map((result) => result.transcript.trim());
+  const [likeliest = ''] = hearings;
+  if (!event?.isFinal || spokenMoney(likeliest) !== null) return likeliest;
+  return hearings.find((hearing) => spokenMoney(hearing) !== null) ?? likeliest;
 }
 
 export function mergeTranscriptWithBase(base: string, transcript: string): string {
