@@ -35,4 +35,4 @@ export {
   type UploadedIcons,
 } from './app-icons';
 export { receiptPhotos, type ReceiptPhotos } from './receipts';
-export { sendReport, type SendReportResult } from './reports';
+export { sendReport, type ReportImage, type SendReportResult } from './reports';

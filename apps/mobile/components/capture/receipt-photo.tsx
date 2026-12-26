@@ -109,10 +109,12 @@ export function ReceiptPhoto({
 
 export function ReceiptViewer({
   uri,
+  name = 'receipt',
   origin,
   onClosed,
 }: {
   uri: string;
+  name?: 'receipt' | 'photo';
   origin: Frame;
   onClosed: () => void;
 }) {
@@ -249,7 +251,7 @@ export function ReceiptViewer({
               <Image
                 source={{ uri }}
                 contentFit="contain"
-                accessibilityLabel="The receipt, full screen"
+                accessibilityLabel={`The ${name}, full screen`}
                 style={{ flex: 1 }}
               />
             </Animated.View>
@@ -274,7 +276,7 @@ export function ReceiptViewer({
         >
           <Press
             testID={tid('capture', 'receipt', 'close')}
-            accessibilityLabel="Close the receipt"
+            accessibilityLabel={`Close the ${name}`}
             className="h-11 w-11 items-center justify-center rounded-full"
             pressedClassName="bg-white/25"
             style={{ backgroundColor: 'rgba(255,255,255,0.14)' }}

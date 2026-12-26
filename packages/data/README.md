@@ -19,7 +19,7 @@ The synced ledger both apps hold ([ADR 0003](../../docs/adr/0003-web-shares-the-
 | `src/accounts.ts` | `emailHasAccount`: whether an address has an account, for the one sign-in door |
 | `src/receipts.ts`, `src/signed-links.ts` | `receiptPhotos`: signed links to private receipt photos, cached until five minutes before they expire |
 | `src/app-icons.ts` | `appIcons` and `appIconUploads`: the banking app icons the phone uploads to the `app-icons` bucket |
-| `src/reports.ts` | `sendReport`: Report this answer and Report a problem |
+| `src/reports.ts` | `sendReport`: Report this answer and Report a problem, with its photos |
 
 ## How the store syncs
 

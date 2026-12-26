@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-15
+updated: 2026-12-26
 ---
 
 # Dasar privasi
@@ -114,6 +114,7 @@ Laporan ini tidak pernah mengandungi amaun, nama peniaga atau dompet, teks maklu
 Anda boleh menghantar laporan kepada kami dari Profile atau Settings dengan Report a problem, dan tentang mana-mana jawapan Moni chat dengan Report this answer. Kami menyimpan:
 
 - Apa yang anda tulis. Bagi Report this answer, jawapan itu, soalan yang dijawabnya dan sebab yang anda pilih.
+- Foto yang anda tambah pada Report a problem. Kami membuang lokasi dan butiran kamera foto sebelum ia dihantar. Kami melihat semua yang ada dalam foto, jadi tinggalkan atau tutup apa yang anda tidak mahu kami lihat.
 - Butiran yang ditambah oleh aplikasi sendiri: versi dan binaan aplikasi, versi sistem anda, model telefon, skrin yang anda buka, dan ID laporan ralat terakhir yang dihantar oleh peranti anda.
 - Di Android, juga: sama ada akses pemberitahuan dan pengecualian bateri dihidupkan, nama aplikasi bank dan e-dompet yang anda pautkan bersama masa setiap satu terakhir menghantar tangkapan, dan bilangan tangkapan yang sedang menunggu. Tidak pernah amaun, peniaga, dompet atau teks makluman.
 
@@ -140,7 +141,7 @@ Akaun dan rekod anda disimpan dengan Supabase, di {{dataRegion}}. Penyedia berik
 
 | Penyedia | Peranannya | Lokasi |
 | --- | --- | --- |
-| Supabase | Pangkalan data, log masuk, simpanan foto resit, dan laporan yang anda hantar | {{dataRegion}} |
+| Supabase | Pangkalan data, log masuk, simpanan foto resit, dan laporan yang anda hantar bersama fotonya | {{dataRegion}} |
 | Google Cloud (Cloud Run) | Menjalankan get laluan AI Moni. Ia tiada pangkalan data. Ia menyimpan log permintaan, bukan apa yang anda hantar. | Thailand |
 | OpenRouter | Menghantar permintaan AI kepada penyedia model AI | Amerika Syarikat |
 | Penyedia model AI, melalui OpenRouter | Membaca permintaan dan menghantar jawapan, tanpa menyimpan data | Beberapa negara |

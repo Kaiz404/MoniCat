@@ -16,11 +16,13 @@ const DRAG_SLOP = 4;
 export function ReceiptViewer({
   src,
   alt,
+  name = 'receipt',
   origin,
   onClosed,
 }: {
   src: string;
   alt: string;
+  name?: 'receipt' | 'photo';
   /** The thumbnail it grows out of; focus goes back to the button holding it. */
   origin: HTMLElement | null;
   onClosed: () => void;
@@ -151,7 +153,7 @@ export function ReceiptViewer({
         finalFocus={() => origin?.closest('button') ?? origin}
         onKeyDown={(event) => event.stopPropagation()}
       >
-        <DialogTitle className="sr-only">Receipt photo</DialogTitle>
+        <DialogTitle className="sr-only">{name === 'receipt' ? 'Receipt photo' : 'Photo'}</DialogTitle>
         <div
           ref={stageRef}
           className="receipt-stage"
@@ -179,7 +181,7 @@ export function ReceiptViewer({
             }}
           />
         </div>
-        <DialogClose className="receipt-close press" aria-label="Close the receipt" autoFocus>
+        <DialogClose className="receipt-close press" aria-label={`Close the ${name}`} autoFocus>
           <Icon name="close" size={22} />
         </DialogClose>
       </DialogContent>

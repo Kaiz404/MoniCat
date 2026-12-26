@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-15
+updated: 2026-12-26
 ---
 
 # Privacy policy
@@ -112,6 +112,7 @@ These reports never hold amounts, merchant or wallet names, the text of an alert
 You can send us a report from Profile or Settings with Report a problem, and about any Moni chat answer with Report this answer. We keep:
 
 - What you write. For Report this answer, the answer, the question it answered and the reason you pick.
+- The photos you add to Report a problem. We remove a photo's location and camera details before it is sent. We see everything a photo shows, so leave out or cover what you do not want us to see.
 - Details the app adds by itself: the app version and build, your system version, phone model, the screen you were on, and the ID of the last error report your device sent.
 - On Android, also: whether notification access and the battery exemption are on, the names of the bank and e-wallet apps you linked with the time each last sent a capture, and how many captures are waiting. Never amounts, merchants, wallets or alert text.
 
@@ -138,7 +139,7 @@ Your account and records are stored with Supabase, in {{dataRegion}}. These prov
 
 | Provider | What it does | Where |
 | --- | --- | --- |
-| Supabase | Database, sign-in, receipt photo storage, and the reports you send | {{dataRegion}} |
+| Supabase | Database, sign-in, receipt photo storage, and the reports you send with their photos | {{dataRegion}} |
 | Google Cloud (Cloud Run) | Runs Moni's AI gateway. It has no database. It keeps request logs, not what you send. | Thailand |
 | OpenRouter | Passes AI requests to an AI model provider | United States |
 | AI model providers, through OpenRouter | Read the request and send back the answer, under zero data retention | Several countries |

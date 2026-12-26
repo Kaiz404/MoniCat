@@ -13,7 +13,7 @@ Then apply it to the dev project with `npx supabase db push`, run `pnpm gen:db-t
 
 ## Tests
 
-`tests/*.sql` run as two users against a local database and roll themselves back. `tests/owned_references.sql` proves a row can't reference another user's row (#121), `user_category_prefs` included. `tests/onboarding_steps.sql` proves `record_onboarding_step` keeps each step's first record and leaves accounts from before onboarding out (#206). `tests/sync_changes.sql` proves the catch-up function answers only the caller's rows changed after `since`, at most 1000 a table, and refuses `anon`. `tests/onboarding_backfill.sql` proves the pre-guide backfill finishes only accounts made before its cut, spares the e2e onboarding users, and changes nothing on a second run.
+`tests/*.sql` run as two users against a local database and roll themselves back. `tests/owned_references.sql` proves a row can't reference another user's row (#121), `user_category_prefs` included. `tests/onboarding_steps.sql` proves `record_onboarding_step` keeps each step's first record and leaves accounts from before onboarding out (#206). `tests/sync_changes.sql` proves the catch-up function answers only the caller's rows changed after `since`, at most 1000 a table, and refuses `anon`. `tests/report_images.sql` proves a report names and uploads photos in its sender's own folder only, four at most, and that none can be read back. `tests/onboarding_backfill.sql` proves the pre-guide backfill finishes only accounts made before its cut, spares the e2e onboarding users, and changes nothing on a second run.
 
 ```bash
 npx supabase db start      # local Postgres with every migration (Docker)

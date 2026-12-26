@@ -46,6 +46,11 @@ export type ReportContext = z.infer<typeof reportContextSchema>;
 
 export const PROBLEM_MAX_LENGTH = 2000;
 
+/** Photos sent with a problem, checked by the `reports` table too. */
+export const REPORT_IMAGES_MAX = 4;
+/** Longer edge in pixels, enough to read a tall phone screenshot's small text. */
+export const REPORT_IMAGE_MAX_EDGE = 2400;
+
 export const newReportSchema = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('problem'),

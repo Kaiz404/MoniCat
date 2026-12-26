@@ -1,4 +1,4 @@
-// Deletes the caller's account: their receipt photos and app icons, then the auth user, which every table
+// Deletes the caller's account: their receipt photos, app icons and report photos, then the auth user, which every table
 // cascades from, then their AI traces in Langfuse. Safe to retry: each step finds what an earlier,
 // interrupted run left.
 import { emptyFolder, type Bucket } from '../_shared/files.ts';
@@ -10,7 +10,7 @@ serve(async (req) => {
   const userId = await callerId(admin, req);
   if (!userId) return fail('Sign in again to delete your account', 401);
 
-  for (const id of ['receipts', 'app-icons']) await emptyFolder(storageBucket(admin, id), userId);
+  for (const id of ['receipts', 'app-icons', 'report-images']) await emptyFolder(storageBucket(admin, id), userId);
 
   const { error } = await admin.auth.admin.deleteUser(userId);
   // A retry after the user went still reports success.

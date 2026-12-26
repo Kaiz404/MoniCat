@@ -1,15 +1,17 @@
 import { sendReport } from '@repo/data';
-import { PROBLEM_MAX_LENGTH, type AnswerReportReason, type NewReport } from '@repo/types';
+import { PROBLEM_MAX_LENGTH, REPORT_IMAGES_MAX, type AnswerReportReason, type NewReport } from '@repo/types';
 import { usePathname } from 'expo-router';
 import { useState } from 'react';
-import { TextInput, View } from 'react-native';
+import { Keyboard, TextInput, View } from 'react-native';
 
+import { ReportPhotos } from '@/components/sheets/report-photos';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
 import { Sheet, type SheetFrameProps } from '@/components/ui/sheet/sheet';
 import { Text } from '@/components/ui/text';
 import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import { gatherReportContext } from '@/lib/reports/context';
+import { pickReportPhotos, readReportPhoto, type ReportPhoto } from '@/lib/reports/photos';
 import type { SheetRequestOf } from '@/lib/sheet/sheet-store';
 import { supabase } from '@/lib/supabase/client';
 import { tid } from '@/lib/test-ids';
@@ -30,6 +32,7 @@ export function ReportSheet({
   const route = usePathname();
   const [reason, setReason] = useState<AnswerReportReason | null>(null);
   const [words, setWords] = useState('');
+  const [photos, setPhotos] = useState<ReportPhoto[]>([]);
   const [sending, setSending] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const ready = subject.kind === 'ai_answer' || words.trim().length > 0;
@@ -43,7 +46,10 @@ export function ReportSheet({
       subject.kind === 'problem'
         ? { kind: 'problem', message: words, context }
         : { ...subject, reason, context };
-    const result = await sendReport(supabase, report);
+    const result = await Promise.all(photos.map(readReportPhoto)).then(
+      (images) => sendReport(supabase, report, images),
+      () => ({ kind: 'failed' }) as const,
+    );
     if (result.kind === 'sent') {
       onSent();
       return;
@@ -54,6 +60,12 @@ export function ReportSheet({
         ? "Couldn't reach MoniCat. Check your connection and try again."
         : "Couldn't send it. Try again.",
     );
+  };
+
+  const addPhotos = async () => {
+    Keyboard.dismiss();
+    const picked = await pickReportPhotos(REPORT_IMAGES_MAX - photos.length).catch(() => []);
+    setPhotos((current) => [...current, ...picked].slice(0, REPORT_IMAGES_MAX));
   };
 
   return (
@@ -120,6 +132,12 @@ export function ReportSheet({
               cursorColor={tokens.foreground}
               selectionColor={tokens.foreground}
               className="min-h-[112px] max-h-[200px] rounded-field border-[1.5px] border-hairline bg-card px-[18px] py-3.5 font-display text-[16px] leading-[22px] text-foreground"
+            />
+            <ReportPhotos
+              photos={photos}
+              disabled={sending}
+              onAdd={() => void addPhotos()}
+              onRemove={(id) => setPhotos((current) => current.filter((photo) => photo.id !== id))}
             />
           </View>
         )}

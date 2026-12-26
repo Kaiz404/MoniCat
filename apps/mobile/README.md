@@ -237,7 +237,7 @@ The store, writes and the new-table checklist are in [`.cursor/rules/mobile-expo
 - The `handle_new_user` trigger creates the profile row on sign-up.
 - Delete your account calls the `delete-account` Edge Function through `lib/auth/account-functions.ts`, which parses each answer with `@repo/types` schemas into ok, refused or unreachable.
 - Scan to sign in (`app/sign-in/scan.tsx`) reads the web's `moni://sign-in?code=…` link, and `app/sign-in/index.tsx` approves it through the `qr-approve` Edge Function. `signInCode` (`lib/auth/sign-in-link.ts`) also reads the `monicat` schemes.
-- Report a problem and Report this answer send through `openReport` (`lib/reports/open-report.ts`) with `gatherReportContext` (`lib/reports/context.ts`). Each field is checked against `reportCaptureContextSchema` and left out when its read fails, so gathering never blocks Send.
+- Report a problem and Report this answer send through `openReport` (`lib/reports/open-report.ts`) with `gatherReportContext` (`lib/reports/context.ts`). Each field is checked against `reportCaptureContextSchema` and left out when its read fails, so gathering never blocks Send. `lib/reports/photos.ts` picks and shrinks the photos.
 
 ### Export and import
 
