@@ -1,5 +1,5 @@
 # R1 lanes 7 and 9: edit the amount in place, check the swipe is off while editing,
-# then tick Don't ask about similar and approve the edited amount.
+# check Don't ask about similar starts ticked, and approve the edited amount.
 # Needs a pending notification capture with a wallet first in the queue.
 # Run: scripts/device/run-flows.sh .maestro/flows/review/edit-in-card.yaml
 appId: com.monicat.android.e2e
@@ -35,8 +35,9 @@ tags:
 - tapOn:
     id: review.amount.save
 - assertVisible: '.*RM15\.50'
-- tapOn:
+- assertVisible:
     id: review.similar
+    checked: true
 - runFlow: ../../subflows/review-approve.yaml
 - extendedWaitUntil:
     visible: 'Approved .* .RM15\.50'

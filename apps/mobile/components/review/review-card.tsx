@@ -131,6 +131,21 @@ function moneyDirection(type: TransactionType | null) {
 }
 
 /** The deck owns the gesture; this only draws and edits. */
+export function reviewCardFit(model: ReviewCardModel, height: number, fontScale: number) {
+  return cardFit(
+    {
+      place: !!model.place,
+      map: !!model.place && mapsAvailable(),
+      evidence: !!model.evidence,
+      pair: !!model.pair,
+      similar: model.similar !== null,
+      ago: !!model.ago,
+    },
+    height,
+    fontScale,
+  );
+}
+
 export const ReviewCard = memo(function ReviewCard({
   model,
   editing,
@@ -156,18 +171,7 @@ export const ReviewCard = memo(function ReviewCard({
   const transfer = model.type === 'transfer';
   const [hasMap] = useState(mapsAvailable);
   const mapped = hasMap ? model.place : null;
-  const fit = cardFit(
-    {
-      place: !!model.place,
-      map: !!mapped,
-      evidence: !!model.evidence,
-      pair: !!model.pair,
-      similar: model.similar !== null,
-      ago: !!model.ago,
-    },
-    height,
-    fontScale,
-  );
+  const fit = reviewCardFit(model, height, fontScale);
   const evidence = fit.evidenceLines > 0 ? model.evidence : null;
   const attach = model.pair?.kind === 'attach';
   const similar = fit.similar ? model.similar : null;

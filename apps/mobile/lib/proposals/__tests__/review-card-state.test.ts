@@ -11,6 +11,7 @@ import {
   rubberband,
   selectionIntent,
   swipeEngageAt,
+  swipeBadge,
   swipeLean,
   swipeRoom,
   type ReviewCardEvent,
@@ -191,6 +192,36 @@ describe('how far a swipe leans', () => {
 
   it('stays at rest before the card has a width', () => {
     expect(swipeLean(0, { ...open, width: 0 })).toBe(0);
+  });
+});
+
+describe('swipeBadge', () => {
+  const drag = (toward: number, engaged = 0) => swipeBadge({ toward, leaving: 0, engaged });
+
+  it('is unseen at rest and on the side the card leaves', () => {
+    expect(drag(0)).toMatchObject({ travel: 0, opacity: 0 });
+    expect(drag(-0.7)).toMatchObject({ travel: 0, opacity: 0 });
+  });
+
+  it('comes in, grows and shows by equal steps for equal steps of the card', () => {
+    const at = [0, 0.25, 0.5, 0.75, 1].map((toward) => drag(toward));
+    for (const key of ['travel', 'opacity', 'scale'] as const) {
+      const steps = at.slice(1).map((badge, i) => badge[key] - at[i]![key]);
+      expect(steps[0]).toBeGreaterThan(0);
+      steps.forEach((step) => expect(step).toBeCloseTo(steps[0]!));
+    }
+  });
+
+  it('turns solid and a little larger once letting go commits', () => {
+    expect(drag(1).opacity).toBeLessThan(1);
+    expect(drag(1, 1).opacity).toBe(1);
+    expect(drag(1, 1).scale).toBeGreaterThan(drag(1).scale);
+  });
+
+  it('fades where it stood after the decision, on its own side only', () => {
+    expect(swipeBadge({ toward: 0, leaving: 1, engaged: 1 })).toEqual(drag(1, 1));
+    expect(swipeBadge({ toward: 0, leaving: 0.5, engaged: 0 })).toMatchObject({ travel: 1, opacity: 0.5 });
+    expect(swipeBadge({ toward: 0, leaving: -1, engaged: 0 }).opacity).toBe(0);
   });
 });
 

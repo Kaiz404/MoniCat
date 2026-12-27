@@ -12,8 +12,8 @@ const FADE = { duration: 160 };
 export type SwipeLook = {
   /** Where the card is between the two options, from -1 to 1. */
   pull: SharedValue<number>;
-  /** The pull, plus what is left of the last card's as its option fades out. */
-  lean: SharedValue<number>;
+  /** What is left of the last decision as its badge fades out, 1 to 0 for Approve and -1 to 0 for Not mine. */
+  carry: SharedValue<number>;
   /** 0 to 1 as an option turns on and off. */
   engaged: Record<SwipeSide, SharedValue<number>>;
   held: SharedValue<number>;
@@ -37,7 +37,6 @@ export function useSwipeLook({
   canApprove: boolean;
 }): SwipeLook {
   const pull = useDerivedValue(() => swipeLean(x.get(), { width, room: room.get(), canApprove }));
-  const lean = useDerivedValue(() => Math.min(1, Math.max(-1, pull.get() + carry.get())));
   const on = (side: SwipeSide) => {
     'worklet';
     const current = selection.get();
@@ -46,5 +45,5 @@ export function useSwipeLook({
   const right = useDerivedValue<number>(() => on('right'));
   const left = useDerivedValue<number>(() => on('left'));
   const holding = useDerivedValue<number>(() => withTiming(held.get() ? 1 : 0, FADE));
-  return { pull, lean, engaged: { right, left }, held: holding };
+  return { pull, carry, engaged: { right, left }, held: holding };
 }

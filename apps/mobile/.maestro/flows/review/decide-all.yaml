@@ -14,9 +14,7 @@ tags:
     visible:
       id: review.card
     timeout: 10000
-- assertVisible: Not mine
 - assertNotVisible: Later
-- assertVisible: Approve
 
 - runFlow: ../../subflows/review-not-mine.yaml
 - extendedWaitUntil:
@@ -34,7 +32,6 @@ tags:
           when:
             visible: Needs a wallet
           commands:
-            - assertVisible: Pick wallet
             - runFlow: ../../subflows/review-approve.yaml
             - assertVisible: Which wallet?
             - takeScreenshot: r1-l8-needs-wallet

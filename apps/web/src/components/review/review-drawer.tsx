@@ -112,6 +112,8 @@ function ReviewBody({
   const picked = queue.filter((capture) => selected.has(capture.id));
   const edited = (capture: FinanceProposal) => editedProposal(capture, drafts[capture.id] ?? {});
   const empty = queue.length === 0;
+  // On until unticked, but only where one open capture shows the box: a bulk Approve saves no rule nobody saw.
+  const keepsSimilar = (id: string) => similar[id] ?? (view === 'deck' && !picked.length);
 
   // The URL catches up a moment after a key, so keys pressed quickly read the capture just opened here.
   const opening = useRef<string | null>(null);
@@ -156,7 +158,7 @@ function ReviewBody({
     const plans: Planned<ReviewChanges>[] = ready.map((capture) =>
       planReview(
         capture,
-        kind === 'approve' ? { kind: 'approve', edits: drafts[capture.id], similar: similar[capture.id] ?? false } : { kind: 'notMine' },
+        kind === 'approve' ? { kind: 'approve', edits: drafts[capture.id], similar: keepsSimilar(capture.id) } : { kind: 'notMine' },
         plansView,
         ctx,
       ),
@@ -247,7 +249,7 @@ function ReviewBody({
       position={`${index + 1} of ${queue.length}`}
       edits={drafts[capture.id] ?? {}}
       onEdits={(next) => setDrafts((current) => ({ ...current, [capture.id]: next }))}
-      similar={similar[capture.id] ?? false}
+      similar={keepsSimilar(capture.id)}
       onSimilar={(on) => setSimilar((current) => ({ ...current, [capture.id]: on }))}
       picked={picked.length}
       onMove={move}

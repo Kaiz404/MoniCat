@@ -19,9 +19,7 @@ tags:
     timeout: 10000
 - assertVisible:
     id: review.summary
-- assertVisible: Not mine
 - assertNotVisible: Later
-- assertVisible: Approve
 - takeScreenshot: smoke-review
 # Back lands on Home where it was. The wallet strip made Home taller, so the avatar is above the screen.
 - pressKey: Back

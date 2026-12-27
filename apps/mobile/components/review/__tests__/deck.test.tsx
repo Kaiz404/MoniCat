@@ -1722,12 +1722,39 @@ describe('Review deck', () => {
     ]);
   });
 
+  it("Don't ask about similar starts ticked, and unticked it adds no rule", async () => {
+    seed('p1');
+    await show(<ReviewScreen />);
+
+    const box = () => screen.getByTestId('review.similar');
+    expect(box().props.accessibilityState).toMatchObject({ checked: true });
+    await fireEvent.press(box());
+    expect(box().props.accessibilityState).toMatchObject({ checked: false });
+    await decide('approve');
+
+    expect(ledger()).toHaveLength(1);
+    expect(Object.values((jest.requireMock('@/lib/store').autoAddRules$ as Rows).peek() ?? {})).toEqual([]);
+  });
+
+  it('adds no rule when the card had no room to show the checkbox', async () => {
+    seed('p1');
+    await render(<ReviewScreen />);
+    await act(async () => {});
+    await fireEvent(screen.getByTestId('review.deck'), 'layout', {
+      nativeEvent: { layout: { width: 390, height: 320 } },
+    });
+    expect(screen.queryByTestId('review.similar')).toBeNull();
+    await decide('approve');
+
+    expect(ledger()).toHaveLength(1);
+    expect(Object.values((jest.requireMock('@/lib/store').autoAddRules$ as Rows).peek() ?? {})).toEqual([]);
+  });
+
   it("Don't ask about similar adds an auto-add rule on Approve, and the summary counts both answers", async () => {
     seed('p1');
     seed('p2', { merchant: 'JAYA GROCER', created_at: AFTER(1) });
     await show(<ReviewScreen />);
 
-    await fireEvent.press(screen.getByTestId('review.similar'));
     await decide('approve');
     const rules = jest.requireMock('@/lib/store')
       .autoAddRules$ as Rows;

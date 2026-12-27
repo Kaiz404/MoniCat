@@ -52,7 +52,7 @@ Each rule is an imperative, the owner's words and the source. Cite a rule by its
 - **I4.** Pick dates from Moni's compact grids or calendar, never long lists or native controls. "It should not be bottom of drawer like this. It's kind of weird." (#77, #81, #99, #111)
 - **I5.** Hide what can't be picked; in a fixed grid leave its cell empty. "If a button is like not a valid choice, then like why even show it?" (#141, #142)
 - **I6.** Make filters one row of triggers ("All wallets", "2 wallets") over one multi-select sheet. (#44, #45, #135)
-- **I7.** Do the work for the user: guess, prefill and read at once; they confirm. "Moni never places any guess at all" (#127, #128, #215, #216)
+- **I7.** Do the work for the user: guess, prefill and read at once; they confirm. "Moni never places any guess at all" (#127, #128, #215, #216) Start a helpful default on, where the user sees it. "can you make it like enabled by default?" (27 Dec)
 - **I8.** Let every picker create the missing item and return with it picked. "I need to exit and go out before I can create a new category." (#132)
 - **I9.** Keep every option of the full form in guided flows, wallet textures included. (9 Dec)
 - **I10.** Keep the field being typed in on screen above the keyboard, and try typing in every field before calling a page done. "i cant even edit the txt for a bill?? … its def not tested by any agents" (#268, 14 Dec)
@@ -90,7 +90,7 @@ Each rule is an imperative, the owner's words and the source. Cite a rule by its
 - **M4.** Never show a false value or "empty" while loading or after a failed read. (#46, #182)
 - **M5.** Never lose or block the user's work; errors keep input, Try again redoes it, and leaving a page with unsaved changes asks in a sheet first. "they end up leaving without actually saving" (#20, #46, #195, #215, #264, 9 and 14 Dec)
 - **M6.** Load with one quiet shimmer, still under Reduce motion, on a skeleton that is the real layout blanked, so nothing moves when data lands; a card the data brings grows in and pushes nothing. "adding a shimmer might be nice, but it should be tasteful, it shouldn't be too much"; "the skeleton layouts sometimes completely dont match their actual ui layout, making it look super sloppy" (12 and 15 Dec, #273)
-- **M7.** Tie what a drag shows to the finger: it fades in and out with the travel and never snaps on. "slowly fade in and out as the user swipe instead of just snapping in place" (26 Dec)
+- **M7.** Tie what a drag shows to the finger: it fades in and out with the travel and never snaps on. "slowly fade in and out as the user swipe instead of just snapping in place" (26 Dec) Show nothing at rest and let one badge come in with the card, in a straight line, the way Bumble does. "their very smooth linear animation" (27 Dec)
 
 ## Look and the cat (V)
 

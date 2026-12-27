@@ -21,7 +21,6 @@ export const iconNames = [
   'arrow-bottom-left',
   'arrow-down',
   'arrow-expand',
-  'arrow-left',
   'arrow-left-right',
   'arrow-right',
   'arrow-top-right',

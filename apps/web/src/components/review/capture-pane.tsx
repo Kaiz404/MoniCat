@@ -113,7 +113,7 @@ export function CapturePane({
     timesFiled: timesFiled(next, ledger.transactions),
   });
   const month = calendar.monthKey(now);
-  const canSimilar = capture.sourceType === 'notification';
+  const canSimilar = capture.sourceType === 'notification' && edits.type === undefined && type !== 'transfer';
   const rule = similar ? similarRule(capture, edits) : null;
   const matches = rule ? similarMatches(capture, edits, ledger.transactions, month, calendar) : [];
   const history = merchantHistory(next, ledger.transactions, month, calendar);

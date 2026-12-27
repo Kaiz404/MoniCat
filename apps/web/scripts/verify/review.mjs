@@ -141,7 +141,12 @@ export async function verifyReview(t) {
   const amount = await p.getByTestId('capture-amount').textContent();
   check(`the proposal reads ${MINUS}${cents(minorOf(first.amount))}`, amount === `${MINUS}${cents(minorOf(first.amount))}`, amount);
 
-  await p.getByText("Don't ask about similar").click();
+  const similarBox = drawer(p).locator('.similar-check').filter({ visible: true }).getByRole('checkbox');
+  const rulePreview = p.locator('[aria-label="Rule preview"]');
+  check('"Don\'t ask about similar" starts ticked on a bank alert', (await similarBox.getAttribute('aria-checked')) === 'true' && (await visible(rulePreview)));
+  await similarBox.click();
+  check('unticking it takes the rule preview away', (await similarBox.getAttribute('aria-checked')) === 'false' && !(await visible(rulePreview)));
+  await similarBox.click();
   const alerts = query('alerts').filter(
     (row) => merchantKey(row.merchant) === merchantKey(first.merchant) && row.metadata?.alert && seed.dayOf(row.transaction_date).slice(0, 7) === seed.seedDay.slice(0, 7) && row.wallet_id === first.wallet_id,
   );
@@ -194,6 +199,8 @@ export async function verifyReview(t) {
   await p.getByRole('status').filter({ hasText: '2 approved' }).waitFor({ timeout: 4000 }).catch(() => {});
   const bulkToast = await p.getByRole('status').allTextContents().catch(() => []);
   const both = await until('proposals', (r) => [first.id, pending[1].id].every((id) => r.some((row) => row.id === id && row.status === 'approved')));
+  const bulkRules = query('auto-add-rules').filter((row) => row.merchant_key === merchantKey(pending[1].merchant));
+  check('bulk Approve saves no rule for a capture whose checkbox was left alone', bulkRules.length === 0, bulkRules);
   check('bulk Approve approves both', both.ok && bulkToast.some((text) => text.includes('2 approved')), {
     statuses: both.rows.filter((row) => [first.id, pending[1].id].includes(row.id)).map((row) => row.status),
     toast: bulkToast,

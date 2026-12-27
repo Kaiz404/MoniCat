@@ -42,7 +42,6 @@ import {
   useAutoAddRuleItems,
 } from '@/components/review/auto-add-rules';
 import { CaughtUp, NothingToReview } from '@/components/review/caught-up';
-import { EdgeCues } from '@/components/review/edge-cues';
 import {
   HistoryToggle,
   RecentlyReviewed,
@@ -51,14 +50,15 @@ import {
 } from '@/components/review/recently-reviewed';
 import {
   ReviewCard,
+  reviewCardFit,
   type ReviewCardHandlers,
   type ReviewCardModel,
   type WalletLook,
 } from '@/components/review/review-card';
-import { useSwipeLook, type SwipeLook } from '@/components/review/use-swipe-look';
+import { SwipeBadges } from '@/components/review/swipe-badges';
+import { useSwipeLook } from '@/components/review/use-swipe-look';
 import { Press } from '@/components/ui/press';
 import { Text } from '@/components/ui/text';
-import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import type { DuplicateMatch } from '@/lib/ai/duplicates';
 import { useUserId } from '@/lib/auth/use-user-id';
 import { useMainCurrency } from '@/lib/finance/main-currency';
@@ -389,7 +389,7 @@ function DeckSlot({
   dragEnabled: boolean;
   entering: ComponentProps<typeof Animated.View>['entering'];
   /** Top card only. Beside the card, not around it, so the card keeps its place when it comes on top. */
-  lift?: { shadow: ReactNode; ring: ReactNode };
+  lift?: ReactNode;
   children: ReactNode;
 }) {
   const motion = useAnimatedStyle(() => {
@@ -439,9 +439,8 @@ function DeckSlot({
               style={{ transformOrigin: '50% 90%' }}
               entering={entering}
             >
-              {lift?.shadow}
+              {lift}
               {children}
-              {lift?.ring}
             </Animated.View>
           </Animated.View>
         </Animated.View>
@@ -450,37 +449,15 @@ function DeckSlot({
   );
 }
 
-function useCardLift({ pull, engaged, held }: SwipeLook, canApprove: boolean) {
-  const tokens = useThemeTokens();
-  const approveRing = canApprove ? tokens.mint : tokens.lemon;
-  const notMineRing = tokens.primary;
+function CardShadow({ held }: { held: SharedValue<number> }) {
   const shadow = useAnimatedStyle(() => ({ opacity: held.get() }));
-  const ring = useAnimatedStyle(() => {
-    const toward = pull.get();
-    const right = toward >= 0;
-    const on = right ? (canApprove ? engaged.right.get() : 0) : engaged.left.get();
-    return {
-      borderColor: right ? approveRing : notMineRing,
-      borderWidth: 3 + on,
-      opacity: held.get() * Math.abs(toward),
-    };
-  });
-  return {
-    shadow: (
-      <Animated.View
-        pointerEvents="none"
-        className="absolute inset-0 rounded-card"
-        style={[{ boxShadow: LIFT }, shadow]}
-      />
-    ),
-    ring: (
-      <Animated.View
-        pointerEvents="none"
-        className="absolute inset-0 rounded-card"
-        style={ring}
-      />
-    ),
-  };
+  return (
+    <Animated.View
+      pointerEvents="none"
+      className="absolute inset-0 rounded-card"
+      style={[{ boxShadow: LIFT }, shadow]}
+    />
+  );
 }
 
 function flyOut(
@@ -497,7 +474,7 @@ function flyOut(
   const done = (finished?: boolean) => {
     'worklet';
     if (!finished) return;
-    // x goes to the next card, so the option's glow is held here to fade out on its own.
+    // x goes to the next card, so the option's badge is held here to fade out on its own.
     carry.set(decision === 'approve' ? 1 : -1);
     scheduleOnRN(onFlown);
   };
@@ -623,7 +600,6 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
   const cardHeight = cardHeightFor(cardWidth, area.height - CARD_MARGIN * 2);
   const screen = useWindowDimensions();
   const look = useSwipeLook({ x, carry, selection, room, held, width: cardWidth, canApprove });
-  const lift = useCardLift(look, canApprove);
 
   const setEdit = useCallback((id: string, patch: ReviewEdits) => {
     setEdits((all) => ({ ...all, [id]: { ...all[id], ...patch } }));
@@ -808,6 +784,60 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
     [lookups, bringBack],
   );
 
+  const modelOf = useCallback(
+    (proposal: ProposedTransaction): ReviewCardModel => {
+      const own = edits[proposal.id] ?? {};
+      const type = reviewType(proposal, own);
+      const categoryId = own.categoryId !== undefined ? own.categoryId : proposal.categoryId;
+      const category = categoryId ? categories.find((c) => c.id === categoryId) : undefined;
+      const amountMinor = (own.amountMinor ?? proposal.amountMinor ?? 0) as MinorAmount;
+      const duplicate = duplicates[proposal.id] ?? null;
+      const walletId = walletIdOf(proposal, own, wallets);
+      const destinationId =
+        own.transferToWalletId !== undefined ? own.transferToWalletId : proposal.transferToWalletId;
+      const capturedAt = proposal.notificationReceivedAt ?? proposal.createdAt;
+      const payment = receiptPaymentOf(proposal);
+      return {
+        proposal: proposal,
+        type,
+        sourceLabel: captureSourceLabel(proposal),
+        time: captureTime(capturedAt),
+        ago: daysAgo(deviceCalendar.dayKey(capturedAt), deviceCalendar.dayKey(new Date())),
+        place: placeOf(proposal),
+        status: reviewStatus({
+          hasWallet: !!walletId,
+          paired: !!proposal.pairing,
+          maybeDuplicate: !!duplicate,
+          timesFiled: timesFiled(
+            { type, currency: proposal.currency, merchant: own.merchant ?? proposal.merchant },
+            ledger,
+          ),
+        }),
+        merchant: displayName(proposal, own, lookups),
+        amountMinor,
+        category: category ? { name: category.name, icon: category.icon, color: category.color } : null,
+        wallet: walletLook(wallets, walletId),
+        canApprove: !!walletId,
+        destination: type === 'transfer' ? walletLook(wallets, destinationId) : undefined,
+        evidence: payment
+          ? receiptMatchText(payment, walletLook(wallets, payment.walletId)?.name, lookups.aliases, deviceCalendar)
+          : (countedOnceText(proposal) ?? (duplicate ? duplicateText(duplicate, proposal.currency) : null)),
+        pair: payment ? { kind: 'attach', label: 'Confirm', hint: null } : pairControl(proposal, duplicate),
+        // A likely duplicate is not a reason to stop asking about the merchant.
+        similar:
+          proposal.sourceType === 'notification' && type !== 'transfer' && !own.type && !duplicate
+            ? (own.similar ?? true)
+            : null,
+      };
+    },
+    [edits, categories, duplicates, wallets, lookups, ledger, placeOf, receiptPaymentOf],
+  );
+  const model = useMemo(() => (top ? modelOf(top) : null), [top, modelOf]);
+  const underModel = useMemo(() => (under ? modelOf(under) : null), [under, modelOf]);
+  // A checkbox the card had no room for was never seen, so it saves no rule.
+  const keepsSimilar =
+    !!model?.similar && reviewCardFit(model, cardHeight, screen.fontScale).similar;
+
   const run = useCallback(
     async (decision: ReviewDecision) => {
       if (!top) return;
@@ -820,7 +850,7 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
       const own = edits[proposal.id] ?? {};
       let result: ReviewResult;
       if (decision === 'approve') {
-        result = await approve(proposal, { ...own, walletId: walletIdOf(proposal, own, wallets) }, placeOf(proposal));
+        result = await approve(proposal, { ...own, walletId: walletIdOf(proposal, own, wallets), similar: keepsSimilar }, placeOf(proposal));
       } else {
         result = await notMine(proposal);
       }
@@ -836,7 +866,7 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
       snapBack();
       if (result.status === 'needsInput') void pickWallet(result.field);
     },
-    [top, edits, wallets, placeOf, setLeaving, send, decide, toast, finishExit, snapBack, pickWallet],
+    [top, edits, wallets, placeOf, keepsSimilar, setLeaving, send, decide, toast, finishExit, snapBack, pickWallet],
   );
 
   const pair = useCallback(async () => {
@@ -980,54 +1010,6 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
     );
   };
 
-  const modelOf = useCallback(
-    (proposal: ProposedTransaction): ReviewCardModel => {
-      const own = edits[proposal.id] ?? {};
-      const type = reviewType(proposal, own);
-      const categoryId = own.categoryId !== undefined ? own.categoryId : proposal.categoryId;
-      const category = categoryId ? categories.find((c) => c.id === categoryId) : undefined;
-      const amountMinor = (own.amountMinor ?? proposal.amountMinor ?? 0) as MinorAmount;
-      const duplicate = duplicates[proposal.id] ?? null;
-      const walletId = walletIdOf(proposal, own, wallets);
-      const destinationId =
-        own.transferToWalletId !== undefined ? own.transferToWalletId : proposal.transferToWalletId;
-      const capturedAt = proposal.notificationReceivedAt ?? proposal.createdAt;
-      const payment = receiptPaymentOf(proposal);
-      return {
-        proposal: proposal,
-        type,
-        sourceLabel: captureSourceLabel(proposal),
-        time: captureTime(capturedAt),
-        ago: daysAgo(deviceCalendar.dayKey(capturedAt), deviceCalendar.dayKey(new Date())),
-        place: placeOf(proposal),
-        status: reviewStatus({
-          hasWallet: !!walletId,
-          paired: !!proposal.pairing,
-          maybeDuplicate: !!duplicate,
-          timesFiled: timesFiled(
-            { type, currency: proposal.currency, merchant: own.merchant ?? proposal.merchant },
-            ledger,
-          ),
-        }),
-        merchant: displayName(proposal, own, lookups),
-        amountMinor,
-        category: category ? { name: category.name, icon: category.icon, color: category.color } : null,
-        wallet: walletLook(wallets, walletId),
-        canApprove: !!walletId,
-        destination: type === 'transfer' ? walletLook(wallets, destinationId) : undefined,
-        evidence: payment
-          ? receiptMatchText(payment, walletLook(wallets, payment.walletId)?.name, lookups.aliases, deviceCalendar)
-          : (countedOnceText(proposal) ?? (duplicate ? duplicateText(duplicate, proposal.currency) : null)),
-        pair: payment ? { kind: 'attach', label: 'Confirm', hint: null } : pairControl(proposal, duplicate),
-        // A likely duplicate is not a reason to stop asking about the merchant.
-        similar: proposal.sourceType === 'notification' && !own.type && !duplicate ? !!own.similar : null,
-      };
-    },
-    [edits, categories, duplicates, wallets, lookups, ledger, placeOf, receiptPaymentOf],
-  );
-  const model = useMemo(() => (top ? modelOf(top) : null), [top, modelOf]);
-  const underModel = useMemo(() => (under ? modelOf(under) : null), [under, modelOf]);
-
   const editing = card.kind === 'editing' ? card.field : null;
   const handlers = useMemo<ReviewCardHandlers | null>(() => {
     if (!top) return null;
@@ -1042,7 +1024,7 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
       onPickDestination: () => void pickWallet('destination'),
       onPickPlace: () => void pickPlace(),
       onToggleSimilar: () => {
-        const next = !edits[top.id]?.similar;
+        const next = edits[top.id]?.similar === false;
         if (next) haptics.toggleOn();
         else haptics.toggleOff();
         setEdit(top.id, { similar: next });
@@ -1186,7 +1168,7 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
                     ? arriveFrom(arrival.side, cardWidth, reduceMotion)
                     : undefined
                 }
-                lift={lift}
+                lift={<CardShadow held={look.held} />}
               >
                 <ReviewCard
                   model={model}
@@ -1199,7 +1181,7 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
               </DeckSlot>
             ) : null}
             {editing || cardHeight === 0 ? null : (
-              <EdgeCues
+              <SwipeBadges
                 swipe={look}
                 centerY={centerY}
                 canApprove={canApprove}

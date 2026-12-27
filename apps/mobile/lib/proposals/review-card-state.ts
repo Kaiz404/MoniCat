@@ -113,6 +113,29 @@ export function swipeLean(
   return Math.min(1, Math.max(-1, x / engageX));
 }
 
+/** Grown by this much once letting go commits. */
+const BADGE_ENGAGED_GROWTH = 0.12;
+const BADGE_REST_SCALE = 0.6;
+/** Below full, so engaging still has something to add. */
+const BADGE_DRAG_OPACITY = 0.85;
+
+/**
+ * An option's badge, in a straight line with the card: it comes in, grows and shows by the same share
+ * the card has gone. `leaving` is the last decision's badge, which fades where it stood.
+ */
+export function swipeBadge({ toward, leaving, engaged }: { toward: number; leaving: number; engaged: number }) {
+  'worklet';
+  const pull = Math.max(0, toward);
+  const left = Math.max(0, leaving);
+  // Under a quarter it slides back out, so a new drag during the fade picks it up without a jump.
+  const travel = Math.max(pull, Math.min(1, left * 4));
+  return {
+    travel,
+    opacity: Math.max(pull * (BADGE_DRAG_OPACITY + (1 - BADGE_DRAG_OPACITY) * engaged), left),
+    scale: BADGE_REST_SCALE + (1 - BADGE_REST_SCALE) * travel + BADGE_ENGAGED_GROWTH * engaged,
+  };
+}
+
 function intentOfSide(side: SwipeSide, canApprove: boolean): SwipeIntent {
   'worklet';
   if (side === 'left') return 'notMine';

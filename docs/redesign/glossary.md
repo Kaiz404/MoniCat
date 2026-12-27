@@ -20,7 +20,7 @@ The words MoniCat uses, and the words it never uses. The design canvas follows t
 | Finish | What is drawn on a wallet's card over its colour: Soft, Plain, Glow, Grain, Stripes, Dots, Waves, Gingham, Sunrise, Contour, Shine, Holo. Set on Edit wallet. |
 | Approve, Not mine | The two actions on every capture: chat draft cards, the Review card, the notification. Approve is on the right. There is no Later. |
 | Recently reviewed, Move back to review | The Review page's list of the last 30 days of Approve and Not mine, and the button on a Not mine row that returns it to the deck. |
-| Don't ask about similar | The checkbox on a capture. Moni then adds similar alerts without asking and marks them Auto. |
+| Don't ask about similar | The checkbox on a capture, ticked to start with. Moni then adds similar alerts without asking and marks them Auto. |
 | Auto | The pill on a row Moni added without asking (routine auto-add). |
 | Added automatically | The Android notification that names what Moni added without asking today, with Undo for the latest. |
 | Usual for you, Seen before | The Review card's source-row pill for a merchant the user has filed 3 or more times, or once or twice. Needs a wallet, Same payment and Maybe a duplicate outrank both. |
