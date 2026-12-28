@@ -49,6 +49,8 @@ export function usePlaceSources() {
     userId,
     currency,
     transactions,
+    categories,
+    wallets,
     lookups,
     categoryLook,
   };

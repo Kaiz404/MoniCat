@@ -95,7 +95,6 @@ const AT_TOP_PX = 1;
 
 function useSheetScrollProps() {
   const sheet = useContext(SheetScrollContext);
-  // The sheet reads this once, as a finger lands, so a JS-thread write per scroll event is enough.
   const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) =>
     sheet?.scrollY.set(event.nativeEvent.contentOffset.y);
   return { sheet, onScroll };
@@ -230,7 +229,7 @@ export function Sheet({
   ]);
 
   const scrollY = useSharedValue(0);
-  const fromTop = useSharedValue(true);
+  const listTravel = useSharedValue(0);
   const scroll = useMemo<SheetScroll>(
     () => ({ scrollY, gesture: Gesture.Native() }),
     [scrollY],
@@ -267,27 +266,30 @@ export function Sheet({
       .onStart(() => start.set(offset.get()))
       .onUpdate((event) => follow(event.translationY, true))
       .onEnd((event) => release(event.velocityY));
-    // The body pulls the sheet down only when its list was already at the top as the finger
-    // landed: a drag that scrolls the list up stops at the top, and the next one closes.
     const body = Gesture.Pan()
       .withTestId('sheet.body.drag')
       .activeOffsetY([-10, 10])
       .failOffsetX([-16, 16])
       .simultaneousWithExternalGesture(scroll.gesture)
-      .onBegin(() => fromTop.set(scrollY.get() <= AT_TOP_PX))
+      .onBegin(() => listTravel.set(Math.max(0, scrollY.get())))
       .onStart(() => start.set(offset.get()))
       .onUpdate((event) => {
-        // A drag that began by scrolling the list stays a scroll for the rest of the gesture.
-        if (event.translationY < 0 && offset.get() === 0) fromTop.set(false);
-        if (fromTop.get()) follow(event.translationY, false);
+        // Only the distance left after reaching the first row belongs to the sheet.
+        const remaining = scrollY.get();
+        if (remaining > AT_TOP_PX) {
+          listTravel.set(event.translationY + remaining);
+          if (offset.get() > 0) follow(-start.get(), false);
+          return;
+        }
+        follow(event.translationY - listTravel.get(), false);
       })
       .onEnd((event) => {
-        if (fromTop.get()) release(event.velocityY);
+        if (offset.get() > 0) release(event.velocityY);
       });
     return { header, body };
   }, [
     closing,
-    fromTop,
+    listTravel,
     height,
     offset,
     onDismiss,

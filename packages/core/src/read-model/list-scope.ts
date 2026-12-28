@@ -2,7 +2,7 @@ import { transactionTypeSchema, type TransactionType } from '@repo/types';
 
 import { type Calendar, isMonthKey, type MonthKey } from '../calendar';
 import { billPayments } from '../money-month/bills';
-import { groupPlaces, placeRange } from './places';
+import { groupPlaces, placeRange, readMapFilters } from './places';
 import type { FinanceTransaction } from './types';
 
 /**
@@ -19,7 +19,7 @@ export type ListScope =
       currency: string;
       month: MonthKey;
     }
-  | { kind: 'place'; placeId: string; range: string | null }
+  | { kind: 'place'; placeId: string; range: string | null; filters?: string }
   | { kind: 'category'; categoryId: string; month: MonthKey | null };
 
 export type ListParams = {
@@ -30,6 +30,7 @@ export type ListParams = {
   currency?: string;
   month?: string;
   placeId?: string;
+  filters?: string;
   range?: string;
   categoryId?: string;
 };
@@ -47,6 +48,7 @@ export function listParams(title: string, scope: ListScope): ListParams {
         month: scope.month,
       };
     case 'place':
+      if (scope.filters) return { title, placeId: scope.placeId, filters: scope.filters };
       return scope.range
         ? { title, placeId: scope.placeId, range: scope.range }
         : { title, placeId: scope.placeId };
@@ -73,7 +75,7 @@ export function readListScope(params: ListParams): ListScope | null {
     };
   }
   if (params.placeId)
-    return { kind: 'place', placeId: params.placeId, range: params.range ?? null };
+    return { kind: 'place', placeId: params.placeId, range: params.range ?? null, filters: params.filters };
   if (params.categoryId) return { kind: 'category', categoryId: params.categoryId, month };
   return null;
 }
@@ -127,6 +129,7 @@ export function scopedRows(
         transactions,
         {
           currency: mainCurrency,
+          activity: readMapFilters(scope.filters),
           range: scope.range ? placeRange(scope.range, now, calendar).span : null,
         },
         calendar,

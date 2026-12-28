@@ -32,6 +32,8 @@ import {
   groupPlaces,
   isAtPlace,
   placeRange,
+  readMapFilters,
+  rangeLabel,
   placeRegular,
   placesTotal,
   sharePercent,
@@ -65,7 +67,7 @@ async function openInMaps(place: Place) {
 }
 
 export default function PlaceScreen() {
-  const params = useLocalSearchParams<{ id: string; range?: string }>();
+  const params = useLocalSearchParams<{ id: string; range?: string; filters?: string }>();
   const insets = useSafeAreaInsets();
   const dark = useUniwind().theme === 'dark';
   const [hasMap] = useState(mapsAvailable);
@@ -73,10 +75,12 @@ export default function PlaceScreen() {
   const proposals = useValue(pendingProposals$(userId));
   const aliases = useMerchantAliases(userId);
 
+  const activity = useMemo(() => readMapFilters(params.filters), [params.filters]);
   const range = useMemo(() => placeRange(params.range, new Date(), deviceCalendar), [params.range]);
+  const span = activity ? activity.range : range.span;
   const places = useMemo(
-    () => groupPlaces(transactions, { currency, range: range.span }, deviceCalendar),
-    [transactions, currency, range],
+    () => groupPlaces(transactions, { currency, activity, range: activity ? null : span }, deviceCalendar),
+    [transactions, currency, span, activity],
   );
   const place = places.find((candidate) => candidate.id === params.id) ?? null;
   const nameOf = (raw: string | null) => merchantName(raw, aliases);
@@ -108,10 +112,11 @@ export default function PlaceScreen() {
     );
   }
 
-  const regular = placeRegular(place);
+  const spending = !activity || activity.kind === 'expense';
+  const regular = spending ? placeRegular(place) : null;
   const regularWallet = regular?.walletId ? lookups.walletNames[regular.walletId] : null;
   const noticed = regular
-    ? `${nameOf(regular.merchant)} is your regular. ${regular.visits} visits ${range.words}, about ${formatMoney(regular.averageMinor, currency)} each${regularWallet ? `, always ${regularWallet}` : ''}.`
+    ? `${nameOf(regular.merchant)} is your regular. ${regular.visits} visits${activity ? '' : ' ' + range.words}, about ${formatMoney(regular.averageMinor, currency)} each${regularWallet ? `, always ${regularWallet}` : ''}.`
     : null;
   const lead = categoryLook(place.categories[0]?.categoryId ?? null);
 
@@ -172,7 +177,10 @@ export default function PlaceScreen() {
           style={{ marginTop: -SHEET_OVERLAP }}
         >
           <PlaceHero
-            heading={`Spent here ${range.words}`}
+            heading={activity
+              ? activity.range ? rangeLabel(activity.range, new Date(), deviceCalendar) : 'Total here'
+              : `Spent here ${range.words}`}
+            spending={spending}
             totalMinor={place.totalMinor}
             count={place.count}
             days={place.days}
@@ -187,6 +195,7 @@ export default function PlaceScreen() {
             onReview={(proposal) => router.push({ pathname: '/review', params: { id: proposal.id } })}
           />
           <WhatYouBought
+            spending={spending}
             categories={place.categories}
             totalMinor={place.totalMinor}
             currency={currency}
@@ -210,7 +219,7 @@ export default function PlaceScreen() {
                 className="text-foreground"
                 accessibilityRole="header"
               >
-                Payments
+                {spending ? 'Payments' : 'Transactions'}
               </Text>
               <Text
                 variant="meta"
@@ -248,6 +257,7 @@ export default function PlaceScreen() {
                     kind: 'place',
                     placeId: place.id,
                     range: params.range ?? null,
+                    filters: params.filters,
                   }),
                 })
               }
@@ -258,7 +268,7 @@ export default function PlaceScreen() {
       <MapHeader
         scope="place"
         title={place.name}
-        subtitle={[place.area, range.span && spanLabel(range.span)].filter(Boolean).join(', ')}
+        subtitle={[place.area, !activity && span && spanLabel(span)].filter(Boolean).join(', ')}
         action={{
           name: 'directions',
           icon: 'directions',

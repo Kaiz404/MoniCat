@@ -3,6 +3,14 @@ import { currencyCodeSchema, positiveMinorAmountSchema } from './money';
 
 export const transactionTypeSchema = z.enum(['income', 'expense', 'transfer']);
 
+export const mapFiltersSchema = z.object({
+  kind: z.union([transactionTypeSchema, z.literal('all')]),
+  range: z.object({ from: z.string().date(), to: z.string().date() }).nullable(),
+  walletIds: z.array(z.string()).readonly(),
+  categoryIds: z.array(z.string()).readonly(),
+});
+export type MapFilters = z.infer<typeof mapFiltersSchema>;
+
 /** How a ledger row was captured. Rows written before sources existed have none: show them as manual. */
 export const transactionSourceSchema = z.enum([
   'manual',

@@ -13,6 +13,7 @@ import { deviceCalendar } from '@/lib/dates/device-calendar';
 
 export function PlaceHero({
   heading,
+  spending = true,
   totalMinor,
   count,
   days,
@@ -21,6 +22,7 @@ export function PlaceHero({
   share,
 }: {
   heading: string;
+  spending?: boolean;
   totalMinor: MinorAmount;
   count: number;
   days: number;
@@ -49,7 +51,7 @@ export function PlaceHero({
         className="mt-1 text-ink-2"
         style={{ fontVariant: ['tabular-nums'] }}
       >
-        {`${plural(count, 'payment')} on ${plural(days, 'day')}, ${each} each`}
+        {`${plural(count, spending ? 'payment' : 'transaction')} on ${plural(days, 'day')}, ${each} each`}
       </Text>
       <View className="mt-2 flex-row flex-wrap items-center gap-2">
         {top ? (
@@ -64,7 +66,7 @@ export function PlaceHero({
           variant="body"
           className="text-ink-2"
         >
-          {`${share}% of spending at places`}
+          {`${share}% of ${spending ? 'spending' : 'the total'} at places`}
         </Text>
       </View>
     </View>
@@ -123,11 +125,13 @@ export function PendingHere({
 }
 
 export function WhatYouBought({
+  spending = true,
   categories,
   totalMinor,
   currency,
   look,
 }: {
+  spending?: boolean;
   categories: { categoryId: string | null; totalMinor: MinorAmount }[];
   totalMinor: MinorAmount;
   currency: CurrencyCode;
@@ -145,7 +149,7 @@ export function WhatYouBought({
         className="text-foreground"
         accessibilityRole="header"
       >
-        What you bought
+        {spending ? 'What you bought' : 'By category'}
       </Text>
       <View
         accessibilityRole="image"

@@ -264,3 +264,43 @@ describe('placeLocation', () => {
     });
   });
 });
+
+describe('Activity on the map', () => {
+  const activity = { kind: 'all', categoryIds: [], walletIds: [], range: null } as const;
+  const ledger = [
+    row('older', MAMAK, 300, { transactionDate: '2026-10-01T00:00:00Z' }),
+    row('meal', MAMAK, 200, { transactionDate: '2026-10-09T16:30:00Z' }),
+    row('pay', MAMAK, 500, { transactionDate: '2026-10-10T14:00:00Z', type: 'income', categoryId: 'salary', walletId: 'bank' }),
+    row('move', KLCC, 750, { type: 'transfer', categoryId: null, transferToWalletId: 'bank' }),
+    row('no spot', null, 400),
+    row('other currency', KLCC, 900, { currency: 'USD' }),
+  ];
+
+  it.each([['Asia/Kuala_Lumpur', 700], ['America/Los_Angeles', 500]] as const)(
+    'intersects both multi-selects with local dates in %s and keeps the original pin',
+    (zone, total) => {
+      const calendar = createCalendar(zone);
+      const all = groupPlaces(ledger, { currency: 'MYR', activity }, calendar);
+      const places = groupPlaces(ledger, {
+        currency: 'MYR',
+        activity: {
+          ...activity,
+          categoryIds: ['food', 'salary'],
+          walletIds: ['cash', 'bank'],
+          range: { from: '2026-10-10', to: '2026-10-10' },
+        },
+      }, calendar);
+      expect(all.map((place) => place.totalMinor)).toEqual([1000, 750]);
+      expect(places).toHaveLength(1);
+      expect(places[0]).toMatchObject({ id: all[0]!.id, totalMinor: total });
+    },
+  );
+
+  it('matches a transfer by its destination and keeps spending previews expense-only', () => {
+    const transfers = groupPlaces(ledger, {
+      currency: 'MYR', activity: { ...activity, kind: 'transfer', walletIds: ['bank'] },
+    }, KL);
+    expect(transfers.map((place) => place.totalMinor)).toEqual([750]);
+    expect(groupPlaces(ledger, { currency: 'MYR' }, KL).map((place) => place.totalMinor)).toEqual([500]);
+  });
+});

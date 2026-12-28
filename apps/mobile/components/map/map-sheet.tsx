@@ -1,18 +1,14 @@
 import type { ReactNode } from 'react';
-import { ScrollView, View } from 'react-native';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { View } from 'react-native';
 import Animated, {
+  useAnimatedRef,
   useAnimatedStyle,
-  useSharedValue,
-  withSpring,
+  useReducedMotion,
+  useScrollOffset,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import {
-  FLING_COMMIT_THRESHOLD,
-  projectedPosition,
-  springs,
-} from '@repo/design';
+import { Press } from '@/components/ui/press';
 import { tid } from '@/lib/test-ids';
 
 type MapSheetProps = {
@@ -22,6 +18,8 @@ type MapSheetProps = {
   children: ReactNode;
 };
 
+const HANDLE = 34;
+
 export function MapSheet({
   collapsedTop,
   expandedTop,
@@ -29,75 +27,56 @@ export function MapSheet({
   children,
 }: MapSheetProps) {
   const insets = useSafeAreaInsets();
-  const top = useSharedValue(collapsedTop);
-  const start = useSharedValue(collapsedTop);
-  const travel = collapsedTop - expandedTop;
+  const scroll = useAnimatedRef<Animated.ScrollView>();
+  const offset = useScrollOffset(scroll);
+  const reduceMotion = useReducedMotion();
+  const travel = Math.max(0, collapsedTop - expandedTop);
+  const height = windowHeight - expandedTop;
 
-  const settle = (target: number, velocity = 0) => {
-    'worklet';
-    top.set(withSpring(target, { ...springs.sheet, velocity }));
-  };
-
-  const toggle = () => {
-    'worklet';
-    settle(top.get() > expandedTop + travel / 2 ? expandedTop : collapsedTop);
-  };
-
-  const pan = Gesture.Pan()
-    .onStart(() => start.set(top.get()))
-    .onUpdate((event) => {
-      top.set(Math.min(collapsedTop, Math.max(expandedTop, start.get() + event.translationY)));
-    })
-    .onEnd((event) => {
-      const moved = projectedPosition(top.get(), event.velocityY) - start.get();
-      const wasCollapsed = start.get() > expandedTop + travel / 2;
-      const commit = Math.abs(moved) >= travel * FLING_COMMIT_THRESHOLD;
-      const target = wasCollapsed
-        ? commit && moved < 0
-          ? expandedTop
-          : collapsedTop
-        : commit && moved > 0
-          ? collapsedTop
-          : expandedTop;
-      settle(target, event.velocityY);
-    });
-  const tap = Gesture.Tap().onEnd(() => toggle());
-
+  // A single native scroll consumes the spacer before scrolling the rows. Clip the fixed
+  // viewport to the exposed part of the drawer so the map above it still receives touches.
   const sheetStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: top.get() }],
+    height: height - travel + Math.min(travel, Math.max(0, offset.value)),
   }));
+  const toggle = () => scroll.current?.scrollTo({
+    y: offset.value < travel / 2 ? travel : 0,
+    animated: !reduceMotion,
+  });
 
   return (
     <Animated.View
-      className="absolute left-0 right-0 top-0 rounded-t-sheet bg-canvas"
-      style={[
-        {
-          height: windowHeight - expandedTop,
-          boxShadow: '0 12px 32px rgba(23,24,26,0.18)',
-        },
-        sheetStyle,
-      ]}
+      className="absolute bottom-0 left-0 right-0 overflow-hidden rounded-t-sheet bg-canvas"
+      style={[{ boxShadow: '0 12px 32px rgba(23,24,26,0.18)' }, sheetStyle]}
     >
-      <GestureDetector gesture={Gesture.Exclusive(pan, tap)}>
-        <View
-          testID={tid('map', 'sheet', 'grabber')}
-          accessible
-          accessibilityRole="adjustable"
-          accessibilityLabel="Expand or shrink the list"
-          accessibilityActions={[{ name: 'activate' }]}
-          onAccessibilityAction={() => toggle()}
-          className="h-[34px] items-center pt-2.5"
-        >
-          <View className="h-[5px] w-9 rounded-full bg-hairline" />
-        </View>
-      </GestureDetector>
-      <ScrollView
-        contentContainerClassName="gap-3.5 px-5"
-        contentContainerStyle={{ paddingBottom: travel + insets.bottom + 40 }}
+      <Animated.ScrollView
+        ref={scroll}
+        testID={tid('map', 'sheet', 'scroll')}
+        style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height }}
+        contentContainerStyle={{ minHeight: height + travel, paddingBottom: insets.bottom + 40 }}
+        stickyHeaderIndices={[1]}
+        snapToOffsets={[0, travel]}
+        snapToEnd={false}
+        bounces={false}
+        overScrollMode="never"
+        scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
       >
-        {children}
-      </ScrollView>
+        <View style={{ height: travel }} />
+        <View className="bg-canvas">
+          <Press
+            testID={tid('map', 'sheet', 'grabber')}
+            accessibilityLabel="Expand or shrink the list"
+            onPress={toggle}
+            className="items-center pt-2.5"
+            style={{ height: HANDLE }}
+          >
+            <View className="h-[5px] w-9 rounded-full bg-hairline" />
+          </Press>
+        </View>
+        <View className="gap-3.5 px-5">
+          {children}
+        </View>
+      </Animated.ScrollView>
     </Animated.View>
   );
 }

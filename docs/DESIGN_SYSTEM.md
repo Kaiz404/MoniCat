@@ -64,6 +64,8 @@ Cream ground, Paper cards, Ink text and primary buttons (the Current+ palette; v
 
 ## Motion
 
+- Let one swipe expand a drawer before scrolling its list, or return the list to the top before lowering the drawer.
+
 - Motion shows cause and effect, keeps spatial orientation and answers touch. It never makes money feel frivolous.
 - Bounce belongs to containers; anything that encodes money moves on the `value` spring. Every animation is interruptible.
 - One expressive moment per screen. A number is never hidden or moving for more than about 200 ms.
@@ -107,6 +109,7 @@ Use a kit component before inventing a new one. [`apps/mobile/README.md`](../app
 | Typed text on a form | `TextTile` (`apps/mobile/components/amount/text-tile.tsx`) | The capture field's shape, on every form. |
 | An existing value | `InPlaceField`, `InPlaceGroup` (`apps/mobile/components/ui/in-place-field.tsx`) | One field open at a time. A save may return `{ undo }` for the saved toast. On a form with Save changes the value is a plain input where it stands, saved with the rest (`apps/mobile/components/wallets/wallet-edit-card.tsx`). |
 | New money | `AmountPage` (`apps/mobile/components/amount/amount-page.tsx`) | The keypad page: Type it, Record a debt, a repayment, lending more, a new bill. No arithmetic and no currency switch; the wallet sets the currency. |
+| Transaction filters | `FilterRow` | Activity and the map share the same row and picker sheets. |
 | A filter or pick capsule | `Chip` (`apps/mobile/components/ui/chip.tsx`) | 36 tall with a 44 hit area. |
 | A few fixed options | `Segmented` (`apps/mobile/components/ui/segmented.tsx`) | Sizes `default`, `medium`, `compact`. Every one glides under the finger. |
 | A switch | `Toggle` (`apps/mobile/components/ui/toggle.tsx`) | The one 52 × 32 switch. |

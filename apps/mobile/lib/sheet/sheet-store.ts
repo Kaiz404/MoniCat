@@ -2,7 +2,6 @@ import { useSyncExternalStore } from 'react';
 import { Keyboard } from 'react-native';
 import type { MinorAmount, TransactionType } from '@repo/types';
 
-import type { PickerOption } from '@/components/sheets/option-picker-sheet';
 import type { IconSymbolName } from '@/components/ui/icon-symbol';
 import type { WalletKind } from '@/constants/wallet-form';
 import type { GridLayout } from '@/lib/dates/grid-pages';
@@ -104,10 +103,6 @@ type Sheets = {
       selectedIds: readonly string[];
     };
     result: { ids: string[] };
-  };
-  option: {
-    request: { title: string; options: PickerOption[]; selectedId: string };
-    result: string;
   };
   activityKind: { request: { selected: ActivityKind }; result: ActivityKind };
   notificationApp: {

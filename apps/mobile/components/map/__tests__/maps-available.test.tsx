@@ -1,7 +1,8 @@
 import 'react-native-gesture-handler/jestSetup';
-import { render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 
+import { getOpenSheet } from '@/lib/sheet/sheet-store';
 import MapScreen from '@/app/map';
 import PlaceScreen from '@/app/place/[id]';
 
@@ -27,7 +28,7 @@ jest.mock('react-native-maps', () => {
     __esModule: true,
     PROVIDER_GOOGLE: 'google',
     default: MockMapView,
-    Marker: () => null,
+    Marker: jest.requireActual('react-native').View,
   };
 });
 jest.mock('expo-location', () => ({
@@ -64,7 +65,12 @@ jest.mock('@/components/map/use-places', () => ({
   usePlaceSources: () => ({
     userId: 'kai',
     currency: 'MYR',
-    transactions: [mockTransaction],
+    transactions: [
+      mockTransaction,
+      { ...mockTransaction, id: 'pay', type: 'income', amountMinor: 5000, locationName: 'Office', locationLatitude: 3.18 },
+    ],
+    categories: [],
+    wallets: [],
     lookups: {
       categoriesById: {},
       walletNames: { maybank: 'Maybank' },
@@ -131,6 +137,28 @@ describe('the map when the installed build has no Google Maps key', () => {
     expect(screen.getByText('Google map')).toBeTruthy();
     expect(screen.getByTestId('map.places.fit')).toBeTruthy();
     expect(screen.queryByText('Map unavailable')).toBeNull();
+  });
+
+  it('updates markers, the total and selection together, including no matches', async () => {
+    mockNative.hasGoogleMapsKey = () => true;
+    await render(<MapScreen />);
+    const choose = async (kind: 'income' | 'transfer') => {
+      await fireEvent.press(screen.getByTestId('activity.filter.type'));
+      const sheet = getOpenSheet();
+      if (sheet?.kind !== 'activityKind') throw new Error('Missing type picker');
+      await act(async () => sheet.settle(kind));
+    };
+    expect(screen.getByLabelText('Bangsar, RM18.20')).toBeTruthy();
+    expect(screen.getByText('RM68.20 at 2 places')).toBeTruthy();
+    await choose('income');
+    expect(screen.queryByLabelText('Bangsar, RM18.20')).toBeNull();
+    expect(screen.getByLabelText('Office, RM50.00')).toBeTruthy();
+    expect(screen.getByLabelText('Selected place, Office, RM50.00')).toBeTruthy();
+    expect(screen.getByText('RM50.00 at 1 place')).toBeTruthy();
+    await choose('transfer');
+    expect(screen.queryByLabelText('Office, RM50.00')).toBeNull();
+    expect(screen.queryByTestId('map.place-card.open')).toBeNull();
+    expect(screen.getByText('No places match these filters.')).toBeTruthy();
   });
 
   it('keeps the map on a build older than the check, which cannot answer', async () => {

@@ -1,8 +1,9 @@
-import { addMinor, type CurrencyCode, type MinorAmount, type PlaceRangeKey } from '@repo/types';
+import { mapFiltersSchema, type MapFilters, addMinor, type CurrencyCode, type MinorAmount, type PlaceRangeKey } from '@repo/types';
 
 import { addDays, type Calendar, dayOfMonth, daysBetween, type DayKey, monthOf, weekday } from '../calendar';
 import { monthShort, shortDate } from '../glossary';
 import { countsAsSpending, spendOf } from '../ledger';
+import { filterActivity, withinRange } from './activity-filter';
 import type { FinanceTransaction } from './types';
 
 /** Rows within this distance of a place's anchor belong to it. */
@@ -44,7 +45,18 @@ export type Place = LatLng & {
   transactions: FinanceTransaction[];
 };
 
+export function readMapFilters(raw?: string): MapFilters | undefined {
+  if (!raw) return undefined;
+  try {
+    return mapFiltersSchema.safeParse(JSON.parse(raw)).data;
+  } catch {
+    return undefined;
+  }
+}
+
 export type PlaceFilter = {
+  /** The full map covers every Activity type. Spending summaries keep their expense-only scope. */
+  activity?: MapFilters;
   currency: CurrencyCode;
   categoryId?: string | null;
   walletId?: string | null;
@@ -79,10 +91,10 @@ export function isAtPlace(place: LatLng, point: LatLng): boolean {
   return distanceM(place, point) <= PLACE_RADIUS_M;
 }
 
-function located(transaction: FinanceTransaction, currency: CurrencyCode): transaction is Located {
+function located(transaction: FinanceTransaction, filter: PlaceFilter): transaction is Located {
   return (
-    countsAsSpending(transaction) &&
-    transaction.currency === currency &&
+    (filter.activity !== undefined || countsAsSpending(transaction)) &&
+    transaction.currency === filter.currency &&
     transaction.locationLatitude !== null &&
     transaction.locationLongitude !== null
   );
@@ -143,7 +155,7 @@ function inSpan(
 }
 
 /**
- * Groups located expenses in one currency into places, largest total first.
+ * Groups located transactions in one currency into places, largest total first.
  * Anchors come from every located row, so a filter never moves or renames a
  * place; the filter only decides which rows count toward its totals.
  */
@@ -153,8 +165,16 @@ export function groupPlaces(
   calendar: Calendar,
 ): Place[] {
   const rows = transactions
-    .filter((transaction): transaction is Located => located(transaction, filter.currency))
+    .filter((transaction): transaction is Located => located(transaction, filter))
     .sort((a, b) => a.transactionDate.localeCompare(b.transactionDate) || a.id.localeCompare(b.id));
+
+  const matching = filter.activity
+    ? new Set(withinRange(
+        filterActivity(rows, { ...filter.activity, query: '', categoryNames: {} }),
+        filter.activity.range,
+        calendar,
+      ))
+    : null;
 
   // A place ID names one shop, so rows that carry one gather by it; two shops in one mall stay
   // two places. Rows without one fall back to distance.
@@ -175,7 +195,7 @@ export function groupPlaces(
 
   const places: Place[] = [];
   for (const anchor of anchors) {
-    const counted = anchor.members.filter((row) => counts(row, filter, calendar));
+    const counted = anchor.members.filter((row) => matching ? matching.has(row) : counts(row, filter, calendar));
     if (!counted.length) continue;
     const byCategory = new Map<string | null, MinorAmount>();
     for (const row of counted)

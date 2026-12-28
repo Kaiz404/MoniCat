@@ -142,6 +142,7 @@ The store, writes and the new-table checklist are in [`.cursor/rules/mobile-expo
 
 ### Activity (`app/(tabs)/activity.tsx`)
 
+- Activity and the map share `useActivityFilters` and `FilterRow`. The map passes its selection to `groupPlaces`, the place page and See all. `MapSheet` scrolls through the drawer travel before the rows. Other sheets use the remaining pull after their list reaches the top.
 - `filterActivity` and `groupActivityDays` from `@repo/core` filter and group the rows; the day totals count the main currency only.
 - The rows page through `PagedTransactions` (`components/activity/paged-transactions.tsx`), 20 a page, also used by `/budget/spending`, `/transactions` and the wallet page.
 - Select ticks rows for a split; the tab bar becomes the selection bar through `components/nav/tab-bar-takeover.ts`.

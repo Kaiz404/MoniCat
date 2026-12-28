@@ -1340,21 +1340,40 @@ describe('leaving a form with unsaved changes asks first (#264)', () => {
   });
 });
 
-it('filters the map by date and category and can restore all places', async () => {
+it('uses Activity filters in the drawer and keeps them when opening a place', async () => {
   await mount('/map', { profile: 'full', theme: 'dark' });
-  const tap = async (id: string) => {
-    await fireEvent.press(screen.getByTestId(id));
+  const tap = async (testID: string) => {
+    await fireEvent.press(screen.getByTestId(testID));
     await settle();
   };
-  await tap('map.range');
-  await tap('sheet.option.all');
   expect(screen.getByLabelText('Dates, All time')).toBeTruthy();
-  const total = screen.getByText(/ at \d+ places$/).props.children;
-  await tap('map.category');
-  await tap(tid('sheet', 'option', FOOD));
-  expect(screen.getByLabelText('Categories, Food & Dining')).toBeTruthy();
-  expect(screen.queryByText(total)).toBeNull();
-  await tap('map.category');
+  await tap('activity.range');
+  await tap('sheet.range.this-month');
+  await tap('activity.range.clear');
+  await tap('activity.filter.type');
+  await tap('sheet.option.transfer');
+  expect(screen.queryByTestId('activity.filter.category')).toBeNull();
+  expect(screen.getByText('RM100.00 at 1 place')).toBeTruthy();
+  await tap('activity.filter.type');
   await tap('sheet.option.all');
-  expect(screen.getByText(total)).toBeTruthy();
+  const total = screen.getByText(/ at \d+ places$/).props.children;
+  await tap('activity.filter.wallet');
+  await tap('sheet.select-all');
+  await tap(tid('sheet', 'option', WALLET));
+  await tap(tid('sheet', 'option', id('wallet', 'cash')));
+  await tap('sheet.apply');
+  expect(screen.getByLabelText('Wallets, 2 wallets')).toBeTruthy();
+  await tap('activity.filter.category');
+  await tap('sheet.select-all');
+  await tap(tid('sheet', 'category', FOOD));
+  await tap(tid('sheet', 'category', systemCategoryId('Groceries')));
+  await tap('sheet.apply');
+  expect(screen.getByLabelText('Categories, 2 categories')).toBeTruthy();
+  expect(screen.queryByText(total)).toBeNull();
+  expect(screen.getByLabelText('Selected place, Bangsar, RM293.80')).toBeTruthy();
+  await tap('map.place-card.open');
+  expect(screen.getByText('TOTAL HERE')).toBeTruthy();
+  expect(screen.getAllByTestId(/^map\.place\.payment\./)).toHaveLength(6);
+  await tap('map.place.see-all');
+  expect(screen.getByText('6 transactions')).toBeTruthy();
 });

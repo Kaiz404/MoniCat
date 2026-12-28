@@ -18,9 +18,9 @@ tags:
 - assertVisible:
     id: map.places.fit
 - assertVisible:
-    id: map.range
+    id: activity.range
 - assertVisible:
-    id: map.category
+    id: activity.filter.type
 - assertVisible:
     id: map.place-card.open
 - assertVisible: See this place
@@ -32,31 +32,41 @@ tags:
 - assertVisible:
     id: map.place-card.open
 - tapOn:
-    id: map.range
+    id: activity.range
 - tapOn:
-    id: sheet.option.7d
+    id: sheet.range.this-month
 - tapOn:
-    id: map.range
+    id: activity.range.clear
 - tapOn:
-    id: sheet.option.all
+    id: activity.filter.type
 - tapOn:
-    id: map.range
+    id: sheet.option.expense
+- swipe:
+    from:
+      id: activity.filter.wallet
+    direction: LEFT
 - tapOn:
-    id: sheet.option.30d
-- assertVisible:
-    id: map.place-card.open
+    id: activity.filter.category
 - tapOn:
-    id: map.category
+    id: sheet.select-all
+- tapOn: Food & Dining
+- tapOn: Groceries
 - tapOn:
-    id: sheet.option.all
+    id: sheet.apply
+- assertVisible: 'Categories, 2 categories'
 - takeScreenshot: m1-l4-filter
-
-# The grabber lifts the sheet to just under the header.
-- tapOn:
-    id: map.sheet.grabber
+- swipe:
+    start: 50%, 85%
+    end: 50%, 35%
+    duration: 700
+- waitForAnimationToEnd
 - assertVisible: Top places
 - takeScreenshot: m1-top-places
-- tapOn:
-    id: map.sheet.grabber
+- swipe:
+    start: 50%, 35%
+    end: 50%, 90%
+    duration: 700
+- waitForAnimationToEnd
+- takeScreenshot: m1-collapsed
 - tapOn:
     id: map.places.back

@@ -180,7 +180,11 @@ The welcome page is the one way in (#262): the "monicat" wordmark at the top; at
 
 ### Map
 
-Inside the Where you spend bottom drawer, between the grab handle and the place card, use one scrolling row of Activity filter chips for Dates and Categories ([XM-Places #289](https://github.com/Kaiz404/MoniCat/issues/289)). Each opens a single-choice sheet. The range control offers Last 7 days, Last 30 days (the default) and All time, rolling windows ending today. The empty state's action is **Add an expense**. A build with no Google Maps key draws Sand where the map goes, with the capsule reading **Map unavailable** and no Fit button; the sheet and the place page keep working.
+The Where you spend drawer holds Activity’s filter row above the place card ([XM-Places #289](https://github.com/Kaiz404/MoniCat/issues/289)). Dates start at All time and accept presets or custom days. Type, Wallets and Categories use Activity’s choices and multi-select rules. Pins, totals, place details and See all follow the same located transactions in the main currency. All types adds the amounts across types. Home’s preview counts spending only.
+
+Swipe up anywhere in the drawer to expand it, then scroll the list. A downward swipe scrolls back to the first row and continues lowering the drawer in the same gesture.
+
+The empty state's action is **Add an expense**. A build with no Google Maps key draws Sand where the map goes, with the capsule reading **Map unavailable** and no Fit button; the sheet and the place page keep working.
 
 ### States
 

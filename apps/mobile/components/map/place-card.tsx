@@ -56,7 +56,7 @@ export function PlaceCard({ place, look, currency, sentence, onOpen }: PlaceCard
             className={look.color ? 'text-on-category' : 'text-foreground'}
             numberOfLines={1}
           >
-            {`${plural(place.count, 'payment')} on ${plural(place.days, 'day')}`}
+            {`${plural(place.count, 'transaction')} on ${plural(place.days, 'day')}`}
           </Text>
         </View>
         <Text

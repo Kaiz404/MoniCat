@@ -8,6 +8,7 @@ import {
 import { StyleSheet, Text } from 'react-native';
 import { State } from 'react-native-gesture-handler';
 import {
+  createGestureController,
   fireGestureHandler,
   getByGestureTestId,
 } from 'react-native-gesture-handler/jest-utils';
@@ -115,6 +116,25 @@ describe('Sheet body drag', () => {
     await scrollListTo(240);
     await dragDown();
     expect(onDismiss).not.toHaveBeenCalled();
+  });
+
+  it.each([[260, 0], [520, 1]])('hands the same %i px pull to the sheet after the first 240 px', async (distance, dismissals) => {
+    const onDismiss = jest.fn();
+    await renderList(onDismiss);
+    await scrollListTo(240);
+    const pan = createGestureController('sheet.body.drag');
+    await act(async () => {
+      pan.begin();
+      pan.activate();
+    });
+    await scrollListTo(140);
+    await act(async () => pan.update({ translationY: 100 }));
+    await scrollListTo(0);
+    await act(async () => {
+      pan.update({ translationY: distance });
+      pan.end({ translationY: distance, velocityY: 0 });
+    });
+    expect(onDismiss).toHaveBeenCalledTimes(dismissals);
   });
 
   it('closes on the next pull once the list is back at its top', async () => {

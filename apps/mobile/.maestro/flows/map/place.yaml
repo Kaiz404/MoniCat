@@ -21,12 +21,12 @@ tags:
     timeout: 5000
 - assertVisible:
     id: map.place.directions
-- assertVisible: What you bought
+- assertVisible: By category
 - takeScreenshot: m1-l5-place
 - scrollUntilVisible:
     element:
       id: map.place.see-all
-- assertVisible: Payments
+- assertVisible: Transactions
 - assertVisible: Newest first
 # See all pushes the place's list under the place page; Back returns to it.
 - tapOn:
