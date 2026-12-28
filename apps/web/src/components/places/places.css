@@ -29,7 +29,7 @@ html[data-layout='rail-one-column'] .places {
 html[data-layout='phone'] .places {
   --map-h: 340px;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: 'filters' 'stage' 'side';
+  grid-template-areas: 'stage' 'filters' 'side';
   margin: 4px calc(-1 * var(--spacing-screen)) 0;
   gap: 12px;
 }

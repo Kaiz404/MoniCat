@@ -119,6 +119,9 @@ export async function verifyPlaces(t) {
       if (phone) {
         const tops = await p.locator('.map-filters button:visible').evaluateAll((buttons) => buttons.map((button) => Math.round(button.getBoundingClientRect().top)));
         check(`${where}: all three filters share a row`, tops.length === 3 && new Set(tops).size === 1, tops);
+        const map = await p.locator('.places-map').boundingBox();
+        const panel = await p.locator('.places-side').boundingBox();
+        check(`${where}: the row sits below the map and above place details`, tops[0] >= map.y + map.height && tops[0] < panel.y, tops);
         await p.getByRole('combobox', { name: /^Dates:/ }).click();
         await p.getByRole('option', { name: 'Last 7 days' }).waitFor();
         await p.keyboard.press('Escape');

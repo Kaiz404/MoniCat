@@ -57,7 +57,7 @@ Each rule is an imperative, the owner's words and the source. Cite a rule by its
 - **I3.** Edit values in place on the phone's own keyboard; no extra layer, no sliders. "it doesnt really make sense to have to trigger a bottom drawer sheet to edit an amount" (canvas, 18 Oct; #19, #36, #138) The field opens inside the card that holds the value, which stays where it is. "the card just kind of like pops out of place and it looks kind of weird" (24 Dec)
 - **I4.** Pick dates from Moni's compact grids or calendar, never long lists or native controls. "It should not be bottom of drawer like this. It's kind of weird." (#77, #81, #99, #111)
 - **I5.** Hide what can't be picked; in a fixed grid leave its cell empty. "If a button is like not a valid choice, then like why even show it?" (#141, #142)
-- **I6.** Reuse Activity’s single row of filter triggers on the map. Make filters one row of triggers ("All wallets", "2 wallets") over one multi-select sheet. (#44, #45, #135)
+- **I6.** Reuse Activity’s single row of filter triggers inside the map’s bottom drawer, above the place card. Make filters one row of triggers ("All wallets", "2 wallets") over one multi-select sheet. (#44, #45, #135)
 - **I7.** Do the work for the user: guess, prefill and read at once; they confirm. "Moni never places any guess at all" (#127, #128, #215, #216) Start a helpful default on, where the user sees it. "can you make it like enabled by default?" (27 Dec)
 - **I8.** Let every picker create the missing item and return with it picked. "I need to exit and go out before I can create a new category." (#132)
 - **I9.** Keep every option of the full form in guided flows, wallet textures included. (9 Dec)
