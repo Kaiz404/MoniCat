@@ -129,6 +129,17 @@ node scripts/release/play.mjs resume --track production
 
 Widen a production rollout (5%, 20%, 50%, 100%) only after a day with no new crash in Sentry for that release.
 
+### APK download
+
+https://monicat.app links to `monicat.apk` on the latest GitHub Release. It is the universal APK that Play signs from each uploaded AAB with the app signing key, so Google sign-in and Maps work and Play can later update the install in place. `apk.sh` publishes it on the newest `android/v*` tag's release, and does nothing when the release already has it. CI's Deploy mobile job runs it on every push to `main`. By hand, with `gh` signed in:
+
+```bash
+scripts/release/apk.sh --dry-run    # everything but the publish
+scripts/release/apk.sh              # [--file <path>]
+```
+
+Without the service account key, download the APK in Play Console (**App bundle explorer > Downloads > Signed, universal APK**) and pass it with `--file`. If Play answers 403, the service account may also need the **View app information** permission (unverified).
+
 ### Over-the-air updates
 
 EAS Update ships JavaScript to installed builds without Play. Each build asks one channel: `production` is the Play build, `preview` is the daily app from `build-apk.sh --preview`, and `e2e` is MoniCat E2E. The app checks at launch in the background and runs a new update from the next launch, so a tester gets a fix on their second open. Profile › Check for updates fetches it at once and restarts into it, and the line above it gives the running commit and its age. Tap that line to copy the update id and runtime, and compare them with the ones `ota.sh` printed. An install whose native code is older than the update never gets it; it needs a new build. A native change needs a Play release: a new native module, a config plugin, a native setting in `app.json`, or an SDK upgrade.

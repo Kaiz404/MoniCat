@@ -1,10 +1,14 @@
 import assert from 'node:assert/strict';
 import { createVerify, generateKeyPairSync } from 'node:crypto';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
 
 import { parseManifest } from './aab.mjs';
 import {
   accessToken,
+  ApkNotReady,
   createPlay,
   haltReleases,
   jwtClaims,
@@ -37,7 +41,7 @@ function fakePlay(routes) {
     calls.push(init.body instanceof Uint8Array ? call : init.body ? `${call} ${init.body}` : call);
     const route = routes[call] ?? routes[`${init.method} ${url.replace(/^https:\/\/[^/]+/, '')}`];
     const [status, body] = typeof route === 'function' ? route() : (route ?? [200, {}]);
-    return new Response(JSON.stringify(body), { status });
+    return new Response(body instanceof Uint8Array ? body : JSON.stringify(body), { status });
   };
   return { calls, play: createPlay({ fetch, token: 't0k', account: KEY.client_email }) };
 }
@@ -368,6 +372,65 @@ test('release notes keep whole lines within 500 characters', () => {
   const long = trimNotes('x'.repeat(600));
   assert.equal(long.length, 500);
   assert.equal(long.at(-1), '…');
+});
+
+const apk = (hash, downloadId) => ({
+  certificateSha256Hash: hash,
+  ...(downloadId && { generatedUniversalApk: { downloadId } }),
+});
+
+async function fetchApk(generatedApks, routes = {}) {
+  const dir = mkdtempSync(join(tmpdir(), 'play-apk-'));
+  const out = join(dir, 'monicat.apk');
+  const { calls, play } = fakePlay({
+    [`GET ${APP}/generatedApks/9`]: [200, { generatedApks }],
+    ...routes,
+  });
+  try {
+    await run(parseCommand(['apk', '--version-code', '9', '--out', out]), { play, log: silent });
+    return { calls, written: readFileSync(out) };
+  } catch (error) {
+    assert.equal(existsSync(out), false);
+    throw error;
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+test('apk downloads the universal APK of the one signing key that has one, byte for byte', async () => {
+  // Not valid UTF-8, so reading the body as text would change it.
+  const bytes = new Uint8Array([0x50, 0x4b, 0x03, 0x04, 0xff, 0x00, 0x80]);
+  const download = `GET ${APP}/generatedApks/9/downloads/d1:download?alt=media`;
+  const { calls, written } = await fetchApk([apk('AA'), apk('BB', 'd1')], {
+    [download]: [200, bytes],
+  });
+  assert.deepEqual(calls, [`GET ${APP}/generatedApks/9`, download]);
+  assert.deepEqual(written, Buffer.from(bytes));
+});
+
+test('apk says to wait when Play has made no universal APK yet', async () => {
+  await assert.rejects(fetchApk([apk('AA')]), (error) => {
+    assert.ok(error instanceof ApkNotReady);
+    assert.match(error.message, /no universal APK for versionCode 9 yet/);
+    return true;
+  });
+});
+
+test('apk refuses to pick between two signing keys', async () => {
+  await assert.rejects(
+    fetchApk([apk('AA', 'd1'), apk('BB', 'd2')]),
+    /2 signing keys, SHA-256 AA and BB/,
+  );
+});
+
+test('apk takes only a positive whole versionCode', () => {
+  for (const code of ['0', '1.5', '9a', '../9']) {
+    assert.throws(
+      () => parseCommand(['apk', '--version-code', code, '--out', 'a.apk']),
+      /--version-code must be a positive whole number/,
+      code,
+    );
+  }
 });
 
 function field(number, value) {
