@@ -205,6 +205,16 @@
   text-transform: uppercase;
 }
 
+[data-theme='dark'] .auth-panel-kicker {
+  color: var(--color-on-mint);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .auth-panel-kicker {
+    color: var(--color-on-mint);
+  }
+}
+
 .auth-panel h2 {
   margin: 0;
   font-size: 44px;
@@ -263,6 +273,33 @@
   border-radius: 14px;
   background: var(--color-card);
   line-height: 0;
+}
+
+/* Scanners need dark modules on a light ground, so in dark mode the card inverts to the light primary. */
+[data-theme='dark'] :is(.qr-card, .qr-card .qr-logo) {
+  background: var(--color-primary);
+}
+
+[data-theme='dark'] :is(.qr-card, .qr-card .qr-box) {
+  color: var(--color-primary-foreground);
+}
+
+[data-theme='dark'] .qr-card .meta {
+  color: var(--color-on-ink-meta);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) :is(.qr-card, .qr-card .qr-logo) {
+    background: var(--color-primary);
+  }
+
+  :root:not([data-theme='light']) :is(.qr-card, .qr-card .qr-box) {
+    color: var(--color-primary-foreground);
+  }
+
+  :root:not([data-theme='light']) .qr-card .meta {
+    color: var(--color-on-ink-meta);
+  }
 }
 
 .qr-steps {

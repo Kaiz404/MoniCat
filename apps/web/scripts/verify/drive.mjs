@@ -349,6 +349,20 @@ async function signInWithPassword(context) {
   return page;
 }
 
+/** Runs in the page: the card's luminance over the modules', below 1 when the code is light on dark. */
+function qrContrast() {
+  const luminance = (color) => {
+    const [r, g, b] = color.match(/[\d.]+/g).map((v) => {
+      const c = Number(v) / 255;
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const ground = luminance(getComputedStyle(document.querySelector('.qr-card')).backgroundColor);
+  const modules = luminance(getComputedStyle(document.querySelector('.qr-card .qr-box')).color);
+  return (ground + 0.05) / (modules + 0.05);
+}
+
 async function stubQr(context) {
   const later = (ms) => new Date(Date.now() + ms).toISOString();
   await context.route('**/functions/v1/qr-start', (route) =>
@@ -402,6 +416,19 @@ try {
   const timer = await page.locator('.qr-card .meta').textContent().catch(() => '');
   check('the QR card counts down to the next code', /New code in \d:\d\d/.test(timer ?? ''), timer);
   await pair('auth-sign-in', 'r3/W2-Auth.png', await shot(page, 'auth-sign-in-1440'));
+
+  for (const theme of ['light', 'dark']) {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: theme });
+    await ctx.addInitScript(() => localStorage.setItem('moni-theme', 'system'));
+    await stubQr(ctx);
+    const p = await ctx.newPage();
+    await p.goto(`${base}/login`);
+    await p.locator('[data-qr-state="showing"]').waitFor({ timeout: 15_000 }).catch(() => {});
+    const contrast = await p.evaluate(qrContrast).catch(() => null);
+    check(`the QR is dark on light in ${theme}, so a phone can read it`, contrast !== null && contrast >= 7, contrast);
+    await shot(p, `auth-sign-in-1440-${theme}`);
+    await ctx.close();
+  }
 
   check(
     'the door is Welcome to MoniCat: Google, Continue with email as plain text, then the terms line',

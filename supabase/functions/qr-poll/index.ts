@@ -11,7 +11,7 @@ serve(async (req) => {
   const admin = adminClient();
   const secretHash = await sha256Hex(pollSecret);
 
-  // Two tries: a concurrent poll may rotate the code between our read and our write.
+  // Two tries: a concurrent poll may rotate the code, or a phone hold it, between our read and our write.
   for (let attempt = 0; attempt < 2; attempt++) {
     const now = new Date();
     const request = await findQrRequest(admin, 'poll_secret_hash', secretHash);
@@ -41,6 +41,8 @@ serve(async (req) => {
           .update({ code, code_expires_at: codeExpiresAt.toISOString() })
           .eq('poll_secret_hash', secretHash)
           .eq('code', step.staleCode)
+          // A phone that scanned since our read holds the code past now; leave it.
+          .lte('code_expires_at', now.toISOString())
           .is('token_hash', null)
           .select('id');
         if (error) throw error;

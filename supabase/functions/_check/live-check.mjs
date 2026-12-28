@@ -255,6 +255,12 @@ async function qrCheck({ rotation }) {
   check('qr-approve refuses a call without a session (401)', unsigned.status === 401, unsigned);
   const named = await fn('qr-approve', { token: phone.token, body: { code, step: 'check' } });
   check('qr-approve check names the browser', named.json?.browser === 'Chrome on Windows', named);
+  const held = await fn('qr-poll', { body: { pollSecret } });
+  check(
+    'the scanned code is held past its minute',
+    held.json?.code === code && Date.parse(held.json?.codeExpiresAt) > Date.parse(start.json.codeExpiresAt),
+    held,
+  );
   const approved = await fn('qr-approve', { token: phone.token, body: { code, step: 'approve' } });
   check('qr-approve approve returns { ok: true }', approved.status === 200 && approved.json?.ok === true, approved);
   const again = await fn('qr-approve', { token: phone.token, body: { code, step: 'approve' } });

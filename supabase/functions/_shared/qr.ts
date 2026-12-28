@@ -1,6 +1,7 @@
 // The QR sign-in rules, free of Supabase and the network so the tests can call them directly.
 
 const CODE_TTL_MS = 60_000;
+const HOLD_MS = 2 * 60_000;
 export const REQUEST_TTL_MS = 10 * 60_000;
 // A web page that rotates its code every minute starts about one request per visit; ten in a
 // request's lifetime leaves room for a few tabs behind one address.
@@ -32,7 +33,7 @@ export function pollStep(request: QrRequest | null, now: Date): PollStep {
 }
 
 type ApproveCheck =
-  | { ok: true; browser: string }
+  | { ok: true; browser: string; requestExpiresAt: Date }
   | { ok: false; reason: 'expired' | 'used' };
 
 /** Whether the phone may approve the request its scanned code points at. */
@@ -41,12 +42,17 @@ export function approveCheck(request: QrRequest | null, now: Date): ApproveCheck
     return { ok: false, reason: 'expired' };
   }
   if (request.tokenHash !== null) return { ok: false, reason: 'used' };
-  return { ok: true, browser: request.browser };
+  return { ok: true, browser: request.browser, requestExpiresAt: request.expiresAt };
 }
 
 /** The next code's lifetime, never past the request's own. */
 export function codeExpiry(now: Date, requestExpiresAt: Date): Date {
   return new Date(Math.min(now.getTime() + CODE_TTL_MS, requestExpiresAt.getTime()));
+}
+
+/** How long a scanned code stays put while the phone asks its question, never past the request's own end. */
+export function holdExpiry(now: Date, requestExpiresAt: Date): Date {
+  return new Date(Math.min(now.getTime() + HOLD_MS, requestExpiresAt.getTime()));
 }
 
 const BROWSERS: [RegExp, string][] = [

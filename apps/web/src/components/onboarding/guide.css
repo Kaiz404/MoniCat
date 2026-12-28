@@ -158,6 +158,31 @@ html[data-layout='phone'] .guide-button:has(.guide-key) {
   line-height: 0;
 }
 
+/* Scanners need dark modules on a light ground: in dark mode the code sits on a light plate. */
+[data-theme='dark'] .get-the-app .qr-box {
+  margin: 16px;
+  color: var(--color-primary-foreground);
+  background: var(--color-primary);
+  box-shadow: 0 0 0 16px var(--color-primary);
+}
+
+[data-theme='dark'] .get-the-app .qr-logo {
+  background: var(--color-primary);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .get-the-app .qr-box {
+    margin: 16px;
+    color: var(--color-primary-foreground);
+    background: var(--color-primary);
+    box-shadow: 0 0 0 16px var(--color-primary);
+  }
+
+  :root:not([data-theme='light']) .get-the-app .qr-logo {
+    background: var(--color-primary);
+  }
+}
+
 .get-the-app-store {
   display: inline-flex;
   align-items: center;

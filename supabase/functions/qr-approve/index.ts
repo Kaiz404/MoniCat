@@ -1,7 +1,8 @@
 // The phone's side of a QR sign-in, with the user's access token. `check` names the browser behind a
-// scanned code; `approve` mints a magic-link token for the caller and binds it to that request once.
+// scanned code and holds that code while the user decides; `approve` mints a magic-link token for the
+// caller and binds it to that request once.
 import { adminClient, callerId, fail, json, readJson, serve } from '../_shared/http.ts';
-import { approveCheck } from '../_shared/qr.ts';
+import { approveCheck, holdExpiry } from '../_shared/qr.ts';
 import { findQrRequest } from '../_shared/qr-store.ts';
 
 const REFUSED = {
@@ -18,9 +19,21 @@ serve(async (req) => {
   const userId = await callerId(admin, req);
   if (!userId) return fail('Sign in on your phone first', 401);
 
-  const check = approveCheck(await findQrRequest(admin, 'code', code), new Date());
+  const checkedAt = new Date();
+  const check = approveCheck(await findQrRequest(admin, 'code', code), checkedAt);
   if (!check.ok) return fail(REFUSED[check.reason].message, REFUSED[check.reason].status);
-  if (step === 'check') return json({ browser: check.browser });
+  if (step === 'check') {
+    // No row back means a poll rotated the code between our read and this write.
+    const { data, error } = await admin
+      .from('qr_sign_ins')
+      .update({ code_expires_at: holdExpiry(checkedAt, check.requestExpiresAt).toISOString() })
+      .eq('code', code)
+      .is('token_hash', null)
+      .select('id');
+    if (error) throw error;
+    if (data.length === 0) return fail(REFUSED.expired.message, REFUSED.expired.status);
+    return json({ browser: check.browser });
+  }
 
   const { data: found, error: userError } = await admin.auth.admin.getUserById(userId);
   if (userError) throw userError;

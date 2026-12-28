@@ -1,6 +1,6 @@
 import { assertEquals } from 'jsr:@std/assert@1';
 
-import { approveCheck, browserLabel, clientIp, pollStep, type QrRequest } from './qr.ts';
+import { approveCheck, browserLabel, clientIp, holdExpiry, pollStep, type QrRequest } from './qr.ts';
 
 const at = (time: string) => new Date(`2026-11-19T${time}Z`);
 
@@ -50,13 +50,28 @@ Deno.test('an approved request hands out its token hash even after the code minu
 });
 
 Deno.test('the phone may approve a live code once', () => {
-  assertEquals(approveCheck(waiting, at('10:00:59')), { ok: true, browser: 'Chrome on Windows' });
+  assertEquals(approveCheck(waiting, at('10:00:59')), {
+    ok: true,
+    browser: 'Chrome on Windows',
+    requestExpiresAt: at('10:10:00'),
+  });
   assertEquals(approveCheck({ ...waiting, tokenHash: 'hash' }, at('10:00:30')), { ok: false, reason: 'used' });
 });
 
 Deno.test('a code past its minute, or an unknown one, cannot be approved', () => {
   assertEquals(approveCheck(waiting, at('10:01:00')), { ok: false, reason: 'expired' });
   assertEquals(approveCheck(null, at('10:00:00')), { ok: false, reason: 'expired' });
+});
+
+Deno.test('a code scanned in its last second stays put for two minutes, then rotates', () => {
+  const held = { ...waiting, codeExpiresAt: holdExpiry(at('10:00:59'), waiting.expiresAt) };
+  assertEquals(pollStep(held, at('10:02:58')), { kind: 'waiting', code: 'code-1', codeExpiresAt: at('10:02:59') });
+  assertEquals(approveCheck(held, at('10:02:58')).ok, true);
+  assertEquals(pollStep(held, at('10:02:59')).kind, 'rotate');
+});
+
+Deno.test('a held code never outlives its request', () => {
+  assertEquals(holdExpiry(at('10:09:30'), waiting.expiresAt), at('10:10:00'));
 });
 
 Deno.test('the browser label names the browser and the system', () => {
