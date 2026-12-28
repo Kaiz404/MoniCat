@@ -203,7 +203,6 @@ function MonthView({
 }) {
   const { currency } = budget;
   const name = monthName(budget.month);
-  const sentence = budget.words.budgetLine;
   const looks = useMemo(() => {
     const latest = lastPaymentBySeries(data.transactions);
     const categories = Object.fromEntries(
@@ -299,16 +298,6 @@ function MonthView({
             />
           }
         />
-        {sentence ? (
-          <Text
-            testID={tid('budget', 'left')}
-            variant="meta"
-            className="text-ink-2"
-            style={{ fontVariant: ['tabular-nums'] }}
-          >
-            {sentence}
-          </Text>
-        ) : null}
         {firstExpense ? (
           <View className="items-start gap-2 pt-1">
             <Text

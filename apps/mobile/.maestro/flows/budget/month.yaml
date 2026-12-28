@@ -51,12 +51,6 @@ tags:
     id: budget.spend-ring.selected
 - assertVisible:
     id: budget.spend-ring.total
-- runFlow:
-    when:
-      visible:
-        id: budget.left
-    commands:
-      - takeScreenshot: b1-l3-left
 - scrollUntilVisible:
     element: By category
     centerElement: true

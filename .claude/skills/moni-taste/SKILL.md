@@ -46,6 +46,8 @@ Each rule is an imperative, the owner's words and the source. Cite a rule by its
 
 - **L19.** Label a row only when the label sets it apart; what most rows would share goes on the detail page, not the list. "would this kind of end up looking too cluttered, assuming that most of the transactions would probably be automated" (28 Dec)
 
+- **L20.** Put a section's title and its control above its card, the same on every section; a map is its own card, with no padding. "I would want those texts to be outside of the card instead… the whole card is the map" (28 Dec)
+
 ## Inputs (I)
 
 - **I1.** Give each kind of field one style; a group shares shape, width and height, and every value one size, never shrunk to fit. "Please keep everything consistent and equal width." (#84, #100; `FL-Fields` D, 11 Dec 2026: the category takes its own row)

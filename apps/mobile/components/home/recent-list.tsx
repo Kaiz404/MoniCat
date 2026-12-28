@@ -6,6 +6,7 @@ import { ListCard } from '@/components/ui/list-card';
 import { ListItemMotion } from '@/components/ui/list-motion';
 import { Press } from '@/components/ui/press';
 import { RiseIn, RiseInGroup } from '@/components/ui/rise-in';
+import { SectionHead } from '@/components/ui/section-head';
 import { blockId } from '@/components/ui/skeleton';
 import { Text } from '@/components/ui/text';
 import {
@@ -85,17 +86,10 @@ export function RecentList({
 function RecentHead({ onSeeAll }: { onSeeAll?: () => void }) {
   const tokens = useThemeTokens();
   return (
-    <View
+    <SectionHead
+      title="Recent"
       nativeID={blockId('recent-head')}
-      className="flex-row items-center justify-between"
     >
-      <Text
-        variant="sectionTitle"
-        className="text-foreground"
-        accessibilityRole="header"
-      >
-        Recent
-      </Text>
       {onSeeAll ? (
         <Press
           testID={tid('home', 'recent', 'see-all')}
@@ -114,7 +108,7 @@ function RecentHead({ onSeeAll }: { onSeeAll?: () => void }) {
           />
         </Press>
       ) : null}
-    </View>
+    </SectionHead>
   );
 }
 

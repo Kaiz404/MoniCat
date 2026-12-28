@@ -111,6 +111,7 @@ Ignore everything on the separate MoniCat Design Archive canvas, including the r
 
 ### Phone rules the web bends
 
+- The Budget's ring card also writes what is left or over, and after what, beside the ring; the phone says it only in the ring's middle. Home's card titles stay inside their cards.
 - A ⋯ shows only on the hovered or selected row, and right-click opens the same menu.
 - A key hint sits inside or touching the control it works (Done's Esc, the up chevron's K), never in a cluster to one side.
 - An item's detail opens in the side panel, Moni chat docks on the right and Add slides over, instead of sheets or pushed pages.

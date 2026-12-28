@@ -163,7 +163,7 @@ Canvas page Customisation: `CU-C2` (C1 to C5, the drawer), `CU-Textures` (every 
 
 Canvas `SX7-31` and `SX7-40` to `SX7-56`.
 
-- Paper card (radius 26), caps label **Spent by category** left, period picker right: a 34-tall Sand capsule, padding 0 10 0 14, label 14/600 Ink, `caret-down` 14 Ink 2. Its menu is the period dropdown's, anchored right 18, top 56, with a 1 Hairline ring and the same seven periods. Default 7 days.
+- Section title **Spent by category** above the Paper card (radius 26), as Recent's, with the period picker on its right: a 34-tall Sand capsule, padding 0 10 0 14, label 14/600 Ink, `caret-down` 14 Ink 2. Its menu is the period dropdown's, anchored right 18, top 56, with a 1 Hairline ring and the same seven periods. Default 7 days.
 - Plot 314 wide, 150 tall plus 4. Two 1-wide Hairline gridlines, at RM0 and at a nice value (10, 20, 50, 100, 200, 500 and up, the largest under the top), labelled 12 Meta in whole ringgit; the axis column is as wide as its longest label + 8. The top of the scale is the larger of the biggest bar and that gridline, × 1.08.
 - Bars: one per bucket, centred in an equal slot, width min(26, 62% of the slot), top corners radius min(8, half the width). Segments stack the period's categories in one order, the biggest period total at the bottom, 1.5 apart (none under 2.5 tall). A bar with more than six categories shows the top five and Other. An empty bucket is a 4-tall Sand light stub (radius 2); a bucket still to come is that stub at 60%.
 - Break: when the biggest bar is over 3 × the next, the scale tops out at 1.5 × the next, the big bar runs to the plot's top (24 down), two Paper slashes (2.5 wide) cross it 16 below its top, and its amount sits above it, 12/700 whole ringgit.

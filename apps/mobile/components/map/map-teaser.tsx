@@ -11,13 +11,14 @@ import { PlacePins, usePinClusters } from '@/components/map/place-pins';
 import { usePlaceSources } from '@/components/map/use-places';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { Press } from '@/components/ui/press';
+import { SectionHead } from '@/components/ui/section-head';
 import { Text } from '@/components/ui/text';
 import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import { tid } from '@/lib/test-ids';
 import { formatMoney, groupPlaces, regionFor, type Place } from '@repo/core';
 import { deviceCalendar } from '@/lib/dates/device-calendar';
 
-const HEIGHT = 132;
+const HEIGHT = 168;
 const LABELS = 3;
 /** Only the biggest places: at this size more pins overlap and clip at the edge. */
 const PINS = 3;
@@ -84,15 +85,10 @@ export function MapTeaser({
       testID={tid('home', 'open-map')}
       accessibilityLabel={label}
       onPress={onOpen}
-      className="gap-2.5 rounded-card bg-card px-[18px] py-3.5"
+      pressedClassName="bg-transparent"
+      className="gap-2"
     >
-      <View className="flex-row items-center justify-between">
-        <Text
-          variant="cardTitle"
-          className="text-foreground"
-        >
-          Where you spend
-        </Text>
+      <SectionHead title="Where you spend">
         <View className="flex-row items-center gap-0.5">
           <Text className="text-[15px] leading-[21px] font-display-semibold text-deep-mint">
             Open map
@@ -103,11 +99,11 @@ export function MapTeaser({
             color={tokens.deepMint}
           />
         </View>
-      </View>
+      </SectionHead>
       <View
         pointerEvents="none"
         importantForAccessibility="no-hide-descendants"
-        className="overflow-hidden rounded-field bg-sand-light"
+        className="overflow-hidden rounded-card bg-sand-light"
         style={{ height: HEIGHT }}
         onLayout={(event) => setSize(event.nativeEvent.layout)}
       >

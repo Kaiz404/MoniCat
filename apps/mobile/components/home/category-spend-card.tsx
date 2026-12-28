@@ -28,6 +28,7 @@ import type { Frame } from '@/components/charts/zoom';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { LayoutView } from '@/components/ui/layout-view';
 import { Press } from '@/components/ui/press';
+import { SectionHead } from '@/components/ui/section-head';
 import { Text } from '@/components/ui/text';
 import { TintBubble } from '@/components/ui/transaction-row';
 import { useThemeTokens, type ThemeTokens } from '@/hooks/use-theme-tokens';
@@ -512,16 +513,9 @@ export function CategorySpendCard({
       onTouchStart={() => {
         touchedHere.current = true;
       }}
-      className="gap-2.5 rounded-card bg-card px-[18px] pb-3.5 pt-4"
+      className="gap-2"
     >
-      <View className="h-[34px] flex-row items-center justify-between">
-        <Text
-          variant="caps"
-          className="text-muted"
-          accessibilityRole="header"
-        >
-          Spent by category
-        </Text>
+      <SectionHead title="Spent by category">
         <PeriodMenu
           name="by-category"
           tone="card"
@@ -532,34 +526,36 @@ export function CategorySpendCard({
             setView({ shown: null, pick: null, expanded: false });
           }}
         />
-      </View>
-      <Animated.View
-        key={period}
-        entering={FadeIn.duration(180)}
-        onLayout={(event) => setWidth(Math.floor(event.nativeEvent.layout.width))}
-      >
-        <Bars
-          ledger={ledger}
-          period={period}
-          pick={pick}
-          onTap={tap}
-          onReach={setPick}
+      </SectionHead>
+      <View className="gap-2.5 rounded-card bg-card px-[18px] pb-3.5 pt-4">
+        <Animated.View
+          key={period}
+          entering={FadeIn.duration(180)}
+          onLayout={(event) => setWidth(Math.floor(event.nativeEvent.layout.width))}
+        >
+          <Bars
+            ledger={ledger}
+            period={period}
+            pick={pick}
+            onTap={tap}
+            onReach={setPick}
+            categoriesById={categoriesById}
+            currency={currency}
+            width={width}
+          />
+        </Animated.View>
+        <Breakdown
+          head={picked ? picked.head : periodHead(ledger, period)}
+          amounts={picked ? picked.amounts : whole}
+          rowsMost={rowsMost}
+          expanded={expanded}
+          onExpand={(next) => setView((view) => ({ ...view, expanded: next }))}
           categoriesById={categoriesById}
           currency={currency}
-          width={width}
+          tokens={tokens}
+          onClear={pick === null ? null : () => setPick(null)}
         />
-      </Animated.View>
-      <Breakdown
-        head={picked ? picked.head : periodHead(ledger, period)}
-        amounts={picked ? picked.amounts : whole}
-        rowsMost={rowsMost}
-        expanded={expanded}
-        onExpand={(next) => setView((view) => ({ ...view, expanded: next }))}
-        categoriesById={categoriesById}
-        currency={currency}
-        tokens={tokens}
-        onClear={pick === null ? null : () => setPick(null)}
-      />
+      </View>
     </View>
   );
 }
