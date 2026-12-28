@@ -7,10 +7,9 @@ import { openSpending } from '@/components/budget/open-spending';
 import { ReportRow } from '@/components/budget/report-row';
 import { BudgetRing } from '@/components/budget/ring';
 import { useGuideBar } from '@/components/onboarding/use-guide';
-import { Button } from '@/components/ui/button';
 import { EmptyTile } from '@/components/ui/empty-tile';
 import { ListCard } from '@/components/ui/list-card';
-import { Text } from '@/components/ui/text';
+import { SectionHead, SectionLink } from '@/components/ui/section-head';
 import {
   budgetNote,
   formatMoney,
@@ -99,24 +98,14 @@ export function ByCategory({
 
   return (
     <View className="gap-2">
-      <View className="min-h-11 flex-row items-center justify-between">
-        <Text
-          variant="sectionTitle"
-          className="text-foreground"
-          accessibilityRole="header"
-        >
-          By category
-        </Text>
-        <Button
+      <SectionHead title="By category">
+        <SectionLink
           testID={tid('budget', 'edit-budgets')}
-          variant="tertiary"
           label="Edit"
-          icon="chevron-right"
           accessibilityLabel="Edit budgets"
-          className="-mr-3.5"
           onPress={openEdit}
         />
-      </View>
+      </SectionHead>
       <ListCard>
         {lines.map((line) => {
           const note = budgetNote(line.spentMinor, line.budgetMinor, currency);

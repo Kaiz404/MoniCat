@@ -1,10 +1,10 @@
 import { View } from 'react-native';
 
 import { ReportRow } from '@/components/budget/report-row';
-import { Button } from '@/components/ui/button';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { InPlaceField, type Saved } from '@/components/ui/in-place-field';
 import { ListCard } from '@/components/ui/list-card';
+import { SectionHead, SectionLink } from '@/components/ui/section-head';
 import { Press } from '@/components/ui/press';
 import { Text } from '@/components/ui/text';
 import { TintBubble } from '@/components/ui/transaction-row';
@@ -43,25 +43,13 @@ export function MerchantList<M extends MerchantSpend>({
   if (!merchants.length) return null;
   return (
     <View className="gap-2">
-      <View
-        className={`flex-row justify-between ${onSeeAll ? 'items-center' : 'items-baseline'}`}
-      >
-        <Text
-          variant="sectionTitle"
-          className="text-foreground"
-          accessibilityRole="header"
-        >
-          Top merchants
-        </Text>
+      <SectionHead title="Top merchants">
         {note && onSeeAll ? (
-          <Button
+          <SectionLink
             testID={tid('budget', 'merchants', 'see-all')}
-            variant="tertiary"
             label={note}
-            icon="chevron-right"
             accessibilityLabel={`See all ${note}`}
             onPress={onSeeAll}
-            className="-mr-3.5"
           />
         ) : note ? (
           <Text
@@ -71,7 +59,7 @@ export function MerchantList<M extends MerchantSpend>({
             {note}
           </Text>
         ) : null}
-      </View>
+      </SectionHead>
       <ListCard>
         {merchants.map((merchant) => (
           <MerchantSpendRow

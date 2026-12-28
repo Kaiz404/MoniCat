@@ -19,6 +19,7 @@ import {
   type Saved,
 } from '@/components/ui/in-place-field';
 import { ListCard } from '@/components/ui/list-card';
+import { SectionHead, SectionLink } from '@/components/ui/section-head';
 import { Page, PageActions, PageScroll } from '@/components/ui/page';
 import { HeaderIconButton } from '@/components/ui/header-icon-button';
 import { PickerField } from '@/components/ui/picker-field';
@@ -531,21 +532,11 @@ export default function BillScreen() {
 
           {history.length || skippedRow ? (
             <View className="gap-2.5 pt-2">
-              <View className="flex-row items-center justify-between">
-                <Text
-                  variant="sectionTitle"
-                  className="text-foreground"
-                  accessibilityRole="header"
-                >
-                  History
-                </Text>
+              <SectionHead title="History">
                 {payments.length > history.length ? (
-                  <Button
+                  <SectionLink
                     testID={tid('budget', 'bill', 'see-all')}
-                    variant="tertiary"
                     label="See all"
-                    icon="chevron-right"
-                    className="-mr-3.5"
                     onPress={() =>
                       router.push({
                         pathname: '/transactions',
@@ -557,7 +548,7 @@ export default function BillScreen() {
                     }
                   />
                 ) : null}
-              </View>
+              </SectionHead>
               <ListCard>
                 {skippedRow ? (
                   <View

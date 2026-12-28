@@ -48,6 +48,8 @@ Each rule is an imperative, the owner's words and the source. Cite a rule by its
 
 - **L20.** Put a section's title and its control above its card, the same on every section; a map is its own card, with no padding. "I would want those texts to be outside of the card instead… the whole card is the map" (28 Dec)
 
+- **L21.** Draw a section head's link as plain words with no fill, and open a map card with no press animation. "I don't want the entire card to like animate when I tap… it should just be a text, like same as the recents button" (28 Dec)
+
 ## Inputs (I)
 
 - **I1.** Give each kind of field one style; a group shares shape, width and height, and every value one size, never shrunk to fit. "Please keep everything consistent and equal width." (#84, #100; `FL-Fields` D, 11 Dec 2026: the category takes its own row)

@@ -1,19 +1,15 @@
 import { View } from 'react-native';
 
 import { EmptyTile } from '@/components/ui/empty-tile';
-import { IconSymbol } from '@/components/ui/icon-symbol';
 import { ListCard } from '@/components/ui/list-card';
 import { ListItemMotion } from '@/components/ui/list-motion';
-import { Press } from '@/components/ui/press';
 import { RiseIn, RiseInGroup } from '@/components/ui/rise-in';
-import { SectionHead } from '@/components/ui/section-head';
+import { SectionHead, SectionLink } from '@/components/ui/section-head';
 import { blockId } from '@/components/ui/skeleton';
-import { Text } from '@/components/ui/text';
 import {
   useTransactionHold,
 } from '@/components/transaction/use-transaction-hold';
 import { TransactionRow, TransactionRowBlank } from '@/components/ui/transaction-row';
-import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import {
   type FinanceTransaction,
   transactionRow,
@@ -84,29 +80,17 @@ export function RecentList({
 }
 
 function RecentHead({ onSeeAll }: { onSeeAll?: () => void }) {
-  const tokens = useThemeTokens();
   return (
     <SectionHead
       title="Recent"
       nativeID={blockId('recent-head')}
     >
       {onSeeAll ? (
-        <Press
+        <SectionLink
           testID={tid('home', 'recent', 'see-all')}
+          label="See all"
           onPress={onSeeAll}
-          pressedClassName="bg-transparent"
-          hitSlop={{ top: 11, bottom: 11 }}
-          className="flex-row items-center gap-0.5"
-        >
-          <Text className="text-[15px] font-display-semibold text-deep-mint">
-            See all
-          </Text>
-          <IconSymbol
-            name="chevron-right"
-            size={18}
-            color={tokens.deepMint}
-          />
-        </Press>
+        />
       ) : null}
     </SectionHead>
   );

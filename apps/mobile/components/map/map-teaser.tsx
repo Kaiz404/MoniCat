@@ -9,11 +9,8 @@ import { FALLBACK_REGION } from '@/components/map/map-style';
 import { miniMapStyles } from '@repo/design';
 import { PlacePins, usePinClusters } from '@/components/map/place-pins';
 import { usePlaceSources } from '@/components/map/use-places';
-import { IconSymbol } from '@/components/ui/icon-symbol';
 import { Press } from '@/components/ui/press';
-import { SectionHead } from '@/components/ui/section-head';
-import { Text } from '@/components/ui/text';
-import { useThemeTokens } from '@/hooks/use-theme-tokens';
+import { SectionHead, SectionLink } from '@/components/ui/section-head';
 import { tid } from '@/lib/test-ids';
 import { formatMoney, groupPlaces, regionFor, type Place } from '@repo/core';
 import { deviceCalendar } from '@/lib/dates/device-calendar';
@@ -53,7 +50,6 @@ export function MapTeaser({
   currency,
   onOpen,
 }: MapTeaserProps) {
-  const tokens = useThemeTokens();
   const dark = useUniwind().theme === 'dark';
   const { categoryLook } = usePlaceSources();
   const [hasMap] = useState(mapsAvailable);
@@ -81,52 +77,49 @@ export function MapTeaser({
     : 'Where you spend. Open the map';
 
   return (
-    <Press
-      testID={tid('home', 'open-map')}
-      accessibilityLabel={label}
-      onPress={onOpen}
-      pressedClassName="bg-transparent"
-      className="gap-2"
-    >
+    <View className="gap-2">
       <SectionHead title="Where you spend">
-        <View className="flex-row items-center gap-0.5">
-          <Text className="text-[15px] leading-[21px] font-display-semibold text-deep-mint">
-            Open map
-          </Text>
-          <IconSymbol
-            name="chevron-right"
-            size={18}
-            color={tokens.deepMint}
-          />
-        </View>
+        <SectionLink
+          testID={tid('home', 'open-map')}
+          label="Open map"
+          onPress={onOpen}
+        />
       </SectionHead>
-      <View
-        pointerEvents="none"
-        importantForAccessibility="no-hide-descendants"
-        className="overflow-hidden rounded-card bg-sand-light"
-        style={{ height: HEIGHT }}
-        onLayout={(event) => setSize(event.nativeEvent.layout)}
+      <Press
+        testID={tid('home', 'map')}
+        accessibilityLabel={label}
+        onPress={onOpen}
+        pressedScale={1}
+        pressedClassName="bg-transparent"
       >
-        {hasMap ? (
-          <MapView
-            liteMode
-            provider={PROVIDER_GOOGLE}
-            style={{ flex: 1 }}
-            customMapStyle={dark ? miniMapStyles.dark : miniMapStyles.light}
-            initialRegion={region}
-            toolbarEnabled={false}
-            moveOnMarkerPress={false}
-          >
-            <PlacePins
-              clusters={clusters}
-              selectedId={null}
-              currency={currency}
-              look={categoryLook}
-              onPick={() => undefined}
-            />
-          </MapView>
-        ) : null}
-      </View>
-    </Press>
+        <View
+          pointerEvents="none"
+          importantForAccessibility="no-hide-descendants"
+          className="overflow-hidden rounded-card bg-sand-light"
+          style={{ height: HEIGHT }}
+          onLayout={(event) => setSize(event.nativeEvent.layout)}
+        >
+          {hasMap ? (
+            <MapView
+              liteMode
+              provider={PROVIDER_GOOGLE}
+              style={{ flex: 1 }}
+              customMapStyle={dark ? miniMapStyles.dark : miniMapStyles.light}
+              initialRegion={region}
+              toolbarEnabled={false}
+              moveOnMarkerPress={false}
+            >
+              <PlacePins
+                clusters={clusters}
+                selectedId={null}
+                currency={currency}
+                look={categoryLook}
+                onPick={() => undefined}
+              />
+            </MapView>
+          ) : null}
+        </View>
+      </Press>
+    </View>
   );
 }

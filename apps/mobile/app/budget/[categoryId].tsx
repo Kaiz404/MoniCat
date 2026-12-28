@@ -15,7 +15,6 @@ import { openSpending } from '@/components/budget/open-spending';
 import { useMerchantNames } from '@/components/merchants/use-merchant-names';
 import { useBudgetData } from '@/components/budget/use-budget';
 import { PaceChart } from '@/components/charts/pace-chart';
-import { Button } from '@/components/ui/button';
 import { NotFound } from '@/components/ui/empty-tile';
 import { HeaderIconButton } from '@/components/ui/header-icon-button';
 import { IconSymbol } from '@/components/ui/icon-symbol';
@@ -25,6 +24,7 @@ import {
   type Saved,
 } from '@/components/ui/in-place-field';
 import { ListCard } from '@/components/ui/list-card';
+import { SectionHead, SectionLink } from '@/components/ui/section-head';
 import { Page, PageScroll } from '@/components/ui/page';
 import { Text } from '@/components/ui/text';
 import { TransactionRow } from '@/components/ui/transaction-row';
@@ -375,25 +375,15 @@ export default function CategoryBudgetScreen() {
 
         {spend.length || pending.length ? (
           <View className="mt-1.5 gap-2">
-            <View className="min-h-11 flex-row items-center justify-between">
-              <Text
-                variant="sectionTitle"
-                className="text-foreground"
-                accessibilityRole="header"
-              >
-                Transactions
-              </Text>
+            <SectionHead title="Transactions">
               {spend.length > SHOWN_ROWS ? (
-                <Button
+                <SectionLink
                   testID={tid('budget', 'category', 'see-all')}
-                  variant="tertiary"
                   label="See all"
-                  icon="chevron-right"
-                  className="-mr-3.5"
                   onPress={() => openSpending({ kind: 'category', categoryId: category.id }, month)}
                 />
               ) : null}
-            </View>
+            </SectionHead>
             <ListCard>
               {pending.map((proposal) => (
                 <TransactionRow
