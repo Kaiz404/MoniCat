@@ -5,7 +5,7 @@ import { Cat } from '@/components/brand';
 import { Icon } from '@/components/icon';
 import { Glyph } from '@/components/ledger/glyph';
 import { showsGetApp } from '@/lib/get-app';
-import { SITE_FACTS, factText } from '@/lib/site-facts';
+import { ANDROID_APP } from '@/lib/site-facts';
 
 const CLOSED_KEY = 'moni-get-app-closed';
 
@@ -42,7 +42,7 @@ export function GetAppBanner() {
           <Icon name="close" size={20} />
         </button>
       </div>
-      <a className="btn btn-ink press" href={SITE_FACTS.googlePlayUrl.confirmed ? factText('googlePlayUrl') : undefined} target="_blank" rel="noreferrer">
+      <a className="btn btn-ink press" href={ANDROID_APP?.href} target="_blank" rel="noreferrer">
         <Glyph name="download" size={20} />
         Get the app
       </a>

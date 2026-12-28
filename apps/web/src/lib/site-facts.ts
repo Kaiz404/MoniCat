@@ -41,6 +41,11 @@ export const SITE_FACTS = {
   postalAddress: fact('No. 11, Jalan Midah 7, Taman Midah, 56000 Kuala Lumpur, Malaysia'),
   /** The Play Store listing, https://play.google.com/store/apps/details?id=<package>; the package is still a placeholder. */
   googlePlayUrl: confirm('Google Play link'),
+  /**
+   * The APK this site offers until the Play listing opens, `https://github.com/Kaiz404/MoniCat/releases/latest/download/monicat.apk`:
+   * the newest Play build, published by `scripts/release/apk.sh`. Confirm it only once that address downloads.
+   */
+  androidApkUrl: confirm('Android APK link'),
   statusPage: confirm('MoniCat status page'),
   /** The AI providers' retention terms, as OpenRouter's zero-data-retention routing promises them. */
   aiNoRetention: confirm('AI providers keep nothing and never train on it'),
@@ -78,6 +83,20 @@ export function factText(name: SiteFactName, lang: Lang = 'en'): string {
   const value: SiteFact = SITE_FACTS[name];
   return value.confirmed ? value.text[lang] : `[CONFIRM: ${value.label}]`;
 }
+
+/**
+ * Where a visitor gets the Android app: Google Play once it is listed, until then the APK in the landing page's
+ * Android section, and null while there is neither. `href` is where a "get the app" link goes.
+ */
+type AndroidApp = { from: 'play'; href: string } | { from: 'site'; href: '/#android'; apk: string } | null;
+
+function androidApp(): AndroidApp {
+  if (SITE_FACTS.googlePlayUrl.confirmed) return { from: 'play', href: factText('googlePlayUrl') };
+  if (SITE_FACTS.androidApkUrl.confirmed) return { from: 'site', href: '/#android', apk: factText('androidApkUrl') };
+  return null;
+}
+
+export const ANDROID_APP = androidApp();
 
 export function unconfirmedFacts(): SiteFactName[] {
   return (Object.keys(SITE_FACTS) as SiteFactName[]).filter((name) => !SITE_FACTS[name].confirmed);

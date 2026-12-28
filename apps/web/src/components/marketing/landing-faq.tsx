@@ -1,5 +1,6 @@
 import { mdiChevronDown } from '@mdi/js';
 import type { ReactNode } from 'react';
+import { ANDROID_APP } from '@/lib/site-facts';
 import { Fact, SupportEmail } from './fact';
 import { LandingH2, MdiIcon } from './parts';
 import './faq.css';
@@ -28,7 +29,12 @@ const QUESTIONS: readonly { q: string; a: ReactNode; open?: boolean; hidden?: bo
   },
   {
     q: 'Where can I get MoniCat?',
-    a: (
+    a: ANDROID_APP ? (
+      <>
+        On the web in any browser, and on Android from {ANDROID_APP.from === 'play' ? 'Google Play' : 'this page'}, with the same account
+        on both. Reading bank alerts needs the Android app.
+      </>
+    ) : (
       <>
         On the web in any browser, today. The Android app is coming soon, with the same account on both. Reading bank alerts will need
         the Android app.

@@ -1,7 +1,7 @@
 import { mdiArrowRight } from '@mdi/js';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { SITE_FACTS, factText } from '@/lib/site-facts';
+import { ANDROID_APP } from '@/lib/site-facts';
 
 /** An MDI icon by its path from `@mdi/js`, so the landing page needs no entry in the app's icon registry. */
 export function MdiIcon({ path, size = 22, className }: { path: string; size?: number; className?: string }) {
@@ -16,17 +16,11 @@ export function MdiIcon({ path, size = 22, className }: { path: string; size?: n
 export const WEB_APP_HREF = '/login';
 
 export function StorePill({ tone = 'ink', full = false, height = 56 }: { tone?: 'ink' | 'paper'; full?: boolean; height?: number }) {
-  const listed = SITE_FACTS.googlePlayUrl.confirmed;
   const className = ['lp-store', 'pr', tone === 'paper' && 'lp-store-paper', full && 'lp-full'].filter(Boolean).join(' ');
-  const content = (
-    <>
-      <span className="lp-store-small">Get it on</span>
-      <span className="lp-store-big">Google Play</span>
-    </>
-  );
-  return listed ? (
-    <a className={className} style={{ height }} href={factText('googlePlayUrl')}>
-      {content}
+  return ANDROID_APP ? (
+    <a className={className} style={{ height }} href={ANDROID_APP.href}>
+      <span className="lp-store-small">{ANDROID_APP.from === 'play' ? 'Get it on' : 'Download the'}</span>
+      <span className="lp-store-big">{ANDROID_APP.from === 'play' ? 'Google Play' : 'Android app'}</span>
     </a>
   ) : (
     <span className={className.replace(' pr', '')} style={{ height }} aria-label="Android app, coming soon">

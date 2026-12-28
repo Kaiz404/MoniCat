@@ -60,7 +60,7 @@ Row 2, the edges:
 
 | Board | Defines |
 | --- | --- |
-| `W2-LandingFinal`, `W2-LandingFinalPhone` | The public landing page and its phone width. The privacy card reads "AI that keeps nothing." with no AI switch. The "monicat" wordmark sits in the header and a 234 px mark in the footer |
+| `W2-LandingFinal`, `W2-LandingFinalPhone` | The public landing page and its phone width. The privacy card reads "AI that keeps nothing." with no AI switch. The "monicat" wordmark sits in the header and a 234 px mark in the footer. Board differs: while the Play listing is unconfirmed and `androidApkUrl` is confirmed (`site-facts.ts`), **Put it on your Android phone.** sits above Questions with the APK download, the page's QR from 900 wide, and three steps that show Android's own words, and the Android buttons lead there; no board draws it |
 | `W2-Auth` | Drawn from the build: the "monicat" lockup and Welcome to MoniCat; Continue with Google and Continue with email beside sign in with your phone by QR; Welcome back asking the password; Create your account (name and password, no birth month); Reset your password; Check your email |
 | `W3-Onboarding` | Drawn from the build: the phone's guide on the real app (canvas OB5), from Start with a wallet to You're all set |
 | `W2-States` | Skeletons (first load only), inline progress, errors, 404, 500, maintenance, offline, the toast catalogue, and the Discard changes? confirm |
@@ -143,7 +143,7 @@ Ignore everything on the separate MoniCat Design Archive canvas, including the r
 
 ## Open owner decisions
 
-- The facts still marked `[CONFIRM]` on the landing page and in the privacy policy and terms, all in `apps/web/src/lib/site-facts.ts`: price, tested banking apps, the Google Play link, the status page, the AI providers' retention and subscription record retention. The terms are English; the privacy policy is also in Malay at `/privacy/ms`, linked by one line at its foot. Then the owner's read-through and a lawyer's review of `docs/legal/`.
+- The facts still marked `[CONFIRM]` on the landing page and in the privacy policy and terms, all in `apps/web/src/lib/site-facts.ts`: price, tested banking apps, the Google Play link, the Android APK link, the status page, the AI providers' retention and subscription record retention. The terms are English; the privacy policy is also in Malay at `/privacy/ms`, linked by one line at its foot. Then the owner's read-through and a lawyer's review of `docs/legal/`.
 - The landing page's tagline "Money, sorted kindly." was flagged as a soft phrase.
 - Whether deleting one transaction asks to confirm or only offers Undo. The build follows W2-Parts: Delete asks first, with what it takes off the month, then the toast offers Undo.
 - Sync conflicts: prompt or last write wins. W2-States draws a prompt, but the shared store is last write wins and has no conflict signal, so the web is last write wins until `@repo/data` reports a conflict.

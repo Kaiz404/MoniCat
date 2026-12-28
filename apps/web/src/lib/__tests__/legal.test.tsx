@@ -162,6 +162,7 @@ describe('site facts', () => {
       'price',
       'testedBankingApps',
       'googlePlayUrl',
+      'androidApkUrl',
       'statusPage',
       'aiNoRetention',
       'subscriptionRetention',
