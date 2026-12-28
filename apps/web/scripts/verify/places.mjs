@@ -116,6 +116,13 @@ export async function verifyPlaces(t) {
         { ...state, nav, back, mapActive, lower },
       );
       check(`${where}: the map's land is not the light paper in dark`, theme === 'light' || state.land !== 'rgb(242, 236, 224)', state.land);
+      if (phone) {
+        const tops = await p.locator('.map-filters button:visible').evaluateAll((buttons) => buttons.map((button) => Math.round(button.getBoundingClientRect().top)));
+        check(`${where}: all three filters share a row`, tops.length === 3 && new Set(tops).size === 1, tops);
+        await p.getByRole('combobox', { name: /^Dates:/ }).click();
+        await p.getByRole('option', { name: 'Last 7 days' }).waitFor();
+        await p.keyboard.press('Escape');
+      }
       const band = await p.evaluate(() => {
         const map = document.querySelector('.places-map').getBoundingClientRect();
         const below = document.querySelector('section[aria-label="Day by day"]')?.getBoundingClientRect();

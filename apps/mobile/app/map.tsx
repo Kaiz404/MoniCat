@@ -5,7 +5,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AppState,
   Linking,
-  ScrollView,
   useWindowDimensions,
   View,
 } from 'react-native';
@@ -24,8 +23,9 @@ import { PlacePins, usePinClusters } from '@/components/map/place-pins';
 import { TopPlaces, TopPlacesBlank } from '@/components/map/top-places';
 import { usePlaceSources } from '@/components/map/use-places';
 import { Button } from '@/components/ui/button';
-import { Chip } from '@/components/ui/chip';
-import { Segmented } from '@/components/ui/segmented';
+import { FilterStrip, FilterTrigger } from '@/components/activity/filter-row';
+import { TintBubble } from '@/components/ui/transaction-row';
+import { openSheet } from '@/lib/sheet/sheet-store';
 import { Blank, blockId, Bone } from '@/components/ui/skeleton';
 import { Text } from '@/components/ui/text';
 import {
@@ -53,9 +53,8 @@ const SHEET_TOP_SHARE = 448 / 844;
 /** The map runs under the sheet's rounded top. */
 const SHEET_OVERLAP = 32;
 const HEADER_HEIGHT = 44;
-const BLANK_CHIPS = [96, 72, 84];
 
-function categoryChips(places: Place[]) {
+function rankedCategoryIds(places: Place[]) {
   const totals = new Map<string, MinorAmount>();
   for (const place of places)
     for (const { categoryId, totalMinor } of place.categories)
@@ -90,7 +89,7 @@ export default function MapScreen() {
     () => (categoryId ? groupPlaces(transactions, { currency, range: range.span, categoryId }, deviceCalendar) : inRange),
     [transactions, currency, range, categoryId, inRange],
   );
-  const chips = useMemo(() => categoryChips(inRange), [inRange]);
+  const categoryIds = useMemo(() => rankedCategoryIds(inRange), [inRange]);
   const selected = places.find((place) => place.id === selectedId) ?? places[0] ?? null;
   const clusters = usePinClusters(places, region, size, currency);
 
@@ -127,6 +126,33 @@ export default function MapScreen() {
 
   const open = (place: Place) =>
     router.push({ pathname: '/place/[id]', params: { id: place.id, range: rangeKey } });
+
+  const pickRange = async () => {
+    const picked = await openSheet({
+      kind: 'option',
+      title: 'Dates',
+      options: ranges.map(({ key, label }) => ({ id: key, name: label })),
+      selectedId: range.key,
+    });
+    const next = ranges.find(({ key }) => key === picked);
+    if (next) setRangeKey(next.key);
+  };
+
+  const pickCategory = async () => {
+    const picked = await openSheet({
+      kind: 'option',
+      title: 'Categories',
+      selectedId: categoryId ?? 'all',
+      options: [
+        { id: 'all', name: 'All categories' },
+        ...categoryIds.map((id) => {
+          const { name, icon, color } = categoryLook(id);
+          return { id, name, leading: <TintBubble icon={icon} color={color} /> };
+        }),
+      ],
+    });
+    if (picked) setCategoryId(picked === 'all' ? null : picked);
+  };
 
   const collapsedTop = Math.round(windowHeight * SHEET_TOP_SHARE);
   const categoryWords = categoryId ? ` on ${categoryLook(categoryId).name}` : '';
@@ -221,47 +247,26 @@ export default function MapScreen() {
                 />
               </View>
             ) : null}
-            <Segmented
-              screen="map"
-              name="range"
-              options={ranges.map((option) => ({ value: option.key, label: option.label }))}
-              value={rangeKey}
-              onChange={setRangeKey}
-              accessibilityLabel="Time range"
-            />
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              nativeID={blockId('map-chips')}
-              className="-mx-5 flex-grow-0"
-              contentContainerClassName="gap-2 px-5"
-              accessibilityLabel="Category"
-            >
-              <Chip
-                testID={tid('map', 'category', 'all')}
-                label="All"
-                selected={categoryId === null}
-                onPress={() => setCategoryId(null)}
+            <FilterStrip nativeID={blockId('map-chips')}>
+              <FilterTrigger
+                testID={tid('map', 'range')}
+                name="Dates"
+                label={range.label}
+                active={range.key !== 'all'}
+                onPress={() => void pickRange()}
               />
-              {state.kind === 'loading'
-                ? BLANK_CHIPS.map((width) => (
-                    <Bone
-                      key={width}
-                      className="h-9 rounded-full"
-                      style={{ width }}
-                    />
-                  ))
-                : null}
-              {chips.map((id) => (
-                <Chip
-                  key={id}
-                  testID={tid('map', 'category', id)}
-                  label={categoryLook(id).name}
-                  selected={categoryId === id}
-                  onPress={() => setCategoryId(id)}
+              {state.kind === 'loading' ? (
+                <Bone className="h-9 w-36 rounded-full" />
+              ) : categoryIds.length || categoryId ? (
+                <FilterTrigger
+                  testID={tid('map', 'category')}
+                  name="Categories"
+                  label={categoryId ? categoryLook(categoryId).name : 'All categories'}
+                  active={categoryId !== null}
+                  onPress={() => void pickCategory()}
                 />
-              ))}
-            </ScrollView>
+              ) : null}
+            </FilterStrip>
             {state.kind === 'loading' ? (
               <View className="mt-1">
                 <PlaceCardBlank />

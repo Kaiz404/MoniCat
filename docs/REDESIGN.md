@@ -180,7 +180,7 @@ The welcome page is the one way in (#262): the "monicat" wordmark at the top; at
 
 ### Map
 
-The range control offers Last 7 days, Last 30 days (the default) and All time, rolling windows ending today. The empty state's action is **Add an expense**. A build with no Google Maps key draws Sand where the map goes, with the capsule reading **Map unavailable** and no Fit button; the sheet and the place page keep working.
+Where you spend uses one scrolling row of Activity filter chips for Dates and Categories ([XM-Places #289](https://github.com/Kaiz404/MoniCat/issues/289)). Each opens a single-choice sheet. The range control offers Last 7 days, Last 30 days (the default) and All time, rolling windows ending today. The empty state's action is **Add an expense**. A build with no Google Maps key draws Sand where the map goes, with the capsule reading **Map unavailable** and no Fit button; the sheet and the place page keep working.
 
 ### States
 

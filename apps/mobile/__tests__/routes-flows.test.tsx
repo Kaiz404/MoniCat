@@ -1339,3 +1339,22 @@ describe('leaving a form with unsaved changes asks first (#264)', () => {
     expect(walletById$(WALLET).get()?.name).toBe('Holiday fund');
   });
 });
+
+it('filters the map by date and category and can restore all places', async () => {
+  await mount('/map', { profile: 'full', theme: 'dark' });
+  const tap = async (id: string) => {
+    await fireEvent.press(screen.getByTestId(id));
+    await settle();
+  };
+  await tap('map.range');
+  await tap('sheet.option.all');
+  expect(screen.getByLabelText('Dates, All time')).toBeTruthy();
+  const total = screen.getByText(/ at \d+ places$/).props.children;
+  await tap('map.category');
+  await tap(tid('sheet', 'option', FOOD));
+  expect(screen.getByLabelText('Categories, Food & Dining')).toBeTruthy();
+  expect(screen.queryByText(total)).toBeNull();
+  await tap('map.category');
+  await tap('sheet.option.all');
+  expect(screen.getByText(total)).toBeTruthy();
+});

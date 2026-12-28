@@ -18,11 +18,9 @@ tags:
 - assertVisible:
     id: map.places.fit
 - assertVisible:
-    id: map.range.30d
-- assertVisible: Last 7 days
-- assertVisible: All time
+    id: map.range
 - assertVisible:
-    id: map.category.all
+    id: map.category
 - assertVisible:
     id: map.place-card.open
 - assertVisible: See this place
@@ -34,13 +32,23 @@ tags:
 - assertVisible:
     id: map.place-card.open
 - tapOn:
-    id: map.range.7d
+    id: map.range
 - tapOn:
-    id: map.range.all
+    id: sheet.option.7d
 - tapOn:
-    id: map.range.30d
+    id: map.range
+- tapOn:
+    id: sheet.option.all
+- tapOn:
+    id: map.range
+- tapOn:
+    id: sheet.option.30d
 - assertVisible:
     id: map.place-card.open
+- tapOn:
+    id: map.category
+- tapOn:
+    id: sheet.option.all
 - takeScreenshot: m1-l4-filter
 
 # The grabber lifts the sheet to just under the header.

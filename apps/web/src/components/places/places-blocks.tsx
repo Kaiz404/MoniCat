@@ -1,6 +1,7 @@
 'use client';
 
-import { placeDays, placeRange, placeRanges, placesSpan } from '@repo/core';
+import { type PlaceRangeKey, placeDays, placeRange, placeRanges, placesSpan } from '@repo/core';
+import { Select } from '@/components/controls/select';
 import { Icon } from '@/components/icon';
 import { Bubble } from '@/components/ledger/glyph';
 import { useQueryParams } from '@/components/ledger/use-query-param';
@@ -24,6 +25,36 @@ function ChipBlocks({ label, icon, picked }: { label: string; icon: string; pick
   );
 }
 
+export function PlacesRange({ ranges, value, onChange }: {
+  ranges: ReturnType<typeof placeRanges>;
+  value: PlaceRangeKey;
+  onChange: (key: PlaceRangeKey) => void;
+}) {
+  return (
+    <>
+      <span data-only="phone">
+        <Select
+          label="Dates"
+          className="map-chip press"
+          value={value}
+          options={ranges.map(({ key, label }) => ({ value: key, label }))}
+          onChange={onChange}
+        />
+      </span>
+      <span className="map-float pseg-wrap" data-only="sidebar rail rail-one-column">
+        <span className="pseg" role="radiogroup" aria-label="Range">
+          <span className="pseg-pill" aria-hidden="true" style={{ width: 'calc((100% - 6px) / 3)', transform: `translateX(${ranges.findIndex((each) => each.key === value) * 100}%)` }} />
+          {ranges.map((each) => (
+            <button key={each.key} type="button" role="radio" aria-checked={each.key === value} onClick={() => onChange(each.key)}>
+              {each.label}
+            </button>
+          ))}
+        </span>
+      </span>
+    </>
+  );
+}
+
 export function PlacesBlocks({ ledger }: { ledger: Ledger }) {
   const [params, setParams] = useQueryParams();
   const [savedRange, saveRange] = useViewPref('places_range');
@@ -35,19 +66,10 @@ export function PlacesBlocks({ ledger }: { ledger: Ledger }) {
   return (
     <div className="places" data-screen="places" aria-busy="true">
       <div className="map-filters">
-        <span className="map-float pseg-wrap">
-          <span className="pseg" role="radiogroup" aria-label="Range">
-            <span className="pseg-pill" aria-hidden="true" style={{ width: 'calc((100% - 6px) / 3)', transform: `translateX(${ranges.findIndex((each) => each.key === range.key) * 100}%)` }} />
-            {ranges.map((each) => (
-              <button key={each.key} type="button" role="radio" aria-checked={each.key === range.key} onClick={() => {
-                  saveRange(each.key);
-                  setParams({ range: null });
-                }}>
-                {each.label}
-              </button>
-            ))}
-          </span>
-        </span>
+        <PlacesRange ranges={ranges} value={range.key} onChange={(key) => {
+          saveRange(key);
+          setParams({ range: null });
+        }} />
         <span className="map-chips">
           <ChipBlocks label="Category" icon="shape-outline" picked={query.categoryId !== null} />
           <ChipBlocks label="Wallets" icon="wallet-outline" picked={query.walletId !== null} />

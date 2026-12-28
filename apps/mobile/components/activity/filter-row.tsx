@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { ScrollView } from 'react-native';
 import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 
@@ -65,6 +66,22 @@ export function FilterTrigger({
   );
 }
 
+export function FilterStrip({ children, nativeID }: { children: ReactNode; nativeID?: string }) {
+  return (
+    <ScrollView
+      nativeID={nativeID}
+      horizontal
+      accessibilityLabel="Filter"
+      showsHorizontalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
+      className="-mx-screen"
+      contentContainerClassName="flex-row items-center gap-2 px-screen"
+    >
+      {children}
+    </ScrollView>
+  );
+}
+
 export function FilterRow({
   rangeLabel,
   rangeActive,
@@ -93,14 +110,7 @@ export function FilterRow({
 }) {
   const tokens = useThemeTokens();
   return (
-    <ScrollView
-      horizontal
-      accessibilityLabel="Filter"
-      showsHorizontalScrollIndicator={false}
-      keyboardShouldPersistTaps="handled"
-      className="-mx-screen"
-      contentContainerClassName="flex-row items-center gap-2 px-screen"
-    >
+    <FilterStrip>
       <FilterTrigger
         testID={tid('activity', 'range')}
         name="Dates"
@@ -153,6 +163,6 @@ export function FilterRow({
           onPress={category.onPress}
         />
       ) : null}
-    </ScrollView>
+    </FilterStrip>
   );
 }

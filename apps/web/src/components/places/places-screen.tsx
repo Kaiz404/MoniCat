@@ -17,7 +17,7 @@ import { DayGrid } from './day-grid';
 import { Icon } from '@/components/icon';
 import { PlaceMap, type MapMove } from './place-map';
 import { PlaceSide } from './place-side';
-import { PlacesBlocks } from './places-blocks';
+import { PlacesBlocks, PlacesRange } from './places-blocks';
 import { usePlaces, type FilterOption } from './use-places';
 import { WithoutPlace } from './without-place';
 import '@/components/ledger/ledger.css';
@@ -135,19 +135,10 @@ function PlacesLoaded({ ledger }: { ledger: Ledger }) {
   return (
     <div className="places" data-screen="places">
       <div className="map-filters">
-        <span className="map-float pseg-wrap">
-          <span className="pseg" role="radiogroup" aria-label="Range">
-            <span className="pseg-pill" aria-hidden="true" style={{ width: 'calc((100% - 6px) / 3)', transform: `translateX(${ranges.findIndex((each) => each.key === range.key) * 100}%)` }} />
-            {ranges.map((each) => (
-              <button key={each.key} type="button" role="radio" aria-checked={each.key === range.key} onClick={() => {
-                  saveRange(each.key);
-                  setParams({ range: null });
-                }}>
-                {each.label}
-              </button>
-            ))}
-          </span>
-        </span>
+        <PlacesRange ranges={ranges} value={range.key} onChange={(key) => {
+          saveRange(key);
+          setParams({ range: null });
+        }} />
         <span className="map-chips">
           <FilterChip
             label="Category"

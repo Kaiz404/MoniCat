@@ -320,9 +320,12 @@ html[data-layout='phone'] .places-map {
 
 html[data-layout='phone'] .map-filters {
   position: static;
-  padding: 0 var(--spacing-screen);
-  flex-direction: column;
-  align-items: stretch;
+  min-width: 0;
+  padding: 4px var(--spacing-screen);
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  pointer-events: auto;
 }
 
 .map-chips {
@@ -333,11 +336,6 @@ html[data-layout='phone'] .map-filters {
 .pseg-wrap {
   padding: 4px;
   border-radius: 9999px;
-}
-
-html[data-layout='phone'] .pseg-wrap {
-  box-shadow: none;
-  background: var(--color-sand);
 }
 
 .pseg {
@@ -352,16 +350,8 @@ html[data-layout='phone'] .pseg-wrap {
   background: var(--color-sand);
 }
 
-html[data-layout='phone'] .pseg-wrap .pseg {
-  height: 40px;
-}
-
 .pseg-wrap .pseg {
   min-width: 336px;
-}
-
-html[data-layout='phone'] .pseg-wrap .pseg {
-  min-width: 0;
 }
 
 .pseg button {
@@ -411,7 +401,15 @@ html[data-layout='phone'] .pseg-wrap .pseg {
 }
 
 html[data-layout='phone'] .map-chip {
-  box-shadow: 0 0 0 1.5px var(--color-hairline);
+  height: 36px;
+  background: var(--color-sand);
+  box-shadow: none;
+  font-size: 14px;
+  padding-inline: 14px 10px;
+}
+
+html[data-layout='phone'] .map-filters > * {
+  flex: none;
 }
 
 .map-chip:hover {
