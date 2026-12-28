@@ -124,7 +124,7 @@ function buildAutoAddedNotification({ proposalId, merchant, amountMinor, currenc
   return decided({
     proposalId,
     title: ['Approved', merchant, formatAmount(amountMinor, currency, type)].filter(Boolean).join(' '),
-    body: `Moni adds ${merchant ? `${merchant} ` : ''}alerts like this without asking and marks them Auto.`,
+    body: `Moni adds ${merchant ? `${merchant} ` : ''}alerts like this without asking.`,
     categoryIdentifier: DECIDED_CATEGORY,
     actions: DECIDED_ACTIONS,
     outcome,

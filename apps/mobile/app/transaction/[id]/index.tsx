@@ -568,7 +568,7 @@ function Detail({ transaction: tx }: { transaction: FinanceTransaction }) {
           className="text-muted"
           style={{ fontVariant: ['tabular-nums'] }}
         >
-          {`${dateLabel(deviceCalendar.dayKey(tx.transactionDate), deviceCalendar.dayKey(new Date()))} at ${clockTime(tx.transactionDate, deviceCalendar)}`}
+          {`${dateLabel(deviceCalendar.dayKey(tx.transactionDate), deviceCalendar.dayKey(new Date()))} at ${clockTime(tx.transactionDate, deviceCalendar)}${tx.autoAdded ? ', added automatically' : ''}`}
         </Text>
       </View>
     </View>

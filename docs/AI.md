@@ -20,7 +20,7 @@ Input (chat text / receipt photo / notification / + chooser scan or voice)
   → routine detection                     packages/core/src/capture/routine.ts
       second alert for one payment → counted once with the first (apps/mobile/lib/proposals/pairing.ts; see Duplicate detection)
       reload or card bill naming both wallets → a transfer in transactions (metadata.ai_suggested)
-      routine notification → transactions (metadata.ai_suggested, shown as "Auto"; metadata.alert keeps the alert)
+      routine notification → transactions (metadata.ai_suggested, "added automatically" on its page; metadata.alert keeps the alert)
       otherwise            → proposed_transactions (category/merchant prefilled from history)
   → Review deck (apps/mobile/app/review.tsx) → Approve / Not mine
 ```
@@ -96,7 +96,7 @@ One payment often reaches Moni twice. `apps/mobile/lib/ai/duplicates.ts` is a pu
 | `same_purchase` | Bank alert and e-wallet alert (two notifications, wallets of those two kinds per `apps/mobile/lib/ai/institutions.ts`), within 10 min, and the merchants share a word or the bank's merchant names the e-wallet ("TNG DIGITAL", "GRAB\*FOOD") | `high`: counted once |
 | `same_purchase` | The same two alerts within 60 min otherwise: merchants disagree, one is unknown, or past 10 min | `low`: both stay in Review |
 | `same_purchase` | Any other same-type pair within 12 h whose merchants share a word (company suffixes like "Sdn Bhd" ignored) or where one is unknown. Includes two alerts from one app, which are never counted once without asking, so three real identical payments stay three | `low`: both stay in Review |
-| `transfer_pair` | The two legs of one movement within 10 min: an expense in one wallet and income in another, or a transfer row that fills the other's gap. A one-way alert joins a complete transfer only if its merchant names the far side, so a second RM100 purchase from Maybank is not the reload's leg | `high`: one transfer. On a notification, counted once and marked Auto. A Review capture this completes joins the ledger, as when the bank's alert came first |
+| `transfer_pair` | The two legs of one movement within 10 min: an expense in one wallet and income in another, or a transfer row that fills the other's gap. A one-way alert joins a complete transfer only if its merchant names the far side, so a second RM100 purchase from Maybank is not the reload's leg | `high`: one transfer. On a notification, counted once and added automatically. A Review capture this completes joins the ledger, as when the bank's alert came first |
 
 A row counts at most two captures. `apps/mobile/lib/proposals/pairing.ts` is the one path for both automatic pairing and the Review card's controls. `pairCapture` folds the capture into the other row and keeps it whole in `pairing` (`proposed_transactions.pairing`, or `metadata.pairing` on a ledger row), and either arrival order lands on the same row: the bank's wallet, the e-wallet's merchant and category. A ledger row the user already reviewed keeps their merchant and category. The folded alert stays in the capture log as Same payment, and `undoPairing` makes it its own capture in Review and restores the row. On a card with any match, **Same payment** or **It's a transfer** runs the same `pairCapture`, and Approve keeps both.
 
@@ -109,7 +109,7 @@ A row counts at most two captures. `apps/mobile/lib/proposals/pairing.ts` is the
 - A bank alert (expense from a bank wallet) that names an e-wallet with a reload word or a transfer word ("RM100.00 transferred to Touch 'n Go eWallet") goes from that wallet to the user's wallet for that e-wallet.
 - An e-wallet alert with a reload word goes into that wallet, from the bank it names, else Review asks which wallet paid.
 - Prepaid airtime ("Hotlink reload"), a physical TNG card, GO+ and reversals stay as they are.
-- With both wallets known and no doubt, the row joins the ledger marked Auto. A DuitNow transfer, which can go to a friend's e-wallet, asks in Review, and the card offers **It's spending**.
+- With both wallets known and no doubt, the row joins the ledger, marked as added automatically. A DuitNow transfer, which can go to a friend's e-wallet, asks in Review, and the card offers **It's spending**.
 - With no wallet for that e-wallet the alert stays an expense in Review, because it is the only trace of that money, and the card says what would make it a transfer.
 - Either alert can arrive first. The second is a `transfer_pair` and folds in, and a Review capture it completes joins the ledger.
 

@@ -294,7 +294,6 @@ function RecentCard() {
           <span className="hx-rt">
             <span className="hx-rn">{row.name}</span>
             <span className="hx-rm">
-              {row.auto && <span className="hx-auto">Auto</span>}
               {row.meta}
             </span>
           </span>
@@ -379,7 +378,6 @@ function NextDaysCard() {
             </HeroBubble>
             <span className="hw-nname">
               {row.name}
-              {row.auto && <span className="hx-auto">Auto</span>}
             </span>
             <span className="num hw-namt">{row.amount}</span>
           </div>

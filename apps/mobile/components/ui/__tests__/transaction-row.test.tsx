@@ -127,7 +127,7 @@ describe('TransactionRow', () => {
     );
   });
 
-  it('leads an auto-added row with the Auto pill and dates it outside day groups', async () => {
+  it('leaves an auto-added row unlabelled and dates it outside day groups', async () => {
     await render(
       <TransactionRow
         testID={tid('home', 'recent', 'row', 'grab')}
@@ -137,7 +137,7 @@ describe('TransactionRow', () => {
         now={now}
       />,
     );
-    expect(screen.getByText('Auto')).toBeTruthy();
+    expect(screen.queryByText('Auto')).toBeNull();
     expect(screen.getByText('Today, Maybank')).toBeTruthy();
   });
 
@@ -177,7 +177,6 @@ describe('TransactionRow pills', () => {
         wallet: 'Maybank',
       },
     ],
-    ['Auto', { autoAdded: true }],
   ])(
     'keeps %s on one line and leaves the shrinking to the meta',
     async (label, over) => {

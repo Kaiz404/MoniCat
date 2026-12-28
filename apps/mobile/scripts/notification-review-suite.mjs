@@ -113,7 +113,7 @@ check('after Approve it reads Approved GRAB*FOOD −RM23.40 over the budget line
 });
 check('after Don\'t ask about similar it says what Moni does now and keeps Undo', () => {
   const auto = buildAutoAddedNotification({ ...shown, outcome: { action: 'approve' } });
-  strictEqual(auto.body, 'Moni adds GRAB*FOOD alerts like this without asking and marks them Auto.');
+  strictEqual(auto.body, 'Moni adds GRAB*FOOD alerts like this without asking.');
   deepStrictEqual(auto.actionIds, ['undo']);
 });
 check('with no merchant the decided notifications leave it out', () => {
@@ -124,7 +124,7 @@ check('with no merchant the decided notifications leave it out', () => {
   );
   strictEqual(
     buildAutoAddedNotification({ ...nameless, outcome: { action: 'approve' } }).body,
-    'Moni adds alerts like this without asking and marks them Auto.',
+    'Moni adds alerts like this without asking.',
   );
 });
 check('Not mine says what happened, with Undo', () => {

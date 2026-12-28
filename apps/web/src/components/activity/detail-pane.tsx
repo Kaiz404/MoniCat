@@ -170,6 +170,7 @@ export function DetailPane({
             )}
             <span className="meta">
               {dateLabel(calendar.dayKey(transaction.transactionDate), calendar.dayKey(now))} at {clockTime(transaction.transactionDate, calendar)}
+              {transaction.autoAdded ? ', added automatically' : ''}
               {transaction.merchant && row.title !== transaction.merchant ? `, alert says ${transaction.merchant}` : ''}
             </span>
           </div>

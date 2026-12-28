@@ -513,7 +513,7 @@ export default function BillScreen() {
               title="Auto-add bank alerts"
               meta={
                 rule
-                  ? 'Added for you, marked Auto'
+                  ? 'Added for you'
                   : sourceApp
                     ? 'You approve each alert'
                     : `Link ${wallet?.name ?? 'the wallet'} to its app first`

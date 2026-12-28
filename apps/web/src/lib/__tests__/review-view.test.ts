@@ -21,7 +21,7 @@ describe('review words', () => {
 
   it('names one approval by its category, counts several, and names a capture left without a wallet', () => {
     expect(approvedText({ approved: [capture('GRAB*FOOD', 2340)], category: 'Food & Dining', ruleSaved: true, skipped: [] })).toBe(
-      'Added to Food & Dining, similar ones will be Auto',
+      'Added to Food & Dining, similar ones will be added for you',
     );
     expect(
       approvedText({ approved: [capture('GRAB*FOOD', 2340), capture('Jaya Grocer', 8640)], category: null, ruleSaved: false, skipped: [capture('Parking KLCC', 600)] }),

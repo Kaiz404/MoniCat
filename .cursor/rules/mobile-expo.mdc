@@ -40,7 +40,7 @@ commit(planTransfer(input, 'manual', ledgerView(), await planContext()));
 ## AI pipeline (`apps/mobile/lib/ai/`)
 
 - A capture goes to `apps/mobile/lib/ai/processing-queue.ts` (MMKV), then `apps/mobile/lib/ai/queue-processor.ts` runs it inline, one run at a time, from the listener's headless task, the app, or the periodic `apps/mobile/lib/ai/queue-task.ts`. There is no foreground service.
-- `apps/mobile/lib/ai/run-extraction.ts` calls the AI client, then `matchRoutine` (`packages/core/src/capture/routine.ts`): a routine notification goes straight to the ledger marked Auto; anything else becomes a `proposed_transactions` row with its category prefilled, decided on the Review deck (`apps/mobile/app/review.tsx`, decisions in `apps/mobile/lib/proposals/review-actions.ts`). Two captures of one payment count once through `apps/mobile/lib/proposals/pairing.ts`.
+- `apps/mobile/lib/ai/run-extraction.ts` calls the AI client, then `matchRoutine` (`packages/core/src/capture/routine.ts`): a routine notification goes straight to the ledger, marked as auto-added; anything else becomes a `proposed_transactions` row with its category prefilled, decided on the Review deck (`apps/mobile/app/review.tsx`, decisions in `apps/mobile/lib/proposals/review-actions.ts`). Two captures of one payment count once through `apps/mobile/lib/proposals/pairing.ts`.
 - Moni chat (`apps/mobile/app/chat.tsx`) routes finance questions through `apps/mobile/lib/ai/chat/`.
 - AI client results are `{ status: 'ok' | 'skipped' | 'unavailable' }`; never throw across this boundary.
 - AI comes with the account: no consent gate, opt-in page or off switch (`docs/AI.md` § Consent). Don't add one in front of a new AI entry point.

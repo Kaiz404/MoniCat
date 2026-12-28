@@ -795,7 +795,6 @@ export function ActivityScreen() {
                         <span className="td-title" title={item.title}>
                           {item.title}
                         </span>
-                        {item.auto && <span className="auto-pill">Auto</span>}
                         {query.saved === 'check' && checkReason(item) && (
                           <span className="check-pill">
                             <Glyph name="map-marker-off-outline" size={13} />
@@ -850,7 +849,6 @@ export function ActivityScreen() {
                           <span className="row-text">
                             <span className="row-title">{item.title}</span>
                             <span className="row-meta">
-                              {item.auto && <span className="auto-pill">Auto</span>}
                               {item.row.kind === 'transfer' ? (
                                 <FromTo from={item.wallet} to={item.row.toWallet} />
                               ) : drafted.has(item.id) ? (

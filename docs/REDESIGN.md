@@ -72,9 +72,9 @@ Board titles on the canvas mark the chosen variant.
 - **Confirmations are bottom sheets**, destructive ones included, never pushed pages laid out as forms.
 - **Unsaved changes ask before leaving** (#264): leaving an edit or create page with changes opens **Discard changes?** with **Keep editing** (the default) and **Discard**, and no Save. A value changed back asks nothing; saving or deleting leaves without asking. Moni chat's draft cards never ask. `useDiscardGuard` does it.
 - **No middle-dot separators:** never join two pieces of text with " · ". The glossary's Formatting list says which form each case takes, and `lint:copy` fails on the dot (#76). The boards still draw it.
-- **No dot status chips:** say a status through the title, weight, colour or an icon. `StatusText` says one; the 20-tall meta pill (Auto, To review, Not mine) is the only pill, and it has no dot (#85).
+- **No dot status chips:** say a status through the title, weight, colour or an icon. `StatusText` says one; the 20-tall meta pill (To review, Not mine) is the only pill, and it has no dot (#85).
 - **Pinned actions:** a detail page's main actions sit in `PageActions`, the bar pinned under the scroll, never as buttons inside the content. A state change swaps what the bar holds in place. A toast rests 10 above the bar. The destructive action is a 44 icon button at the header's right that asks in the confirm sheet. The bill and debt pages share one structure: header with that button, hero, fields, switches or quieter actions in one card, history, then the bar.
-- **Approvals:** AI writes to the ledger without Approve only for routine alerts, marked Auto and announced by the Added automatically notification on Android. The words are Approve and Not mine everywhere. A capture has no third answer (#69).
+- **Approvals:** AI writes to the ledger without Approve only for routine alerts, announced by the Added automatically notification on Android. Lists don't label these rows; the transaction's page says "added automatically". The words are Approve and Not mine everywhere. A capture has no third answer (#69).
 - **Category colours everywhere:** a category icon is Phosphor Duotone and wears its category colour on every surface.
 
 ## Screens

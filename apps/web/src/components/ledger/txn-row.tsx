@@ -27,7 +27,6 @@ export function TxnRow({
       <span className="row-text">
         <span className="row-title">{row.title}</span>
         <span className="row-meta">
-          {row.autoAdded && <span className="auto-pill">Auto</span>}
           <span className="row-meta-text">{meta}</span>
         </span>
       </span>

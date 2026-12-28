@@ -58,8 +58,7 @@ function billOf(row: TransactionRowData): string | null {
 }
 
 function rowPill(row: TransactionRowData): string | null {
-  if (row.kind === 'pending') return 'To review';
-  return row.autoAdded ? 'Auto' : null;
+  return row.kind === 'pending' ? 'To review' : null;
 }
 
 const amountTone: Record<TransactionRowData['kind'], string> = {
@@ -157,11 +156,6 @@ export function TransactionRowBody({
             <StatusPill
               tone="review"
               label="To review"
-            />
-          ) : row.autoAdded ? (
-            <StatusPill
-              tone="auto"
-              label="Auto"
             />
           ) : null}
           {row.kind === 'transfer' ? (

@@ -10,7 +10,7 @@ The principles under every MoniCat screen, and the component kit that carries th
 ## Non-negotiable rules
 
 1. **Private by default.** Personal finance data is intimate. Show where a proposed record came from, keep the evidence, and never imply a change is final before approval.
-2. **The user stays in control.** AI proposes; a person approves, edits or says Not mine. The one exception is a routine alert (one that matches the user's own filed history or a Don't ask about similar rule, or an own-wallet transfer named without doubt): Moni adds it, marks it Auto, and says so in the Added automatically notification with Undo.
+2. **The user stays in control.** AI proposes; a person approves, edits or says Not mine. The one exception is a routine alert (one that matches the user's own filed history or a Don't ask about similar rule, or an own-wallet transfer named without doubt): Moni adds it and says so in the Added automatically notification with Undo.
 3. **One decision at a time.** Approval is focused, inspectable and reversible. Do not stack modal decisions or chain interruptions.
 4. **Colour carries structure, never meaning alone.** Category colours are consistent memory aids, but a label, icon or amount always carries the meaning too.
 5. **Native currencies, honestly.** Every wallet and transaction shows in its own currency. Headline totals count the main currency only and never invent a conversion.
@@ -112,7 +112,7 @@ Use a kit component before inventing a new one. [`apps/mobile/README.md`](../app
 | A switch | `Toggle` (`apps/mobile/components/ui/toggle.tsx`) | The one 52 × 32 switch. |
 | Search | `SearchField` (`apps/mobile/components/ui/search-field.tsx`) | The 52 Paper capsule; `compact` is 48. |
 | Budget progress | `CardBudgetBar` (`apps/mobile/components/budget/total-card.tsx`), `BudgetRing` (`apps/mobile/components/budget/ring.tsx`) | The bar on a category's card; the ring only on By category rows. Labels come from `budgetNote` in `@repo/core`. |
-| A status | `StatusText` (`apps/mobile/components/ui/status-text.tsx`), `StatusPill` (`apps/mobile/components/ui/status-pill.tsx`) | Status is text in its tone's colour. The pill is only the 20-tall meta pill (Auto, To review, Not mine), with no dot. |
+| A status | `StatusText` (`apps/mobile/components/ui/status-text.tsx`), `StatusPill` (`apps/mobile/components/ui/status-pill.tsx`) | Status is text in its tone's colour. The pill is only the 20-tall meta pill (To review, Not mine), with no dot. |
 | What happened and what happens next | `Banner` (`apps/mobile/components/ui/banner.tsx`), `SyncBanner` (`apps/mobile/components/providers/sync-banner.tsx`) | The capsule under the header. Offline wins over a sync error. |
 | A short confirmation | `showToast` | One toast at a time, 4 s, with Undo. Never for a delete the store can't restore. |
 | A confirmation or quick pick | `openSheet` | Bottom sheets only, never `Alert.alert`. A destructive confirm puts the safe action first. |

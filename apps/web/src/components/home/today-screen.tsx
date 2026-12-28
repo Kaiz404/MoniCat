@@ -205,9 +205,11 @@ function Caught({ ledger, today }: { ledger: Ledger; today: string }) {
                 <span className="row-text">
                   <b>{row.name}</b>
                   <span className="meta">
-                    <span className="today-tag" data-tone={row.auto ? 'auto' : 'review'}>
-                      {row.auto ? 'Auto' : 'To review'}
-                    </span>
+                    {!row.auto && (
+                      <span className="today-tag" data-tone="review">
+                        To review
+                      </span>
+                    )}
                     {[row.auto ? category?.name : null, row.walletId ? walletNames[row.walletId] : null].filter(Boolean).join(', ')}
                   </span>
                 </span>

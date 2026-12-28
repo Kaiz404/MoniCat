@@ -159,7 +159,7 @@ export async function verifyReview(t) {
   await pair('review-1440', 'r2/W2-Home.png', `${t.out}/review-1440-rule.png`);
 
   await p.keyboard.press('a');
-  const added = p.getByRole('status').filter({ hasText: 'similar ones will be Auto' });
+  const added = p.getByRole('status').filter({ hasText: 'similar ones will be added for you' });
   check('A approves the open capture and the toast names its category and the rule', await added.waitFor({ timeout: 5000 }).then(() => true, () => false), await p.getByRole('status').allTextContents().catch(() => []));
   const approved = await until('proposals', (r) => r.some((row) => row.id === first.id && row.status === 'approved' && row.transaction_id));
   const rule = await until('auto-add-rules', (r) => r.some((row) => row.merchant_key === merchantKey(first.merchant) && row.wallet_id === first.wallet_id));

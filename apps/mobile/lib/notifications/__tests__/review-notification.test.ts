@@ -187,7 +187,7 @@ describe('review notification', () => {
     ]);
     expect(lastShown().content).toMatchObject({
       title: 'Approved GRAB \u2212RM12.00',
-      body: 'Moni adds GRAB alerts like this without asking and marks them Auto.',
+      body: 'Moni adds GRAB alerts like this without asking.',
       categoryIdentifier: 'moni-review-decided',
     });
   });

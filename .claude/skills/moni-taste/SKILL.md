@@ -44,6 +44,8 @@ Each rule is an imperative, the owner's words and the source. Cite a rule by its
 - **L16.** Make a page's summary card look nothing like the rows under it. "I don't like how the card that shows the total spendings is very similar to the individual transactions" (23 Dec)
 - **L17.** Open a detail page on one strong card that sums the page up, with its actions inside it, side by side. "there's nothing in this page that is like capturing or like encapsulates the whole page"; "one is at the top, one is at the bottom" (24 Dec)
 
+- **L19.** Label a row only when the label sets it apart; what most rows would share goes on the detail page, not the list. "would this kind of end up looking too cluttered, assuming that most of the transactions would probably be automated" (28 Dec)
+
 ## Inputs (I)
 
 - **I1.** Give each kind of field one style; a group shares shape, width and height, and every value one size, never shrunk to fit. "Please keep everything consistent and equal width." (#84, #100; `FL-Fields` D, 11 Dec 2026: the category takes its own row)

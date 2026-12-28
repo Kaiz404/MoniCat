@@ -619,18 +619,6 @@ html[data-layout='phone'] .drawer-head .icon-round {
   font-size: 15px;
 }
 
-.auto-chip {
-  height: 20px;
-  padding: 0 7px;
-  border-radius: 6px;
-  display: inline-flex;
-  align-items: center;
-  background: var(--color-block-lemon);
-  color: var(--color-on-lemon);
-  font-size: 11px;
-  font-weight: 700;
-}
-
 .rule-auto {
   flex: none;
   margin-left: auto;

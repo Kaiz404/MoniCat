@@ -64,7 +64,7 @@ export function NothingToReview() {
         className="text-ink-2"
       >
         Bank alerts and Moni chat entries land here until you decide. Routine ones are added for
-        you and marked Auto.
+        you.
       </Text>
     </View>
   );

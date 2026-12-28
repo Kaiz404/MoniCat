@@ -403,7 +403,7 @@ export function CapturePane({
                 <Bubble icon={category?.icon} color={category?.color} size={32} glyph={17} />
                 <span className="inbox-text">
                   <b>
-                    {captureName(next)} <span className="auto-chip">Auto</span>
+                    {captureName(next)}
                   </b>
                   <span className="facts">{filedAs(next.categoryId, next.walletId)}</span>
                 </span>

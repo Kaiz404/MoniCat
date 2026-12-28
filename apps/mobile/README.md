@@ -186,7 +186,7 @@ The store, writes and the new-table checklist are in [`.cursor/rules/mobile-expo
 
 ### The capture pipeline (`lib/ai/`)
 
-- An input goes to the MMKV queue (`lib/ai/processing-queue.ts`), then `processQueue` (`lib/ai/queue-processor.ts`) runs one item at a time through `lib/ai/run-extraction.ts` to the backend. A routine notification (`matchRoutine`, `packages/core/src/capture/routine.ts`: an auto-add rule or the user's own history) becomes a transaction marked Auto; anything else becomes a `proposed_transactions` row with its category prefilled.
+- An input goes to the MMKV queue (`lib/ai/processing-queue.ts`), then `processQueue` (`lib/ai/queue-processor.ts`) runs one item at a time through `lib/ai/run-extraction.ts` to the backend. A routine notification (`matchRoutine`, `packages/core/src/capture/routine.ts`: an auto-add rule or the user's own history) becomes a transaction marked as auto-added; anything else becomes a `proposed_transactions` row with its category prefilled.
 - The AI client returns `{ status: 'ok' | 'skipped' | 'unavailable' }` and never throws. `getAiClient()` builds `@repo/ai`'s client, or the mock without a backend URL. AI comes with the account: never add a consent gate in front of an AI entry point ([docs/AI.md § Consent](../../docs/AI.md#consent)).
 - Two captures of one payment count once: `lib/ai/duplicates.ts` matches them, and `lib/proposals/pairing.ts` is the only writer that folds one into the other.
 - One run goes at a time, and a call during a run joins it. The notification listener's headless task, the app opening, the foreground, the network returning, Say it, Scan, chat and Retry all call `processQueue`. `lib/ai/queue-task.ts` registers a WorkManager task every 15 minutes or more as a safety net.

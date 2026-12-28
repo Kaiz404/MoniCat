@@ -52,7 +52,7 @@ export function approvedText({
 }): string {
   const head =
     approved.length === 1 ? (category ? `Added to ${category}` : `${captureName(approved[0]!)} approved`) : `${approved.length} approved`;
-  const rule = ruleSaved && approved.length === 1 ? ', similar ones will be Auto' : '';
+  const rule = ruleSaved && approved.length === 1 ? ', similar ones will be added for you' : '';
   const wait = skipped.length ? `. ${captureName(skipped[0]!)} still needs a wallet` : '';
   return `${head}${rule}${wait}`;
 }
