@@ -1,8 +1,9 @@
+import { mdiOpenInNew } from '@mdi/js';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { Mood } from '@repo/brand';
 import { Cat, Wordmark } from '@/components/brand';
-import { Glyph } from '@/components/ledger/glyph';
+import { MdiIcon } from '@/components/mdi-icon';
 import { SITE_FACTS, factText } from '@/lib/site-facts';
 import './states.css';
 
@@ -37,7 +38,7 @@ export function StatusLink({ label = 'MoniCat status', className = 'link full-pa
   if (!SITE_FACTS.statusPage.confirmed) return null;
   return (
     <a href={factText('statusPage')} className={className} target="_blank" rel="noreferrer">
-      <Glyph name="open-in-new" size={16} />
+      <MdiIcon path={mdiOpenInNew} size={16} />
       {label}
     </a>
   );

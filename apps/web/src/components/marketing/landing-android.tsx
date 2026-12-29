@@ -1,8 +1,9 @@
 import { mdiCheck, mdiDotsVertical, mdiDownload } from '@mdi/js';
 import type { ReactNode } from 'react';
 import { QrCode } from '@/components/auth/qr-code';
+import { MdiIcon } from '@/components/mdi-icon';
 import { factText } from '@/lib/site-facts';
-import { LandingH2, MdiIcon } from './parts';
+import { LandingH2 } from './parts';
 import './android.css';
 
 /** Each piece shows Android's own words, so the reader knows what to look for on the phone. */

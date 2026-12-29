@@ -2,6 +2,7 @@
 
 import { useValue } from '@legendapp/state/react';
 import {
+  activityIdsByDebt,
   autoAddRuleItems,
   buildMoneyMonth,
   compactWalletNames,
@@ -14,10 +15,18 @@ import {
   mainCurrencyOf,
   moneyLedger,
   pendingProposals,
-  projectFinance,
+  projectCategories,
   recurringOverridesFromRows,
   reviewedLately,
+  toFinanceBudget,
+  toFinanceDebt,
+  toFinanceDebtActivity,
+  toFinanceProposal,
+  toFinanceSplit,
+  toFinanceTransaction,
+  toFinanceWallet,
   toProposal,
+  transactionIdsByWallet,
   walletBalance,
   walletsForUser,
   type AutoAddRuleItem,
@@ -31,7 +40,6 @@ import {
   type MoneyLedger,
   type MoneyLedgerRows,
   type MoneyMonth,
-  type RawTable,
   type ReviewedProposal,
   type StoredRow,
   type SyncedTable,
@@ -42,6 +50,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import { useShellApi } from '@/components/shell/shell-context';
 import { browserZone } from '@/lib/browser-zone';
 import { moniStore } from '@/lib/moni-store';
+import { adaptedRows, storedRows } from './table-view';
 
 export type Ledger = {
   /** False until the first pull lands, so a screen shows its loading blocks rather than empty states. */
@@ -78,19 +87,6 @@ export type Ledger = {
   reads: Record<LedgerPart, TableRead>;
 };
 
-const EMPTY: Record<string, never> = {};
-const EMPTY_TABLES = {
-  wallets: EMPTY,
-  transactions: EMPTY,
-  categories: EMPTY,
-  categoryPrefs: EMPTY,
-  budgets: EMPTY,
-  debts: EMPTY,
-  debtActivities: EMPTY,
-  proposals: EMPTY,
-  splits: EMPTY,
-};
-
 export type LedgerPart = 'wallets' | 'transactions' | 'captures';
 
 const OUT: Record<LedgerPart, TableRead> = {
@@ -99,19 +95,69 @@ const OUT: Record<LedgerPart, TableRead> = {
   captures: { pull: 'out', rows: 0 },
 };
 
-/** Every table a screen reads, copied so a change in place still gives React a new reference. */
+/** A view of each table a screen reads, over the tab's one store. */
+function tableViews() {
+  const store = moniStore();
+  return {
+    wallets: adaptedRows(store.wallets$, toFinanceWallet),
+    transactions: adaptedRows(store.transactions$, toFinanceTransaction),
+    categories: storedRows(store.categories$),
+    // Not in `loaded`: it waits on its migration, and until it pulls the lists keep the catalogue order.
+    categoryPrefs: storedRows(store.categoryPrefs$),
+    budgets: adaptedRows(store.categoryBudgets$, toFinanceBudget),
+    budgetRows: storedRows(store.categoryBudgets$),
+    debts: adaptedRows(store.debts$, toFinanceDebt),
+    debtActivities: adaptedRows(store.debtActivities$, toFinanceDebtActivity),
+    waiting: adaptedRows(store.proposedTransactions$, toFinanceProposal),
+    captures: adaptedRows(store.proposedTransactions$, toProposal),
+    overrides: storedRows(store.recurringOverrides$),
+    aliases: storedRows(store.merchantAliases$),
+    rules: storedRows(store.autoAddRules$),
+    // Not in `loaded`: it waits on its migration; until it pulls, split bills read as their full amount.
+    splits: adaptedRows(store.splits$, toFinanceSplit),
+  };
+}
+
+type TableViews = ReturnType<typeof tableViews>;
+type Tables = { [View in keyof TableViews]: ReturnType<TableViews[View]> };
+
+let views: TableViews | null = null;
+
+const NO_ROWS = {};
+/** Before the browser reads the store: every table with no rows. */
+const NO_TABLES: Tables = {
+  wallets: NO_ROWS,
+  transactions: NO_ROWS,
+  categories: NO_ROWS,
+  categoryPrefs: NO_ROWS,
+  budgets: NO_ROWS,
+  budgetRows: NO_ROWS,
+  debts: NO_ROWS,
+  debtActivities: NO_ROWS,
+  waiting: NO_ROWS,
+  captures: NO_ROWS,
+  overrides: NO_ROWS,
+  aliases: NO_ROWS,
+  rules: NO_ROWS,
+  splits: NO_ROWS,
+};
+
+/** Every table a screen reads, a table no change touched as the same object, and where the first pulls stand. */
 function useTables() {
   return useValue(() => {
     if (typeof window === 'undefined') return null;
     const store = moniStore();
-    const copy = (table$: { get(): unknown }) => ({ ...((table$.get() as RawTable | undefined) ?? EMPTY) });
     const read = (table: SyncedTable): TableRead => ({
       pull: store.firstPull(table),
-      rows: Object.keys((store.tables[table].get() as RawTable | undefined) ?? EMPTY).length,
+      rows: Object.keys((store.tables[table].get() as object | undefined) ?? NO_ROWS).length,
     });
     const unanswered = (read: TableRead): TableRead => (read.pull === 'lost' ? { ...read, pull: 'unanswered' } : read);
+    const reads = { wallets: read('wallets'), transactions: read('transactions'), captures: read('proposed_transactions') };
+    const preferences = store.profilePreferences$.get();
+    views ??= tableViews();
     return {
-      // Every table copied below, the merchant names too: they pull last, behind a migration probe and a
+      ...(Object.fromEntries(Object.entries(views).map(([name, view]) => [name, view()])) as Tables),
+      // Every table a screen reads, the merchant names too: they pull last, behind a migration probe and a
       // second page, and a screen that called itself loaded without them reshuffled its rows once they came.
       // The phone's rule (`loadStateOf`), with wallets as the table a screen is drawn from: a table settles
       // once its pull lands or is refused, and one with no answer stops holding the screens once wallets
@@ -119,7 +165,7 @@ function useTables() {
       // transactions make the balances, so a lost pull of either says it couldn't load: drawn alone, each
       // wallet would show only its opening balance.
       loaded:
-        loadStateOf([read('wallets'), read('transactions')]) !== 'loading' &&
+        loadStateOf([reads.wallets, reads.transactions]) !== 'loading' &&
         (
           [
             'categories',
@@ -130,28 +176,17 @@ function useTables() {
             'recurring_overrides',
             'merchant_aliases',
           ] as const
-        ).every((table) => loadStateOf([read('wallets'), unanswered(read(table))]) !== 'loading'),
-      reads: { wallets: read('wallets'), transactions: read('transactions'), captures: read('proposed_transactions') },
-      wallets: copy(store.wallets$),
-      transactions: copy(store.transactions$),
-      categories: copy(store.categories$),
-      // Not in `loaded`: it waits on its migration, and until it pulls the lists keep the catalogue order.
-      categoryPrefs: copy(store.categoryPrefs$),
-      budgets: copy(store.categoryBudgets$),
-      debts: copy(store.debts$),
-      debtActivities: copy(store.debtActivities$),
-      proposals: copy(store.proposedTransactions$),
-      overrides: copy(store.recurringOverrides$),
-      aliases: copy(store.merchantAliases$),
-      rules: copy(store.autoAddRules$),
-      // Not in `loaded`: it waits on its migration; until it pulls, split bills read as their full amount.
-      splits: copy(store.splits$),
-      currency: store.profilePreferences$.get()?.currency,
-      monthlyBudget: store.profilePreferences$.get()?.monthly_budget ?? null,
-      defaultWalletId: store.profilePreferences$.get()?.default_wallet_id ?? null,
+        ).every((table) => loadStateOf([reads.wallets, unanswered(read(table))]) !== 'loading'),
+      reads,
+      currency: preferences?.currency,
+      monthlyBudget: preferences?.monthly_budget ?? null,
+      defaultWalletId: preferences?.default_wallet_id ?? null,
     };
   });
 }
+
+/** What the clock's parts read until it is known. */
+const BEFORE_CLOCK = new Date(0);
 
 /** The clock screens read: a new minute re-renders them, so Today rolls over at midnight. */
 function useNow(): Date | null {
@@ -191,47 +226,106 @@ function useBuiltLedger(): Ledger {
     }
   }, [user.zone]);
 
-  // Apart from the clock's parts below, so a new minute doesn't project every table again.
-  const projection = useMemo(() => projectFinance(tables ?? EMPTY_TABLES), [tables]);
-  const transactions = useMemo(
+  // Each part below is derived from the tables it names, so a change to one table leaves the others' parts alone.
+  const rows = tables ?? NO_TABLES;
+  const newestFirst = useMemo(
     () =>
-      Object.values(projection.transactionsById)
-        .filter((transaction) => transaction.userId === user.id)
+      Object.values(rows.transactions)
         .map((transaction) => ({ transaction, at: Date.parse(transaction.transactionDate) }))
         .sort((a, b) => b.at - a.at)
         .map(({ transaction }) => transaction),
-    [projection, user.id],
+    [rows.transactions],
+  );
+  const transactions = useMemo(() => newestFirst.filter((transaction) => transaction.userId === user.id), [newestFirst, user.id]);
+  const transactionsByWallet = useMemo(() => transactionIdsByWallet(newestFirst), [newestFirst]);
+  const debtActivityIdsByDebt = useMemo(() => activityIdsByDebt(rows.debtActivities), [rows.debtActivities]);
+  const categoriesById = useMemo(() => projectCategories(rows.categories, rows.categoryPrefs), [rows.categories, rows.categoryPrefs]);
+  const projection = useMemo<FinanceProjection>(
+    () => ({
+      walletsById: rows.wallets,
+      transactionsById: rows.transactions,
+      transactionsByWallet,
+      categoriesById,
+      budgetsById: rows.budgets,
+      debtsById: rows.debts,
+      debtActivitiesById: rows.debtActivities,
+      debtActivityIdsByDebt,
+      proposalsById: rows.waiting,
+      splitsById: rows.splits,
+    }),
+    [rows.wallets, rows.transactions, transactionsByWallet, categoriesById, rows.budgets, rows.debts, rows.debtActivities, debtActivityIdsByDebt, rows.waiting, rows.splits],
   );
 
-  return useMemo(() => {
-    const now = clock ?? new Date(0);
-    const wallets = walletsForUser(projection.walletsById, user.id);
-    // The store's preferences once pulled, so a first wallet's currency shows before the server's page catches up.
-    const currency = mainCurrencyOf(tables?.currency ?? (user.currencyStored ? user.currency : null), wallets);
-    const balances: Record<string, MinorAmount> = {};
-    for (const wallet of wallets) {
-      const ids = projection.transactionsByWallet[wallet.id] ?? [];
-      balances[wallet.id] = walletBalance(
-        wallet,
-        ids.map((id) => projection.transactionsById[id]!).filter(Boolean),
-      );
-    }
-    const moneyRows: MoneyLedgerRows = {
+  const wallets = useMemo(() => walletsForUser(rows.wallets, user.id), [rows.wallets, user.id]);
+  const balances = useMemo(
+    () =>
+      Object.fromEntries(
+        wallets.map((wallet): [string, MinorAmount] => [
+          wallet.id,
+          walletBalance(wallet, (transactionsByWallet[wallet.id] ?? []).map((id) => rows.transactions[id]!)),
+        ]),
+      ),
+    [wallets, transactionsByWallet, rows.transactions],
+  );
+  const walletNames = useMemo(() => compactWalletNames(Object.values(rows.wallets)), [rows.wallets]);
+  const aliases = useMemo(() => merchantAliasesFromRows(rows.aliases, user.id), [rows.aliases, user.id]);
+  const categoryPrefs = useMemo(() => categoryPrefsFromRows(rows.categoryPrefs), [rows.categoryPrefs]);
+  const waiting = useMemo(() => pendingProposals(rows.waiting, user.id), [rows.waiting, user.id]);
+  const budgetRows = useMemo(() => Object.values(rows.budgetRows).filter(Boolean) as BudgetRow[], [rows.budgetRows]);
+  const autoAddRules = useMemo(
+    () =>
+      autoAddRuleItems(liveAutoAddRules(Object.values(rows.rules).filter(Boolean) as StoredRow<'auto_add_rules'>[], user.id), {
+        aliases: new Map(aliases.map((alias) => [alias.rawKey, alias.displayName])),
+        categoryNames: Object.fromEntries(Object.values(categoriesById).map((category) => [category.id, category.name])),
+      }),
+    [rows.rules, user.id, aliases, categoriesById],
+  );
+  const monthlyBudget = tables?.monthlyBudget ?? null;
+  const moneyRows = useMemo<MoneyLedgerRows>(
+    () => ({
       userId: user.id,
       transactions,
-      categoriesById: projection.categoriesById,
-      budgetsById: projection.budgetsById,
-      monthlyBudget: tables?.monthlyBudget ?? null,
-      overrides: recurringOverridesFromRows(tables?.overrides ?? {}, user.id),
-      debts: debtsWithBalance(projection.debtsById, user.id, (debtId) =>
-        (projection.debtActivityIdsByDebt[debtId] ?? []).map((id) => projection.debtActivitiesById[id]!),
+      categoriesById,
+      budgetsById: rows.budgets,
+      monthlyBudget,
+      overrides: recurringOverridesFromRows(rows.overrides, user.id),
+      debts: debtsWithBalance(rows.debts, user.id, (debtId) =>
+        (debtActivityIdsByDebt[debtId] ?? []).map((id) => rows.debtActivities[id]!),
       ),
-    };
-    const money = moneyLedger(moneyRows, now, calendar);
-    const aliases = merchantAliasesFromRows(tables?.aliases ?? {}, user.id);
-    return {
-      loaded: (tables?.loaded ?? false) && clock !== null,
-      mounted: clock !== null,
+    }),
+    [user.id, transactions, categoriesById, rows.budgets, monthlyBudget, rows.overrides, rows.debts, debtActivityIdsByDebt, rows.debtActivities],
+  );
+
+  // The store's preferences once pulled, so a first wallet's currency shows before the server's page catches up.
+  const currency = mainCurrencyOf(tables?.currency ?? (user.currencyStored ? user.currency : null), wallets);
+  const now = clock ?? BEFORE_CLOCK;
+  const money = useMemo(() => moneyLedger(moneyRows, now, calendar), [moneyRows, now, calendar]);
+  const month = useMemo(
+    () => buildMoneyMonth(money, { month: calendar.monthKey(now), currency, now, calendar }),
+    [money, currency, now, calendar],
+  );
+  const reviewed = useMemo(
+    () => reviewedLately(Object.values(rows.captures).filter((proposal) => proposal.userId === user.id), now),
+    [rows.captures, user.id, now],
+  );
+
+  const mounted = clock !== null;
+  const loaded = mounted && (tables?.loaded ?? false);
+  const defaultWalletId = tables?.defaultWalletId ?? null;
+  // By value: the table reader runs on every render of the shell, and a ledger nothing changed stays the same object.
+  const { wallets: w, transactions: t, captures: c } = tables?.reads ?? OUT;
+  const reads = useMemo<Ledger['reads']>(
+    () => ({
+      wallets: { pull: w.pull, rows: w.rows },
+      transactions: { pull: t.pull, rows: t.rows },
+      captures: { pull: c.pull, rows: c.rows },
+    }),
+    [w.pull, w.rows, t.pull, t.rows, c.pull, c.rows],
+  );
+  return useMemo(
+    () => ({
+      loaded,
+      mounted,
       userId: user.id,
       currency,
       now,
@@ -240,30 +334,19 @@ function useBuiltLedger(): Ledger {
       transactions,
       wallets,
       balances,
-      walletNames: compactWalletNames(Object.values(projection.walletsById)),
+      walletNames,
       aliases,
-      categoryPrefs: categoryPrefsFromRows(tables?.categoryPrefs ?? EMPTY),
+      categoryPrefs,
       moneyRows,
       money,
-      month: buildMoneyMonth(money, { month: calendar.monthKey(now), currency, now, calendar }),
-      waiting: pendingProposals(projection.proposalsById, user.id),
-      reviewed: reviewedLately(
-        Object.values(tables?.proposals ?? EMPTY).flatMap((row) => {
-          const proposal = row ? toProposal(row as Parameters<typeof toProposal>[0]) : null;
-          return proposal && proposal.userId === user.id ? [proposal] : [];
-        }),
-        now,
-      ),
-      budgetRows: Object.values(tables?.budgets ?? EMPTY).filter(Boolean) as BudgetRow[],
-      autoAddRules: autoAddRuleItems(
-        liveAutoAddRules(Object.values(tables?.rules ?? EMPTY).filter(Boolean) as StoredRow<'auto_add_rules'>[], user.id),
-        {
-          aliases: new Map(aliases.map((alias) => [alias.rawKey, alias.displayName])),
-          categoryNames: Object.fromEntries(Object.values(projection.categoriesById).map((category) => [category.id, category.name])),
-        },
-      ),
-      defaultWalletId: tables?.defaultWalletId ?? null,
-      reads: tables?.reads ?? OUT,
-    };
-  }, [projection, transactions, tables, clock, calendar, user.currency, user.currencyStored, user.id]);
+      month,
+      waiting,
+      reviewed,
+      budgetRows,
+      autoAddRules,
+      defaultWalletId,
+      reads,
+    }),
+    [loaded, mounted, user.id, currency, now, calendar, projection, transactions, wallets, balances, walletNames, aliases, categoryPrefs, moneyRows, money, month, waiting, reviewed, budgetRows, autoAddRules, defaultWalletId, reads],
+  );
 }

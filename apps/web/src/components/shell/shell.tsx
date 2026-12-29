@@ -10,11 +10,11 @@ import { useDiscardGuard } from '@/components/use-discard-guard';
 import { navItem } from '@/lib/nav';
 import { CommandPalette } from './command-palette';
 import { Rail, Sidebar, TabBar } from './nav-bars';
-import { AccountMenu, ShortcutsDialog, Toaster } from './overlays';
-import { ChatPane } from '@/components/chat/chat-pane';
-import { AppearancePanel } from '@/components/appearance/appearance-panel';
+import { Toaster } from './toaster';
+import { later, loadLaterParts } from './later';
+// Loaded here, not with the pane: shell.css has to come after it, since the two set the same properties at equal weight.
+import '@/components/chat/chat.css';
 import { useLeaveWarning, useReconnectToast } from '@/components/states/connection';
-import { AddPane } from './panes';
 import { setNavFolded } from './use-layout';
 import { LAYOUT_QUERIES, NAV_FOLDED_ATTR } from '@/lib/layout';
 import { ShellContext, type Pane, type ShellAction, type ShellApi, type ShellUser } from './shell-context';
@@ -26,6 +26,15 @@ import { LedgerProvider } from '@/lib/ledger/use-ledger';
 import { moniStore } from '@/lib/moni-store';
 import { getShell, isSigningOut, setShell, showToast, signOut, undoToast, useShell } from './shell-store';
 import { isTyping } from '@/lib/dom';
+
+const ChatPane = later(() => import('@/components/chat/chat-pane').then((file) => file.ChatPane), { kind: 'closePane' });
+const AddPane = later(() => import('./panes').then((file) => file.AddPane), { kind: 'closePane' });
+const AccountMenu = later(() => import('./overlays').then((file) => file.AccountMenu), { kind: 'close' });
+const ShortcutsDialog = later(() => import('./overlays').then((file) => file.ShortcutsDialog), { kind: 'close' });
+const AppearancePanel = later(() => import('@/components/appearance/appearance-panel').then((file) => file.AppearancePanel), { kind: 'close' });
+
+/** The actions that open a part `later` brings. */
+const LATER_ACTIONS: ReadonlySet<ShellAction['kind']> = new Set<ShellAction['kind']>(['ask', 'add', 'account', 'shortcuts', 'appearance']);
 
 function parsePane(value: string | null): Pane {
   return value === 'chat' || value === 'add' ? value : null;
@@ -44,6 +53,11 @@ export function Shell({ user, guide, children }: { user: ShellUser; guide: Guide
   useReconnectToast();
   useLeaveWarning();
   const returnFocus = useRef<HTMLElement | null>(null);
+  const [partsReady, setPartsReady] = useState(false);
+  const early = useRef<ShellAction | null>(null);
+  useEffect(() => {
+    void loadLaterParts().then(() => setPartsReady(true));
+  }, []);
 
   const setPane = useCallback(
     (next: Pane) => {
@@ -170,10 +184,18 @@ export function Shell({ user, guide, children }: { user: ShellUser; guide: Guide
   }, [openOverlay, pathname, router, searchParams]);
 
   useEffect(() => {
-    // The keys work from here on; the verify script waits for this before pressing any.
-    document.documentElement.dataset.shellReady = 'true';
+    // Every key works from here on; the verify script waits for this before pressing any.
+    if (partsReady) document.documentElement.dataset.shellReady = 'true';
+    if (partsReady && early.current) {
+      const action = early.current;
+      early.current = null;
+      run(action);
+    }
     const onKey = (event: KeyboardEvent) => {
       if (event.repeat) return;
+      // Words typed after the key of a part still on its way are meant for that part, not shortcuts.
+      if (event.key === 'Escape') early.current = null;
+      if (early.current && !event.ctrlKey && !event.metaKey) return;
       const step = keyStep(keys.current, {
         key: event.key,
         ctrl: event.ctrlKey,
@@ -185,11 +207,12 @@ export function Shell({ user, guide, children }: { user: ShellUser; guide: Guide
       if (!step.action) return;
       if (step.action.kind === 'close' && overlay === 'none' && !pane) return;
       event.preventDefault();
-      run(step.action);
+      early.current = !partsReady && LATER_ACTIONS.has(step.action.kind) ? step.action : null;
+      if (!early.current) run(step.action);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [overlay, pane, run]);
+  }, [overlay, pane, partsReady, run]);
 
   const api: ShellApi = useMemo(() => ({ user, pane, run, hrefWithPane, guide }), [user, pane, run, hrefWithPane, guide]);
 

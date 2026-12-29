@@ -7,7 +7,7 @@ import {
 import type { CSSProperties, ReactNode } from 'react';
 import { Cat } from '@/components/brand';
 import { CategoryGlyph } from '@/components/ledger/glyph';
-import { MdiIcon } from './parts';
+import { MdiIcon } from '@/components/mdi-icon';
 
 const CATEGORY = {
   food: { color: 'var(--color-coral)', icon: 'silverware-fork-knife' },

@@ -1,8 +1,9 @@
 import { mdiChevronDown } from '@mdi/js';
 import type { ReactNode } from 'react';
+import { MdiIcon } from '@/components/mdi-icon';
 import { ANDROID_APP } from '@/lib/site-facts';
 import { Fact, SupportEmail } from './fact';
-import { LandingH2, MdiIcon } from './parts';
+import { LandingH2 } from './parts';
 import './faq.css';
 
 /** `hidden` questions wait for an answer the owner hasn't confirmed; they stay in the page, unrendered. */

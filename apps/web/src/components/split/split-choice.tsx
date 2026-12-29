@@ -1,7 +1,7 @@
 'use client';
 
 import { Cat } from '@/components/brand';
-import { askMoniAbout } from '@/components/chat';
+import { askMoniAbout } from '@/components/chat/thread';
 import { Floating } from '@/components/controls/floating';
 import { Glyph } from '@/components/ledger/glyph';
 import { openSplit } from './open-split';

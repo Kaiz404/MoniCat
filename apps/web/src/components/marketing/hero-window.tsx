@@ -19,9 +19,9 @@ import {
   mdiWalletOutline,
 } from '@mdi/js';
 import { AskMoniMark, Cat, Wordmark } from '@/components/brand';
+import { MdiIcon } from '@/components/mdi-icon';
 import { Fact } from './fact';
 import { HeroBubble } from './hero-parts';
-import { MdiIcon } from './parts';
 import { SpentSample } from './spent-sample';
 
 export function HeroWindow() {

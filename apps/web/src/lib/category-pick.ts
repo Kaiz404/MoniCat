@@ -8,10 +8,10 @@ export function categoriesSeen(ledger: Pickable): FinanceCategory[] {
   return Object.values(ledger.projection.categoriesById).filter((category) => category.userId === null || category.userId === ledger.userId);
 }
 
-/** The categories a pick for this type offers, in the user's order and without the ones they hid. */
-export function categoryChoices(ledger: Pickable, type: 'expense' | 'income'): FinanceCategory[] {
+/** The categories a pick offers, in the user's order and without the ones they hid: those for a type, or every one. */
+export function categoryChoices(ledger: Pickable, type?: 'expense' | 'income'): FinanceCategory[] {
   return categoriesSeen(ledger)
-    .filter((category) => category.isActive && !category.hidden && (category.type === null || category.type === type))
+    .filter((category) => category.isActive && !category.hidden && (!type || category.type === null || category.type === type))
     .sort(byCategoryRank);
 }
 
