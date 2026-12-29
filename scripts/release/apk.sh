@@ -82,6 +82,11 @@ badging=$("$aapt2" dump badging "$apk") || die "aapt2 could not read the APK"
 package=$(sed -n "s/^package: name='\([^']*\)' versionCode='\([^']*\)'.*/\1 \2/p" <<<"$badging")
 [[ $package == "com.monicat.android $version_code" ]] ||
   die "the APK is '$package', not com.monicat.android $version_code"
+# Play's automatic protection adds a check that sends anyone who didn't install from Play to the Play
+# Store instead of opening the app.
+manifest=$("$aapt2" dump xmltree --file AndroidManifest.xml "$apk") || die "aapt2 could not read the manifest"
+[[ $manifest != *com.pairip.licensecheck* ]] ||
+  die "this APK opens only when installed from Play: turn off automatic protection in Play Console and release a new build (docs/SETUP.md, APK download)"
 echo "signed by the Play app signing key; $package"
 
 if $dry_run; then

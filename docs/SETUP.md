@@ -138,6 +138,8 @@ scripts/release/apk.sh --dry-run    # everything but the publish
 scripts/release/apk.sh              # [--file <path>]
 ```
 
+Play's automatic protection (Play Console, **Protected with Play**) must be off for the build. With it on, Play adds an installer check, and a copy from the website opens the Play Store instead of MoniCat. `apk.sh` refuses such an APK. Turning it off applies to new uploads only, so release a new build after.
+
 Without the service account key, download the APK in Play Console (**App bundle explorer > Downloads > Signed, universal APK**) and pass it with `--file`.
 
 ### Over-the-air updates
