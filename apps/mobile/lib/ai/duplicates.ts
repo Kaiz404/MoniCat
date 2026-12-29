@@ -1,5 +1,5 @@
 import { institutionById, textNames, type MoneySide } from './institutions';
-import { merchantKey } from '@repo/core';
+import { merchantKey, repeatsAlert } from '@repo/core';
 
 /** Manual entries are often logged hours after paying, but yesterday's identical routine coffee is not a duplicate. */
 const SAME_PURCHASE_WINDOW_MS = 12 * 60 * 60 * 1000;
@@ -24,6 +24,8 @@ export type LedgerEntry = {
   merchant: string | null;
   at: string;
   fromAlert?: boolean;
+  /** `alertKey` of the notification it came from. */
+  alertKey?: string | null;
   side?: MoneySide | null;
   institutionId?: string | null;
   transferToInstitutionId?: string | null;
@@ -111,7 +113,12 @@ function samePurchase(
       };
     }
   }
-  if (gapMs > windowMs || !merchantsCompatible(candidate.merchant, entry.merchant)) return null;
+  // One alert posted twice says the same merchant, whatever the reader made of it each time.
+  const repeated =
+    !!candidate.alertKey && !!entry.alertKey && repeatsAlert(candidate.alertKey, entry.alertKey);
+  if (!repeated && (gapMs > windowMs || !merchantsCompatible(candidate.merchant, entry.merchant))) {
+    return null;
+  }
   return {
     kind: 'same_purchase',
     target: entry,

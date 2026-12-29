@@ -357,8 +357,8 @@ export function CapturePane({
           )}
           {canSimilar && (
             <label className="similar-check">
-              <button type="button" role="checkbox" className="cbx" aria-checked={similar} onClick={() => onSimilar(!similar)}>
-                {similar && <Glyph name="check-bold" size={15} />}
+              <button type="button" role="checkbox" className="auto-check" aria-checked={similar} onClick={() => onSimilar(!similar)}>
+                <Glyph name="lightning-bolt" size={15} />
               </button>
               <span>Don&apos;t ask about similar</span>
             </label>
@@ -400,7 +400,7 @@ export function CapturePane({
               )}
               <span className="caps rule-next-cap">Next time</span>
               <div className="rule-next">
-                <Bubble icon={category?.icon} color={category?.color} size={32} glyph={17} />
+                <Bubble icon={category?.icon} color={category?.color} size={32} glyph={17} auto />
                 <span className="inbox-text">
                   <b>
                     {captureName(next)}

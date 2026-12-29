@@ -2,6 +2,7 @@ import { View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
 import { CategoryIcon } from '@/components/categories/category-icon';
+import { AutoBadge } from '@/components/ui/auto-mark';
 import { useHold, type HoldAnchor } from '@/components/ui/hold-menu';
 import {
   IconSymbol,
@@ -57,8 +58,9 @@ function billOf(row: TransactionRowData): string | null {
   return row.kind === 'pending' ? null : rowBill(row);
 }
 
-function rowPill(row: TransactionRowData): string | null {
-  return row.kind === 'pending' ? 'To review' : null;
+function rowStatus(row: TransactionRowData): string | null {
+  if (row.kind === 'pending') return 'To review';
+  return row.autoAdded ? 'Added automatically' : null;
 }
 
 const amountTone: Record<TransactionRowData['kind'], string> = {
@@ -87,7 +89,7 @@ export function TransactionRow({
     >
       <Press
         testID={testID}
-        accessibilityLabel={[row.title, rowPill(row), meta, amount, billOf(row)]
+        accessibilityLabel={[row.title, rowStatus(row), meta, amount, billOf(row)]
           .filter(Boolean)
           .join(', ')}
         accessibilityRole={selected === undefined ? undefined : 'checkbox'}
@@ -142,7 +144,9 @@ export function TransactionRowBody({
       className={selected === null ? `${ROW_FRAME} opacity-40` : ROW_FRAME}
     >
       {selected === undefined ? null : <Tick on={selected === true} />}
-      <RowBubble row={row} />
+      <AutoBadge on={row.kind !== 'pending' && row.autoAdded}>
+        <RowBubble row={row} />
+      </AutoBadge>
       <View className="min-w-0 flex-1">
         <Text
           variant="rowTitle"

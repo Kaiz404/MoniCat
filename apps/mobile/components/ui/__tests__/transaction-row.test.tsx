@@ -127,7 +127,7 @@ describe('TransactionRow', () => {
     );
   });
 
-  it('leaves an auto-added row unlabelled and dates it outside day groups', async () => {
+  it('says an auto-added row was added automatically and dates it outside day groups', async () => {
     await render(
       <TransactionRow
         testID={tid('home', 'recent', 'row', 'grab')}
@@ -137,7 +137,7 @@ describe('TransactionRow', () => {
         now={now}
       />,
     );
-    expect(screen.queryByText('Auto')).toBeNull();
+    expect(screen.getByLabelText(/, Added automatically, Today, Maybank/)).toBeTruthy();
     expect(screen.getByText('Today, Maybank')).toBeTruthy();
   });
 

@@ -18,6 +18,8 @@ const capturedFieldsSchema = z.object({
   notificationTitle: z.string().nullable(),
   notificationBody: z.string().nullable(),
   notificationReceivedAt: z.string().datetime({ offset: true }).nullable(),
+  /** Android's own key: the same on two alerts when the bank's app updated one notification. */
+  notificationKey: z.string().nullable().optional(),
 
   aiReasoning: z.string().nullable(),
   aiConfidence: z.number().min(0).max(1).nullable(),

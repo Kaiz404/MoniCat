@@ -27,6 +27,8 @@ export const transactionAlertSchema = z.object({
   currency: currencyCodeSchema,
   /** The delivery this alert came from, so a redelivered notification is recognised. */
   key: z.string().optional(),
+  /** Android's own key: the same on two alerts when the bank's app updated one notification. */
+  notificationKey: z.string().optional(),
   captureId: z.string().optional(),
 });
 export type TransactionAlert = z.infer<typeof transactionAlertSchema>;

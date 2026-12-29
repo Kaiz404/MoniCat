@@ -276,6 +276,7 @@ export function toProposal(row: RawRow): FinanceProposal | null {
     notificationTitle: capturedText(row.notification_title),
     notificationBody: capturedText(row.notification_body),
     notificationReceivedAt: nullableString(row.notification_received_at),
+    notificationKey: nullableString(row.notification_key),
     aiReasoning: nullableString(row.ai_reasoning),
     aiConfidence: numberValue(row.ai_confidence),
     walletId: nullableString(row.wallet_id),

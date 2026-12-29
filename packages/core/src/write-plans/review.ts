@@ -71,7 +71,7 @@ export function usualCaptures<P extends ProposedTransaction>(
   );
 }
 
-type AlertDelivery = Pick<ProposedTransaction, 'sourceApp' | 'notificationTitle' | 'notificationBody' | 'notificationReceivedAt'>;
+export type AlertDelivery = Pick<ProposedTransaction, 'sourceApp' | 'notificationTitle' | 'notificationBody' | 'notificationReceivedAt'>;
 
 /**
  * Which delivery of which alert: a redelivered notification repeats all four parts, because
@@ -87,8 +87,37 @@ export function alertKey(alert: AlertDelivery): string {
   ]);
 }
 
+/**
+ * MAE has posted one payment's alert again up to 14 hours later, each time with a new post time. Short
+ * of a day, so a daily payment made a little earlier than yesterday's still counts as another one.
+ */
+const REPEATED_ALERT_MS = 20 * 60 * 60_000;
+
+function parseAlertKey(key: string): { words: string; body: unknown; at: unknown } | null {
+  try {
+    const parts: unknown = JSON.parse(key);
+    if (!Array.isArray(parts)) return null;
+    const [app, title, body, at] = parts as unknown[];
+    return { words: JSON.stringify([app, title, body]), body, at };
+  } catch {
+    return null;
+  }
+}
+
+/** Whether two `alertKey`s say the same words close enough together to be one payment told twice. */
+export function repeatsAlert(a: string, b: string): boolean {
+  const first = parseAlertKey(a);
+  const second = parseAlertKey(b);
+  if (!first?.body || first.words !== second?.words) return false;
+  return (
+    typeof first.at === 'number' &&
+    typeof second.at === 'number' &&
+    Math.abs(first.at - second.at) <= REPEATED_ALERT_MS
+  );
+}
+
 export function captureAlert(
-  proposal: AlertDelivery & Pick<ProposedTransaction, 'sourceType' | 'amountMinor' | 'currency'>,
+  proposal: AlertDelivery & Pick<ProposedTransaction, 'sourceType' | 'amountMinor' | 'currency' | 'notificationKey'>,
   captureId?: string,
 ): TransactionAlert | undefined {
   if (proposal.sourceType !== 'notification') return undefined;
@@ -97,6 +126,7 @@ export function captureAlert(
     amountMinor: proposal.amountMinor,
     currency: proposal.currency,
     key: alertKey(proposal),
+    notificationKey: proposal.notificationKey ?? undefined,
     captureId,
   });
   return parsed.success ? parsed.data : undefined;

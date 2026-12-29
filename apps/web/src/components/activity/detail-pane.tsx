@@ -152,7 +152,7 @@ export function DetailPane({
       </div>
       <div key={transaction.id} className="pane-content rise">
         <div className="pane-title-row" data-block="pane-title-row">
-          <Bubble icon={row.icon} color={row.color} size={48} glyph={22} />
+          <Bubble icon={row.icon} color={row.color} size={48} glyph={22} auto={transaction.autoAdded} />
           <div className="pane-titles">
             {editing === 'merchant' ? (
               editor('Merchant name', 'in-place-name')

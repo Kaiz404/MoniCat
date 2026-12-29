@@ -26,7 +26,7 @@ import { Cat } from '@/components/brand';
 import { NewCategoryDialog } from '@/components/categories/new-category';
 import { Floating } from '@/components/controls/floating';
 import { Icon } from '@/components/icon';
-import { Bubble, Glyph } from '@/components/ledger/glyph';
+import { AutoMark, Bubble, Glyph } from '@/components/ledger/glyph';
 import { Page } from '@/components/shell/page';
 import { LoadError } from '@/components/states/load-error';
 import { Block } from '@/components/states/skeleton';
@@ -795,6 +795,7 @@ export function ActivityScreen() {
                         <span className="td-title" title={item.title}>
                           {item.title}
                         </span>
+                        {item.auto && <AutoMark />}
                         {query.saved === 'check' && checkReason(item) && (
                           <span className="check-pill">
                             <Glyph name="map-marker-off-outline" size={13} />
@@ -845,7 +846,7 @@ export function ActivityScreen() {
                           onContextMenu={(event) => rowMenu(event, item)}
                         >
                           <span data-only="sidebar rail rail-one-column">{checkbox(item)}</span>
-                          <Bubble icon={item.row.icon} color={item.row.color} size={42} glyph={20} />
+                          <Bubble icon={item.row.icon} color={item.row.color} size={42} glyph={20} auto={item.auto} />
                           <span className="row-text">
                             <span className="row-title">{item.title}</span>
                             <span className="row-meta">

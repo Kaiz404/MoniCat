@@ -201,7 +201,7 @@ function Caught({ ledger, today }: { ledger: Ledger; today: string }) {
             const category = row.categoryId ? projection.categoriesById[row.categoryId] : undefined;
             return (
               <li key={row.id} className="today-caught-row" data-block="today-caught-row">
-                {row.auto ? <Bubble icon={category?.icon} color={category?.color} size={40} /> : <Bubble icon="bell-outline" color={null} size={40} dashed />}
+                {row.auto ? <Bubble icon={category?.icon} color={category?.color} size={40} auto /> : <Bubble icon="bell-outline" color={null} size={40} dashed />}
                 <span className="row-text">
                   <b>{row.name}</b>
                   <span className="meta">

@@ -44,6 +44,7 @@ export function Bubble({
   dashed = false,
   label,
   mdi = false,
+  auto = false,
 }: {
   icon: string | null | undefined;
   color: string | null | undefined;
@@ -52,6 +53,8 @@ export function Bubble({
   dashed?: boolean;
   label?: string;
   mdi?: boolean;
+  /** Moni added this transaction without asking: the bolt sits on the bubble's corner. */
+  auto?: boolean;
 }) {
   const style: CSSProperties = { width: size, height: size };
   if (color) style[dashed ? 'borderColor' : 'background'] = legacyColor(color);
@@ -62,6 +65,16 @@ export function Bubble({
       ) : (
         <CategoryGlyph name={icon} onColour={Boolean(color) && !dashed} size={SMALL_BUBBLE_GLYPH[size] ?? glyph} />
       )}
+      {auto && <AutoMark badge />}
+    </span>
+  );
+}
+
+/** The bolt that means Moni adds it without asking: on a row it added, and as the tick of Don't ask about similar. */
+export function AutoMark({ badge = false }: { badge?: boolean }) {
+  return (
+    <span className="auto-mark" data-badge={badge || undefined} role="img" aria-label="Added automatically" title="Added automatically">
+      <Glyph name="lightning-bolt" size={11} />
     </span>
   );
 }
