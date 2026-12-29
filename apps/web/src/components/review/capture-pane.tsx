@@ -317,12 +317,10 @@ export function CapturePane({
             </div>
           )}
           {canSimilar && (
-            <label className="similar-check">
-              <button type="button" role="checkbox" className="auto-check" aria-checked={similar} onClick={() => onSimilar(!similar)}>
-                <Glyph name="lightning-bolt" size={15} />
-              </button>
+            <button type="button" role="checkbox" className="similar-toggle press" aria-checked={similar} onClick={() => onSimilar(!similar)}>
+              <Glyph name={similar ? 'lightning-bolt' : 'lightning-bolt-outline'} size={18} />
               <span>Don&apos;t ask about similar</span>
-            </label>
+            </button>
           )}
           {rule ? (
             <div className="rule-preview rise" aria-label="Rule preview">

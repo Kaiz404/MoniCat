@@ -134,6 +134,7 @@ export const iconNames = [
   'label',
   'laptop',
   'lightning-bolt',
+  'lightning-bolt-outline',
   'line-scan',
   'link',
   'link-variant',

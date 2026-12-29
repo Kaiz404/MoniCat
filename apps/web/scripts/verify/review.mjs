@@ -141,7 +141,7 @@ export async function verifyReview(t) {
   const amount = await p.getByTestId('capture-amount').textContent();
   check(`the proposal reads ${MINUS}${cents(minorOf(first.amount))}`, amount === `${MINUS}${cents(minorOf(first.amount))}`, amount);
 
-  const similarBox = drawer(p).locator('.similar-check').filter({ visible: true }).getByRole('checkbox');
+  const similarBox = drawer(p).locator('.similar-toggle').filter({ visible: true });
   const rulePreview = p.locator('[aria-label="Rule preview"]');
   check('"Don\'t ask about similar" starts ticked on a bank alert', (await similarBox.getAttribute('aria-checked')) === 'true' && (await visible(rulePreview)));
   await similarBox.click();

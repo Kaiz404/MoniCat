@@ -205,7 +205,7 @@ const MAP_MIN = 88;
 const MAP_MAX = 160;
 const MAP_FLOOR = 48;
 
-/** Fullest first. The evidence gives way first, and the checkbox only after it. */
+/** Fullest first. The evidence gives way first, and the similar toggle only after it. */
 const CARD_FITS: FooterFit[] = [
   { evidenceLines: 2, similar: true },
   { evidenceLines: 1, similar: true },
