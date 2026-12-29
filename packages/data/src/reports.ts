@@ -6,7 +6,7 @@ import { gotNoAnswer, type MoniSupabase } from './supabase';
 const REPORT_IMAGES_BUCKET = 'report-images';
 
 /** `offline`: it never reached the server, so the sheet keeps the words and photos for another try. */
-export type SendReportResult = { kind: 'sent' } | { kind: 'offline' } | { kind: 'failed'; message: string };
+type SendReportResult = { kind: 'sent' } | { kind: 'offline' } | { kind: 'failed'; message: string };
 
 /** A photo as a JPEG. Its id names the file, so another try finds the ones already up. */
 export type ReportImage = { id: string; jpeg: Uint8Array };
