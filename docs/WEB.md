@@ -143,7 +143,7 @@ Ignore everything on the separate MoniCat Design Archive canvas, including the r
 
 ## Open owner decisions
 
-- The facts still marked `[CONFIRM]` on the landing page and in the privacy policy and terms, all in `apps/web/src/lib/site-facts.ts`: price, tested banking apps, the Google Play link, the Android APK link, the status page, the AI providers' retention and subscription record retention. The terms are English; the privacy policy is also in Malay at `/privacy/ms`, linked by one line at its foot. Then the owner's read-through and a lawyer's review of `docs/legal/`.
+- The facts still marked `[CONFIRM]` on the landing page and in the privacy policy and terms, all in `apps/web/src/lib/site-facts.ts`: price, tested banking apps, the Google Play link, the status page, the AI providers' retention and subscription record retention. The terms are English; the privacy policy is also in Malay at `/privacy/ms`, linked by one line at its foot. Then the owner's read-through and a lawyer's review of `docs/legal/`.
 - The landing page's tagline "Money, sorted kindly." was flagged as a soft phrase.
 - Whether deleting one transaction asks to confirm or only offers Undo. The build follows W2-Parts: Delete asks first, with what it takes off the month, then the toast offers Undo.
 - Sync conflicts: prompt or last write wins. W2-States draws a prompt, but the shared store is last write wins and has no conflict signal, so the web is last write wins until `@repo/data` reports a conflict.

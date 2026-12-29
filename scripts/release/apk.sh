@@ -71,10 +71,12 @@ build_tool() {
 apksigner=$(build_tool apksigner)
 aapt2=$(build_tool aapt2)
 # The Play app signing key (docs/SETUP.md, Play upload bundle). Play also adds a source stamp, whose
-# "Source Stamp Signer" line is not the APK's signer.
+# "Source Stamp Signer" line is not the APK's signer, and a separate signer for Android 17 (API 37) and
+# later, so the check covers the versions the registered key serves. build-tools 37 prints
+# "V3.0 Signer: certificate", older ones "Signer #1 certificate".
 play_sha1=9292d189cb91f6585c20c20eca964ac0e542d597
-certs=$("$apksigner" verify --print-certs "$apk") || die "apksigner could not verify the APK"
-signer=$(sed -n 's/^Signer .*certificate SHA-1 digest: //p' <<<"$certs" | tr -d '\r' | sort -u)
+certs=$("$apksigner" verify --print-certs --max-sdk-version 36 "$apk") || die "apksigner could not verify the APK"
+signer=$(sed -nE '/^Source Stamp/d; s/^.*Signer.* certificate SHA-1 digest: //p' <<<"$certs" | tr -d '\r' | sort -u)
 [[ $signer == "$play_sha1" ]] || die "the APK is signed by ${signer:-nobody}, not the Play app signing key $play_sha1"
 badging=$("$aapt2" dump badging "$apk") || die "aapt2 could not read the APK"
 package=$(sed -n "s/^package: name='\([^']*\)' versionCode='\([^']*\)'.*/\1 \2/p" <<<"$badging")

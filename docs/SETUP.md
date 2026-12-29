@@ -88,7 +88,7 @@ apps/mobile/scripts/device/build-apk.sh --release-aab
 
 It builds `com.monicat.android` from `.env` only, as `--preview` does, for `arm64-v8a`, `armeabi-v7a` and `x86_64`, and signs it with the upload key. Sentry reports with environment `production`. The versionCode is the minutes since 2026-01-01 UTC, so each build is higher than every earlier upload. A cached build for the same commit keeps its code, which Play refuses a second time. The versionName is `version` in `app.json`.
 
-Every signing certificate's SHA-1 must be on the Android OAuth client for `com.monicat.android` and on the Android Maps key restriction, or Google sign-in and the map fail for Play installs. The registered ones are the app-signing key `92:92:D1:89:CB:91:F6:58:5C:20:C2:0E:CA:96:4A:C0:E5:42:D5:97` (OAuth client "Moni Android (Play signing)" and the Maps key) and the upload key `C9:21:65:07:48:DB:90:24:E7:AA:ED:2C:A7:2C:7B:4A:37:E8:B6:7D`. To read the app-signing SHA-1 from an installed Play copy, pull it with `adb shell pm path com.monicat.android` and run `apksigner verify --print-certs base.apk`. A wrong SHA-1 fails sign-in with "This android application is not registered to use OAuth2.0".
+Every signing certificate's SHA-1 must be on the Android OAuth client for `com.monicat.android` and on the Android Maps key restriction, or Google sign-in and the map fail for Play installs. The registered ones are the app-signing key `92:92:D1:89:CB:91:F6:58:5C:20:C2:0E:CA:96:4A:C0:E5:42:D5:97` (OAuth client "Moni Android (Play signing)" and the Maps key) and the upload key `C9:21:65:07:48:DB:90:24:E7:AA:ED:2C:A7:2C:7B:4A:37:E8:B6:7D`. Play signs for Android 17 and later with two more keys, a classical one (`2A:8E:AA:16:57:B9:2F:E1:12:3F:82:36:30:B4:48:31:B5:A6:E5:6C`) and a post-quantum one (`11:86:3F:97:12:E4:82:A4:0D:AC:0B:37:66:AA:81:0E:CE:ED:13:C7`), which Google says to register as well. To read the app-signing SHA-1 from an installed Play copy, pull it with `adb shell pm path com.monicat.android` and run `apksigner verify --print-certs base.apk`. A wrong SHA-1 fails sign-in with "This android application is not registered to use OAuth2.0".
 
 ### Play publishing
 
@@ -138,7 +138,7 @@ scripts/release/apk.sh --dry-run    # everything but the publish
 scripts/release/apk.sh              # [--file <path>]
 ```
 
-Without the service account key, download the APK in Play Console (**App bundle explorer > Downloads > Signed, universal APK**) and pass it with `--file`. If Play answers 403, the service account may also need the **View app information** permission (unverified).
+Without the service account key, download the APK in Play Console (**App bundle explorer > Downloads > Signed, universal APK**) and pass it with `--file`.
 
 ### Over-the-air updates
 

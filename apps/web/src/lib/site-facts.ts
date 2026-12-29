@@ -41,11 +41,8 @@ export const SITE_FACTS = {
   postalAddress: fact('No. 11, Jalan Midah 7, Taman Midah, 56000 Kuala Lumpur, Malaysia'),
   /** The Play Store listing, https://play.google.com/store/apps/details?id=<package>; the package is still a placeholder. */
   googlePlayUrl: confirm('Google Play link'),
-  /**
-   * The APK this site offers until the Play listing opens, `https://github.com/Kaiz404/MoniCat/releases/latest/download/monicat.apk`:
-   * the newest Play build, published by `scripts/release/apk.sh`. Confirm it only once that address downloads.
-   */
-  androidApkUrl: confirm('Android APK link'),
+  /** The APK this site offers until the Play listing opens: the newest Play build, published by `scripts/release/apk.sh`. */
+  androidApkUrl: fact('https://github.com/Kaiz404/MoniCat/releases/latest/download/monicat.apk'),
   statusPage: confirm('MoniCat status page'),
   /** The AI providers' retention terms, as OpenRouter's zero-data-retention routing promises them. */
   aiNoRetention: confirm('AI providers keep nothing and never train on it'),
