@@ -2,6 +2,7 @@
 import { observe, syncState, type Observable } from '@legendapp/state';
 
 import { startStoreSync } from '@/lib/auth/device-account';
+import { legendPersistPlugin } from '@/lib/mmkv/legend-store';
 import { authReady$, store, whenStoreSynced } from '@/lib/store';
 import { supabase } from '@/lib/supabase/client';
 
@@ -60,7 +61,11 @@ export async function waitForSync(
   // Legend-State records a write as pending a few microtasks after the set.
   await new Promise((resolve) => setTimeout(resolve, 0));
   while (!isSynced(tables, rowIds)) {
-    if (Date.now() >= deadline) return false;
+    if (Date.now() >= deadline) {
+      // A headless run hears no background event, and a rolled-back update drops an unsent row its snapshot lacks.
+      legendPersistPlugin.writeSnapshots();
+      return false;
+    }
     await new Promise((resolve) => setTimeout(resolve, POLL_MS));
   }
   return true;

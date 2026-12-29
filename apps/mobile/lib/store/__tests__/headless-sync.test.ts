@@ -1,4 +1,5 @@
 import { observe } from '@legendapp/state';
+import { legendMMKV } from '@/lib/mmkv/legend-store';
 import { authReady$, enableStoreSync, store, transactions$ } from '@/lib/store';
 import { ensureStoreSync, waitForSync } from '@/lib/store/headless-sync';
 
@@ -97,6 +98,7 @@ describe('waiting for Supabase to accept a capture', () => {
 
   afterEach(() => {
     jest.useRealTimers();
+    mockServer.offline = false;
   });
 
   it('is true once the insert lands', async () => {
@@ -151,6 +153,20 @@ describe('waiting for Supabase to accept a capture', () => {
     await jest.advanceTimersByTimeAsync(2_500);
     expect(callsFor('transactions')).toEqual(['insert transactions']);
     errors.mockRestore();
+  });
+
+  it('puts a row still unsent in the snapshot, the one part a rolled-back update reads', async () => {
+    mockServer.tables.set('transactions', Array.from({ length: 20 }, (_, i) => ({ ...row(`held-${i + 10}`), created_at: 'x', updated_at: 'x' })));
+    await enableStoreSync({ fullReset: true });
+    await settle();
+    mockServer.offline = true;
+    transactions$['unsent-row'].set(row('unsent-row'));
+    await settle();
+    expect(legendMMKV.getString('transactions')).toContain('held-29');
+    expect(legendMMKV.getString('transactions')).not.toContain('unsent-row');
+
+    expect(await saved('unsent-row')).toBe(false);
+    expect(legendMMKV.getString('transactions')).toContain('unsent-row');
   });
 
   it('is false while Supabase refuses the row, and other rows do not wait on it', async () => {
