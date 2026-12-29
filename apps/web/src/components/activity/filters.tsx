@@ -1,12 +1,13 @@
 'use client';
 
-import { ACTIVITY_KIND_LABELS, ACTIVITY_KINDS, allTimeRange, byCategoryRank, rangePresets, sameRange, spanLabel, walletChoices, type ActivityKind, type RangePreset } from '@repo/core';
+import { ACTIVITY_KIND_LABELS, ACTIVITY_KINDS, allTimeRange, rangePresets, sameRange, spanLabel, walletChoices, type ActivityKind, type RangePreset } from '@repo/core';
 import { useRef, useState, type ReactNode } from 'react';
 import { RangePicker } from '@/components/controls/date-picker';
 import { Floating } from '@/components/controls/floating';
 import { Icon } from '@/components/icon';
 import { Bubble, Glyph } from '@/components/ledger/glyph';
 import { NO_FILTERS, type ActivityFilters, type SourceFilter } from '@/lib/activity-query';
+import { categoryChoices } from '@/lib/category-pick';
 import { SOURCE_LABELS } from '@/lib/ledger/format';
 import type { Ledger } from '@/lib/ledger/use-ledger';
 
@@ -137,9 +138,6 @@ export function FilterBar({
   const [open, setOpen] = useState<Key | null>(null);
   const close = () => setOpen(null);
   const toggle = <T,>(list: readonly T[], value: T) => (list.includes(value) ? list.filter((each) => each !== value) : [...list, value]);
-  const categories = Object.values(ledger.projection.categoriesById)
-    .filter((category) => category.isActive && !category.hidden && (category.userId === null || category.userId === ledger.userId))
-    .sort(byCategoryRank);
   const wallets = walletChoices(ledger.wallets, ledger.currency);
   const amount =
     filters.min === null && filters.max === null ? 'Any' : filters.max === null ? `${filters.min}+` : `${filters.min ?? 0}–${filters.max}`;
@@ -200,7 +198,7 @@ export function FilterBar({
         names(filters.categories, (id) => ledger.projection.categoriesById[id]?.name),
         changed('categories'),
         <div className="filter-scroll">
-          {categories.map((category) => (
+          {categoryChoices(ledger).map((category) => (
             <Check key={category.id} on={filters.categories.includes(category.id)} onToggle={() => onChange({ categories: toggle(filters.categories, category.id) })}>
               <Bubble icon={category.icon} color={category.color} size={26} glyph={14} />
               {category.name}

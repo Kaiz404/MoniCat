@@ -9,14 +9,12 @@ import {
   holdersOf,
   methodLine,
   itemsFoot,
-  merchantName,
   parseTypedAmount,
   previewSplit,
   receiptDetails,
   splitForTransaction,
   splitReducer,
   startDraft,
-  transactionRow,
   type BillDraft,
   type FinanceTransaction,
   type SplitAction,
@@ -30,9 +28,10 @@ import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { AmountInput } from '@/components/controls/amount-input';
 import { Floating } from '@/components/controls/floating';
 import { useDebts } from '@/components/debts/use-debts';
-import { Icon } from '@/components/icon';
 import { Bubble, Glyph } from '@/components/ledger/glyph';
+import { PaneTop } from '@/components/ledger/pane-top';
 import { ReceiptUpload } from '@/components/receipt/receipt-upload';
+import { rowOf } from '@/lib/activity-items';
 import { editSplit, recordSplit } from '@/lib/ledger/splits';
 import type { Ledger } from '@/lib/ledger/use-ledger';
 import { recordBlocker } from '@/lib/split';
@@ -86,12 +85,7 @@ export function SplitView({
   if (!bills.length) return null;
   return (
     <div className="detail-body split-view" role="form" aria-label="Split">
-      <div className="pane-top" data-only="phone">
-        <button type="button" className="icon-round icon-round-line press" aria-label="Back" onClick={onBack}>
-          <Icon name="chevron-left" size={22} />
-        </button>
-        <span className="pane-top-title">Split</span>
-      </div>
+      <PaneTop title="Split" onBack={onBack} />
       <h2 className="detail-name" data-only="sidebar rail rail-one-column">
         Split
       </h2>
@@ -128,7 +122,7 @@ export function SplitView({
           <div className="split-rows">
             {draft.bills.map((bill) => {
               const transaction = bills.find((each) => each.id === bill.transactionId)!;
-              const row = transactionRow({ ...transaction, merchant: merchantName(transaction.merchant, ledger.aliases) }, { categoriesById: projection.categoriesById, walletNames: ledger.walletNames });
+              const row = rowOf(ledger, transaction);
               return (
                 <button key={bill.transactionId} type="button" className="split-row press" onClick={() => setOpenBill(bill.transactionId)}>
                   <Bubble icon={row.icon} color={row.color} size={40} glyph={19} />
@@ -159,7 +153,7 @@ export function SplitView({
 }
 
 function BillCard({ ledger, bill }: { ledger: Ledger; bill: FinanceTransaction }) {
-  const row = transactionRow({ ...bill, merchant: merchantName(bill.merchant, ledger.aliases) }, { categoriesById: ledger.projection.categoriesById, walletNames: ledger.walletNames });
+  const row = rowOf(ledger, bill);
   return (
     <div className="split-bill">
       <Bubble icon={row.icon} color={row.color} size={44} glyph={21} />

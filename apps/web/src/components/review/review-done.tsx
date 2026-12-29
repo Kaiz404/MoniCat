@@ -9,7 +9,7 @@ import { captureSource, rowWhen } from '@/lib/ledger/format';
 import type { Ledger } from '@/lib/ledger/use-ledger';
 import { moniStore } from '@/lib/moni-store';
 import { caughtUpLine, captureName } from '@/lib/review-view';
-import { Fact } from './fact';
+import { FiledAs } from './fact';
 
 function moveBack(proposal: ReviewedProposal) {
   const row = (moniStore().proposedTransactions$.peek() as Record<string, StoredRow<'proposed_transactions'>> | undefined)?.[proposal.id];
@@ -84,14 +84,7 @@ export function RecentList({ ledger, titled = true }: { ledger: Ledger; titled?:
                     <span>Not mine, from {captureSource(proposal)}</span>
                   ) : (
                     <span className="facts">
-                      <Fact icon={category?.icon ?? 'help-circle-outline'} color={category?.color ?? null}>
-                        {category?.name ?? 'No category'}
-                      </Fact>
-                      {wallet && (
-                        <Fact mdi icon={wallet.icon} color={wallet.color}>
-                          {wallet.name}
-                        </Fact>
-                      )}
+                      <FiledAs category={category} wallet={wallet} />
                     </span>
                   )}
                 </span>

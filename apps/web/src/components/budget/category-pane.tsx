@@ -8,24 +8,21 @@ import {
   formatSignedMoney,
   monthName,
   monthShort,
-  type CategoryBreakdown,
-  type DayKey,
   type FinanceProposal,
-  type MerchantSpend,
   type FinanceTransaction,
 } from '@repo/core';
-import { legacyColor, type MinorAmount } from '@repo/types';
+import { legacyColor } from '@repo/types';
 import Link from 'next/link';
 import { useState, type PointerEvent } from 'react';
 import { chartTop, type BudgetLine } from '@/lib/budget-view';
-import type { Calendar } from '@repo/core';
 import { Callout } from '@/components/ledger/chart-parts';
 import { Bubble, Glyph } from '@/components/ledger/glyph';
+import { Pager } from '@/components/ledger/pager';
+import type { Ledger } from '@/lib/ledger/use-ledger';
 import { reviewHref } from '@/lib/review-view';
-import type { BudgetEdit } from './budget-editor';
 import { CategoryCard } from './category-card';
 import { BreakdownSections, useBoxWidth } from './category-breakdown';
-import type { WalletLook } from './use-budget';
+import type { BudgetData } from './use-budget';
 
 const CHART_H = 150;
 const AXIS = 44;
@@ -105,19 +102,9 @@ function HistoryChart({ line, months, currency }: { line: BudgetLine; months: re
 
 export function CategoryPane({
   line,
-  month,
-  months,
-  currency,
-  isCurrent,
-  payments,
-  detail,
-  toReview,
-  walletNames,
-  walletLook,
-  calendar,
-  today,
-  edit,
-  editing,
+  data,
+  ledger,
+  draft,
   onEdit,
   onDraft,
   onSave,
@@ -126,25 +113,10 @@ export function CategoryPane({
   onClose,
 }: {
   line: BudgetLine;
-  month: string;
-  months: readonly string[];
-  currency: string;
-  isCurrent: boolean;
-  payments: readonly FinanceTransaction[];
-  detail: {
-    breakdown: CategoryBreakdown;
-    merchants: MerchantSpend[];
-    monthDays: number;
-    biggest: { amountMinor: MinorAmount; day: DayKey } | null;
-  };
-  toReview: readonly FinanceProposal[];
-  walletNames: Record<string, string>;
-  walletLook: (walletId: string) => WalletLook;
-  calendar: Calendar;
-  today: string;
-  edit: BudgetEdit | null;
-  /** The pane shows the editor: the edit started here, or the table that started it is hidden. */
-  editing: boolean;
+  data: BudgetData;
+  ledger: Ledger;
+  /** The budget being typed here, or null while the pane only shows it. */
+  draft: string | null;
   onEdit: () => void;
   onDraft: (draft: string) => void;
   onSave: () => void;
@@ -152,7 +124,11 @@ export function CategoryPane({
   onAsk: () => void;
   onClose: () => void;
 }) {
-  const reviewRows = isCurrent ? toReview : [];
+  const { currency } = ledger;
+  const { isCurrent } = data.money;
+  const { months } = data.history;
+  const payments = data.monthSpend(line.categoryId);
+  const reviewRows = isCurrent ? data.toReview.filter((proposal) => proposal.categoryId === line.categoryId) : [];
   const meta = payments.length
     ? `${payments.length} ${payments.length === 1 ? 'payment' : 'payments'}${reviewRows.length ? `, ${reviewRows.length} to review` : ''}`
     : 'No payments yet';
@@ -167,9 +143,9 @@ export function CategoryPane({
         line={line}
         meta={meta}
         currency={currency}
-        daysLeft={isCurrent ? daysInMonth(month) - Number(today.slice(8)) + 1 : null}
+        daysLeft={isCurrent ? daysInMonth(data.month) - Number(ledger.calendar.dayKey(ledger.now).slice(8)) + 1 : null}
         editable={isCurrent}
-        draft={editing && edit ? edit.draft : null}
+        draft={draft}
         onEdit={onEdit}
         onDraft={onDraft}
         onSave={onSave}
@@ -180,15 +156,8 @@ export function CategoryPane({
         <span className="caps">Last {months.length} months</span>
         <HistoryChart line={line} months={months} currency={currency} />
       </div>
-      <BreakdownSections
-        breakdown={detail.breakdown}
-        merchants={detail.merchants}
-        biggest={detail.biggest}
-        walletLook={walletLook}
-        monthDays={detail.monthDays}
-        currency={currency}
-      />
-      <PaneRows key={month} line={line} heading={isCurrent ? 'This month' : `In ${monthShort(month)}`} reviewRows={reviewRows} payments={payments} currency={currency} walletNames={walletNames} calendar={calendar} today={today} />
+      <BreakdownSections {...data.categoryDetail(line.categoryId)} walletLook={data.walletLook} currency={currency} />
+      <PaneRows key={data.month} line={line} heading={isCurrent ? 'This month' : `In ${monthShort(data.month)}`} reviewRows={reviewRows} payments={payments} ledger={ledger} />
     </div>
   );
 }
@@ -198,20 +167,16 @@ function PaneRows({
   heading,
   reviewRows,
   payments,
-  currency,
-  walletNames,
-  calendar,
-  today,
+  ledger,
 }: {
   line: BudgetLine;
   heading: string;
   reviewRows: readonly FinanceProposal[];
   payments: readonly FinanceTransaction[];
-  currency: string;
-  walletNames: Record<string, string>;
-  calendar: Calendar;
-  today: string;
+  ledger: Ledger;
 }) {
+  const { currency, walletNames, calendar } = ledger;
+  const today = calendar.dayKey(ledger.now);
   const [page, setPage] = useState(1);
   const rows = [...reviewRows.map((proposal) => ({ kind: 'review' as const, proposal })), ...payments.map((payment) => ({ kind: 'payment' as const, payment }))];
   const pages = Math.ceil(rows.length / PAGE);
@@ -264,19 +229,7 @@ function PaneRows({
           <span className="meta num" data-testid="pane-range">
             {(page - 1) * PAGE + 1} to {Math.min(page * PAGE, rows.length)} of {rows.length}
           </span>
-          <nav aria-label="Pages" className="pager">
-            <button type="button" className="pg press" aria-label="Previous page" disabled={page === 1} onClick={() => setPage(page - 1)}>
-              <Glyph name="chevron-left" size={20} />
-            </button>
-            {Array.from({ length: pages }, (_, index) => index + 1).map((number) => (
-              <button type="button" key={number} className="pg num press" aria-current={number === page ? 'page' : undefined} onClick={() => setPage(number)}>
-                {number}
-              </button>
-            ))}
-            <button type="button" className="pg press" aria-label="Next page" disabled={page === pages} onClick={() => setPage(page + 1)}>
-              <Glyph name="chevron-right" size={20} />
-            </button>
-          </nav>
+          <Pager page={page} pages={pages} onPage={setPage} />
         </div>
       )}
     </>

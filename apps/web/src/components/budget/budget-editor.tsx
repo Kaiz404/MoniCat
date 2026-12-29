@@ -1,31 +1,33 @@
 'use client';
 
+import { currencyName, currencySymbol } from '@repo/core';
+
 export type BudgetEdit = { categoryId: string; at: 'table' | 'pane'; draft: string };
 
 /** Its keys stop here so the screen's own Esc (close the pane) never runs as well. */
 export function BudgetEditor({
   name,
   draft,
-  at,
+  currency,
   onDraft,
   onSave,
   onCancel,
 }: {
   name: string;
   draft: string;
-  at: BudgetEdit['at'];
+  currency: string;
   onDraft: (draft: string) => void;
   onSave: () => void;
   onCancel: () => void;
 }) {
   return (
-    <div className="edit-capsule" data-at={at}>
-      <span>RM</span>
+    <div className="edit-capsule">
+      <span>{currencySymbol(currency)}</span>
       <input
         type="text"
         inputMode="numeric"
         autoFocus
-        aria-label={`${name} in ringgit, editing`}
+        aria-label={`${name} in ${currencyName(currency).plural}, editing`}
         value={draft}
         onChange={(event) => onDraft(event.target.value)}
         onClick={(event) => event.stopPropagation()}

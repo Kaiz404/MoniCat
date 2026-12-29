@@ -5,12 +5,10 @@ import {
   dateLabel,
   formatMoney,
   itemsLabel,
-  merchantName,
   planTransactionEdit,
   receiptDetails,
   receiptPath,
   splitForTransaction,
-  transactionRow,
   type FinanceTransaction,
   type PaymentBill,
   clockTime,
@@ -21,17 +19,19 @@ import { ME, type UpdateTransaction } from '@repo/types';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { NewCategoryDialog, newCategoryAction } from '@/components/categories/new-category';
-import { AmountInput } from '@/components/controls/amount-input';
 import { DateField } from '@/components/controls/date-picker';
+import { InPlace } from '@/components/controls/in-place';
 import { Select } from '@/components/controls/select';
 import { Icon } from '@/components/icon';
 import { Block } from '@/components/states/skeleton';
 import { FromTo } from '@/components/ledger/from-to';
 import { Bubble, Glyph } from '@/components/ledger/glyph';
+import { PaneTop } from '@/components/ledger/pane-top';
 import { ReceiptRow } from '@/components/receipt/receipt-row';
 import { ReceiptUpload } from '@/components/receipt/receipt-upload';
 import { openSplit, SplitChoice } from '@/components/split';
 import { Face } from '@/components/split/faces';
+import { rowOf } from '@/lib/activity-items';
 import { splitByChat } from '@/lib/chat-agent';
 import { categoryChoices, suggestedCategories } from '@/lib/category-pick';
 import { splittable } from '@/lib/split';
@@ -57,7 +57,7 @@ export function DetailPane({
   onMakeBill: () => void;
   onChanged: (changed: boolean) => void;
 }) {
-  const { projection, walletNames, aliases, calendar, now, userId, wallets } = ledger;
+  const { projection, walletNames, calendar, now, userId, wallets } = ledger;
   const [editing, setEditing] = useState<'merchant' | 'amount' | 'note' | null>(null);
   const [draft, setDraft] = useState('');
   const [openedDraft, setOpenedDraft] = useState('');
@@ -73,7 +73,7 @@ export function DetailPane({
     setChoosing(false);
   }, [transaction.id]);
 
-  const row = transactionRow({ ...transaction, merchant: merchantName(transaction.merchant, aliases) }, { categoriesById: projection.categoriesById, walletNames });
+  const row = rowOf(ledger, transaction);
   const amount = rowAmount(row);
   const source = sourceOf(transaction.metadata);
   const alert = transaction.metadata.alert as { text?: string } | undefined;
@@ -108,48 +108,27 @@ export function DetailPane({
       if (minor !== null) save({ amountMinor: minor }, 'Amount saved');
     } else if (editing === 'note') save({ notes: draft.trim() || null }, 'Note saved');
   };
-  const escape = (event: React.KeyboardEvent) => {
-    if (event.key !== 'Escape') return;
-    event.stopPropagation();
-    setEditing(null);
-  };
   const editor = (label: string, className: string) => (
-    <form
-      className={`in-place ${className}`}
-      onSubmit={(event) => {
-        event.preventDefault();
-        commitDraft();
-      }}
-    >
-      {editing === 'amount' ? (
-        <AmountInput currency={transaction.currency} aria-label={label} autoFocus value={draft} onValue={setDraft} onKeyDown={escape} />
-      ) : (
-        <input aria-label={label} autoFocus value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={escape} />
-      )}
-      <button type="button" className="icon-round press" aria-label="Cancel" onClick={() => setEditing(null)}>
-        <Icon name="close" size={18} />
-      </button>
-      <button type="submit" className="icon-round icon-round-ink press" aria-label="Save">
-        <Icon name="check" size={18} />
-      </button>
-    </form>
+    <InPlace
+      label={label}
+      className={className}
+      currency={editing === 'amount' ? transaction.currency : undefined}
+      value={draft}
+      onValue={setDraft}
+      onSave={commitDraft}
+      onCancel={() => setEditing(null)}
+    />
   );
 
   return (
     <>
-      <div className="pane-top" data-only="phone">
-        <button type="button" className="icon-round icon-round-line press" aria-label="Back" data-only="phone" onClick={onClose}>
-          <Icon name="chevron-left" size={22} />
-        </button>
-        <span className="pane-top-title" data-only="phone">
-          Transaction
-        </span>
-        {linked ? null : (
-          <button type="button" className="icon-round icon-round-line press" aria-label="Delete transaction" data-only="phone" onClick={onDelete}>
+      <PaneTop title="Transaction" onBack={onClose}>
+        {!linked && (
+          <button type="button" className="icon-round icon-round-line press" aria-label="Delete transaction" onClick={onDelete}>
             <Icon name="delete-outline" size={22} />
           </button>
         )}
-      </div>
+      </PaneTop>
       <div key={transaction.id} className="pane-content rise">
         <div className="pane-title-row" data-block="pane-title-row">
           <Bubble icon={row.icon} color={row.color} size={48} glyph={22} auto={transaction.autoAdded} />
@@ -412,17 +391,11 @@ const PANE_FIELDS = ['Category', 'Wallet', 'Type', 'Date', 'Place', 'Source'] as
 export function DetailPaneLoading({ onClose }: { onClose: () => void }) {
   return (
     <>
-      <div className="pane-top" data-only="phone">
-        <button type="button" className="icon-round icon-round-line press" aria-label="Back" data-only="phone" onClick={onClose}>
-          <Icon name="chevron-left" size={22} />
-        </button>
-        <span className="pane-top-title" data-only="phone">
-          Transaction
-        </span>
-        <button type="button" className="icon-round icon-round-line" aria-label="Delete transaction" data-only="phone" disabled>
+      <PaneTop title="Transaction" onBack={onClose}>
+        <button type="button" className="icon-round icon-round-line" aria-label="Delete transaction" disabled>
           <Icon name="delete-outline" size={22} />
         </button>
-      </div>
+      </PaneTop>
       <div className="pane-content" aria-busy="true">
         <div className="pane-title-row" data-block="pane-title-row">
           <Block shape="circle" h={48} />

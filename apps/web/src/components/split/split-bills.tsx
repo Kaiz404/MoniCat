@@ -1,14 +1,15 @@
 'use client';
 
-import { dateLabel, formatMoney, merchantName, personByDebt, splitForTransaction, transactionRow, type FinanceDebt } from '@repo/core';
+import { dateLabel, formatMoney, personByDebt, splitForTransaction, type FinanceDebt } from '@repo/core';
 import { ME } from '@repo/types';
 import Link from 'next/link';
 import { Bubble, Glyph } from '@/components/ledger/glyph';
+import { rowOf } from '@/lib/activity-items';
 import type { Ledger } from '@/lib/ledger/use-ledger';
 import './split.css';
 
 export function SplitBills({ ledger, debt }: { ledger: Ledger; debt: FinanceDebt }) {
-  const { projection, calendar, now, aliases, walletNames } = ledger;
+  const { projection, calendar, now } = ledger;
   const split = debt.splitId ? projection.splitsById[debt.splitId] : undefined;
   const first = split?.definition.sources[0];
   if (!split || !first) return null;
@@ -22,7 +23,7 @@ export function SplitBills({ ledger, debt }: { ledger: Ledger; debt: FinanceDebt
       {split.definition.sources.map((source) => {
         const bill = projection.transactionsById[source.transactionId];
         if (!bill) return null;
-        const row = transactionRow({ ...bill, merchant: merchantName(bill.merchant, aliases) }, { categoriesById: projection.categoriesById, walletNames });
+        const row = rowOf(ledger, bill);
         const part = key ? plan?.perSource.find((each) => each.transactionId === bill.id)?.shares[key] : undefined;
         return (
           <Link key={bill.id} href={`/activity/${bill.id}`} className="pane-owes-row press">

@@ -28,6 +28,7 @@ import {
 } from '@/lib/places-view';
 import type { Ledger } from '@/lib/ledger/use-ledger';
 import { MapGround, useMapsUsable } from './map-ground';
+import { Pseg } from './pseg';
 import { Icon } from '@/components/icon';
 import { prefersReducedMotion } from '@/lib/dom';
 
@@ -35,6 +36,11 @@ import { prefersReducedMotion } from '@/lib/dom';
 const PIN_ROW = 44;
 
 const DRAG_SLOP = 4;
+
+const MAP_VIEWS = [
+  { key: 'pins', label: 'Pins' },
+  { key: 'heat', label: 'Heat' },
+] as const;
 
 function insetsFor(layout: LayoutKind | null): Insets {
   return layout === 'phone' ? { top: 36, right: 64, bottom: 64, left: 64 } : { top: 96, right: 80, bottom: 88, left: 80 };
@@ -435,15 +441,7 @@ export function PlaceMap({ ledger, layout, everywhere, places, selectedId, hover
         </div>
       )}
       <div className="map-float map-views" data-only="sidebar rail rail-one-column">
-        <span className="pseg" role="radiogroup" aria-label="Map view">
-          <span className="pseg-pill" aria-hidden="true" style={{ transform: `translateX(${heat ? 100 : 0}%)` }} />
-          <button type="button" role="radio" aria-checked={!heat} onClick={() => onHeat(false)}>
-            Pins
-          </button>
-          <button type="button" role="radio" aria-checked={heat} onClick={() => onHeat(true)}>
-            Heat
-          </button>
-        </span>
+        <Pseg label="Map view" value={heat ? 'heat' : 'pins'} options={MAP_VIEWS} onChange={(view) => onHeat(view === 'heat')} />
         <span className="kbd">H</span>
       </div>
       {google ? (

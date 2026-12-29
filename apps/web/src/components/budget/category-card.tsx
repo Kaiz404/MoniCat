@@ -1,4 +1,4 @@
-import { budgetNote, currencySymbol, formatMoney, plural } from '@repo/core';
+import { budgetNote, currencyName, currencySymbol, formatMoney, plural } from '@repo/core';
 import { lightColors } from '@repo/design';
 import { legacyColor } from '@repo/types';
 import type { CSSProperties } from 'react';
@@ -73,7 +73,7 @@ export function CategoryCard({
               inputMode="numeric"
               autoFocus
               autoComplete="off"
-              aria-label={`${line.name} budget in ringgit, editing`}
+              aria-label={`${line.name} budget in ${currencyName(currency).plural}, editing`}
               value={draft}
               onChange={(event) => onDraft(event.target.value)}
               onKeyDown={(event) => {

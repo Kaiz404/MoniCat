@@ -121,6 +121,19 @@ function StatusPill({ read }: { read: PreviewRow['read'] }) {
   return null;
 }
 
+function NewAndHere({ counts }: { counts: ReturnType<typeof importCounts> }) {
+  return (
+    <>
+      <span className="pill-count num" data-tone="new" data-testid="import-new">
+        {counts.fresh.toLocaleString('en-US')} new
+      </span>
+      <span className="pill-count num" data-testid="import-here">
+        {counts.here.toLocaleString('en-US')} already here
+      </span>
+    </>
+  );
+}
+
 function RowList({ title, rows, currency, today }: { title: string; rows: readonly ImportRow[]; currency: string; today: DayKey }) {
   if (!rows.length) return null;
   return (
@@ -130,7 +143,7 @@ function RowList({ title, rows, currency, today }: { title: string; rows: readon
       </h3>
       {rows.slice(0, LISTED_ROWS).map((row) => (
         <div key={row.line} className="check-row">
-          <span className="set-row-text">
+          <span className="row-text">
             <span>{row.merchant ?? row.note ?? 'No merchant'}</span>
             <span className="set-row-meta">{dayLabel(row.day, today)}</span>
           </span>
@@ -266,7 +279,7 @@ export function ImportSection() {
       <span className="file-icon">
         <Icon name="file-delimited-outline" size={22} />
       </span>
-      <span className="file-text">
+      <span className="row-text">
         <span className="file-name">{session.fileName}</span>
         <span className="file-meta num">
           {session.kind === 'generic'
@@ -364,12 +377,7 @@ export function ImportSection() {
               </span>
               {counts ? (
                 <>
-                  <span className="pill-count num" data-tone="new" data-testid="import-new">
-                    {counts.fresh.toLocaleString('en-US')} new
-                  </span>
-                  <span className="pill-count num" data-testid="import-here">
-                    {counts.here.toLocaleString('en-US')} already here
-                  </span>
+                  <NewAndHere counts={counts} />
                   {counts.problems > 0 && (
                     <span className="pill-count num" data-tone="problem">
                       {counts.problems.toLocaleString('en-US')} can&apos;t be read
@@ -400,7 +408,7 @@ export function ImportSection() {
               <section className="check-list" aria-label="What the export holds">
                 {TABLE_ORDER.filter((table) => plan.counts[table].fresh + plan.counts[table].here > 0).map((table) => (
                   <div key={table} className="check-row">
-                    <span className="set-row-text">
+                    <span className="row-text">
                       <span>{TABLES[table].title}</span>
                     </span>
                     <span className="num">
@@ -420,7 +428,7 @@ export function ImportSection() {
                 <h3 className="caps">{plan.problems.length} can&apos;t be read</h3>
                 {plan.problems.slice(0, LISTED_ROWS).map((problem) => (
                   <div key={`${problem.line}-${problem.reason}`} className="check-row">
-                    <span className="set-row-text">
+                    <span className="row-text">
                       <span>Line {problem.line}</span>
                       <span className="set-row-meta">{problem.reason}</span>
                     </span>
@@ -434,16 +442,7 @@ export function ImportSection() {
               </div>
             )}
             <div className="import-foot">
-              {counts && (
-                <>
-                  <span className="pill-count num" data-tone="new" data-testid="import-new">
-                    {counts.fresh.toLocaleString('en-US')} new
-                  </span>
-                  <span className="pill-count num" data-testid="import-here">
-                    {counts.here.toLocaleString('en-US')} already here
-                  </span>
-                </>
-              )}
+              {counts && <NewAndHere counts={counts} />}
               <span className="import-foot-note">
                 {flow.writing
                   ? `${flow.writing.done} of ${flow.writing.total} added`

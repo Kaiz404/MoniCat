@@ -7,6 +7,7 @@ import { AmountInput } from '@/components/controls/amount-input';
 import { NO_WALLET, repaidWords, timeline, walletField } from '@/lib/debts-view';
 import type { Ledger } from '@/lib/ledger/use-ledger';
 import { DateField } from '@/components/controls/date-picker';
+import { formKeys } from '@/components/controls/form-keys';
 import { Select } from '@/components/controls/select';
 import { Glyph, PersonTile } from '@/components/ledger/glyph';
 import { SplitBills } from '@/components/split/split-bills';
@@ -14,20 +15,6 @@ import type { DebtsData } from './use-debts';
 
 /** A repayment being typed in the pane: the amount, and a wallet, `NO_WALLET` when no money moved, or null until one is chosen. */
 export type RepayDraft = { debtId: string; amount: string; walletId: string | null; date?: string };
-
-function stopKeys(onEnter: () => void, onEscape: () => void) {
-  return (event: React.KeyboardEvent) => {
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      event.stopPropagation();
-      onEnter();
-    } else if (event.key === 'Escape') {
-      event.preventDefault();
-      event.stopPropagation();
-      onEscape();
-    }
-  };
-}
 
 export function PersonPane({
   line,
@@ -196,7 +183,7 @@ export function PersonPane({
                     className="num"
                     value={editing.draft}
                     onValue={(typed) => setEditing({ id: item.id, draft: typed })}
-                    onKeyDown={stopKeys(saveAmount, () => setEditing(null))}
+                    onKeyDown={formKeys(saveAmount, () => setEditing(null))}
                   />
                   <button type="button" className="icon-round press" aria-label="Cancel" onClick={() => setEditing(null)}>
                     <Glyph name="close" size={16} />
@@ -239,7 +226,7 @@ export function PersonPane({
                 aria-label={`Amount paid back, in ${currencyName(debt.currency).plural}`}
                 value={repay.amount}
                 onValue={(typed) => onRepayDraft({ ...repay, amount: typed })}
-                onKeyDown={stopKeys(save, cancel)}
+                onKeyDown={formKeys(save, cancel)}
               />
             </label>
             <button

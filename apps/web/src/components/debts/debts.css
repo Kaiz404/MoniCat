@@ -435,51 +435,8 @@ html[data-layout='phone'] .grid-total.people-row {
 }
 
 .debt-input {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 52px;
   padding: 0 18px;
   border-radius: 18px;
-  background: var(--color-background);
-  box-shadow: inset 0 0 0 1.5px var(--color-hairline);
-  transition: box-shadow 120ms ease;
-}
-
-.debt-input:focus-within {
-  box-shadow: inset 0 0 0 2px var(--color-foreground);
-}
-
-.debt-input .label-text {
-  width: 64px;
-  flex: none;
-  font-size: 14px;
-  color: var(--color-muted);
-}
-
-.debt-input input {
-  flex: 1 1 auto;
-  min-width: 0;
-  border: 0;
-  outline: none;
-  background: transparent;
-  font: inherit;
-  font-size: 16px;
-  color: var(--color-foreground);
-}
-
-.debt-amount {
-  min-height: 64px;
-}
-
-.debt-amount b,
-.debt-amount input {
-  font-size: 26px;
-  font-weight: 700;
-}
-
-.debt-amount b {
-  color: var(--color-ink-2);
 }
 
 .people-chips {
@@ -526,21 +483,6 @@ html[data-layout='phone'] .pane-delete {
   border-radius: 9999px;
   padding: 2px 8px;
   margin-right: -8px;
-}
-
-/* A 24-tall capsule with a 44 hit area on the phone layout, like Activity's in-place pencils. */
-html[data-layout='phone'] .tl-amount-edit {
-  position: relative;
-}
-
-html[data-layout='phone'] .tl-amount-edit::before {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: max(100%, 44px);
-  height: max(100%, 44px);
-  transform: translate(-50%, -50%);
 }
 
 .tl-amount-edit:hover {

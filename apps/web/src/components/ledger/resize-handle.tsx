@@ -2,34 +2,18 @@
 
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { clampSize, parseSize, sizeForDrag, sizeForKey, type Span } from '@/lib/sizes';
+import { readStored, writeStored } from '@/lib/storage';
 import './resize-handle.css';
-
-function read(key: string): string | null {
-  try {
-    return window.localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
-function store(key: string, value: string | null) {
-  try {
-    if (value === null) window.localStorage.removeItem(key);
-    else window.localStorage.setItem(key, value);
-  } catch {
-    // Private windows refuse storage; the size then lasts until the tab closes.
-  }
-}
 
 /** A size the viewer drags, kept in this browser under `moni-size-<name>`. */
 export function useStoredSize(name: string, span: Span): [number, (next: number | null) => void] {
   const key = `moni-size-${name}`;
   const [size, setSize] = useState(span.initial);
-  useLayoutEffect(() => setSize(parseSize(span, read(key))), [key, span]);
+  useLayoutEffect(() => setSize(parseSize(span, readStored(key))), [key, span]);
   const set = useCallback(
     (next: number | null) => {
       setSize(next ?? span.initial);
-      store(key, next === null || next === span.initial ? null : String(next));
+      writeStored(key, next === null || next === span.initial ? null : String(next));
     },
     [key, span],
   );

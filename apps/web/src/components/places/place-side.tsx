@@ -10,6 +10,7 @@ import type { Ledger } from '@/lib/ledger/use-ledger';
 import { hotSpot, placeMeta, placeSub, visitColumns, type PlacesQuery } from '@/lib/places-view';
 import { Icon } from '@/components/icon';
 import { projectionCategory } from './place-map';
+import { Pseg } from './pseg';
 import type { PlacesData } from './use-places';
 import { prefersReducedMotion } from '@/lib/dom';
 
@@ -28,6 +29,15 @@ type CardProps = SideProps & {
   onClose: () => void;
   onStep: (by: 1 | -1) => void;
 };
+
+const SORTS = [
+  { key: 'spent', label: 'Spent' },
+  { key: 'visits', label: 'Visits' },
+] as const;
+
+export function SortPlaces({ sort, onSort }: { sort: PlacesQuery['sort']; onSort: (sort: PlacesQuery['sort']) => void }) {
+  return <Pseg small label="Sort places" value={sort} options={SORTS} onChange={onSort} />;
+}
 
 /** The list stays mounted under a picked place, so its scroll and filters wait for the way back. */
 export function PlaceSide({ selected, onClose, onStep, ...props }: CardProps) {
@@ -57,11 +67,11 @@ export function PlaceSide({ selected, onClose, onStep, ...props }: CardProps) {
 
   return (
     <aside ref={card} aria-label="Places" className="card places-side" data-detail={selected ? true : undefined}>
-      <div className="side-panel side-places" inert={Boolean(selected)}>
+      <div className="places-panel side-places" inert={Boolean(selected)}>
         <PlacesList {...props} />
       </div>
       {shown && (
-        <section className="side-panel side-detail" aria-label={shown.name} inert={!selected}>
+        <section className="places-panel side-detail" aria-label={shown.name} inert={!selected}>
           <div className="side-detail-head">
             <button type="button" className="side-back press" aria-label="Back to all places (Esc)" onClick={onClose}>
               <Icon name="chevron-left" size={20} />
@@ -118,15 +128,7 @@ function PlacesList({ ledger, data, hoverId, onPick, onHover, onSort, categoryWo
       </div>
       <div className="side-list-head" data-block="side-list-head">
         <span className="caps">Places</span>
-        <span className="pseg pseg-sm" role="radiogroup" aria-label="Sort places">
-          <span className="pseg-pill" aria-hidden="true" style={{ transform: `translateX(${query.sort === 'visits' ? 100 : 0}%)` }} />
-          <button type="button" role="radio" aria-checked={query.sort === 'spent'} onClick={() => onSort('spent')}>
-            Spent
-          </button>
-          <button type="button" role="radio" aria-checked={query.sort === 'visits'} onClick={() => onSort('visits')}>
-            Visits
-          </button>
-        </span>
+        <SortPlaces sort={query.sort} onSort={onSort} />
       </div>
       <ul className="place-rows">
         {places.map((place) => {
@@ -190,18 +192,18 @@ function PlacePane({ ledger, data, place, categoryWords }: { ledger: Ledger; dat
   const maps = `https://www.google.com/maps/search/?api=1&query=${place.latitude},${place.longitude}${place.id.includes(',') ? '' : `&query_place_id=${encodeURIComponent(place.id)}`}`;
   return (
     <div className="place-pane">
-      <div className="pane-title-row">
+      <div className="place-title-row">
         <Bubble icon={lead?.icon ?? 'map-marker'} color={lead?.color ?? null} size={48} glyph={24} />
-        <div className="pane-title-text">
+        <div className="row-text">
           <h2>{place.name}</h2>
           <span className="meta">{placeSub(place)}</span>
         </div>
       </div>
-      <div className="pane-amount-row">
-        <span className="pane-amount num">{formatMoney(place.totalMinor, currency)}</span>
+      <div className="place-amount-row">
+        <span className="place-total num">{formatMoney(place.totalMinor, currency)}</span>
         <span className="num pane-each">{formatMoney(each, currency)} each</span>
       </div>
-      <span className="pane-share">
+      <span className="place-share">
         {top ? 'Your top place, ' : ''}
         {sharePercent(place.totalMinor, placesTotal(places))}% of your spending{categoryWords} at places
       </span>

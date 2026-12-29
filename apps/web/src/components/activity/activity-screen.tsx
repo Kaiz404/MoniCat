@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  byCategoryRank,
   countsAsIncome,
   countsAsSpending,
   dayHeading,
@@ -21,7 +20,7 @@ import {
 import Link from 'next/link';
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@ui-sdk/react/tooltip';
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type ReactElement, type ReactNode } from 'react';
+import { startTransition, useEffect, useMemo, useOptimistic, useRef, useState, type CSSProperties, type MouseEvent, type ReactElement, type ReactNode } from 'react';
 import { Cat } from '@/components/brand';
 import { NewCategoryDialog } from '@/components/categories/new-category';
 import { Floating } from '@/components/controls/floating';
@@ -37,11 +36,11 @@ import { useDraftMarks } from '@/components/chat/draft-marks';
 import { openSplit, SplitChoice, SplitView } from '@/components/split';
 import { activityItems, type ActivityEntry } from '@/lib/activity-items';
 import {
-  BUILT_IN_VIEWS,
   NO_FILTERS,
   activityCsv,
   activityQueryString,
   checkReason,
+  countActivity,
   filtersOf,
   nextSort,
   noMatchLine,
@@ -57,6 +56,7 @@ import {
   type SortKey,
 } from '@/lib/activity-query';
 import { splitByChat } from '@/lib/chat-agent';
+import { readStored, writeStored } from '@/lib/storage';
 import { useViewPref } from '@/lib/view-prefs';
 import { categoryChoices, suggestedCategories } from '@/lib/category-pick';
 import { commit, planContext } from '@/lib/ledger/commit';
@@ -66,9 +66,10 @@ import { useLedger } from '@/lib/ledger/use-ledger';
 import { splittable } from '@/lib/split';
 import { reviewHref } from '@/lib/review-view';
 import { useScreenKeys } from '@/lib/screen-keys';
+import { Pager } from '@/components/ledger/pager';
 import { ResizeHandle } from '@/components/ledger/resize-handle';
 import { SidePanel } from '@/components/ledger/side-panel';
-import { useStepBack } from '@/components/ledger/use-query-param';
+import { useStepBack, visit } from '@/components/ledger/use-query-param';
 import { FromTo } from '@/components/ledger/from-to';
 import { COLUMN_SPANS, parseColumnWidths, type ColumnWidths, type ResizableColumn } from '@/lib/sizes';
 import { BillForm } from './bill-form';
@@ -80,6 +81,11 @@ import './activity.css';
 
 const VIEWS_KEY = 'moni-activity-views';
 const COLUMNS_KEY = 'moni-activity-columns';
+const BUILT_IN_TABS = [
+  { id: 'all', name: 'All' },
+  { id: 'check', name: 'To check' },
+  { id: 'auto', name: 'Auto-added' },
+];
 const COLUMNS: { key: SortKey; label: string }[] = [
   { key: 'date', label: 'Date' },
   { key: 'merchant', label: 'Merchant' },
@@ -111,40 +117,8 @@ type Shown = ActivityEntry;
 type Menu = { id: string; anchor: { readonly current: HTMLElement }; point?: { x: number; y: number } };
 type CellEdit = { id: string; text: string };
 
-function readViews(): SavedView[] {
-  try {
-    return parseSavedViews(window.localStorage.getItem(VIEWS_KEY));
-  } catch {
-    return [];
-  }
-}
-
-function readColumns(): ColumnWidths {
-  try {
-    return parseColumnWidths(window.localStorage.getItem(COLUMNS_KEY));
-  } catch {
-    return {};
-  }
-}
-
-function writeColumns(widths: ColumnWidths) {
-  try {
-    window.localStorage.setItem(COLUMNS_KEY, JSON.stringify(widths));
-  } catch {
-    // Without storage the widths last until the tab closes.
-  }
-}
-
 function columnStyle(widths: ColumnWidths): CSSProperties {
   return Object.fromEntries(Object.entries(widths).map(([key, width]) => [`--col-${key}`, `${width}px`])) as CSSProperties;
-}
-
-function writeViews(views: SavedView[]) {
-  try {
-    window.localStorage.setItem(VIEWS_KEY, JSON.stringify(views));
-  } catch {
-    // Without storage a saved view lasts until the tab closes.
-  }
 }
 
 /** The view lives in the URL; the open row is the path (/activity/<id>). */
@@ -178,17 +152,15 @@ export function ActivityScreen() {
   const listCard = useRef<HTMLElement>(null);
   const saveViewButton = useRef<HTMLButtonElement>(null);
   const cellField = useRef<HTMLLabelElement>(null);
-  const bulkCategory = useRef<HTMLButtonElement>(null);
-  const bulkWallet = useRef<HTMLButtonElement>(null);
   const bulkSplit = useRef<HTMLButtonElement>(null);
-  useEffect(() => setViews(readViews()), []);
-  useEffect(() => setColumns(readColumns()), []);
+  useEffect(() => setViews(parseSavedViews(readStored(VIEWS_KEY))), []);
+  useEffect(() => setColumns(parseColumnWidths(readStored(COLUMNS_KEY))), []);
   const resizeColumn = (key: ResizableColumn, width: number | null) =>
     setColumns((current) => {
       const next = { ...current };
       if (width === null) delete next[key];
       else next[key] = width;
-      writeColumns(next);
+      writeStored(COLUMNS_KEY, JSON.stringify(next));
       return next;
     });
   useEffect(() => () => setShell({ ticked: [] }), []);
@@ -197,29 +169,33 @@ export function ActivityScreen() {
   const range = { from: firstDayOf(ledger.calendar.monthKey(ledger.now)), to: today };
   const savedView = views.find((view) => view.id === query.saved);
   const base: ActivityFilters = savedView?.filters ?? NO_FILTERS;
-  const all = useMemo(() => selectActivity(items, query, range) as Shown[], [items, query, range.from, range.to]); // eslint-disable-line react-hooks/exhaustive-deps
+  const all = useMemo(() => selectActivity(items, query, range), [items, query, range.from, range.to]); // eslint-disable-line react-hooks/exhaustive-deps
+  const tabs = useMemo(
+    () => [...BUILT_IN_TABS, ...views].map(({ id, name }) => ({ id, name, count: countActivity(items, viewQuery(id, query, views), range) })),
+    [items, query, views, range.from, range.to], // eslint-disable-line react-hooks/exhaustive-deps
+  );
   const page = pageOf(all, query.page, PAGE_SIZE);
   const open = openId ? ledger.projection.transactionsById[openId] : undefined;
   const openIndex = all.findIndex((item) => item.id === openId);
   const openLoading = !ledger.loaded && Boolean(openId);
 
-  const go = (next: Partial<ActivityQuery>, path = pathname, kept = view) => {
-    router.replace(`${path}${activityQueryString({ ...query, ...next }, new URLSearchParams(params.toString()), kept)}`, { scroll: false });
-  };
+  const hrefOf = (path: string, next: Partial<ActivityQuery> = {}, kept = view) =>
+    `${path}${activityQueryString({ ...query, ...next }, new URLSearchParams(params.toString()), kept)}`;
+  const go = (next: Partial<ActivityQuery>, kept = view) => visit(router, 'replace', hrefOf(pathname, next, kept));
   const pickShow = (next: ActivityView['show']) => {
     saveShow(next);
-    go({ show: next }, pathname, { ...view, show: next });
+    go({ show: next }, { ...view, show: next });
   };
   const pickSort = (key: SortKey) => {
     const next = nextSort(query, key);
     saveSort({ key: next.sort, dir: next.dir });
-    go({ ...next, page: 1 }, pathname, { ...view, ...next });
+    go({ ...next, page: 1 }, { ...view, ...next });
   };
   const openRow = (id: string | null) => {
     setMenu(null);
     setShell({ split: null });
     const path = id ? `/activity/${id}` : '/activity';
-    if (path !== pathname) router[id && !openId ? 'push' : 'replace'](`${path}${activityQueryString(query, new URLSearchParams(params.toString()), view)}`, { scroll: false });
+    if (path !== pathname) visit(router, id && !openId ? 'push' : 'replace', hrefOf(path));
   };
   const close = useStepBack(Boolean(openId), () => openRow(null));
   const splitting = Boolean(open) && splitAsk !== null && splitAsk.billIds[0] === open?.id;
@@ -230,6 +206,7 @@ export function ActivityScreen() {
     if (billFor && billFor !== openId) setBillFor(null);
   }, [openId]); // eslint-disable-line react-hooks/exhaustive-deps
   const makingBill = Boolean(open) && billFor === open?.id && !splitting;
+  const removable = open?.debtActivityId === null && !makingBill && !splitting;
   const [panelChanged, setPanelChanged] = useState(false);
   const leave = useDiscardGuard(panelChanged, () => (endSplit(), close()));
   const billOf = (transaction: FinanceTransaction) =>
@@ -250,8 +227,7 @@ export function ActivityScreen() {
     const index = openIndex === -1 ? (step === 1 ? 0 : all.length - 1) : openIndex + step;
     const next = all[Math.max(0, Math.min(all.length - 1, index))];
     if (!next) return;
-    const nextPage = Math.floor(all.indexOf(next) / 25) + 1;
-    router[openId ? 'replace' : 'push'](`/activity/${next.id}${activityQueryString({ ...query, page: nextPage }, new URLSearchParams(params.toString()), view)}`, { scroll: false });
+    visit(router, openId ? 'replace' : 'push', hrefOf(`/activity/${next.id}`, { page: Math.floor(all.indexOf(next) / PAGE_SIZE) + 1 }));
     requestAnimationFrame(() => document.querySelector(`[data-row-id="${next.id}"]`)?.scrollIntoView({ block: 'nearest' }));
   };
   const toggle = (id: string) =>
@@ -268,6 +244,7 @@ export function ActivityScreen() {
   const setFilters = (next: Partial<ActivityFilters>) => go({ ...next, page: 1 });
   const [confirming, setConfirming] = useState<{ ids: readonly string[]; label: string } | null>(null);
   const removeRows = (ids: readonly string[], label: string) => setConfirming({ ids, label });
+  const removeOpen = () => open && removeRows([open.id], `${items.find((item) => item.id === open.id)?.title ?? 'Transaction'} deleted`);
   const confirmRemove = () => {
     if (!confirming) return;
     const { ids, label } = confirming;
@@ -288,7 +265,7 @@ export function ActivityScreen() {
     const view: SavedView = { id: `v${Date.now().toString(36)}`, name: name.trim().slice(0, 40), filters: filtersOf(query) };
     const next = [...views, view];
     setViews(next);
-    writeViews(next);
+    writeStored(VIEWS_KEY, JSON.stringify(next));
     setNaming(null);
     go({ saved: view.id, page: 1 });
   };
@@ -345,7 +322,6 @@ export function ActivityScreen() {
   );
   const bulkSplitMinor = bulkSplitIds.reduce((sum, id) => sum + (ledger.projection.transactionsById[id]?.amountMinor ?? 0), 0);
   const selectedOut = selectedRows.filter((item) => item.kind === 'expense' && item.currency === ledger.currency).reduce((sum, item) => sum + item.amountMinor, 0);
-  const viewCount = (view: string) => selectActivity(items, viewQuery(view, query, views), range).length;
   // Counted as Budget and the chart count them: a balance fix or debt cash is listed but not spent or money in.
   const counted = (rule: (transaction: FinanceTransaction) => boolean) =>
     all.reduce((sum, item) => {
@@ -357,9 +333,6 @@ export function ActivityScreen() {
   const totals = [spent ? `Spent ${formatMoney(spent, ledger.currency)}` : '', moneyIn ? `Money in +${formatMoney(moneyIn, ledger.currency)}` : ''].filter(Boolean).join(', ');
   const pageIds = page.rows.map((item) => item.id);
   const ticked = pageIds.filter((id) => selected.has(id)).length;
-  const categories = Object.values(ledger.projection.categoriesById)
-    .filter((category) => category.isActive && !category.hidden && (category.userId === null || category.userId === ledger.userId) && category.type !== 'income')
-    .sort(byCategoryRank);
   const leftFor = (categoryId: string) => {
     const spend = ledger.month.budgeted.find((each) => each.categoryId === categoryId);
     if (!spend || spend.budgetMinor === null) return null;
@@ -607,7 +580,7 @@ export function ActivityScreen() {
           <label className="phone-search">
             <Glyph name="magnify" size={20} />
             <span className="sr-only">Search merchant, note or amount</span>
-            <input placeholder="Search merchant, note or amount" value={query.q} onChange={(event) => setFilters({ q: event.target.value })} />
+            <PhoneSearch q={query.q} onSearch={(q) => setFilters({ q })} />
           </label>
           <div className="phone-filters">
             <DatesChip ledger={ledger} filters={filtersOf(query)} base={base} range={range} onChange={setFilters} />
@@ -621,17 +594,11 @@ export function ActivityScreen() {
           </div>
         </div>
         <div role="tablist" aria-label="Saved views" className="view-tabs" data-only="sidebar rail rail-one-column" data-block="view-tabs">
-          {BUILT_IN_VIEWS.map((view) => (
-            <button type="button" role="tab" key={view} aria-selected={query.saved === view} className="view-tab press" onClick={() => pickView(view)}>
-              {view === 'all' ? 'All' : view === 'check' ? 'To check' : 'Auto-added'}
-              {listState === 'loading' ? <Block w={24} h={24} /> : listState !== 'failed' && <span className="view-count num">{viewCount(view)}</span>}
-            </button>
-          ))}
-          {views.map((view) => (
-            <button type="button" role="tab" key={view.id} aria-selected={query.saved === view.id} className="view-tab press" onClick={() => pickView(view.id)}>
-              <Glyph name="bookmark" size={16} />
-              {view.name}
-              {listState === 'loading' ? <Block w={24} h={24} /> : listState !== 'failed' && <span className="view-count num">{viewCount(view.id)}</span>}
+          {tabs.map(({ id, name, count }, index) => (
+            <button type="button" role="tab" key={id} aria-selected={query.saved === id} className="view-tab press" onClick={() => pickView(id)}>
+              {index >= BUILT_IN_TABS.length && <Glyph name="bookmark" size={16} />}
+              {name}
+              {listState === 'loading' ? <Block w={24} h={24} /> : listState !== 'failed' && <span className="view-count num">{count}</span>}
             </button>
           ))}
           <span className="grow-space" />
@@ -728,15 +695,7 @@ export function ActivityScreen() {
                 <div className="activity-foot" data-block="activity-foot">
                   <Block w={96} h={13} />
                   <span className="foot-totals" />
-                  <nav aria-label="Pages" className="pager">
-                    <button type="button" className="pg" aria-label="Previous page" disabled>
-                      <Icon name="chevron-left" size={20} />
-                    </button>
-                    <Block shape="circle" h={36} />
-                    <button type="button" className="pg" aria-label="Next page" disabled>
-                      <Icon name="chevron-right" size={20} />
-                    </button>
-                  </nav>
+                  <Pager page={1} pages={null} />
                 </div>
               </>
             ) : listState === 'empty' ? (
@@ -870,19 +829,7 @@ export function ActivityScreen() {
                     {page.first}–{page.last} of {page.total}
                   </span>
                   <span className="num foot-totals">{totals}</span>
-                  <nav aria-label="Pages" className="pager">
-                    <button type="button" className="pg press" aria-label="Previous page" disabled={page.page === 1} onClick={() => go({ page: page.page - 1 })}>
-                      <Icon name="chevron-left" size={20} />
-                    </button>
-                    {Array.from({ length: page.pageCount }, (_, index) => index + 1).map((number) => (
-                      <button type="button" key={number} className="pg num press" aria-current={number === page.page ? 'page' : undefined} onClick={() => go({ page: number })}>
-                        {number}
-                      </button>
-                    ))}
-                    <button type="button" className="pg press" aria-label="Next page" disabled={page.page === page.pageCount} onClick={() => go({ page: page.page + 1 })}>
-                      <Icon name="chevron-right" size={20} />
-                    </button>
-                  </nav>
+                  <Pager page={page.page} pages={page.pageCount} onPage={(next) => go({ page: next })} />
                 </div>
               </>
             )}
@@ -934,38 +881,24 @@ export function ActivityScreen() {
                 {selected.size} selected{selectedOut ? `, −${formatMoney(selectedOut, ledger.currency)}` : ''}
               </span>
               <span className="bulk-rule" aria-hidden="true" />
-              <BulkAction
-                label="Category"
-                icon={<Glyph name="tag-outline" size={18} />}
-                render={<button ref={bulkCategory} type="button" className="bulk-btn press" aria-haspopup="listbox" aria-expanded={bulkOpen === 'category'} onClick={() => setBulkOpen(bulkOpen === 'category' ? null : 'category')} />}
-              />
-              {bulkOpen === 'category' && (
-                <Floating anchor={bulkCategory} role="listbox" label="Category for selected rows" side="top" className="bulk-pop" onClose={() => setBulkOpen(null)}>
-                    {categories.map((category) => (
-                      <button type="button" role="option" aria-selected={false} key={category.id} className="popover-row" onClick={() => editRows([...selected], { categoryId: category.id }, `${selected.size} moved to ${category.name}`)}>
-                        <Bubble icon={category.icon} color={category.color} size={26} glyph={14} />
-                        <span className="popover-row-text">{category.name}</span>
-                      </button>
-                    ))}
-                </Floating>
-              )}
-              <BulkAction
-                label="Wallet"
-                icon={<Glyph name="wallet-outline" size={18} />}
-                render={<button ref={bulkWallet} type="button" className="bulk-btn press" aria-haspopup="listbox" aria-expanded={bulkOpen === 'wallet'} onClick={() => setBulkOpen(bulkOpen === 'wallet' ? null : 'wallet')} />}
-              />
-              {bulkOpen === 'wallet' && (
-                <Floating anchor={bulkWallet} role="listbox" label="Wallet for selected rows" side="top" className="bulk-pop" onClose={() => setBulkOpen(null)}>
-                    {ledger.wallets
-                      .filter((wallet) => wallet.currency === ledger.currency)
-                      .map((wallet) => (
-                        <button type="button" role="option" aria-selected={false} key={wallet.id} className="popover-row" onClick={() => editRows([...selected], { walletId: wallet.id }, `${selected.size} moved to ${ledger.walletNames[wallet.id] ?? wallet.name}`)}>
-                          <Bubble mdi icon={wallet.icon} color={wallet.color} size={26} glyph={14} />
-                          <span className="popover-row-text">{wallet.name}</span>
-                        </button>
-                      ))}
-                </Floating>
-              )}
+              <BulkPick label="Category" icon="tag-outline" open={bulkOpen === 'category'} onOpen={(open) => setBulkOpen(open ? 'category' : null)}>
+                {categoryChoices(ledger, 'expense').map((category) => (
+                  <button type="button" role="option" aria-selected={false} key={category.id} className="popover-row" onClick={() => editRows([...selected], { categoryId: category.id }, `${selected.size} moved to ${category.name}`)}>
+                    <Bubble icon={category.icon} color={category.color} size={26} glyph={14} />
+                    <span className="popover-row-text">{category.name}</span>
+                  </button>
+                ))}
+              </BulkPick>
+              <BulkPick label="Wallet" icon="wallet-outline" open={bulkOpen === 'wallet'} onOpen={(open) => setBulkOpen(open ? 'wallet' : null)}>
+                {ledger.wallets
+                  .filter((wallet) => wallet.currency === ledger.currency)
+                  .map((wallet) => (
+                    <button type="button" role="option" aria-selected={false} key={wallet.id} className="popover-row" onClick={() => editRows([...selected], { walletId: wallet.id }, `${selected.size} moved to ${ledger.walletNames[wallet.id] ?? wallet.name}`)}>
+                      <Bubble mdi icon={wallet.icon} color={wallet.color} size={26} glyph={14} />
+                      <span className="popover-row-text">{wallet.name}</span>
+                    </button>
+                  ))}
+              </BulkPick>
               <BulkAction
                 label="Split"
                 icon={<Glyph name="account-multiple-outline" size={18} />}
@@ -1013,17 +946,12 @@ export function ActivityScreen() {
         onBack={splitting ? endSplit : makingBill ? () => leave.ask(() => setBillFor(null)) : undefined}
         steps={makingBill || splitting ? undefined : { noun: 'transaction', position: openIndex === -1 ? '' : `${openIndex + 1} of ${all.length}`, onMove: (by) => leave.ask(() => move(by)), first: openIndex === 0, last: openIndex === all.length - 1 }}
         actions={
-          open && open.debtActivityId === null && !makingBill && !splitting ? (
-            <button type="button" className="icon-round icon-round-line icon-round-key side-panel-step press" aria-label="Delete transaction (Del)" onClick={() => removeRows([open.id], `${items.find((item) => item.id === open.id)?.title ?? 'Transaction'} deleted`)}>
+          (removable || openLoading) && (
+            <button type="button" className={`icon-round icon-round-line icon-round-key side-panel-step${removable ? ' press' : ''}`} aria-label="Delete transaction (Del)" disabled={!removable} onClick={removeOpen}>
               <Icon name="delete-outline" size={20} />
               <span className="kbd kbd-inline">Del</span>
             </button>
-          ) : openLoading ? (
-            <button type="button" className="icon-round icon-round-line icon-round-key side-panel-step" aria-label="Delete transaction (Del)" disabled>
-              <Icon name="delete-outline" size={20} />
-              <span className="kbd kbd-inline">Del</span>
-            </button>
-          ) : undefined
+          )
         }
         open={(Boolean(open) || openLoading) && !pane}
         onClose={() => leave.ask()}
@@ -1049,7 +977,7 @@ export function ActivityScreen() {
             bill={billOf(open)}
             onClose={() => leave.ask(close)}
             onChanged={setPanelChanged}
-            onDelete={() => removeRows([open.id], `${items.find((item) => item.id === open.id)?.title ?? 'Transaction'} deleted`)}
+            onDelete={removeOpen}
             onMakeBill={() => setBillFor(open.id)}
           />
         ) : openLoading ? (
@@ -1078,6 +1006,35 @@ export function ActivityScreen() {
         />
       )}
     </Page>
+  );
+}
+
+/** The address changes in a transition, a moment after the key, so the field shows what was typed until it has. */
+function PhoneSearch({ q, onSearch }: { q: string; onSearch: (q: string) => void }) {
+  const [typed, setTyped] = useOptimistic(q);
+  const search = (next: string) =>
+    startTransition(() => {
+      setTyped(next);
+      onSearch(next);
+    });
+  return <input placeholder="Search merchant, note or amount" value={typed} onChange={(event) => search(event.target.value)} />;
+}
+
+function BulkPick({ label, icon, open, onOpen, children }: { label: string; icon: string; open: boolean; onOpen: (open: boolean) => void; children: ReactNode }) {
+  const anchor = useRef<HTMLButtonElement>(null);
+  return (
+    <>
+      <BulkAction
+        label={label}
+        icon={<Glyph name={icon} size={18} />}
+        render={<button ref={anchor} type="button" className="bulk-btn press" aria-haspopup="listbox" aria-expanded={open} onClick={() => onOpen(!open)} />}
+      />
+      {open && (
+        <Floating anchor={anchor} role="listbox" label={`${label} for selected rows`} side="top" className="bulk-pop" onClose={() => onOpen(false)}>
+          {children}
+        </Floating>
+      )}
+    </>
   );
 }
 

@@ -2,9 +2,13 @@
 
 import { monthName, shiftMonth } from '@repo/core';
 import type { ViewPrefs } from '@repo/types';
+import type { ReactNode } from 'react';
 import { MonthField } from '@/components/controls/date-picker';
 import { Glyph } from '@/components/ledger/glyph';
+import { useQueryParams } from '@/components/ledger/use-query-param';
+import { Page } from '@/components/shell/page';
 import { Block } from '@/components/states/skeleton';
+import { useViewPref } from '@/lib/view-prefs';
 
 type BudgetView = ViewPrefs['budget_view'];
 
@@ -48,14 +52,60 @@ export function MonthNav({
   );
 }
 
-export function ViewSwitch({ view, onChange }: { view: BudgetView; onChange: (view: BudgetView) => void }) {
+/** The view the address links to, else the one the account keeps. */
+export function useBudgetView(): BudgetView {
+  const linked = useQueryParams()[0].get('view');
+  const [saved] = useViewPref('budget_view');
+  return linked === 'calendar' || linked === 'month' ? linked : saved;
+}
+
+function ViewSwitch() {
+  const view = useBudgetView();
+  const [, setParams] = useQueryParams();
+  const [, saveView] = useViewPref('budget_view');
   return (
     <div className="seg-tabs" role="radiogroup" aria-label="Budget view">
       {(['month', 'calendar'] as const).map((value) => (
-        <button key={value} type="button" role="radio" aria-checked={view === value} onClick={() => onChange(value)}>
+        <button
+          key={value}
+          type="button"
+          role="radio"
+          aria-checked={view === value}
+          onClick={() => {
+            saveView(value);
+            setParams({ view: null });
+          }}
+        >
           {value === 'month' ? 'Month' : 'Calendar'}
         </button>
       ))}
     </div>
+  );
+}
+
+/** Budget's page around its cards: the month and the view beside the title, or above the cards on the phone. */
+export function BudgetFrame({ monthNav, waiting, pane, children }: { monthNav: ReactNode; waiting?: boolean; pane?: ReactNode; children: ReactNode }) {
+  return (
+    <Page
+      title="Budget"
+      phone="tab"
+      actions={
+        <>
+          {monthNav}
+          <ViewSwitch />
+        </>
+      }
+    >
+      <div className="ledger" data-screen="budget" aria-busy={waiting}>
+        <div className="ledger-main">
+          <div className="phone-controls" data-only="phone">
+            <ViewSwitch />
+            {monthNav}
+          </div>
+          {children}
+        </div>
+        {pane}
+      </div>
+    </Page>
   );
 }

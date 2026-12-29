@@ -21,7 +21,6 @@ html[data-layout='sidebar'] .settings-panel > .set-card {
 .settings-nav {
   width: 236px;
   flex: none;
-  box-sizing: border-box;
   padding: 4px 8px 12px;
   border-radius: var(--radius-card);
   background: var(--color-card);
@@ -34,7 +33,6 @@ html[data-layout='sidebar'] .settings-panel > .set-card {
 
 .settings-caption {
   padding: 14px 14px 4px;
-  color: var(--color-muted);
 }
 
 .settings-link {
@@ -76,7 +74,6 @@ html[data-layout='sidebar'] .settings-panel > .set-card {
   min-width: 22px;
   height: 22px;
   padding: 0 6px;
-  box-sizing: border-box;
   border-radius: 9999px;
   background: var(--color-block-lilac);
   color: var(--color-on-pastel);
@@ -96,7 +93,6 @@ html[data-layout='sidebar'] .settings-panel > .set-card {
 
 .set-card {
   position: relative;
-  box-sizing: border-box;
   border-radius: var(--radius-card);
   background: var(--color-card);
   padding: 22px 24px 20px;
@@ -104,14 +100,7 @@ html[data-layout='sidebar'] .settings-panel > .set-card {
   flex-direction: column;
   gap: 16px;
   min-width: 0;
-  animation: set-rise var(--duration-sheet) var(--ease-sheet) both;
-}
-
-@keyframes set-rise {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
+  animation: rise var(--duration-sheet) var(--ease-sheet) both;
 }
 
 .set-title {
@@ -153,7 +142,6 @@ html[data-layout='sidebar'] .settings-panel > .set-card {
   gap: 14px;
   min-height: 56px;
   padding: 8px 16px;
-  box-sizing: border-box;
   width: 100%;
   text-align: left;
   font-size: 15px;
@@ -168,14 +156,8 @@ button.set-row:hover {
   background: var(--color-sand-light);
 }
 
-.set-row-text {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-
 .set-row-title {
+  flex: 1 1 auto;
   font-weight: 600;
 }
 
@@ -326,13 +308,6 @@ button.set-row:hover {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-}
-
-.file-text {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
 }
 
 .file-name {
@@ -516,7 +491,6 @@ button.set-row:hover {
   width: 26px;
   height: 26px;
   margin-left: -2px;
-  box-sizing: border-box;
   border-radius: 9999px;
   border: 1.5px dashed var(--color-border-strong);
   color: var(--color-muted);
@@ -530,7 +504,6 @@ button.set-row:hover {
   width: 204px;
   display: flex;
   padding: 3px;
-  box-sizing: border-box;
   border-radius: 9999px;
   background: var(--color-sand);
 }
@@ -608,7 +581,6 @@ button.set-row:hover {
 .ptd {
   flex: 1 1 0;
   min-width: 0;
-  box-sizing: border-box;
   padding: 9px 12px;
   transition:
     background-color var(--duration-value) var(--ease-value),
@@ -773,7 +745,7 @@ button.set-row:hover {
   border-top: 1.5px solid var(--color-sand-light);
 }
 
-.check-row .set-row-text span:first-child {
+.check-row .row-text span:first-child {
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -814,7 +786,6 @@ button.set-row:hover {
   position: relative;
   display: flex;
   padding: 3px;
-  box-sizing: border-box;
   border-radius: 9999px;
   background: var(--color-sand);
 }
@@ -841,7 +812,6 @@ button.set-row:hover {
   flex: 1 1 200px;
   min-width: 0;
   height: 40px;
-  box-sizing: border-box;
   border-radius: 9999px;
   background: var(--color-background);
   padding: 0 14px;
@@ -857,7 +827,6 @@ button.set-row:hover {
   border: 0;
   outline: none;
   background: transparent;
-  font: inherit;
   font-size: 14px;
   color: var(--color-foreground);
 }
@@ -884,7 +853,6 @@ button.set-row:hover {
   min-height: 50px;
   padding: 0 6px 0 10px;
   border-radius: 16px;
-  box-sizing: border-box;
   transition: background-color var(--duration-control) var(--ease-control);
 }
 
@@ -951,7 +919,6 @@ button.set-row:hover {
 
 .mn-head .mn-name {
   padding-left: 14px;
-  box-sizing: border-box;
 }
 
 .mn-count {
@@ -1006,7 +973,6 @@ button.set-row:hover {
   flex: 1 1 auto;
   min-width: 0;
   height: 40px;
-  box-sizing: border-box;
   border-radius: 9999px;
   padding: 0 6px 0 14px;
   display: flex;
@@ -1022,7 +988,6 @@ button.set-row:hover {
   border: 0;
   outline: none;
   background: transparent;
-  font: inherit;
   font-weight: 600;
   color: var(--color-foreground);
 }
@@ -1111,10 +1076,9 @@ button.set-row:hover {
   padding: 24px 0 8px;
 }
 
-.dashed-tile {
+.names-empty {
   width: 440px;
   max-width: 100%;
-  box-sizing: border-box;
   border-radius: var(--radius-tile);
   border: 1.5px dashed var(--color-border-strong);
   padding: 28px 24px;
@@ -1126,12 +1090,12 @@ button.set-row:hover {
   color: var(--color-ink-2);
 }
 
-.dashed-tile b {
+.names-empty b {
   font-size: 16px;
   color: var(--color-foreground);
 }
 
-.dashed-tile p {
+.names-empty p {
   margin: 0;
   font-size: 14px;
   line-height: 20px;
@@ -1144,7 +1108,6 @@ button.set-row:hover {
   width: 400px;
   margin-left: -200px;
   z-index: 30;
-  box-sizing: border-box;
   padding: 18px 18px 16px;
   display: flex;
   flex-direction: column;
@@ -1173,7 +1136,6 @@ button.set-row:hover {
 
 .rename-field {
   height: 48px;
-  box-sizing: border-box;
   border-radius: 9999px;
   border: 2px solid var(--color-foreground);
   padding: 0 8px 0 18px;
@@ -1187,7 +1149,6 @@ button.set-row:hover {
   border: 0;
   outline: none;
   background: transparent;
-  font: inherit;
   font-size: 16px;
   font-weight: 600;
   color: var(--color-foreground);
@@ -1402,7 +1363,6 @@ html[data-layout='phone'] :is(.set-card .seg button, .tone-option, .mn-seg butto
   position: absolute;
   inset: 0 0 auto;
   height: 56px;
-  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: 4px;

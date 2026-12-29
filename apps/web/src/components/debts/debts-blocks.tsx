@@ -2,11 +2,11 @@
 
 import { DEBT_SIDES, DEBT_STATUS_CHOICES } from '@repo/core';
 import { FilterChip } from '@/components/activity/filters';
-import { Glyph } from '@/components/ledger/glyph';
 import { useQueryParams } from '@/components/ledger/use-query-param';
 import { Page } from '@/components/shell/page';
 import { Block } from '@/components/states/skeleton';
 import { readChoices, SIDE_LABEL, STATUS_LABEL, tickedLabel } from '@/lib/debts-view';
+import { NetEnd, RecordButton, RecordCard, RecordsColumns } from './debts-parts';
 
 const ROWS = [112, 84, 128, 96, 104];
 const ignore = () => {};
@@ -16,28 +16,11 @@ export function DebtsBlocks() {
   const record = () => setParams({ record: 'debt', person: null }, 'push');
   const sides = readChoices(params.get('side'), DEBT_SIDES);
   const statuses = readChoices(params.get('status'), DEBT_STATUS_CHOICES);
-  const end = (side: 'owed_to_me' | 'i_owe', icon: 'arrow-bottom-left' | 'arrow-top-right') => (
-    <span className="net-end" data-side={side}>
-      <span className="net-end-label">
-        <Glyph name={icon} size={16} />
-        {SIDE_LABEL[side]}
-      </span>
-      <span className="num net-end-amount">
-        <Block w={96} h={20} tone="field" />
-      </span>
-    </span>
-  );
   return (
     <Page
       title="Debts"
       phone="tab"
-      actions={
-        <button type="button" className="btn btn-ink press record-btn" onClick={record}>
-          <Glyph name="plus" />
-          Record a debt
-          <span className="kbd kbd-on-ink">D</span>
-        </button>
-      }
+      actions={<RecordButton className=" record-btn" onRecord={record} />}
     >
       <div className="ledger" data-screen="debts" aria-busy="true">
         <div className="ledger-main">
@@ -55,18 +38,15 @@ export function DebtsBlocks() {
                 <Block h={10} tone="field" grow />
               </div>
               <div className="net-ends" data-block="net-ends">
-                {end('owed_to_me', 'arrow-bottom-left')}
-                {end('i_owe', 'arrow-top-right')}
+                {DEBT_SIDES.map((side) => (
+                  <NetEnd key={side} side={side}>
+                    <Block w={96} h={20} tone="field" />
+                  </NetEnd>
+                ))}
               </div>
             </div>
           </section>
-          <button type="button" className="card record-card press" data-only="phone" onClick={record}>
-            <span className="record-plus">
-              <Glyph name="plus" />
-            </span>
-            <b>Record a debt</b>
-            <Glyph name="chevron-right" />
-          </button>
+          <RecordCard onRecord={record} />
           <section className="card people-card" aria-label="Records">
             <div className="card-head people-head">
               <h2 className="card-title">Records</h2>
@@ -81,21 +61,7 @@ export function DebtsBlocks() {
             </div>
             <div className="people-body">
               <div role="grid" aria-label="Debts">
-                <div className="grid-head people-row" role="row" data-only="sidebar rail rail-one-column">
-                  <span role="columnheader" className="caps">
-                    Who
-                  </span>
-                  <span role="columnheader" className="caps" style={{ justifySelf: 'start' }}>
-                    Due
-                  </span>
-                  <span role="columnheader" className="caps">
-                    Owes you
-                  </span>
-                  <span role="columnheader" className="caps">
-                    You owe
-                  </span>
-                  <span />
-                </div>
+                <RecordsColumns />
                 {ROWS.map((width, index) => (
                   <div key={index} className="grid-row people-row" role="row" data-block="people-row">
                     <span role="rowheader" className="row-name">

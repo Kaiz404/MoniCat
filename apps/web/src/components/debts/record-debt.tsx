@@ -1,16 +1,17 @@
 'use client';
 
-import { currencyName, currencySymbol, fitTypedAmount, lastDueDate, parseTypedAmount, SIDE_WORDS, type NewDebt } from '@repo/core';
+import { currencyName, currencySymbol, fitTypedAmount, lastDueDate, parseTypedAmount, SIDE_WORDS, type DebtSide, type NewDebt } from '@repo/core';
 import { AmountInput } from '@/components/controls/amount-input';
 import { NO_WALLET, walletField } from '@/lib/debts-view';
 import { DateField } from '@/components/controls/date-picker';
+import { formKeys } from '@/components/controls/form-keys';
 import { Select } from '@/components/controls/select';
 import { Glyph, PersonTile } from '@/components/ledger/glyph';
 import type { DebtsData } from './use-debts';
 
 /** Record a debt as it is being typed; it lives with the screen so a resize or a section switch keeps it. */
 export type DebtDraft = {
-  direction: 'owed_to_me' | 'i_owe';
+  direction: DebtSide;
   name: string;
   amount: string;
   /** A wallet's id, or `NO_WALLET` (the default) when no money moved. */
@@ -62,21 +63,10 @@ export function RecordDebt({
       note: draft.note.trim() || null,
     });
   };
-  const keys = (event: React.KeyboardEvent) => {
-    if (event.key === 'Enter' && event.target instanceof HTMLInputElement) {
-      event.preventDefault();
-      event.stopPropagation();
-      save();
-    } else if (event.key === 'Escape') {
-      event.preventDefault();
-      event.stopPropagation();
-      onClose();
-    }
-  };
   const set = (patch: Partial<DebtDraft>) => onDraft({ ...draft, ...patch });
 
   return (
-    <div className="detail-body record-debt" role="form" aria-label="Record a debt" onKeyDown={keys}>
+    <div className="detail-body record-debt" role="form" aria-label="Record a debt" onKeyDown={formKeys(save, onClose)}>
       <div className="detail-top">
         <button type="button" className="round-btn small phone-back" aria-label="Back" onClick={onClose}>
           <Glyph name="chevron-left" />
@@ -97,7 +87,7 @@ export function RecordDebt({
           </button>
         ))}
       </div>
-      <label className="debt-input">
+      <label className="pane-input debt-input">
         <span className="label-text">Who</span>
         <input placeholder="Name" value={draft.name} autoFocus onChange={(event) => set({ name: event.target.value })} aria-label="Who" />
       </label>
@@ -111,7 +101,7 @@ export function RecordDebt({
           ))}
         </div>
       )}
-      <label className="debt-input debt-amount">
+      <label className="pane-input pane-input-amount debt-input">
         <span className="label-text">Amount</span>
         <b>{currencySymbol(debtCurrency)}</b>
         <AmountInput
@@ -144,7 +134,7 @@ export function RecordDebt({
           <DateField label="Due date" className="pill-field press" min={today} max={lastDueDate(today)} today={today} value={draft.dueDate || null} onChange={(dueDate) => set({ dueDate })} onClear={() => set({ dueDate: '' })} />
         </div>
       </div>
-      <label className="debt-input">
+      <label className="pane-input debt-input">
         <span className="label-text">Note</span>
         <input placeholder="Concert tickets, lunch, a trip…" value={draft.note} onChange={(event) => set({ note: event.target.value })} aria-label="Note" />
       </label>

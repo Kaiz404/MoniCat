@@ -11,6 +11,7 @@ import {
 } from '@repo/core';
 import { useRef, useState, type FormEvent } from 'react';
 import { Cat } from '@/components/brand';
+import { Pager } from '@/components/ledger/pager';
 import { Floating } from '@/components/controls/floating';
 import { Select } from '@/components/controls/select';
 import { Icon } from '@/components/icon';
@@ -140,7 +141,7 @@ export function MerchantsSection() {
 
       {nothing ? (
         <div className="mn-empty">
-          <div className="dashed-tile">
+          <div className="names-empty">
             <Icon name="store-outline" size={28} />
             <b>No codes to name yet</b>
             <p>When a bank alert uses a code like PAYNET*8821 KUL, it shows here so you can give it your name.</p>
@@ -215,7 +216,7 @@ export function MerchantsSection() {
             </div>
             {query && page.total === 0 && (
               <div className="mn-empty">
-                <div className="dashed-tile">
+                <div className="names-empty">
                   <b>No matches for &ldquo;{query.trim()}&rdquo;</b>
                   <p>Try part of a name, or the code a bank alert shows.</p>
                 </div>
@@ -357,19 +358,7 @@ export function MerchantsSection() {
               <Block w={80} h={13} />
             )}
             {loaded ? (
-              <nav aria-label="Pages" className="pager">
-                <button type="button" className="pg press" aria-label="Previous page" disabled={page.page === 1} onClick={() => setPageNumber(page.page - 1)}>
-                  <Icon name="chevron-left" size={20} />
-                </button>
-                {Array.from({ length: page.pages }, (_, index) => index + 1).map((number) => (
-                  <button type="button" key={number} className="pg num press" aria-current={number === page.page ? 'page' : undefined} onClick={() => setPageNumber(number)}>
-                    {number}
-                  </button>
-                ))}
-                <button type="button" className="pg press" aria-label="Next page" disabled={page.page === page.pages} onClick={() => setPageNumber(page.page + 1)}>
-                  <Icon name="chevron-right" size={20} />
-                </button>
-              </nav>
+              <Pager page={page.page} pages={page.pages} onPage={setPageNumber} />
             ) : (
               <nav aria-label="Pages" className="pager">
                 <button type="button" className="pg" aria-label="Previous page" disabled>

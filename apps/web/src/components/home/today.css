@@ -7,7 +7,6 @@
 
 .today-field {
   position: relative;
-  box-sizing: border-box;
   border-radius: var(--radius-card);
   overflow: hidden;
   display: flex;
@@ -88,8 +87,6 @@ html[data-layout='phone'] .today-field {
 }
 
 .today-sheet {
-  display: flex;
-  flex-direction: column;
   gap: 14px;
 }
 

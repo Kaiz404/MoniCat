@@ -571,17 +571,6 @@ html[data-layout='rail'] .shell[data-pane='chat'] .toggle-lg {
   font-weight: 700;
 }
 
-.icon-round-line {
-  width: 36px;
-  height: 36px;
-  background: transparent;
-  box-shadow: inset 0 0 0 1.5px var(--color-hairline);
-}
-
-.icon-round-line:hover {
-  background: var(--color-sand-light);
-}
-
 html[data-layout='phone'] .icon-round-line {
   width: 44px;
   height: 44px;
@@ -651,30 +640,7 @@ html[data-layout='phone'] .icon-round-line {
 }
 
 .in-place {
-  display: flex;
-  align-items: center;
-  gap: 8px;
   margin: 8px 0 4px;
-}
-
-.in-place input {
-  flex: 1 1 auto;
-  min-width: 0;
-  height: 52px;
-  padding: 0 14px;
-  border-radius: var(--radius-field);
-  border: 2px solid var(--color-foreground);
-  background: var(--color-card);
-  font-size: 18px;
-  font-weight: 600;
-  outline: none;
-  animation: pop 200ms ease both;
-}
-
-.in-place-amount input {
-  height: 64px;
-  font-size: 32px;
-  font-weight: 700;
 }
 
 .pane-field {
@@ -899,8 +865,7 @@ html[data-layout='phone'] .day-head {
   padding-left: 18px;
 }
 
-/* On the phone layout a control drawn under 44 keeps a 44 hit area. The chip row scrolls sideways, so it
-   pads its top and bottom to leave the hit areas room inside it. */
+/* The chip row scrolls sideways, so it pads its top and bottom to leave its chips' hit areas room inside it. */
 html[data-layout='phone'] .phone-kinds {
   margin-block: -4px;
   padding-block: 4px;
@@ -908,20 +873,6 @@ html[data-layout='phone'] .phone-kinds {
 
 html[data-layout='phone'] .pane-note {
   min-height: 44px;
-}
-
-html[data-layout='phone'] :is(.kind-chip, .pencil) {
-  position: relative;
-}
-
-html[data-layout='phone'] :is(.kind-chip, .pencil, .field-chip)::before {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: max(100%, 44px);
-  height: max(100%, 44px);
-  transform: translate(-50%, -50%);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -965,51 +916,8 @@ html[data-layout='phone'] :is(.kind-chip, .pencil, .field-chip)::before {
 }
 
 .bill-input {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 52px;
   padding: 0 16px;
   border-radius: var(--radius-field);
-  background: var(--color-background);
-  box-shadow: inset 0 0 0 1.5px var(--color-hairline);
-  transition: box-shadow 120ms ease;
-}
-
-.bill-input:focus-within {
-  box-shadow: inset 0 0 0 2px var(--color-foreground);
-}
-
-.bill-input .label-text {
-  width: 64px;
-  flex: none;
-  font-size: 14px;
-  color: var(--color-muted);
-}
-
-.bill-input input {
-  flex: 1 1 auto;
-  min-width: 0;
-  border: 0;
-  outline: none;
-  background: transparent;
-  font: inherit;
-  font-size: 16px;
-  color: var(--color-foreground);
-}
-
-.bill-amount {
-  min-height: 64px;
-}
-
-.bill-amount b,
-.bill-amount input {
-  font-size: 26px;
-  font-weight: 700;
-}
-
-.bill-amount b {
-  color: var(--color-ink-2);
 }
 
 .bill-often {

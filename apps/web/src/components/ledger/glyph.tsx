@@ -1,16 +1,12 @@
 import { bubbleGlyph, duotoneOnColour, duotonePlainOpacity, duotoneViewBox } from '@repo/design';
 import { legacyColor } from '@repo/types';
 import type { CSSProperties } from 'react';
+import { MdiIcon } from '@/components/mdi-icon';
 import { glyphPath, hasGlyph } from '@/lib/glyph-path';
 import './glyph.css';
 
 export function Glyph({ name, size = 20, className }: { name: string | null | undefined; size?: number; className?: string }) {
-  const path = glyphPath(name);
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" width={size} height={size} className={className} style={{ flex: 'none' }}>
-      <path d={path} fill="currentColor" />
-    </svg>
-  );
+  return <MdiIcon path={glyphPath(name)} size={size} className={className} />;
 }
 
 /**
