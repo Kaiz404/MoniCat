@@ -196,3 +196,34 @@ describe('the launch pull, which leaves the phone holding what the server holds'
     expect(Object.keys(launched.transactions$.peek() ?? {}).sort()).toEqual(['kept', 'refused']);
   });
 });
+
+describe('Retry with an edit still unsent', () => {
+  const soon = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  it('keeps the edit when it lands after the pull read the table and before the pull is back', async () => {
+    vi.useRealTimers();
+    const { server: cloud, supabase: client } = fakeSupabase();
+    let tick = 0;
+    cloud.clock = () => new Date(Date.UTC(2026, 11, 2, 0, 0, (tick += 1))).toISOString();
+    cloud.tables.set('transactions', [{ ...expense('edited'), created_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z' }]);
+    const device = createMoniStore({ supabase: client, persist: memoryPersist(), uuid: () => 'generated-id', platform: 'android' });
+    device.all.forEach((obs$) => observe(() => obs$.get()));
+    device.authReady$.set(true);
+    await device.enableStoreSync({ fullReset: true });
+    await soon(50);
+    cloud.offline = true;
+    device.transactions$['edited']!.amount.set(9.99);
+    await soon(50);
+    expect(device.writes$.peek()).toEqual({ waiting: 1, refused: 0 });
+
+    cloud.offline = false;
+    cloud.latency = (call) => (call.startsWith('update ') ? 50 : 0);
+    cloud.answerLag = (call) => (call.startsWith('list ') ? 200 : 0);
+    await device.retryNow();
+    await soon(600);
+
+    expect(cloud.tables.get('transactions')?.map((row) => row.amount)).toEqual([9.99]);
+    expect(device.transactions$['edited']!.amount.peek()).toBe(9.99);
+    expect(device.writes$.peek()).toEqual({ waiting: 0, refused: 0 });
+  });
+});

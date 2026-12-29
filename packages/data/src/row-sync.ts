@@ -55,7 +55,7 @@ export function createRowSync({ account, reauth }: RowSyncOptions) {
   const unsent = new Map<string, 'waiting' | 'refused'>();
   const writes$ = observable({ waiting: 0, refused: 0 });
   const refusedListeners = new Set<() => void>();
-  const landed: { table: string; id: string }[] = [];
+  const landed: { table: string; id: string; at: number }[] = [];
   let handedOver = 0;
   let waker = new AbortController();
 
@@ -128,7 +128,7 @@ export function createRowSync({ account, reauth }: RowSyncOptions) {
       .then((result) => {
         if (result.ok) {
           row.landedAt = Math.max(row.landedAt, stamp(result.row?.updated_at));
-          landed.push({ table, id });
+          landed.push({ table, id, at: row.landedAt });
         }
         if (create) {
           if (creates.get(id) === create) creates.delete(id);
@@ -173,8 +173,9 @@ export function createRowSync({ account, reauth }: RowSyncOptions) {
     },
     /** A mark to hand `landedSince` later. */
     seq: () => landed.length,
-    /** The ids of `table` whose write landed since `seq` was read. */
-    landedSince: (table: string, seq: number) => new Set(landed.slice(seq).flatMap((write) => (write.table === table ? [write.id] : []))),
+    /** The rows of `table` whose write landed since `seq` was read, each with the server's stamp on its last one. */
+    landedSince: (table: string, seq: number) =>
+      new Map(landed.slice(seq).flatMap((write) => (write.table === table ? [[write.id, write.at] as const] : []))),
     /** Forgets every count when the account signs out, and ends what is out. */
     reset(): void {
       unsent.clear();

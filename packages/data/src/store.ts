@@ -152,7 +152,7 @@ export function createMoniStore({ supabase, persist, uuid, platform }: CreateMon
    * write. So a row is never marked while a write to it is pending, nor when one landed during the
    * pull (the pull may have read the table before it), nor when the row came in during the pull.
    */
-  function leavingOnlyServerRows(table: SyncedTable, heldBefore: string[], landed: Set<string>, rows: Row[]): Row[] {
+  function leavingOnlyServerRows(table: SyncedTable, heldBefore: string[], landed: Iterable<string>, rows: Row[]): Row[] {
     const pending = Object.keys(syncState(tables[table]).peek().getPendingChanges?.() ?? {}).map((path) => path.split('/')[0]);
     const kept = new Set([...rows.map((row) => String(row.id)), ...pending, ...landed]);
     const gone = heldBefore.filter((id) => !kept.has(id));
@@ -167,9 +167,8 @@ export function createMoniStore({ supabase, persist, uuid, platform }: CreateMon
     });
   }
 
-  const fullList = async (table: SyncedTable, cut: AbortSignal): Promise<ListResult> => {
+  const fullList = async (table: SyncedTable, seq: number, cut: AbortSignal): Promise<ListResult> => {
     const heldBefore = Object.keys((tables[table].peek() as Record<string, unknown> | undefined) ?? {});
-    const seq = rowSync.seq();
     const result = await gateway.list(table, undefined, cut);
     if (!result.ok) return result;
     fullPulls.delete(table);
@@ -177,8 +176,17 @@ export function createMoniStore({ supabase, persist, uuid, platform }: CreateMon
       everyTableOwed = false;
       onceStored(() => persist.flags.set(FULL_PULL_AT, String(Date.now())));
     }
-    return { ok: true as const, rows: leavingOnlyServerRows(table, heldBefore, rowSync.landedSince(table, seq), result.rows) };
+    return { ok: true as const, rows: leavingOnlyServerRows(table, heldBefore, rowSync.landedSince(table, seq).keys(), result.rows) };
   };
+
+  /**
+   * A pull can read a row before this device's write to it lands and come back after the write's answer,
+   * when nothing is pending to lay over it. That copy is older than what the device holds, so it is dropped.
+   */
+  function withoutOutrun(table: SyncedTable, seq: number, rows: Row[]): Row[] {
+    const landed = rowSync.landedSince(table, seq);
+    return landed.size ? rows.filter((row) => stampOf(row) >= (landed.get(String(row.id)) ?? -Infinity)) : rows;
+  }
 
   /**
    * Each pull of a table still out, under the wake it started in. A pull asked for while one is out
@@ -195,9 +203,12 @@ export function createMoniStore({ supabase, persist, uuid, platform }: CreateMon
     if (!overdueTimers.has(table) && !persist.flags.getString(landedFlag(table))) {
       overdueTimers.set(table, setTimeout(() => overdue$[table].set(true), FIRST_PULL_WAIT));
     }
-    const result = (full ? fullList(table, cut) : gateway.list(table, since - CATCH_UP_MARGIN, cut)).finally(() => {
-      if (pullsOut.get(table)?.result === result) pullsOut.delete(table);
-    });
+    const seq = rowSync.seq();
+    const result = (full ? fullList(table, seq, cut) : gateway.list(table, since - CATCH_UP_MARGIN, cut))
+      .then((landed) => (landed.ok ? { ...landed, rows: withoutOutrun(table, seq, landed.rows) } : landed))
+      .finally(() => {
+        if (pullsOut.get(table)?.result === result) pullsOut.delete(table);
+      });
     void result.then((landed) => {
       if (!landed.ok) return;
       const newest = newestOf(landed.rows);
