@@ -39,6 +39,29 @@ export function useLeaveWarning() {
   }, []);
 }
 
+const unsent = () => {
+  const { writes$ } = moniStore();
+  return writes$.waiting.get() + writes$.refused.get();
+};
+const changes = (n: number) => (n === 1 ? '1 change' : `${n} changes`);
+
+function sayUnsent() {
+  const left = unsent();
+  showToast({
+    text: `Couldn't sync ${changes(left)}. ${left === 1 ? "It's" : "They're"} safe in this tab.`,
+    tone: 'error',
+    retry: () => void retry(),
+  });
+}
+
+async function retry() {
+  const synced = await moniStore()
+    .retryNow()
+    .catch(() => false);
+  if (unsent() > 0) sayUnsent();
+  else showToast(synced ? { text: 'Synced', tone: 'info' } : { text: "Still couldn't sync. Try again later.", tone: 'error' });
+}
+
 /** The store sends the writes and counts them; this only watches the count drain. */
 export function useReconnectToast() {
   const online = useOnline();
@@ -47,15 +70,9 @@ export function useReconnectToast() {
     if (online === was.current) return;
     was.current = online;
     if (!online) return;
-    const store = moniStore();
-    const unsent = () => store.writes$.waiting.get() + store.writes$.refused.get();
     const before = unsent();
     void Promise.race([when(() => unsent() === 0), new Promise((resolve) => setTimeout(resolve, 15_000))]).then(() => {
-      const left = unsent();
-      const changes = (n: number) => (n === 1 ? '1 change' : `${n} changes`);
-      // No retry sends a write Supabase refused, so Retry shows only while one is still trying.
-      const retry = store.writes$.waiting.peek() > 0 ? () => void store.retryNow() : undefined;
-      if (left > 0) showToast({ text: `Couldn't sync ${changes(left)}. It's safe in this tab.`, tone: 'error', retry });
+      if (unsent() > 0) sayUnsent();
       else showToast({ text: before > 0 ? `Back online. ${changes(before)} synced.` : 'Back online', tone: 'info' });
     });
   }, [online]);

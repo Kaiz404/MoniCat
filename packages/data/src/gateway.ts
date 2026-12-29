@@ -43,6 +43,20 @@ function withCurrentColor(table: SyncedTable, row: Row): Row {
   return { ...row, color: legacyColor(row.color as string | null | undefined) };
 }
 
+/**
+ * Phones have stored payments whose time is a JavaScript date's text ("Tue Dec 29 2026 20:17:42 GMT+0800"),
+ * which Postgres refuses, so the instant it names is sent.
+ */
+function withReadableTime(table: SyncedTable, row: Row): Row {
+  const time = row.transaction_date;
+  if (table !== 'transactions' || typeof time !== 'string' || !/ GMT[+-]\d{4}/.test(time)) return row;
+  const at = new Date(time);
+  return Number.isNaN(at.getTime()) ? row : { ...row, transaction_date: at.toISOString() };
+}
+
+/** A row as today's schema takes it, whatever version of the app queued it. */
+const sendable = (table: SyncedTable, row: Row) => withReadableTime(table, withCurrentColor(table, row));
+
 const withSignal = <Query extends { abortSignal: (signal: AbortSignal) => Query }>(query: Query, signal?: AbortSignal) =>
   signal ? query.abortSignal(signal) : query;
 
@@ -72,7 +86,7 @@ export function createRowGateway(client: MoniSupabase) {
      * the row already live, which a create must never overwrite.
      */
     async createOrRevive(table: SyncedTable, input: Row, signal?: AbortSignal): Promise<RowResult> {
-      const row = withCurrentColor(table, input);
+      const row = sendable(table, input);
       const inserted = await withSignal(supabase.from(table).insert(row).select(), signal);
       if (inserted.error?.code !== '23505') {
         return inserted.error ? failure('write', inserted.error, inserted.status) : { ok: true, row: inserted.data?.[0] };
@@ -100,7 +114,7 @@ export function createRowGateway(client: MoniSupabase) {
       const updated = await withSignal(
         supabase
           .from(table)
-          .update(withCurrentColor(table, input))
+          .update(sendable(table, input))
           .eq('id', input.id as string)
           .select(),
         signal,

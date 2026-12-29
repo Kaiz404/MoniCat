@@ -572,10 +572,30 @@ export function createMoniStore({ supabase, persist, uuid, platform }: CreateMon
     keepFirstWalletCurrency();
   }
 
-  /** The user's Retry: drops what is stuck, sends every waiting write now, and pulls again. */
-  function retryNow(): Promise<void> {
+  /**
+   * Hands every refused write over again. Legend-State sends a row only when it changes, so each gets a
+   * new `updated_at`, as any edit does. A row no longer here (a refused delete) goes on the next start.
+   */
+  function resendRefused(): void {
+    for (const { table, id } of rowSync.refused()) {
+      const row$ = (tables[table] as unknown as Observable<Record<string, Row>>)[id]!;
+      const row = row$.peek();
+      if (row) row$.set({ ...row, updated_at: new Date().toISOString() });
+    }
+  }
+
+  /**
+   * The user's Retry: drops what is stuck, sends every waiting and refused write now, and pulls again.
+   * Resolves once each has had its answer, true when nothing is left to sync.
+   */
+  async function retryNow(): Promise<boolean> {
     wake();
-    return enableStoreSync({ fullReset: true });
+    resendRefused();
+    await enableStoreSync({ fullReset: true });
+    await Promise.allSettled([rowSync.tried(), ...[...pullsOut.values()].map(({ result }) => result)]);
+    const { waiting, refused } = rowSync.writes$.peek();
+    const failedPull = [refusedPulls$, unanswered$].some((failed$) => Object.values(failed$.peek()).some(Boolean));
+    return waiting + refused === 0 && !failedPull;
   }
 
   let stopKeepingCurrency: (() => void) | null = null;
@@ -723,7 +743,7 @@ export function createMoniStore({ supabase, persist, uuid, platform }: CreateMon
     profilePreferences$,
     /**
      * Rows whose write has failed and not landed since: `waiting` ones are still being tried, `refused`
-     * ones Supabase turned down, which no retry in this session sends. A successful pull resets neither.
+     * ones Supabase turned down, which only `retryNow` or the next start sends. A successful pull resets neither.
      */
     writes$: rowSync.writes$,
     onWriteRefused: rowSync.onRefused,

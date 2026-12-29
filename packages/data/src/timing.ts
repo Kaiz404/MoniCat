@@ -17,8 +17,15 @@ export function deadline(ms: number, cut?: AbortSignal): { signal: AbortSignal; 
   };
 }
 
-export async function sleep(ms: number, cut: AbortSignal): Promise<void> {
-  const wait = deadline(ms, cut);
-  if (!wait.signal.aborted) await new Promise((resolve) => wait.signal.addEventListener('abort', resolve));
-  wait.done();
+/** Waits `ms`, or until one of `cuts` fires. */
+export function sleep(ms: number, ...cuts: AbortSignal[]): Promise<void> {
+  return new Promise((resolve) => {
+    const end = () => {
+      clearTimeout(timer);
+      cuts.forEach((cut) => cut.removeEventListener('abort', end));
+      resolve();
+    };
+    const timer = setTimeout(end, ms);
+    cuts.forEach((cut) => (cut.aborted ? end() : cut.addEventListener('abort', end)));
+  });
 }

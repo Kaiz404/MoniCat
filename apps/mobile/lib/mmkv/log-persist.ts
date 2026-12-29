@@ -2,7 +2,7 @@ import { applyChanges, internal, isPlainObject, ObservableHint, type Change } fr
 import type { ObservablePersistPlugin, PersistMetadata } from '@legendapp/state/sync';
 import type { MMKV } from 'react-native-mmkv';
 
-const { safeParse, safeStringify } = internal;
+const { safeStringify } = internal;
 
 /**
  * A snapshot opens with the mark of the log that extends it. Both marks are JSON whitespace, so the
@@ -28,19 +28,6 @@ type HeldTable = {
 
 const logKey = (table: string, log: number, entry: number) => `log:${table}:${log}:${entry}`;
 const metadataKey = (table: string) => `${table}__m`;
-
-/** What Legend-State's parse can turn into something else: a Date's 24 characters, or a marked Map or Set. */
-const mayRevive = (value: unknown) =>
-  typeof value === 'string' ? value.length === 24 && value.endsWith('Z') : typeof value === 'object' && value !== null;
-
-/** Legend-State's `safeParse`, which calls a function on every value, run only on the values it can change. */
-function revive(value: unknown): unknown {
-  if (!mayRevive(value)) return value;
-  if (typeof value === 'string' || '__LSType' in (value as object)) return safeParse(JSON.stringify(value));
-  const holder = value as Record<string, unknown>;
-  for (const key of Object.keys(holder)) if (mayRevive(holder[key])) holder[key] = revive(holder[key]);
-  return holder;
-}
 
 /** The rows the changes touched, as they are now, or null when the changes replaced the whole value. */
 function logEntry(value: unknown, changes: Change[]): string | null {
@@ -158,9 +145,10 @@ export class LogPersistPlugin implements ObservablePersistPlugin {
     Object.assign(held, { log, entries: 0, size: 0, limit: Math.min(LOG_LIMIT, snapshot.length), unsaved: false });
   }
 
+  /** Legend-State's own parse makes a Date of an ISO string, but every reader and Supabase take a row's times as text. */
   private parse(key: string, text: string) {
     try {
-      return revive(JSON.parse(text));
+      return JSON.parse(text);
     } catch (error) {
       console.error(`[legend-store] ${key} is unreadable`, error);
       this.onLoss();

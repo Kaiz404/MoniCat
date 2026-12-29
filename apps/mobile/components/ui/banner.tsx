@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { Press } from '@/components/ui/press';
@@ -10,7 +10,7 @@ type BannerProps = {
   tone: 'offline' | 'syncError';
   title: string;
   body?: string;
-  action?: { testID: TestId; label: string; onPress: () => void };
+  action?: { testID: TestId; label: string; busy?: boolean; onPress: () => void };
   className?: string;
 };
 
@@ -45,13 +45,21 @@ export function Banner({
         <Press
           testID={action.testID}
           onPress={action.onPress}
+          disabled={action.busy}
+          accessibilityLabel={action.label}
+          accessibilityState={{ busy: action.busy, disabled: action.busy }}
           hitSlop={8}
           pressedClassName="bg-sand-light"
           className="h-8 items-center justify-center rounded-full bg-card px-3"
         >
-          <Text className="text-[13px] leading-[18px] font-display-semibold text-foreground">
+          <Text
+            className={`text-[13px] leading-[18px] font-display-semibold text-foreground ${action.busy ? 'opacity-0' : ''}`}
+          >
             {action.label}
           </Text>
+          {action.busy ? (
+            <ActivityIndicator size="small" color={tokens.foreground} className="absolute" />
+          ) : null}
         </Press>
       ) : null}
     </View>

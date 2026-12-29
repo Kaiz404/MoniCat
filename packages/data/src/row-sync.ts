@@ -1,4 +1,6 @@
-import { observable } from '@legendapp/state';
+import { observable, when } from '@legendapp/state';
+
+import type { SyncedTable } from '@repo/core';
 
 import type { Row, RowResult } from './gateway';
 import { deadline, sleep } from './timing';
@@ -46,13 +48,17 @@ type RowSyncOptions = {
  * A write is tried until it lands or is refused. Legend-State's own retry can't be cut short, and
  * after a few minutes offline its next attempt is minutes away, so the wait is here, where `wake` ends
  * it. A row whose write failed is `waiting` until one lands, or `refused` when Supabase turned it
- * down: Legend-State keeps that write pending and sends it again on the next start, so the row stays
- * counted until a later write to it lands.
+ * down: Legend-State keeps that write pending and sends it again on the next start, and the store's
+ * `retryNow` sends it sooner, so the row stays counted until a later write to it lands.
  */
 export function createRowSync({ account, reauth }: RowSyncOptions) {
   const rows = new Map<string, RowWrites>();
   const creates = new Map<string, Create>();
   const unsent = new Map<string, 'waiting' | 'refused'>();
+  /** Writes waiting for their next attempt, each with what ends its wait. */
+  const asleep = new Set<{ version: Row; up: AbortController }>();
+  /** How many writes have a request out. */
+  const trying$ = observable(0);
   const writes$ = observable({ waiting: 0, refused: 0 });
   const refusedListeners = new Set<() => void>();
   const landed: { table: string; id: string; at: number }[] = [];
@@ -75,12 +81,19 @@ export function createRowSync({ account, reauth }: RowSyncOptions) {
     woken.abort();
   }
 
-  async function untilSettled(key: string, from: number, attempt: Attempt): Promise<RowResult> {
+  const pointsAt = (version: Row, id: string) => version.id !== id && Object.values(version).includes(id);
+
+  async function untilSettled(key: string, version: Row, from: number, attempt: Attempt): Promise<RowResult> {
     for (let tries = 0; ; tries += 1) {
       if (from !== account()) return SIGNED_OUT;
       const { signal: woken } = waker;
       const request = deadline(WRITE_TIMEOUT, woken);
-      const result = await attempt(request.signal).finally(request.done);
+      const landedBefore = landed.length;
+      trying$.set((out) => out + 1);
+      const result = await attempt(request.signal).finally(() => {
+        request.done();
+        trying$.set((out) => out - 1);
+      });
       if (from !== account()) return SIGNED_OUT;
       if (result.ok || !result.retryable) {
         mark(key, result.ok ? 'landed' : 'refused');
@@ -89,7 +102,12 @@ export function createRowSync({ account, reauth }: RowSyncOptions) {
       }
       mark(key, 'waiting');
       if (result.reauth) reauth();
-      await sleep(Math.min(FIRST_WAIT * 2 ** tries, LONGEST_WAIT), woken);
+      // Refused for want of a row that has landed since the request went out: nothing is left to wait for.
+      if (landed.slice(landedBefore).some(({ id }) => pointsAt(version, id))) continue;
+      const wait = { version, up: new AbortController() };
+      asleep.add(wait);
+      await sleep(Math.min(FIRST_WAIT * 2 ** tries, LONGEST_WAIT), woken, wait.up.signal);
+      asleep.delete(wait);
     }
   }
 
@@ -124,11 +142,13 @@ export function createRowSync({ account, reauth }: RowSyncOptions) {
     const sent = row.tail
       .then(afterHandOver)
       .then(() => Promise.all(pointedAt(version, create ? order : Infinity)))
-      .then(() => untilSettled(key, from, attempt))
+      .then(() => untilSettled(key, version, from, attempt))
       .then((result) => {
         if (result.ok) {
           row.landedAt = Math.max(row.landedAt, stamp(result.row?.updated_at));
           landed.push({ table, id, at: row.landedAt });
+          // A row that points at this one can land now, however far off its next attempt is.
+          if (create) for (const { version: waiting, up } of asleep) if (pointsAt(waiting, id)) up.abort();
         }
         if (create) {
           if (creates.get(id) === create) creates.delete(id);
@@ -159,10 +179,28 @@ export function createRowSync({ account, reauth }: RowSyncOptions) {
     return at > row.landedAt;
   }
 
+  /** Resolves once every unsent write, one handed over just now included, has had its answer and none has a request out. */
+  async function tried(): Promise<void> {
+    if (!unsent.size) return;
+    do {
+      await when(() => trying$.get() === 0);
+      // One turn for a hand-over's own timer, one for the attempt it starts.
+      await afterHandOver();
+      await afterHandOver();
+    } while (trying$.peek());
+  }
+
   return {
     send,
     isNewer,
     wake,
+    tried,
+    /** The rows whose last write Supabase refused. */
+    refused: () =>
+      [...unsent].flatMap(([key, state]) => {
+        const slash = key.indexOf('/');
+        return state === 'refused' ? [{ table: key.slice(0, slash) as SyncedTable, id: key.slice(slash + 1) }] : [];
+      }),
     /** How many rows hold a write still being tried after failing, and how many hold one Supabase refused. */
     writes$,
     /** Fires when `wake` next runs, for a pull to drop its request on. */

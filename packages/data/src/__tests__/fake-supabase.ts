@@ -3,6 +3,9 @@ import type { MoniSupabase } from '../supabase';
 type Row = Record<string, unknown>;
 type Result = { data: Row[] | null; error: { message: string; code?: string } | null; status?: number; count?: number | null };
 
+/** A request's body is JSON, so a Date in a row arrives as text. */
+const overTheWire = <T>(body: T): T => JSON.parse(JSON.stringify(body)) as T;
+
 /** What a request made offline reports on the phone: the words of Expo's fetch on Android. */
 export const OFFLINE_MESSAGE =
   'Error: fetch failed: java.net.UnknownHostException: Unable to resolve host "moni.supabase.co": No address associated with hostname';
@@ -122,7 +125,7 @@ export function fakeSupabase() {
         const refused = server.fail?.(call, nth) ?? null;
         const failed = server.offline || server.failOnRequest === server.requests;
         // A request's body leaves the device when it is sent, so a later local change can't alter it.
-        const sent = inserting && structuredClone(inserting);
+        const sent = inserting && overTheWire(inserting);
         const land = (): Result =>
           refused
             ? { data: null, error: { message: refused.message, code: refused.code }, status: refused.status }
@@ -204,7 +207,7 @@ export function fakeSupabase() {
         query(table, 'list', (rows) => [...rows], undefined, columns, undefined, options?.count === 'exact'),
       insert: (row: Row | Row[]) => query(table, 'insert', () => [], Array.isArray(row) ? row : [row]),
       update: (patch: Row) => {
-        const sent = structuredClone(patch);
+        const sent = overTheWire(patch);
         return query(
           table,
           'update',

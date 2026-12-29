@@ -1,7 +1,7 @@
 import { internal, observable, syncState, type Change } from '@legendapp/state';
 import { observablePersistMMKV } from '@legendapp/state/persist-plugins/mmkv';
 import { synced, type ObservablePersistPlugin } from '@legendapp/state/sync';
-import { SYNCED_TABLES } from '@repo/core';
+import { SYNCED_TABLES, toProposal } from '@repo/core';
 import { applyWrites } from '@repo/data';
 import { AppState } from 'react-native';
 import { createMMKV } from 'react-native-mmkv';
@@ -44,7 +44,16 @@ jest.mock('react-native-mmkv', () => ({
 const stock = (id: string): ObservablePersistPlugin => observablePersistMMKV({ id });
 const ours = (id: string) => new LogPersistPlugin(createMMKV({ id }));
 /** What the next launch finds in a table; `undefined` when nothing is there. */
-const reload = (plugin: ObservablePersistPlugin, table: string) => plugin.getTable(table, undefined as never, {});
+const reload = (plugin: ObservablePersistPlugin, table: string) => asText(plugin.getTable(table, undefined as never, {}) as unknown);
+/** The stock plugin makes a Date of an ISO string, and ours keeps the string: the one difference between them. */
+const asText = (value: unknown): unknown =>
+  value instanceof Date
+    ? value.toISOString()
+    : Array.isArray(value)
+      ? value.map(asText)
+      : value && typeof value === 'object'
+        ? Object.fromEntries(Object.entries(value).map(([key, each]) => [key, asText(each)]))
+        : value;
 const save = (plugin: ObservablePersistPlugin, table: string, changes: Change[]) =>
   // Each plugin keeps the values it is handed, so neither may share them.
   void plugin.set(table, changes.map((change) => ({ ...change, valueAtPath: copy(change.valueAtPath) })), {});
@@ -70,7 +79,6 @@ const row = ({ below, pick }: Dice, id: string): Row => ({
   amount: `${below(1000)}.50`,
   merchant: pick(['Kopitiam Ali', 'Café “Ünï” 🍜', '', 'a\nb']),
   notes: pick([null, 'x'.repeat(below(200))]),
-  // Legend-State's own parse turns this form into a Date, so both plugins must.
   transaction_date: pick(['2026-10-14T04:12:00+00:00', '2026-10-14T04:12:00.000Z']),
   metadata: pick([null, {}, { ai: true, tags: ['a', { b: 1 }] }]),
   deleted: false,
@@ -223,7 +231,7 @@ describe('against the stock plugin', () => {
       }
       traces.push(trace);
     }
-    expect(traces[1]).toStrictEqual(traces[0]);
+    expect(asText(traces[1])).toStrictEqual(asText(traces[0]));
   });
 
   it('keeps rows, their order and unsent writes as Legend-State loads them', async () => {
@@ -253,33 +261,19 @@ describe('against the stock plugin', () => {
     }
     expect(loaded[0]!.rows).toHaveLength(42);
     expect(Object.keys(loaded[0]!.unsent ?? {})).toHaveLength(42);
-    expect(loaded[1]).toStrictEqual(loaded[0]);
+    expect(loaded[1]).toStrictEqual(asText(loaded[0]));
   });
 });
 
-it('turns back dates, Maps and Sets as Legend-State’s own parse does, whatever holds them', () => {
-  const roll = dice(11);
-  const value = (depth: number): unknown => {
-    const leaf = () =>
-      roll.pick([null, true, 0, 1.5, '', 'JAZZ', 'x'.repeat(23) + 'Z', '2026-10-14T04:12:00.000Z', '2026-10-14T04:12:00Z', '2026-10-14T04:12:00+00:00', '2026-10-14T04:12:00.000Z ', new Date(1e12)]);
-    if (!depth) return leaf();
-    const inner = Array.from({ length: roll.below(4) }, () => value(depth - 1));
-    return roll.pick([
-      leaf,
-      () => inner,
-      () => Object.fromEntries(inner.map((each, i) => [`key-${i}`, each])),
-      () => new Map(inner.map((each, i) => [`key-${i}`, each])),
-      () => new Set(inner),
-      () => ({ __LSType: roll.pick(['Map', 'Set', 'Other', null]), value: roll.pick([[], [['a', '2026-10-14T04:12:00.000Z']]]) }),
-    ])();
-  };
-  for (let i = 0; i < 400; i += 1) {
-    const rows = { one: value(4), two: value(2) };
-    void stock('phone').set('transactions', [change([], rows)], {});
-    expect(reload(ours('phone'), 'transactions')).toStrictEqual(reload(stock('phone'), 'transactions'));
-    ours('ours').set('transactions', [change([], rows)]);
-    expect(reload(ours('ours'), 'transactions')).toStrictEqual(reload(stock('phone'), 'transactions'));
-  }
+it('gives a capture made in the background back with its time as the text it was saved as', () => {
+  const at = '2026-12-29T12:17:42.123Z';
+  const capture = { id: 'capture-1', user_id: 'user-1', amount: 398, currency: 'MYR', type: 'expense', transaction_date: at, notification_received_at: at, deleted: false };
+  save(ours('phone'), 'proposed_transactions', [change([], { 'capture-1': capture })]);
+  save(ours('phone'), 'proposed_transactions', [change(['capture-2'], { ...capture, id: 'capture-2' })]);
+
+  const rows = ours('phone').getTable<Record<string, Row>>('proposed_transactions', {});
+  for (const id of ['capture-1', 'capture-2'])
+    expect(toProposal(rows[id]!)).toMatchObject({ id, transactionDate: at, notificationReceivedAt: at });
 });
 
 describe('an install that has the stock plugin’s tables', () => {
@@ -295,7 +289,7 @@ describe('an install that has the stock plugin’s tables', () => {
     const before = installed();
     for (const plugin of [ours('phone'), ours('phone')]) {
       expect(reload(plugin, 'transactions')).toStrictEqual(reload(stock('phone'), 'transactions'));
-      expect(plugin.getMetadata('transactions')).toStrictEqual(stock('phone').getMetadata('transactions', {}));
+      expect(plugin.getMetadata('transactions')).toStrictEqual(asText(stock('phone').getMetadata('transactions', {})));
     }
     expect(disk('phone').keys).toEqual(before);
   });
@@ -313,7 +307,7 @@ describe('an install that has the stock plugin’s tables', () => {
     const found = reload(ours('phone'), 'transactions') as Record<string, Row>;
     const saved = (id: string, amount: string, landed: boolean) => (landed ? { [id]: { ...rows[id], amount } } : {});
     expect(found).toEqual({ ...rows, ...saved('row-2', '2.00', writes > 0), ...saved('row-3', '3.00', writes > 1) });
-    expect(ours('phone').getMetadata('transactions')).toStrictEqual(unsent);
+    expect(ours('phone').getMetadata('transactions')).toStrictEqual(asText(unsent));
   });
 });
 
