@@ -20,7 +20,7 @@ pnpm --filter web test:live  # the store against the dev project; skips without 
 
 - `src/lib/moni-store.ts` mounts `@repo/data`'s `createMoniStore` on the browser client with `memoryPersist()`, one store per tab.
 - `src/components/store/store-sync.tsx` (`StoreSync`, in the `(app)` layout) observes every table and pulls the ledger once a session exists. Sign-out goes through `signOut` in `src/components/shell/shell-store.ts`, the one sign-out path, which runs `signOutEverywhere`.
-- `src/lib/ledger/use-ledger.tsx` is how screens read: `LedgerProvider` (in the shell) builds the tables, `projectFinance`, the money month, the waiting captures and a calendar (`createCalendar` on the profile's finance timezone, else the browser's) once per store change or new minute. Its clock starts after hydration, so the server's HTML always matches.
+- `src/lib/ledger/use-ledger.tsx` is how screens read: `LedgerProvider` (in the shell) builds the tables, `projectFinance`, the money month, the waiting captures and a calendar (`createCalendar` on the profile's finance timezone, else the browser's) and re-reads only the rows a store change touched (`table-view.ts`); a new minute redoes only what depends on the clock. Its clock starts after hydration, so the server's HTML always matches.
 - `src/lib/ledger/commit.ts` is how screens write: `commit` applies a `@repo/core` write plan with `applyWrites`, then shows a toast whose Undo (and Ctrl Z) applies `undoWrites`, or runs the plan's own undo through `applyPlan`. Splits write through `src/lib/ledger/splits.ts`.
 - `src/lib/ai.ts` (`webAiClient`) is `@repo/ai`'s client on the browser session.
 - `src/lib/supabase/client.ts` (browser) and `src/lib/supabase/server.ts` (Server Components and the auth callback), typed with `@repo/types/database`.
@@ -37,7 +37,7 @@ pnpm --filter web test:live  # the store against the dev project; skips without 
 | `src/lib/site-facts.ts` | Every fact the site states; an unconfirmed one shows as "[CONFIRM: …]" through `<Fact>` |
 | `src/components/auth/` | Sign in, create account, forgot, verify, reset; the QR panel on `src/lib/qr-sign-in.ts` |
 | `src/app/delete-account/`, `src/components/account/` | Delete your account (public page and Settings dialog) through `src/lib/account-functions.ts`, and Export data |
-| `src/components/shell/` | `Shell`, the sidebar, rail and tab bar (`nav-bars.tsx`), the Ctrl K palette, panes and overlays, `shell-store.ts` (drafts, overlays, toasts, the tab's chats) |
+| `src/components/shell/` | `Shell`, the sidebar, rail and tab bar (`nav-bars.tsx`), the Ctrl K palette, panes and overlays (`later.tsx` loads the ones that open on demand after the page), `shell-store.ts` (drafts, overlays, toasts, the tab's chats) |
 | `src/components/home/` | Home: the rings hero, the field (`home-field.tsx`), Spent by category, the wallet strip, the review card, the side cards, Customise (`src/lib/home-layout.ts`), and Today's summary (`today-screen.tsx`) |
 | `src/components/activity/` | Activity: one `ActivityScreen` under `src/app/(app)/activity/layout.tsx`, so `/activity/<id>` opens the pane without remounting the list; filters and paging in `src/lib/activity-query.ts`; Make it a bill (`bill-form.tsx`) |
 | `src/components/budget/`, `src/components/debts/` | Budget and Debts, with view logic in `src/lib/budget-view.ts` and `src/lib/debts-view.ts` |

@@ -1,6 +1,7 @@
 import { type RawNotification } from '@repo/types';
 import { createMMKV } from 'react-native-mmkv';
 import type { LocationSnapshot } from '@/lib/location/location-snapshot';
+import { readJson } from '@/lib/mmkv/json';
 import { markCaptureStatus } from '@/lib/notifications/capture-status';
 import {
   captureSpan,
@@ -58,26 +59,30 @@ export type NotificationQueueItem = QueueItemBase & {
 export type ProcessingQueueItem = TextQueueItem | ImageQueueItem | NotificationQueueItem;
 
 function readQueue(): ProcessingQueueItem[] {
-  try {
-    const raw = storage.getString(QUEUE_KEY);
-    const items: ProcessingQueueItem[] = raw ? JSON.parse(raw) : [];
-    // Older builds parked a capture as `needs_ai` until the user consented to AI.
-    for (const item of items) if ((item.status as string) === 'needs_ai') item.status = 'pending';
-    return items;
-  } catch {
-    return [];
-  }
+  const items = readJson<ProcessingQueueItem[]>(storage, QUEUE_KEY, []);
+  // Older builds parked a capture as `needs_ai` until the user consented to AI.
+  for (const item of items) if ((item.status as string) === 'needs_ai') item.status = 'pending';
+  return items;
 }
 
 function writeQueue(items: ProcessingQueueItem[]) {
   storage.set(QUEUE_KEY, JSON.stringify(items));
 }
 
-function setStatus(id: string, status: ProcessingQueueItem['status']) {
+/** Each call parses and rewrites the whole queue, up to 200 KB, so it writes only when an item matched. */
+function changeItems(
+  matches: (item: ProcessingQueueItem) => boolean,
+  change: (item: ProcessingQueueItem) => void,
+) {
   const queue = readQueue();
-  const item = queue.find((i) => i.id === id);
-  if (item) item.status = status;
+  const matched = queue.filter(matches);
+  if (matched.length === 0) return;
+  matched.forEach(change);
   writeQueue(queue);
+}
+
+function setStatus(id: string, status: ProcessingQueueItem['status']) {
+  changeItems((item) => item.id === id, (item) => { item.status = status; });
 }
 
 function markAlert(item: ProcessingQueueItem, status: 'trying_again') {
@@ -194,13 +199,10 @@ export function markRetry(
  * process, because before that no page can be open.
  */
 export function resumeInterrupted({ includeHeld }: { includeHeld: boolean }) {
-  const queue = readQueue();
-  for (const item of queue) {
-    if (item.status === 'processing' || (includeHeld && item.status === 'held')) {
-      item.status = 'pending';
-    }
-  }
-  writeQueue(queue);
+  changeItems(
+    (item) => item.status === 'processing' || (includeHeld && item.status === 'held'),
+    (item) => { item.status = 'pending'; },
+  );
 }
 
 export function releaseHeld(id: string) {
@@ -209,15 +211,14 @@ export function releaseHeld(id: string) {
 
 /** Clears its age, so `GIVE_UP_AFTER_MS` does not stop the next attempt. */
 export function requeueGaveUp(id?: string) {
-  const queue = readQueue();
-  for (const item of queue) {
-    if (item.status === 'gave_up' && (id === undefined || item.id === id)) {
+  changeItems(
+    (item) => item.status === 'gave_up' && (id === undefined || item.id === id),
+    (item) => {
       item.status = 'pending';
       item.attempts = 0;
       markAlert(item, 'trying_again');
-    }
-  }
-  writeQueue(queue);
+    },
+  );
 }
 
 export function listGaveUp(): ProcessingQueueItem[] {

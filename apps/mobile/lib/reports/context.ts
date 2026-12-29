@@ -13,6 +13,7 @@ import { readLinkedPackagesFromCache } from '@/lib/notifications/linked-packages
 import { canonicalNotificationPackage } from '@/lib/notifications/notification-package-aliases';
 import { readNotificationListenerPermission } from '@/lib/notifications/permission';
 import { lastSentryEventId } from '@/lib/observability/sentry';
+import { within } from '@/lib/within';
 
 type AndroidConstants = { Release?: string; Manufacturer?: string; Brand?: string; Model?: string };
 
@@ -93,16 +94,10 @@ function attempt<T>(read: () => T): T | undefined {
   }
 }
 
-async function readWithin<T>(read: () => Promise<T>): Promise<T | undefined> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const timeout = new Promise<undefined>((resolve) => {
-    timer = setTimeout(() => resolve(undefined), CAPTURE_READ_TIMEOUT_MS);
-  });
+async function readWithin<T>(read: () => Promise<T>): Promise<T | null> {
   try {
-    return await Promise.race([read(), timeout]);
+    return await within(CAPTURE_READ_TIMEOUT_MS, read());
   } catch {
-    return undefined;
-  } finally {
-    clearTimeout(timer);
+    return null;
   }
 }

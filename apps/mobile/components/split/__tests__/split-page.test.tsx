@@ -300,9 +300,10 @@ describe('Split page', () => {
         .accessibilityState.checked;
     expect(meTicked()).toBe(false);
     await act(() =>
-      financeProjection$.transactionsById[DINNER].notes.set(
-        'Dinner with Ben',
-      ),
+      financeProjection$.transactionsById[DINNER].set((row) => ({
+        ...row,
+        notes: 'Dinner with Ben',
+      })),
     );
     expect(meTicked()).toBe(false);
   });

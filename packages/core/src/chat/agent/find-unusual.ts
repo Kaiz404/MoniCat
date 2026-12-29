@@ -1,6 +1,7 @@
-import { z } from 'zod/v4';
+import * as z from 'zod/v4';
 
 import { addDays, daysBetween, type DayKey } from '../../calendar';
+import { groupBy, newestFirst } from '../../collections';
 import { countsAsSpending } from '../../ledger';
 import { median } from '../../money-month/recurring';
 import { merchantKey } from '../../read-model/merchants';
@@ -49,15 +50,6 @@ function merchantKeys(ledger: AgentLedger) {
   };
 }
 
-function groupBy<T>(items: readonly T[], keyOf: (item: T) => string | null): Map<string, T[]> {
-  const groups = new Map<string, T[]>();
-  for (const item of items) {
-    const key = keyOf(item);
-    if (key !== null) groups.set(key, [...(groups.get(key) ?? []), item]);
-  }
-  return groups;
-}
-
 /**
  * Charges that look paid twice: 2 or 3 of the same merchant and amount, each within a few days of
  * the one before, ending in the range. A longer run, or close charges that happened before too, is
@@ -88,7 +80,7 @@ function duplicates(
     if (only && only.length <= MOST_TIMES && (!from || ledger.dayOf(only.at(-1)!) >= from))
       runs.push(only);
   }
-  return runs.sort((a, b) => b.at(-1)!.transactionDate.localeCompare(a.at(-1)!.transactionDate));
+  return runs.sort((a, b) => newestFirst(a.at(-1)!, b.at(-1)!));
 }
 
 type Unusual = {

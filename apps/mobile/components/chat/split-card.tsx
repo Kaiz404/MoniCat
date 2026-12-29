@@ -2,10 +2,10 @@ import { useValue } from '@legendapp/state/react';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
-import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
+import Animated, { FadeIn, LinearTransition } from 'react-native-reanimated';
 
 import { PersonAvatar } from '@/components/debts/person-avatar';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { RowText } from '@/components/transaction/row-text';
 import { LayoutView } from '@/components/ui/layout-view';
 import { Press } from '@/components/ui/press';
 import { Text } from '@/components/ui/text';
@@ -26,22 +26,17 @@ import { useUserId } from '@/lib/auth/use-user-id';
 import { financeProjection$ } from '@/lib/finance/projection';
 import * as haptics from '@/lib/haptics';
 import { tid } from '@/lib/test-ids';
-import { showToast } from '@/lib/toast/toast-store';
 import { resolveTransactionIcon } from '@/lib/transactions/icon';
 import { ME } from '@repo/types';
 import { formatMoney, recordedLine } from '@repo/core';
 
+import { CardButton, CardFoot, showFailure, useCardAction } from './card-foot';
 import { SoftBubble } from './ink-card';
 import { useMerchantAliases } from '@/hooks/use-user-lists';
 
 type SplitMessage = Extract<ChatMessage, { kind: 'assistant_split' }>;
 
 const RESIZE = LinearTransition.duration(200);
-const SWAP = { entering: FadeIn.duration(180), exiting: FadeOut.duration(120) };
-
-function failed(error: unknown) {
-  showToast({ text: error instanceof Error ? error.message : "Couldn't do that. Try again.", tone: 'removed' });
-}
 
 function FoldedLine({ text, id }: { text: string; id: string }) {
   return (
@@ -80,7 +75,7 @@ function ChangedLine({ message }: { message: SplitMessage }) {
         disabled={asked}
         onPress={() => {
           setAsked(true);
-          void askSplitAgain(message).catch(failed);
+          void askSplitAgain(message).catch(showFailure);
         }}
         radius={{ rest: 20, pressed: 14 }}
         className="h-10 items-center justify-center bg-card px-4"
@@ -108,24 +103,10 @@ function PersonRow({ person, currency, first }: { person: SplitCardView['people'
   return (
     <View className={`flex-row items-center gap-3 py-2.5 ${first ? '' : 'border-t border-hairline'}`}>
       <PersonAvatar name={person.name} />
-      <View className="min-w-0 flex-1">
-        <Text
-          variant="rowTitle"
-          className="text-foreground"
-          numberOfLines={1}
-        >
-          {person.name}
-        </Text>
-        {person.had ? (
-          <Text
-            variant="meta"
-            className="text-muted"
-            numberOfLines={1}
-          >
-            {person.had}
-          </Text>
-        ) : null}
-      </View>
+      <RowText
+        title={person.name}
+        meta={person.had}
+      />
       <View className="items-end">
         <View className="flex-row items-baseline gap-1.5">
           {person.beforeMinor !== null ? (
@@ -210,9 +191,8 @@ function BillGrid({ view }: { view: SplitCardView }) {
 }
 
 export function SplitCard({ message }: { message: SplitMessage }) {
-  const tokens = useThemeTokens();
   const userId = useUserId();
-  const [busy, setBusy] = useState(false);
+  const act = useCardAction();
   const bills = useValue(() =>
     message.definition.sources.map((source) => financeProjection$.transactionsById[source.transactionId].get()),
   );
@@ -244,17 +224,6 @@ export function SplitCard({ message }: { message: SplitMessage }) {
     );
   if (!view) return <ChangedLine message={message} />;
 
-  const act = async (run: () => Promise<void>) => {
-    if (busy) return;
-    setBusy(true);
-    try {
-      await run();
-    } catch (error) {
-      failed(error);
-    } finally {
-      setBusy(false);
-    }
-  };
   const recordedAs = recordedSplitId(bills);
   const sameCategory = view.bills.every((bill) => bill.categoryId === firstCategoryId);
 
@@ -303,64 +272,34 @@ export function SplitCard({ message }: { message: SplitMessage }) {
             Tax and service shared by what each had
           </Text>
         ) : null}
-        <View className="mt-2 h-[52px]">
-          {recordedAs ? (
-            <Animated.View
-              key="recorded"
-              {...SWAP}
-              className="absolute inset-0 flex-row items-center gap-2"
-            >
-              <IconSymbol
-                name="check"
-                size={20}
-                color={tokens.deepMint}
-              />
-              <Text
-                variant="rowTitle"
-                className="flex-1 text-foreground"
-              >
-                Recorded
-              </Text>
-              <Press
-                testID={tid('chat', 'split', 'undo')}
-                accessibilityLabel="Undo the split"
-                onPress={() => void act(() => undoSplitMessage(message, recordedAs))}
-                radius={{ rest: 26, pressed: 16 }}
-                className="h-[52px] w-[120px] items-center justify-center bg-sand"
-              >
-                <Text className="text-[15px] font-display-semibold text-foreground">Undo</Text>
-              </Press>
-            </Animated.View>
-          ) : (
-            <Animated.View
-              key="draft"
-              {...SWAP}
-              className="absolute inset-0 flex-row gap-2"
-            >
-              <Press
-                testID={tid('chat', 'split', 'record')}
-                accessibilityLabel="Record the split"
-                onPress={() => {
-                  haptics.approve();
-                  void act(() => recordSplitMessage(message));
-                }}
-                pressedClassName="bg-primary-pressed"
-                radius={{ rest: 26, pressed: 16 }}
-                className="h-[52px] flex-1 items-center justify-center bg-primary"
-              >
-                <Text className="text-[15px] font-display-semibold text-primary-foreground">Record</Text>
-              </Press>
-              <Press
-                testID={tid('chat', 'split', 'edit')}
-                accessibilityLabel="Edit the split"
-                onPress={() => router.push(splitEditHref(message))}
-                radius={{ rest: 26, pressed: 16 }}
-                className="h-[52px] flex-1 items-center justify-center bg-sand"
-              >
-                <Text className="text-[15px] font-display-semibold text-foreground">Edit</Text>
-              </Press>
-            </Animated.View>
-          )}
+        <View className="mt-2">
+          <CardFoot
+            done={recordedAs ? 'Recorded' : null}
+            undo={{
+              testID: tid('chat', 'split', 'undo'),
+              accessibilityLabel: 'Undo the split',
+              onPress: () => {
+                if (recordedAs) void act(() => undoSplitMessage(message, recordedAs));
+              },
+            }}
+          >
+            <CardButton
+              testID={tid('chat', 'split', 'record')}
+              accessibilityLabel="Record the split"
+              label="Record"
+              primary
+              onPress={() => {
+                haptics.approve();
+                void act(() => recordSplitMessage(message));
+              }}
+            />
+            <CardButton
+              testID={tid('chat', 'split', 'edit')}
+              accessibilityLabel="Edit the split"
+              label="Edit"
+              onPress={() => router.push(splitEditHref(message))}
+            />
+          </CardFoot>
         </View>
       </View>
       {recordedAs ? (

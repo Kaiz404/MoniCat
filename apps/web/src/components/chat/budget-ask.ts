@@ -17,7 +17,7 @@ import { webAiClient } from '@/lib/ai';
 import { friendlyFailure, type ChatMessage } from '@/lib/chat-thread';
 import type { Ledger } from '@/lib/ledger/use-ledger';
 import { moniStore } from '@/lib/moni-store';
-import { append, editMessages, replace, startNewChat } from './thread';
+import { append, replace, startNewChat } from './thread';
 
 type OpenBudgetStep = Extract<ChatMessage, { kind: 'budget_pick' | 'budget_question' }>;
 
@@ -44,7 +44,7 @@ async function suggest(target: SuggestTarget, answers: BudgetSuggestAnswer[], le
   return { result, average: budgetAverageLine(months, currency) };
 }
 
-function fail(id: string, reason: string) {
+export function fail(id: string, reason: string) {
   console.warn('[chat] failed:', reason);
   replace(id, { role: 'moni', kind: 'text', text: friendlyFailure(reason), tone: 'error', analysis: false });
 }
@@ -91,12 +91,8 @@ async function suggestAmount(ask: BudgetAsk, ledger: Ledger) {
 export function startBudgetAsk(target: SuggestTarget | null, ledger: Ledger): void {
   startNewChat();
   const text = budgetRequestText(target);
-  if (target) {
-    append({ role: 'user', kind: 'text', text });
-    void askBudgetQuestions(target, ledger);
-    return;
-  }
   append({ role: 'user', kind: 'text', text });
+  if (target) return void askBudgetQuestions(target, ledger);
   append({
     role: 'moni',
     kind: 'budget_pick',
@@ -129,8 +125,4 @@ export async function answerBudgetStep(step: OpenBudgetStep, text: string, ledge
     case 'suggest':
       return suggestAmount(reply.ask, ledger);
   }
-}
-
-export function updateBudgetDraft(id: string, patch: { amountMinor?: number; done?: boolean }): void {
-  editMessages((messages) => messages.map((message) => (message.id === id && message.kind === 'budget_draft' ? { ...message, ...patch } : message)));
 }

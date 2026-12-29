@@ -10,6 +10,7 @@ export const store = createMoniStore({
   uuid: randomUUID,
   platform: 'android',
 });
+legendPersistPlugin.onLoss = store.oweFullPull;
 
 export const {
   authReady$,

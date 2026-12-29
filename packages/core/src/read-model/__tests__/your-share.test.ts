@@ -8,7 +8,7 @@ import { biggestPayment } from '../category-figures';
 import { topMerchants } from '../merchants';
 import { projectFinance } from '../projection';
 import { monthSpend, totalMinor } from '../report';
-import { budgetProgress, categoryExpensesByCurrency, walletBalance } from '../selections';
+import { budgetProgress, walletBalance } from '../selections';
 import type { FinanceTransaction } from '../types';
 
 const KL = createCalendar('Asia/Kuala_Lumpur');
@@ -72,8 +72,7 @@ describe('your share', () => {
     expect(walletBalance(projection.walletsById.maybank!, transactions)).toBe(100000 - 18640 - 1200 - 5000);
   });
 
-  it('counts your share in Spent by category, budgets and the month report', () => {
-    expect(categoryExpensesByCurrency(transactions, projection.categoriesById).MYR?.[0]?.yMinor).toBe(4660 + 1200 + 5000);
+  it('counts your share in budgets and the month report', () => {
     const [food] = budgetProgress({
       categoriesById: projection.categoriesById,
       budgetsById: projection.budgetsById,

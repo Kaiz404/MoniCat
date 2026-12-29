@@ -5,8 +5,6 @@ import { projectFinance } from '../projection';
 import {
   budgetProgress,
   debtsWithBalance,
-  filterTransactions,
-  netWorthByCurrency,
   walletBalance,
   walletsForUser,
 } from '../selections';
@@ -109,10 +107,10 @@ describe('the finance read model from synced rows', () => {
     expect(balances).toEqual({ maybank: 493110, tng: 15000, wise: 20000 });
   });
 
-  it('nets cash against debts per currency', () => {
-    expect(netWorthByCurrency(walletsForUser(projection.walletsById, 'kai'), balances, debts)).toEqual([
-      { currency: 'MYR', cashMinor: 508110, receivableMinor: 8000, payableMinor: 25000, netWorthMinor: 491110 },
-      { currency: 'USD', cashMinor: 20000, receivableMinor: 0, payableMinor: 0, netWorthMinor: 20000 },
+  it('leaves each debt what its repayments have not covered', () => {
+    expect(debts.map(({ debt, balanceMinor }) => [debt.id, balanceMinor])).toEqual([
+      ['mei', 25000],
+      ['aiman', 8000],
     ]);
   });
 
@@ -121,7 +119,7 @@ describe('the finance read model from synced rows', () => {
       budgetProgress({
         categoriesById: projection.categoriesById,
         budgetsById: projection.budgetsById,
-        transactions: filterTransactions(Object.values(projection.transactionsById), { userId: 'kai' }),
+        transactions: Object.values(projection.transactionsById).filter((row) => row.userId === 'kai'),
         userId: 'kai',
         calendar: KL,
         now: new Date('2026-10-14T20:00:00+08:00'),
@@ -147,7 +145,7 @@ describe('the finance read model from synced rows', () => {
     const [food] = budgetProgress({
       categoriesById: projection.categoriesById,
       budgetsById: projection.budgetsById,
-      transactions: filterTransactions(Object.values(projection.transactionsById), { userId: 'kai' }),
+      transactions: Object.values(projection.transactionsById).filter((row) => row.userId === 'kai'),
       userId: 'kai',
       calendar: createCalendar('Pacific/Kiritimati'),
       now: new Date('2026-10-14T20:00:00+08:00'),

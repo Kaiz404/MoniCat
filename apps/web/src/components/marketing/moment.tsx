@@ -2,7 +2,7 @@
 
 import { mdiReplay } from '@mdi/js';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { MdiIcon } from './parts';
+import { MdiIcon } from '@/components/mdi-icon';
 
 type MomentApi = {
   /** True from the first time the moment comes into view (or at once with `autoplay`). */

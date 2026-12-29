@@ -159,7 +159,6 @@ html[data-layout='phone'] .places-map {
 
 .pin-body {
   height: 40px;
-  box-sizing: border-box;
   padding: 0 12px 0 6px;
   border-radius: 9999px;
   display: flex;
@@ -228,7 +227,6 @@ html[data-layout='phone'] .places-map {
 .pin-count {
   min-width: 22px;
   height: 22px;
-  box-sizing: border-box;
   padding: 0 6px;
   border-radius: 9999px;
   display: flex;
@@ -248,7 +246,6 @@ html[data-layout='phone'] .places-map {
 .heat-blob {
   position: absolute;
   z-index: 1;
-  padding: 0;
   border-radius: 9999px;
   mix-blend-mode: multiply;
   opacity: 0;
@@ -345,7 +342,6 @@ html[data-layout='phone'] .map-filters {
   grid-auto-columns: minmax(0, 1fr);
   height: 36px;
   padding: 3px;
-  box-sizing: border-box;
   border-radius: 9999px;
   background: var(--color-sand);
 }
@@ -374,7 +370,6 @@ html[data-layout='phone'] .map-filters {
   top: 3px;
   bottom: 3px;
   left: 3px;
-  width: calc((100% - 6px) / 2);
   border-radius: 9999px;
   background: var(--color-primary);
   transition: transform var(--duration-control) var(--ease-control);
@@ -538,7 +533,6 @@ html[data-layout='phone'] .map-zoom-rule {
 
 .map-empty-card {
   width: min(280px, calc(100% - 48px));
-  box-sizing: border-box;
   padding: 18px 20px;
   border-radius: 22px;
   border: 1.5px dashed var(--color-border-strong);
@@ -613,12 +607,7 @@ html[data-layout='phone'] .map-banner {
 
 .places-side {
   grid-area: side;
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
   height: var(--map-h);
-  box-sizing: border-box;
   padding: 20px 0 14px;
   scroll-margin-top: 12px;
 }
@@ -696,7 +685,6 @@ html[data-layout='phone'] .places-side {
   position: relative;
   width: 100%;
   height: 56px;
-  box-sizing: border-box;
   padding: 0 22px;
   display: flex;
   align-items: center;
@@ -719,10 +707,6 @@ html[data-layout='phone'] .places-side {
   width: 4px;
   border-radius: 0 4px 4px 0;
   background: var(--color-foreground);
-}
-
-.place-row .row-text {
-  flex: 1 1 auto;
 }
 
 .place-amount {
@@ -770,11 +754,6 @@ html[data-layout='phone'] .places-side {
   background: var(--color-sand-light);
 }
 
-.no-place-foot .row-text {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
 .no-place-foot .row-title {
   white-space: normal;
 }
@@ -794,7 +773,7 @@ html[data-layout='phone'] .places-side {
 
 /* A picked place slides over the list inside the card, as Google Maps' side panel does; the panel going
    away leaves the flow and fades, so the card takes the height of the one showing. */
-.side-panel {
+.places-panel {
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
@@ -805,7 +784,7 @@ html[data-layout='phone'] .places-side {
     visibility 0s;
 }
 
-.places-side[data-detail] > .side-panel:first-child,
+.places-side[data-detail] > .places-panel:first-child,
 .places-side:not([data-detail]) > .side-detail {
   position: absolute;
   inset: 20px 0 14px;
@@ -817,7 +796,7 @@ html[data-layout='phone'] .places-side {
     visibility 0s linear var(--duration-sheet);
 }
 
-.places-side[data-detail] > .side-panel:first-child {
+.places-side[data-detail] > .places-panel:first-child {
   transform: translateX(-32px);
 }
 
@@ -826,8 +805,8 @@ html[data-layout='phone'] .places-side {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .side-panel,
-  .places-side[data-detail] > .side-panel:first-child,
+  .places-panel,
+  .places-side[data-detail] > .places-panel:first-child,
   .places-side:not([data-detail]) > .side-detail {
     transform: none;
   }
@@ -904,21 +883,14 @@ html[data-layout='phone'] .side-step {
   width: 44px;
 }
 
-.pane-title-row {
+.place-title-row {
   display: flex;
   align-items: center;
   gap: 14px;
   margin-top: 6px;
 }
 
-.pane-title-text {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.pane-title-text h2 {
+.place-pane h2 {
   margin: 0;
   font-size: 24px;
   line-height: 28px;
@@ -928,7 +900,7 @@ html[data-layout='phone'] .side-step {
   text-overflow: ellipsis;
 }
 
-.pane-amount-row {
+.place-amount-row {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -936,7 +908,7 @@ html[data-layout='phone'] .side-step {
   margin-top: 12px;
 }
 
-.pane-amount {
+.place-total {
   font-size: 30px;
   line-height: 34px;
   font-weight: 700;
@@ -948,7 +920,7 @@ html[data-layout='phone'] .side-step {
   color: var(--color-ink-2);
 }
 
-.pane-share {
+.place-share {
   margin-top: 2px;
   font-size: 14px;
   line-height: 19px;
@@ -1337,10 +1309,6 @@ html[data-layout='rail'] .day-row {
   background: var(--color-sand-light);
 }
 
-.without-row .row-text {
-  flex: 1 1 auto;
-}
-
 .without-amount {
   font-size: 15px;
   font-weight: 600;
@@ -1493,7 +1461,6 @@ html[data-layout='rail'] .day-row {
   border: 0;
   outline: none;
   background: transparent;
-  font: inherit;
   font-size: 14px;
   color: var(--color-foreground);
 }

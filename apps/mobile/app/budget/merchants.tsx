@@ -1,18 +1,13 @@
 import { useLocalSearchParams } from 'expo-router';
-import { useMemo, useRef, useState } from 'react';
-import {
-  View,
-  type ScrollViewInstance,
-} from 'react-native';
-import {
-  LayoutAnimationConfig,
-  useReducedMotion,
-} from 'react-native-reanimated';
+import { useMemo, useState } from 'react';
+import { View } from 'react-native';
+import { LayoutAnimationConfig } from 'react-native-reanimated';
 
 import { Pager } from '@/components/activity/paged-transactions';
 import { MerchantSpendRow } from '@/components/budget/merchant-list';
 import { openSpending } from '@/components/budget/open-spending';
-import { useBudgetData } from '@/components/budget/use-budget';
+import { useBudgetData, monthInWords } from '@/components/budget/use-budget';
+import { usePagedScroll } from '@/components/transaction/use-paged-scroll';
 import { EmptyTile } from '@/components/ui/empty-tile';
 import { LayoutView } from '@/components/ui/layout-view';
 import { ListCard } from '@/components/ui/list-card';
@@ -23,17 +18,15 @@ import {
 import {
   Page,
   PageScroll,
-  usePageContentTop,
 } from '@/components/ui/page';
 import { SearchField } from '@/components/ui/search-field';
 import { Text } from '@/components/ui/text';
 import { deviceCalendar } from '@/lib/dates/device-calendar';
-import { PAGE_SIZE, usePageNumber } from '@/lib/finance/paged';
+import { PAGE_SIZE } from '@/lib/finance/paged';
 import { tid } from '@/lib/test-ids';
 import {
   isMonthKey,
   monthMerchants,
-  monthName,
   pageOf,
 } from '@repo/core';
 
@@ -45,18 +38,9 @@ export default function BudgetMerchantsScreen() {
   const { categoryId } = params;
   const data = useBudgetData();
   const [query, setQuery] = useState('');
-  const scroll = useRef<ScrollViewInstance>(null);
-  const listY = useRef(0);
-  const reduceMotion = useReducedMotion();
-  const contentTop = usePageContentTop();
 
-  const thisMonth = deviceCalendar.monthKey(data.now);
-  const month = isMonthKey(params.month) ? params.month : thisMonth;
-  const year = month.slice(0, 4);
-  const monthLabel =
-    year === thisMonth.slice(0, 4)
-      ? monthName(month)
-      : `${monthName(month)} ${year}`;
+  const month = isMonthKey(params.month) ? params.month : deviceCalendar.monthKey(data.now);
+  const monthLabel = monthInWords(month, data.now);
   const {
     transactions,
     currency,
@@ -85,17 +69,8 @@ export default function BudgetMerchantsScreen() {
         merchant.name.toLowerCase().includes(words),
       )
     : merchants;
-  const [page, setPage] = usePageNumber(
-    JSON.stringify([month, words]),
-  );
+  const { page, turnPage, scroll, onListLayout } = usePagedScroll(JSON.stringify([month, words]));
   const current = pageOf(spent, page, PAGE_SIZE);
-  const turnPage = (next: number) => {
-    setPage(next);
-    scroll.current?.scrollTo({
-      y: contentTop + listY.current,
-      animated: !reduceMotion,
-    });
-  };
 
   return (
     <Page
@@ -143,9 +118,7 @@ export default function BudgetMerchantsScreen() {
         ) : (
           <View
             className="gap-2.5"
-            onLayout={(event) => {
-              listY.current = event.nativeEvent.layout.y;
-            }}
+            onLayout={onListLayout}
           >
             <Text
               testID={tid('merchants', 'month', 'label')}

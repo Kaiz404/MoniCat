@@ -1,12 +1,12 @@
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { AppState, Platform, View } from 'react-native';
+import { useState } from 'react';
+import { Platform, View } from 'react-native';
 
 import { reportMissedFrom } from '@/components/capture-sources/report-missed';
 import { LinkedAppRow } from '@/components/capture-sources/linked-app-row';
 import { useCaptureHealth } from '@/components/capture-sources/use-capture-health';
 import { useLinkedApps } from '@/components/capture-sources/use-linked-apps';
-import { FormField } from '@/components/ui/form-field';
+import { RowText } from '@/components/transaction/row-text';
 import { Toggle } from '@/components/ui/toggle';
 import {
   IconSymbol,
@@ -16,14 +16,13 @@ import { ListCard } from '@/components/ui/list-card';
 import { Press } from '@/components/ui/press';
 import { Text } from '@/components/ui/text';
 import { TintBubble } from '@/components/ui/transaction-row';
+import { useListenerOn } from '@/components/wallets/notification-source';
+import { AccountHintField } from '@/components/wallets/wallet-notification-link-section';
 import { labelForNotificationPackage } from '@/constants/notification-apps';
 import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import { assessCadence } from '@/lib/notifications/capture-cadence';
 import { sourceHealth, unreachedLine } from '@/lib/notifications/capture-health';
-import {
-  askForNotificationAccess,
-  readNotificationListenerPermission,
-} from '@/lib/notifications/permission';
+import { askForNotificationAccess } from '@/lib/notifications/permission';
 import { openSheet } from '@/lib/sheet/sheet-store';
 import { updateWallet } from '@/lib/supabase/wallets';
 import { tid, type TestId } from '@/lib/test-ids';
@@ -68,22 +67,10 @@ export function DetailRow({
         icon={icon}
         color={tokens[tint]}
       />
-      <View className="min-w-0 flex-1">
-        <Text
-          variant="rowTitle"
-          className="text-foreground"
-          numberOfLines={1}
-        >
-          {title}
-        </Text>
-        <Text
-          variant="meta"
-          className="text-muted"
-          numberOfLines={1}
-        >
-          {meta}
-        </Text>
-      </View>
+      <RowText
+        title={title}
+        meta={meta}
+      />
       {value ? (
         <Text
           variant="body"
@@ -132,25 +119,6 @@ export function ReviewStrip({
   );
 }
 
-export function useListenerOn(): boolean {
-  const [on, setOn] = useState(false);
-  useEffect(() => {
-    const read = () =>
-      void readNotificationListenerPermission().then((permission) =>
-        setOn(permission === 'authorized'),
-      );
-    read();
-    const subscription = AppState.addEventListener(
-      'change',
-      (state) => {
-        if (state === 'active') read();
-      },
-    );
-    return () => subscription.remove();
-  }, []);
-  return on;
-}
-
 function AccountHint({
   walletId,
   hint,
@@ -164,13 +132,10 @@ function AccountHint({
 }) {
   const [draft, setDraft] = useState(hint ?? '');
   return (
-    <FormField
-      testID={tid('wallet', 'account-hint')}
+    <AccountHintField
+      app={appLabel}
+      sharedWith={sharedWith}
       containerClassName="px-1 pt-1"
-      label="Account hint"
-      hint={`${appLabel} also sends alerts for ${sharedWith.join(', ')}. A hint such as Savings or ****4521 tells Moni which wallet an alert is for.`}
-      autoCapitalize="words"
-      placeholder="Savings or ****4521"
       value={draft}
       onChangeText={setDraft}
       onBlur={() => {
@@ -195,22 +160,10 @@ function WalletLocation({ wallet }: { wallet: FinanceWallet }) {
         icon="map-marker"
         color={tokens.sky}
       />
-      <View className="min-w-0 flex-1">
-        <Text
-          variant="rowTitle"
-          className="text-foreground"
-          numberOfLines={1}
-        >
-          Location from notifications
-        </Text>
-        <Text
-          variant="meta"
-          className="text-muted"
-          numberOfLines={1}
-        >
-          {on ? 'Pins each payment on the map' : 'Off for this wallet'}
-        </Text>
-      </View>
+      <RowText
+        title="Location from notifications"
+        meta={on ? 'Pins each payment on the map' : 'Off for this wallet'}
+      />
       <Toggle
         testID={tid('wallet', 'location')}
         accessibilityLabel={`Location from notifications for ${wallet.name}`}
@@ -341,20 +294,11 @@ export function WalletDefault({ wallet }: { wallet: FinanceWallet }) {
           icon="star-outline"
           color={tokens.lemon}
         />
-        <View className="min-w-0 flex-1">
-          <Text
-            variant="rowTitle"
-            className="text-foreground"
-          >
-            Use as default
-          </Text>
-          <Text
-            variant="meta"
-            className="text-muted"
-          >
-            For captures that name no wallet
-          </Text>
-        </View>
+        <RowText
+          title="Use as default"
+          meta="For captures that name no wallet"
+          lines={0}
+        />
         <Toggle
           testID={tid('wallet', 'default')}
           accessibilityLabel={`Use ${wallet.name} as the default wallet`}

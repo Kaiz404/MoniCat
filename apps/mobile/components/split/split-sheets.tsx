@@ -1,7 +1,9 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { BackHandler, StyleSheet, TextInput, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { TextInput, View } from 'react-native';
 
 import { Face } from '@/components/split/face';
+import { PageSheet } from '@/components/split/page-sheet';
+import { RowText } from '@/components/transaction/row-text';
 import { Button } from '@/components/ui/button';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { Press } from '@/components/ui/press';
@@ -11,28 +13,6 @@ import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import { tid } from '@/lib/test-ids';
 import type { SplitPerson } from '@repo/types';
 import { amountDraft, amountPlaceholder, currencyDecimals, fitTypedAmount, formatMoney, parseTypedAmount } from '@repo/core';
-
-function PageSheet({ open, onDismiss, children }: { open: boolean; onDismiss: () => void; children: (frame: { open: boolean; onDismiss: () => void; onExited: () => void }) => ReactNode }) {
-  const [mounted, setMounted] = useState(open);
-  if (open && !mounted) setMounted(true);
-  useEffect(() => {
-    if (!open) return;
-    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      onDismiss();
-      return true;
-    });
-    return () => subscription.remove();
-  }, [open, onDismiss]);
-  if (!mounted) return null;
-  return (
-    <View
-      style={StyleSheet.absoluteFill}
-      pointerEvents={open ? 'auto' : 'none'}
-    >
-      {children({ open, onDismiss, onExited: () => setMounted(false) })}
-    </View>
-  );
-}
 
 function Tick({ on }: { on: boolean }) {
   const tokens = useThemeTokens();
@@ -136,24 +116,10 @@ export function WhoSheet({
                       className="min-h-[60px] flex-row items-center gap-3.5 py-2.5 pl-[18px] pr-4"
                     >
                       <Face name={row.name} />
-                      <View className="min-w-0 flex-1">
-                        <Text
-                          variant="rowTitle"
-                          className="text-foreground"
-                          numberOfLines={1}
-                        >
-                          {row.name}
-                        </Text>
-                        {row.meta ? (
-                          <Text
-                            variant="meta"
-                            className="text-muted"
-                            numberOfLines={1}
-                          >
-                            {row.meta}
-                          </Text>
-                        ) : null}
-                      </View>
+                      <RowText
+                        title={row.name}
+                        meta={row.meta}
+                      />
                       <Tick on={on} />
                     </Press>
                   );

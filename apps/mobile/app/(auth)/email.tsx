@@ -2,13 +2,10 @@ import { emailHasAccount } from '@repo/data';
 import { BAD_EMAIL } from '@repo/core';
 import { router } from 'expo-router';
 import { useReducer, useState } from 'react';
-import { ScrollView } from 'react-native';
 
 import { AuthField } from '@/components/auth/auth-field';
-import { LoginError, LoginNotice } from '@/components/auth/login-notice';
-import { Button } from '@/components/ui/button';
-import { KeyboardRoom } from '@/components/ui/keyboard-room';
-import { Page, PageActions } from '@/components/ui/page';
+import { AuthPage } from '@/components/auth/auth-page';
+import { LoginError } from '@/components/auth/login-notice';
 import { loginReducer, checkDetails, initialLoginState } from '@/lib/auth/login-mode';
 import { supabase } from '@/lib/supabase/client';
 import { tid } from '@/lib/test-ids';
@@ -33,52 +30,37 @@ export default function EmailScreen() {
   };
 
   return (
-    <Page
-      screen="auth"
-      kind="pushed"
+    <AuthPage
       title="Continue with email"
+      status={status}
+      action={{
+        testID: tid('auth', 'continue'),
+        label: 'Continue',
+        loadingLabel: 'Checking…',
+        onPress: () => void next(),
+      }}
     >
-      <ScrollView
-        className="flex-1"
-        contentContainerClassName="gap-4 px-5 pb-6 pt-2"
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-      >
-        <LoginNotice status={status} />
-        <AuthField
-          testID={tid('auth', 'email')}
-          label="Email"
-          error={status.kind === 'badEmail' ? BAD_EMAIL : undefined}
-          icon="email-outline"
-          placeholder="you@example.com"
-          value={email}
-          onChangeText={(value) => {
-            setEmail(value);
-            dispatch({ type: 'edited' });
-          }}
-          autoFocus
-          autoCapitalize="none"
-          autoCorrect={false}
-          keyboardType="email-address"
-          autoComplete="email"
-          returnKeyType="next"
-          onSubmitEditing={() => void next()}
-          editable={!busy}
-        />
-        {status.kind === 'failed' ? <LoginError message={status.message} /> : null}
-      </ScrollView>
-      <PageActions>
-        <Button
-          testID={tid('auth', 'continue')}
-          className="flex-1"
-          pinned
-          label="Continue"
-          loading={busy}
-          loadingLabel="Checking…"
-          onPress={() => void next()}
-        />
-      </PageActions>
-      <KeyboardRoom screen="auth" />
-    </Page>
+      <AuthField
+        testID={tid('auth', 'email')}
+        label="Email"
+        error={status.kind === 'badEmail' ? BAD_EMAIL : undefined}
+        icon="email-outline"
+        placeholder="you@example.com"
+        value={email}
+        onChangeText={(value) => {
+          setEmail(value);
+          dispatch({ type: 'edited' });
+        }}
+        autoFocus
+        autoCapitalize="none"
+        autoCorrect={false}
+        keyboardType="email-address"
+        autoComplete="email"
+        returnKeyType="next"
+        onSubmitEditing={() => void next()}
+        editable={!busy}
+      />
+      {status.kind === 'failed' ? <LoginError message={status.message} /> : null}
+    </AuthPage>
   );
 }

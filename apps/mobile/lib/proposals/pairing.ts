@@ -222,7 +222,7 @@ export async function undoPairing(captureId: string): Promise<boolean> {
     patchRow(proposedTransactions$, row.id, { ...pairing.before, pairing: null, updated_at });
   }
   const { id, ...absorbed } = pairing.absorbed;
-  await createProposedTransaction({ ...absorbed, status: 'pending' }, { id });
+  await createProposedTransaction({ ...absorbed, status: 'pending' }, id);
   if (absorbed.sourceType === 'notification') markCaptureStatus(id, 'waiting_for_review');
   emitProposedTransactionsChanged();
   return true;

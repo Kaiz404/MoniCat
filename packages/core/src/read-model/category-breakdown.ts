@@ -1,6 +1,7 @@
 import type { MinorAmount } from '@repo/types';
 
 import type { Calendar } from '../calendar';
+import { compareKeys } from '../collections';
 import { spendOf } from '../ledger';
 import { topMerchants } from './merchants';
 import type { FinanceTransaction } from './types';
@@ -48,7 +49,7 @@ export function categoryBreakdown(
     merchants,
     otherMinor: (total - merchants.reduce((sum, merchant) => sum + merchant.spentMinor, 0)) as MinorAmount,
     wallets: [...wallets]
-      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .sort((a, b) => b[1] - a[1] || compareKeys(a[0], b[0]))
       .map(([key, spentMinor]) => ({ key, spentMinor: spentMinor as MinorAmount })),
   };
 }

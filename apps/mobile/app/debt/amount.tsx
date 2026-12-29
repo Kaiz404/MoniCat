@@ -4,6 +4,7 @@ import { View } from 'react-native';
 
 import { AmountPage } from '@/components/amount/amount-page';
 import { TextTile } from '@/components/amount/text-tile';
+import { DebtGone, storedDebt, debtNotSaved } from '@/components/debt/debt-gone';
 import { DebtWalletField } from '@/components/debts/debt-wallet-field';
 import {
   type DebtWalletChoice,
@@ -12,15 +13,12 @@ import {
 } from '@/components/debts/debt-wallets';
 import { useDebt } from '@/components/debts/use-debts';
 import { Chip } from '@/components/ui/chip';
-import { NotFound } from '@/components/ui/empty-tile';
-import { Page } from '@/components/ui/page';
 import { Segmented } from '@/components/ui/segmented';
 import { showToast } from '@/lib/toast/toast-store';
 import { approve } from '@/lib/haptics';
 import {
   addDebtPrincipal,
   deleteDebtActivity,
-  getDebtById,
   repayDebt,
 } from '@/lib/supabase/debts';
 import { readAmount } from '@/lib/amount/amount-input';
@@ -41,35 +39,14 @@ export default function DebtAmountScreen() {
     id?: string;
     mode?: string;
   }>();
-  return (
-    <DebtMoney
-      id={params.id}
-      initial={params.mode === 'more' ? 'more' : 'repay'}
-    />
-  );
-}
-
-function DebtMoney({ id, initial }: { id?: string; initial: Mode }) {
-  const { line, activities } = useDebt(id);
+  const { line, activities } = useDebt(params.id);
   if (!line)
-    return (
-      <Page
-        screen="debts"
-        kind="pushed"
-        title="Debt"
-      >
-        <NotFound
-          icon="handshake-outline"
-          title="This debt isn't here any more"
-          body="It may have been deleted on another phone."
-        />
-      </Page>
-    );
+    return <DebtGone />;
   return (
     <DebtMoneyForm
       line={line}
       activities={activities}
-      initial={initial}
+      initial={params.mode === 'more' ? 'more' : 'repay'}
     />
   );
 }
@@ -86,7 +63,7 @@ function DebtMoneyForm({
   const { debt, balanceMinor } = line;
   const { counterpartyName: name, direction, currency } = debt;
   const words = SIDE_WORDS[direction];
-  const { wallets } = useDebtWallets(currency);
+  const wallets = useDebtWallets(currency);
   const usual = activities.find((activity) =>
     wallets.some((wallet) => wallet.id === activity.walletId),
   )?.walletId;
@@ -157,8 +134,7 @@ function DebtMoneyForm({
     approve();
     setSaving(true);
     try {
-      const stored = await getDebtById(debt.id);
-      if (!stored) throw new Error('This debt is gone');
+      const stored = await storedDebt(debt.id);
       const activity = repay
         ? await repayDebt(stored, amountMinor, walletId, note || null)
         : await addDebtPrincipal(
@@ -174,13 +150,7 @@ function DebtMoneyForm({
       router.back();
     } catch (error) {
       setSaving(false);
-      showToast({
-        text:
-          error instanceof Error
-            ? error.message
-            : "Couldn't save that",
-        tone: 'removed',
-      });
+      debtNotSaved(error);
     }
   };
 

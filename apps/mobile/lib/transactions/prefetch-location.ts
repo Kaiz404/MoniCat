@@ -1,6 +1,7 @@
 import * as Location from 'expo-location';
 
 import { OWN_COORDS, type SavedPlace } from '@repo/core';
+import { within } from '@/lib/within';
 
 export type TransactionLocationSnapshot = SavedPlace;
 
@@ -34,19 +35,11 @@ export async function placeName(position: {
 }
 
 async function entryPosition(): Promise<Location.LocationObject | null> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const timedOut = new Promise<null>((resolve) => {
-    timer = setTimeout(() => resolve(null), ENTRY_FIX_TIMEOUT_MS);
-  });
-  try {
-    const fresh = await Promise.race([
-      Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }),
-      timedOut,
-    ]);
-    return fresh ?? (await Location.getLastKnownPositionAsync({ maxAge: LAST_KNOWN_MAX_AGE_MS }));
-  } finally {
-    clearTimeout(timer);
-  }
+  const fresh = Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+  return (
+    (await within(ENTRY_FIX_TIMEOUT_MS, fresh)) ??
+    (await Location.getLastKnownPositionAsync({ maxAge: LAST_KNOWN_MAX_AGE_MS }))
+  );
 }
 
 export async function prefetchTransactionLocation(

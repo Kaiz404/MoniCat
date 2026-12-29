@@ -41,7 +41,7 @@ import { BASE, catRig, EAR_PIVOT, type CatRig } from '@repo/brand';
 import { springs } from '@repo/design';
 
 /** A point in page coordinates, as a gesture's absoluteX and absoluteY give it. */
-export type GazePoint = { readonly x: number; readonly y: number };
+type GazePoint = { readonly x: number; readonly y: number };
 
 type Point = readonly [number, number];
 
@@ -59,7 +59,6 @@ type MascotRigProps = {
   act?: MascotMove;
   actId?: number | string;
   interactive: boolean;
-  gaze?: SharedValue<GazePoint | null>;
   testID?: string;
 };
 
@@ -74,7 +73,6 @@ export function MascotRig({
   act,
   actId,
   interactive,
-  gaze,
   testID,
 }: MascotRigProps) {
   const reduceMotion = useReducedMotion();
@@ -359,7 +357,7 @@ export function MascotRig({
     transform: [{ rotate: `${earFlip.get() + twitchR.get()}deg` }],
   }));
   const eyeStyle = useAnimatedStyle(() => {
-    const point = touch.get() ?? gaze?.get() ?? null;
+    const point = touch.get();
     let gx = 0;
     let gy = 0;
     if (point) {

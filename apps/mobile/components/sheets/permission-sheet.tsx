@@ -1,5 +1,5 @@
 import type { IconSymbolName } from '@/components/ui/icon-symbol';
-import type { SheetFrameProps } from '@/components/ui/sheet/sheet';
+import type { SheetKindProps } from '@/components/ui/sheet/sheet';
 import { Text } from '@/components/ui/text';
 import type { PermissionKind } from '@/lib/permissions/ask-for-permission';
 
@@ -24,11 +24,10 @@ const COPY: Record<PermissionKind, { title: string; line: string; icon: IconSymb
 };
 
 export function PermissionSheet({
-  permission,
-  blocked,
-  onAllow,
+  request: { permission, blocked },
+  onPick,
   ...frame
-}: SheetFrameProps & { permission: PermissionKind; blocked: boolean; onAllow: () => void }) {
+}: SheetKindProps<'permission'>) {
   const copy = COPY[permission];
   return (
     <AskSheet
@@ -40,7 +39,7 @@ export function PermissionSheet({
       action={{
         part: blocked ? 'open-settings' : 'allow',
         label: blocked ? 'Open settings' : 'Allow',
-        onPress: onAllow,
+        onPress: () => onPick(true),
       }}
     >
       <Text className="text-[15px] leading-[21px] text-ink-2">{copy.line}</Text>

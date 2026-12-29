@@ -1,5 +1,5 @@
 import type { MerchantAlias, RecurringOverride, SplitDefinition } from '@repo/types';
-import type { z } from 'zod/v4';
+import type * as z from 'zod/v4';
 
 import type { Calendar } from '../../calendar';
 import type { FinanceProjection } from '../../read-model/types';

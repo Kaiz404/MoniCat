@@ -1,18 +1,15 @@
-import {
-  decimalToMinor,
-  type MinorAmount,
-  type ProposedTransaction,
-} from '@repo/types';
+import type { MinorAmount, ProposedTransaction } from '@repo/types';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 import { createMMKV } from 'react-native-mmkv';
 
-import { merchantKey, merchantName } from '@repo/core';
+import { merchantKey, merchantName, toFinanceTransaction, type StoredRow } from '@repo/core';
 import {
   financeProjection$,
   rehydrateFinanceProjection,
 } from '@/lib/finance/projection';
 import { budgetProgress$ } from '@/lib/finance/selectors';
+import { readJson } from '@/lib/mmkv/json';
 import { budgetLine } from '@/lib/proposals/budget-line';
 import { captureBankName } from '@/lib/proposals/capture-source';
 import {
@@ -62,7 +59,6 @@ import {
   identifierFor,
 } from './review-notification.core.js';
 import { deviceCalendar, deviceZone } from '@/lib/dates/device-calendar';
-
 
 type Payload = {
   identifier: string;
@@ -150,31 +146,27 @@ function findProposal(id: string): ProposedTransaction | undefined {
   return listAwaitingReview().find((p) => p.id === id);
 }
 
-function shownMerchant(proposal: ProposedTransaction): string | null {
-  const aliases = proposal.userId ? listMerchantAliases(proposal.userId) : [];
-  return merchantName(proposal.merchant, aliases) ?? proposal.description ?? null;
+function shownMerchant(row: Pick<ProposedTransaction, 'userId' | 'merchant' | 'description'>): string | null {
+  const aliases = row.userId ? listMerchantAliases(row.userId) : [];
+  return merchantName(row.merchant, aliases) ?? row.description ?? null;
 }
 
 function amountOf(proposal: ProposedTransaction) {
   return { amountMinor: proposal.amountMinor ?? 0, currency: proposal.currency, type: proposal.type };
 }
 
-function categoryOf(proposal: ProposedTransaction) {
-  return getRecordValues<{ id: string; name: string | null }>(categories$).find(
-    (c) => c.id === proposal.categoryId,
-  );
+function categoryOf({ categoryId }: Pick<ProposedTransaction, 'categoryId'>) {
+  return getRecordValues<StoredRow<'categories'>>(categories$).find((c) => c.id === categoryId);
 }
 
 function seenCount(proposal: ProposedTransaction): number {
   const key = merchantKey(proposal.merchant);
   if (!key || !proposal.categoryId) return 0;
-  return getRecordValues<{ user_id: string; merchant: string | null; category_id: string | null }>(
-    transactions$,
-  ).filter(
+  return getRecordValues<StoredRow<'transactions'>>(transactions$).filter(
     (row) =>
       row.user_id === proposal.userId &&
       row.category_id === proposal.categoryId &&
-      merchantKey(row.merchant) === key,
+      merchantKey(row.merchant ?? null) === key,
   ).length;
 }
 
@@ -191,21 +183,19 @@ function reviewPayload(proposal: ProposedTransaction, firstAlert: boolean): Payl
   });
 }
 
-// Read before Approve writes, so the capture is not counted twice. With the app killed the
-// finance projection is not built yet.
-function budgetTextBefore(proposal: ProposedTransaction): string | null {
-  const category = categoryOf(proposal);
-  if (proposal.type !== 'expense' || !category?.name || !proposal.userId) return null;
+/** The category's budget with `adding` more spent; null when the row is no spending with a category. */
+function budgetText(
+  row: Pick<ProposedTransaction, 'userId' | 'type' | 'categoryId' | 'currency'>,
+  adding: MinorAmount,
+): string | null {
+  const category = categoryOf(row);
+  if (row.type !== 'expense' || !category?.name || !row.userId) return null;
+  // With the app killed the finance projection is not built yet.
   if (!Object.keys(financeProjection$.categoriesById.peek()).length) rehydrateFinanceProjection();
-  const progress = budgetProgress$(proposal.userId, deviceZone())
+  const progress = budgetProgress$(row.userId, deviceZone())
     .peek()
-    .find((p) => p.categoryId === category.id && p.currency === proposal.currency);
-  return budgetLine(
-    category.name,
-    progress,
-    (proposal.amountMinor ?? 0) as MinorAmount,
-    proposal.currency,
-  ).text;
+    .find((p) => p.categoryId === category.id && p.currency === row.currency);
+  return budgetLine(category.name, progress, adding, row.currency).text;
 }
 
 /** Never throws into the pipeline. */
@@ -222,68 +212,32 @@ export async function postReviewNotification(proposalId: string): Promise<void> 
   }
 }
 
-function readDigest(): AutoAddedDigest | null {
-  try {
-    const raw = storage.getString(DIGEST_KEY);
-    return raw ? (JSON.parse(raw) as AutoAddedDigest) : null;
-  } catch {
-    return null;
-  }
-}
-
-type TransactionRow = {
-  id: string;
-  user_id: string | null;
-  merchant: string | null;
-  description: string | null;
-  amount: string | number | null;
-  currency: string | null;
-  type: string;
-  category_id: string | null;
-};
-
-function budgetTextAfter(row: TransactionRow): string | null {
-  const category = getRecordValues<{ id: string; name: string | null }>(categories$).find(
-    (c) => c.id === row.category_id,
-  );
-  if (row.type !== 'expense' || !category?.name || !row.user_id) return null;
-  if (!Object.keys(financeProjection$.categoriesById.peek()).length) rehydrateFinanceProjection();
-  const currency = row.currency ?? 'MYR';
-  const progress = budgetProgress$(row.user_id, deviceZone())
-    .peek()
-    .find((p) => p.categoryId === category.id && p.currency === currency);
-  return budgetLine(category.name, progress, 0 as MinorAmount, currency).text;
-}
+const readDigest = () => readJson<AutoAddedDigest | null>(storage, DIGEST_KEY, null);
 
 /** Never throws into the pipeline. */
 export async function postAutoAddedNotification(transactionId: string): Promise<void> {
   if (Platform.OS !== 'android') return;
-  const row = transactions$[transactionId].peek() as TransactionRow | undefined;
-  if (!row) return;
+  const row = transactions$[transactionId].peek() as StoredRow<'transactions'> | undefined;
+  const added = row && toFinanceTransaction(row);
+  if (!added) return;
   try {
-    const amountMinor = Math.abs(decimalToMinor(row.amount ?? 0));
-    const aliases = row.user_id ? listMerchantAliases(row.user_id) : [];
     const digest = addToAutoAddedDigest(
       readDigest(),
       {
         transactionId,
-        merchant: merchantName(row.merchant, aliases) ?? row.description ?? null,
-        amountMinor,
-        currency: row.currency ?? 'MYR',
-        type: row.type,
+        merchant: shownMerchant(added),
+        amountMinor: Math.abs(added.amountMinor),
+        currency: added.currency,
+        type: added.type,
       },
       deviceCalendar.dayKey(new Date()),
     ) as AutoAddedDigest;
     storage.set(DIGEST_KEY, JSON.stringify(digest));
-    const categoryName =
-      getRecordValues<{ id: string; name: string | null }>(categories$).find(
-        (c) => c.id === row.category_id,
-      )?.name ?? null;
     await present(
       buildAutoAddedDigestNotification({
         digest,
-        categoryName,
-        budgetText: budgetTextAfter(row),
+        categoryName: categoryOf(added)?.name ?? null,
+        budgetText: budgetText(added, 0 as MinorAmount),
       }),
     );
   } catch (error) {
@@ -353,13 +307,14 @@ async function act(action: string, data: ReviewData): Promise<void> {
   if (action !== 'approve') return;
 
   const wallets = getRecordValues<{ id: string; currency: string | null }>(wallets$);
-  const budgetText = budgetTextBefore(proposal);
+  // Read before Approve writes, so the capture is not counted twice.
+  const budgetAfter = budgetText(proposal, (proposal.amountMinor ?? 0) as MinorAmount);
   const result = await approve(proposal, {
     walletId: resolveInitialWalletId(proposal, wallets, getDefaultWalletId()),
   });
   const shown = { proposalId: proposal.id, merchant: shownMerchant(proposal), ...amountOf(proposal) };
   if (result.status === 'done' && result.outcome.action === 'approve') {
-    await showDecided(buildApprovedNotification({ ...shown, budgetText, outcome: result.outcome }));
+    await showDecided(buildApprovedNotification({ ...shown, budgetText: budgetAfter, outcome: result.outcome }));
     return;
   }
   // Android blocks opening an activity from here, so the notification asks for a tap instead.

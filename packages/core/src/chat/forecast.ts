@@ -19,6 +19,7 @@ import {
   type FactsTransaction,
   type RecurringSeries,
 } from '../money-month/recurring';
+import { LIQUID_TYPES } from '../read-model/check-in';
 import type { FinanceWallet } from '../read-model/types';
 
 export type FactsWallet = Pick<
@@ -26,7 +27,6 @@ export type FactsWallet = Pick<
   'id' | 'type' | 'currency' | 'initialBalanceMinor' | 'isActive' | 'balanceConfirmedAt'
 >;
 
-const LIQUID_TYPES = new Set(['bank', 'cash', 'debit', 'ewallet']);
 export const MIN_HISTORY_DAYS = 45;
 export const MAX_BALANCE_AGE_DAYS = 30;
 export const MIN_COVERAGE_PCT = 70;
@@ -94,10 +94,11 @@ export function historyDays(
   today: number,
   calendar: Calendar,
 ): number {
-  const flowDays = transactions
-    .filter(countsAsCashFlow)
-    .map((tx) => calendar.dayNumber(tx.transactionDate));
-  return flowDays.length ? today - Math.min(...flowDays) : 0;
+  const first = transactions.reduce(
+    (earliest, tx) => (countsAsCashFlow(tx) ? Math.min(earliest, calendar.dayNumber(tx.transactionDate)) : earliest),
+    Infinity,
+  );
+  return first === Infinity ? 0 : today - first;
 }
 
 export function confirmedDaysAgo(

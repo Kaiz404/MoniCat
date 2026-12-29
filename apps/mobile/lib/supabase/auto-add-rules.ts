@@ -8,6 +8,7 @@ import {
 import { autoAddRules$ } from '@/lib/store';
 import { getRecordValues, patchRow } from '@/lib/store/helpers';
 import { getUserId } from '@/lib/supabase/client';
+import { everyRow } from './every-row';
 
 export type AutoAddRuleRow = StoredRow<'auto_add_rules'>;
 
@@ -26,26 +27,13 @@ export async function createAutoAddRule(input: CreateAutoAddRuleInput): Promise<
     category_id: data.categoryId,
   };
 
-  const existing = Object.values(
-    (autoAddRules$.peek() ?? {}) as Record<string, AutoAddRuleRow | undefined>,
-  ).find(
-    (row) =>
-      row?.user_id === userId &&
-      row.source_app === data.sourceApp &&
-      row.merchant_key === data.merchantKey,
+  const existing = everyRow<AutoAddRuleRow>(autoAddRules$).find(
+    (row) => row.user_id === userId && row.source_app === data.sourceApp && row.merchant_key === data.merchantKey,
   );
-  if (existing) {
-    autoAddRules$[existing.id].set({
-      ...existing,
-      ...fields,
-      deleted: false,
-      updated_at: new Date().toISOString(),
-    });
-    return;
-  }
-
-  const id = randomUUID();
-  autoAddRules$[id].set({ id, user_id: userId, ...fields, deleted: false });
+  const row = existing
+    ? { ...existing, updated_at: new Date().toISOString() }
+    : { id: randomUUID(), user_id: userId };
+  autoAddRules$[row.id].set({ ...row, ...fields, deleted: false });
 }
 
 export function deleteAutoAddRule(id: string): void {

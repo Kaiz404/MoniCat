@@ -94,7 +94,7 @@ The store, writes and the new-table checklist are in [`.cursor/rules/mobile-expo
 
 - Sync rules (paging, retry, revive, sign-out) live in `packages/data`, never here.
 - Sign-in starts sync through `startStoreSync` (`lib/auth/device-account.ts`), in the app and headless. When another account's session ended without Sign out, the store runs `forgetAccountOnDevice` (the same clean-up Sign out runs) before anything shows.
-- A pull pages through every row (`order=id`, `.range()` until an empty page), so a table past the server's cap stays whole. The launch pull marks rows the server no longer holds as deleted, but never a row with a pending write.
+- How a pull pages through a table is in `packages/data/README.md`. The launch asks only for changes, except once a day, when it reads every row and marks rows the server no longer holds as deleted, but never a row with a pending write.
 - A failed pull or write retries with backoff; `store.wake` cuts the wait when the network returns or the app comes to the front. A refused write is not retried until the next launch.
 - Home and Activity read their first-load state from `useLoadState` (`lib/store/load-state.ts`). A refused read shows `LoadErrorTile`, never a zero or an empty state (taste rule M4). Spending without its wallets never draws RM0.00.
 - Each period, sort and view mode is `useViewPref` (`lib/store/view-prefs.ts`), saved in `preferences.view_prefs`.
@@ -113,7 +113,7 @@ The store, writes and the new-table checklist are in [`.cursor/rules/mobile-expo
 - **Toasts.** `showToast({ text, tone, icon, undo, commit })` from `lib/toast/toast-store.ts`. One at a time, 4 s. Undo runs `undo`; leaving any other way runs `commit`. `ToastHost` is mounted once in `app/_layout.tsx`. A hold-menu Delete confirms in the sheet and shows no toast, because an Undo could not restore a row the store has dropped.
 - **Unsaved changes.** An edit or create page calls `useDiscardGuard(formChanged(opened, now))` (`hooks/use-discard-guard.ts`). Wrap a save's or delete's navigation in the `leave` it returns.
 - **Charts.** The range charts (`components/wallets/net-worth-chart.tsx`, its plot in `components/wallets/balance-plot.tsx`) index their data once with `balanceIndex` and zoom with `useZoom` (`components/charts/zoom.ts`). Paths are built on the UI thread and drawn with Skia, with no React render per frame; draw marks that move every frame with Skia, not react-native-svg. Jest mounts Skia drawings as plain host elements (`jest.setup.js`). The category page and Moni chat use `PaceChart` (`components/charts/pace-chart.tsx`). A held pick (Home's rings, the Budget ring) uses `useHeldPick` (`components/charts/held-pick.tsx`).
-- **Icons.** `IconSymbol` for app icons (Material Design by default; `family` picks Ionicons, Feather or Font Awesome 6), `CategoryIcon` for a category's (Phosphor Duotone).
+- **Icons.** `IconSymbol` for app icons (Material Design), `CategoryIcon` for a category's (Phosphor Duotone).
 - **Copy.** UI text follows [`docs/redesign/glossary.md`](../../docs/redesign/glossary.md). `lint:copy` fails on a banned word or format, and `lint:taste` on the taste rules a parser can see.
 - **React Compiler.** The hook rules are errors. Older violations sit in `eslint-suppressions.json` ([CONTRIBUTING.md › Lint baselines](../../CONTRIBUTING.md#lint-baselines)). Write derived state or an event handler instead of a `setState` in an effect.
 

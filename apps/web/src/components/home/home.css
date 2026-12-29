@@ -224,7 +224,6 @@ html[data-layout='phone'] .slot-edit {
 
 .home-hero {
   position: relative;
-  box-sizing: border-box;
   border-radius: var(--radius-card);
   overflow: hidden;
   display: flex;
@@ -284,6 +283,7 @@ html[data-layout='phone'] .home-hero > [data-on-field]:first-of-type {
 .hero-rings {
   flex: none;
   display: block;
+  touch-action: pan-y;
 }
 
 .ring-track {
@@ -297,10 +297,6 @@ html[data-layout='phone'] .home-hero > [data-on-field]:first-of-type {
 
 .ring-track[data-off] {
   opacity: 0;
-}
-
-.hero-rings {
-  touch-action: pan-y;
 }
 
 .ring-arc {
@@ -347,7 +343,7 @@ html[data-layout='phone'] .home-hero > [data-on-field]:first-of-type {
 }
 
 /* The tallest figure's line, so a long total keeps the legend where the loading blocks held it. */
-.hero-amount {
+:where(.hero-side) .hero-amount {
   margin-top: 4px;
   min-height: 42px;
   display: flex;
@@ -357,7 +353,7 @@ html[data-layout='phone'] .home-hero > [data-on-field]:first-of-type {
   color: var(--color-on-field);
 }
 
-.hero-amount small {
+:where(.hero-side) .hero-amount small {
   line-height: 1;
   letter-spacing: -0.01em;
   font-weight: 700;
@@ -406,7 +402,6 @@ html[data-layout='phone'] .home-hero > [data-on-field]:first-of-type {
 }
 
 .hero-open {
-  padding: 0;
   text-align: left;
 }
 
@@ -571,13 +566,6 @@ html[data-layout='phone'] .phone-head .period-pick {
   gap: 8px;
 }
 
-.bars-card .card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
 .bars-card h2.caps {
   margin: 0;
   outline: none;
@@ -693,7 +681,6 @@ html[data-layout='phone'] .phone-head .period-pick {
 .bars-hit {
   position: absolute;
   top: 0;
-  cursor: pointer;
   border-radius: 10px;
 }
 
@@ -748,7 +735,6 @@ html[data-layout='phone'] .phone-head .period-pick {
 }
 
 .bars-row {
-  box-sizing: border-box;
   width: 100%;
   height: 34px;
   display: flex;
@@ -842,13 +828,6 @@ html[data-layout='phone'] .phone-head .period-pick {
   gap: 12px;
 }
 
-.review-titles {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-
 .review-sub {
   margin: 0;
   font-size: 13px;
@@ -866,7 +845,6 @@ html[data-layout='phone'] .phone-head .period-pick {
 }
 
 .review-pill {
-  height: 44px;
   padding: 0 12px 0 18px;
 }
 

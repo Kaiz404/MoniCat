@@ -5,7 +5,7 @@ import type { MinorAmount } from '@repo/types';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { Press } from '@/components/ui/press';
 import { Text, useNameLines } from '@/components/ui/text';
-import { WalletBadge } from '@/components/wallets/wallet-icon';
+import { WalletBadge, WALLET_INK_CLASS } from '@/components/wallets/wallet-icon';
 import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import { openSheet } from '@/lib/sheet/sheet-store';
 import { tid } from '@/lib/test-ids';
@@ -74,8 +74,6 @@ function SplitBalance({ balanceMinor, currency, ink }: { balanceMinor: MinorAmou
   );
 }
 
-const INK_CLASS = { 'on-category': 'text-on-category', foreground: 'text-foreground' } as const;
-
 const NO_APP: WalletAlertLink = { notificationPackage: null, notificationAppLabel: null, notificationAccountHint: null };
 
 export function WalletHero({
@@ -94,7 +92,7 @@ export function WalletHero({
   const tokens = useThemeTokens();
   const nameLines = useNameLines();
   const currency = wallet.currency;
-  const ink = INK_CLASS[walletInk(walletTint(wallet.cardStyleId, wallet.type))];
+  const ink = WALLET_INK_CLASS[walletInk(walletTint(wallet.cardStyleId, wallet.type))];
   const correct = () => void correctWalletBalance(wallet, balanceMinor);
 
   const asked = useRef(false);

@@ -26,6 +26,11 @@ export function editMessages(edit: (messages: readonly ChatMessage[]) => ChatMes
   }));
 }
 
+/** Changes one message of that kind where it stands. */
+export function patchMessage<K extends ChatMessage['kind']>(id: string, kind: K, patch: Partial<Extract<ChatMessage, { kind: K }>>) {
+  editMessages((messages) => messages.map((message) => (message.id === id && message.kind === kind ? { ...message, ...patch } : message)));
+}
+
 export function replace(id: string, next: DistributiveOmit<MoniMessage, 'id' | 'at'>) {
   editMessages((messages) => messages.map((message) => (message.id === id ? ({ ...next, id, at: now() } as ChatMessage) : message)));
 }
@@ -53,6 +58,11 @@ function swapIn(open: Chat): void {
 export function startNewChat(): void {
   if (getShell().chat.length) swapIn({ id: newId(), messages: [] });
   setShell({ chatFocus: true });
+}
+
+export function askMoniAbout(billIds: string[], text?: string): void {
+  startNewChat();
+  setShell((shell) => ({ chatBills: [...new Set(billIds)], chatDraft: text ?? shell.chatDraft }));
 }
 
 export function openChat(id: string): void {

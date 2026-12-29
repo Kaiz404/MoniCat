@@ -14,6 +14,7 @@ import {
   type MonthKey,
   monthOf,
 } from '../calendar';
+import { compareKeys } from '../collections';
 import { countsAsSpending, spendOf } from '../ledger';
 import { byCategoryRank } from '../read-model/category-order';
 import { monthSpend } from '../read-model/report';
@@ -338,7 +339,7 @@ export function spendMonths(
     totals.set(month, (totals.get(month) ?? 0) + Number(spendOf(transaction)));
   }
   return [...totals.entries()]
-    .sort(([a], [b]) => b.localeCompare(a))
+    .sort(([a], [b]) => compareKeys(b, a))
     .slice(0, limit)
     .map(([month, spentMinor]) => ({ month, spentMinor: spentMinor as MinorAmount }));
 }

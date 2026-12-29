@@ -4,6 +4,8 @@ import { useMemo, useState } from 'react';
 import { View, type TextStyle } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
+import { RowText } from '@/components/transaction/row-text';
+import { IconBubble } from '@/components/ui/icon-bubble';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { LayoutView } from '@/components/ui/layout-view';
 import { ListCard } from '@/components/ui/list-card';
@@ -207,22 +209,11 @@ function WalletRow({
       className="min-h-[66px] flex-row items-center gap-3.5 py-3 pl-[18px] pr-3"
     >
       <WalletRoundBadge wallet={wallet} size={42} />
-      <View className="min-w-0 flex-1">
-        <Text
-          variant="rowTitle"
-          className="text-foreground"
-          numberOfLines={nameLines}
-        >
-          {wallet.name}
-        </Text>
-        <Text
-          variant="meta"
-          className="text-muted"
-          numberOfLines={nameLines}
-        >
-          {meta}
-        </Text>
-      </View>
+      <RowText
+        title={wallet.name}
+        meta={meta}
+        lines={nameLines}
+      />
       <Text
         className="-mr-1.5 text-[15px] leading-5 text-ink-2"
         style={BALANCE}
@@ -302,7 +293,6 @@ function ReorderRow({
   balance: string;
   onStep: (by: number) => void;
 }) {
-  const tokens = useThemeTokens();
   const nameLines = useNameLines();
   return (
     <View
@@ -325,27 +315,11 @@ function ReorderRow({
       >
         {balance}
       </Text>
-      <ReorderHandle>
-        <View
-          testID={tid('wallet', 'list', 'row', wallet.id, 'handle')}
-          accessible
-          accessibilityLabel={`Move ${wallet.name}`}
-          accessibilityActions={[
-            { name: 'decrement', label: 'Move up' },
-            { name: 'increment', label: 'Move down' },
-          ]}
-          onAccessibilityAction={(event) =>
-            onStep(event.nativeEvent.actionName === 'increment' ? 1 : -1)
-          }
-          className="h-11 w-11 items-center justify-center"
-        >
-          <IconSymbol
-            name="drag"
-            size={22}
-            color={tokens.muted}
-          />
-        </View>
-      </ReorderHandle>
+      <ReorderHandle
+        testID={tid('wallet', 'list', 'row', wallet.id, 'handle')}
+        name={wallet.name}
+        onStep={onStep}
+      />
     </View>
   );
 }
@@ -383,27 +357,12 @@ function AddWallet() {
       onPress={() => router.push('/wallet/new')}
       className="flex-row items-center gap-3.5 rounded-tile border-[1.5px] border-dashed border-hairline py-3 pl-[18px] pr-3"
     >
-      <View className="h-[42px] w-[42px] items-center justify-center rounded-full bg-sand">
-        <IconSymbol
-          name="plus"
-          size={20}
-          color={tokens.foreground}
-        />
-      </View>
-      <View className="flex-1">
-        <Text
-          variant="rowTitle"
-          className="text-foreground"
-        >
-          New wallet
-        </Text>
-        <Text
-          variant="meta"
-          className="text-muted"
-        >
-          Bank, cash, e-wallet or card
-        </Text>
-      </View>
+      <IconBubble name="plus" />
+      <RowText
+        title="New wallet"
+        meta="Bank, cash, e-wallet or card"
+        lines={0}
+      />
       <IconSymbol
         name="chevron-right"
         size={20}

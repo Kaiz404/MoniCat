@@ -2,26 +2,12 @@ import { View } from 'react-native';
 
 import { Toggle } from '@/components/ui/toggle';
 import type { AccessState } from '@/components/capture-sources/use-phone-access';
+import { RowText } from '@/components/transaction/row-text';
 import { Button } from '@/components/ui/button';
-import { IconSymbol, type IconSymbolName } from '@/components/ui/icon-symbol';
+import { IconBubble } from '@/components/ui/icon-bubble';
+import type { IconSymbolName } from '@/components/ui/icon-symbol';
 import { Text } from '@/components/ui/text';
-import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import { tid, type TestId } from '@/lib/test-ids';
-
-function RowBubble({ icon, on }: { icon: IconSymbolName; on: boolean }) {
-  const tokens = useThemeTokens();
-  return (
-    <View
-      className={`h-[42px] w-[42px] items-center justify-center rounded-full ${on ? 'bg-primary-muted' : 'bg-sand'}`}
-    >
-      <IconSymbol
-        name={icon}
-        size={20}
-        color={tokens.foreground}
-      />
-    </View>
-  );
-}
 
 export function PermissionRow({
   testID,
@@ -42,27 +28,15 @@ export function PermissionRow({
   const unavailable = state === 'unavailable';
   return (
     <View className="min-h-[66px] flex-row items-center gap-3.5 px-[18px] py-3">
-      <RowBubble
-        icon={icon}
-        on={on}
+      <IconBubble
+        name={icon}
+        fill={on ? 'bg-primary-muted' : 'bg-sand'}
       />
-      <View className="min-w-0 flex-1">
-        <Text
-          variant="rowTitle"
-          className="text-foreground"
-          numberOfLines={1}
-        >
-          {title}
-        </Text>
-        {meta ? (
-          <Text
-            variant="meta"
-            className="text-muted"
-          >
-            {meta}
-          </Text>
-        ) : null}
-      </View>
+      <RowText
+        title={title}
+        meta={meta}
+        metaLines={0}
+      />
       <Toggle
         testID={testID}
         accessibilityLabel={title}
@@ -81,17 +55,13 @@ export function NotificationsDenied({
   onOpenSettings: () => void;
   onByHand: () => void;
 }) {
-  const tokens = useThemeTokens();
   return (
     <View className="gap-2.5 px-[18px] py-3">
       <View className="flex-row items-center justify-between">
-        <View className="h-[42px] w-[42px] items-center justify-center rounded-full bg-pending-fill">
-          <IconSymbol
-            name="bell-off-outline"
-            size={20}
-            color={tokens.foreground}
-          />
-        </View>
+        <IconBubble
+          name="bell-off-outline"
+          fill="bg-pending-fill"
+        />
         <View className="h-6 justify-center rounded-full bg-sand px-2.5">
           <Text className="text-[12px] leading-[16px] font-display-bold text-foreground">
             Android

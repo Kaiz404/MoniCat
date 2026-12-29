@@ -22,7 +22,6 @@ import { holdCommit, thresholdOff, thresholdOn, toggleOff } from '@/lib/haptics'
 import { springs } from '@repo/design';
 import { tid } from '@/lib/test-ids';
 
-import { useOnInk } from './ink-card';
 
 const HOLD_MS = 250;
 /** A finger that moved this far was sliding, so lifting it is not a tap. */
@@ -364,7 +363,6 @@ function TrashGlyph({
 
 function Trash({ hold }: { hold: MicHold }) {
   const tokens = useThemeTokens();
-  const onInk = useOnInk();
   const { reveal, slide, snap, gone } = hold.motion;
   const { geometry, reduced } = hold;
 
@@ -396,7 +394,7 @@ function Trash({ hold }: { hold: MicHold }) {
         style={tinted}
       />
       <TrashGlyph
-        color={onInk.metaGlyph}
+        color={tokens.onInkMeta}
         lid={lid}
       />
       <Animated.View

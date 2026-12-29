@@ -4,9 +4,9 @@ import { mdiArrowRight, mdiClose, mdiMenu } from '@mdi/js';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Cat, Wordmark } from '@/components/brand';
-import { createClient } from '@/lib/supabase/client';
+import { MdiIcon } from '@/components/mdi-icon';
 import { SIGNED_IN_HOME } from '@/lib/routes';
-import { MdiIcon, WEB_APP_HREF } from './parts';
+import { WEB_APP_HREF } from './parts';
 
 const SECTIONS = [
   { label: 'How it works', href: '#how' },
@@ -15,13 +15,17 @@ const SECTIONS = [
   { label: 'FAQ', href: '#faq' },
 ];
 
-/** True once the browser holds a Moni session. The page is static, so this is read after it loads. */
+/**
+ * True once the browser holds a Moni session, read after the page loads. Supabase keeps a session, or a sign-in
+ * under way, in `sb-…-auth-token` cookies; with none there is nothing to ask, so its client never downloads.
+ */
 function useSignedIn(): boolean {
   const [signedIn, setSignedIn] = useState(false);
   useEffect(() => {
+    if (!document.cookie.includes('-auth-token')) return;
     let live = true;
-    createClient()
-      .auth.getSession()
+    void import('@/lib/supabase/client')
+      .then(({ createClient }) => createClient().auth.getSession())
       .then(({ data }) => {
         if (live) setSignedIn(Boolean(data.session));
       });

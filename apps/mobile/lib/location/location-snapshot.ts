@@ -1,5 +1,8 @@
 import * as Location from 'expo-location';
 
+import { placeName } from '@/lib/transactions/prefetch-location';
+import { within } from '@/lib/within';
+
 export type LocationSnapshot = {
   latitude: number;
   longitude: number;
@@ -42,24 +45,13 @@ async function headlessPosition(): Promise<LocationSnapshot | null> {
  * name, and gives up after `HEADLESS_LOCATION_TIMEOUT_MS`.
  */
 export async function captureHeadlessLocationSnapshot(): Promise<LocationSnapshot | null> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const timeout = new Promise<null>((resolve) => {
-    timer = setTimeout(() => {
-      console.log(`[NotifCapture] location skipped: no fix in ${HEADLESS_LOCATION_TIMEOUT_MS} ms`);
-      resolve(null);
-    }, HEADLESS_LOCATION_TIMEOUT_MS);
+  const position = headlessPosition().catch((e: unknown) => {
+    console.log('[NotifCapture] location skipped:', e instanceof Error ? e.message : String(e));
+    return null;
   });
-  try {
-    return await Promise.race([
-      headlessPosition().catch((e: unknown) => {
-        console.log('[NotifCapture] location skipped:', e instanceof Error ? e.message : String(e));
-        return null;
-      }),
-      timeout,
-    ]);
-  } finally {
-    clearTimeout(timer);
-  }
+  return within(HEADLESS_LOCATION_TIMEOUT_MS, position, () =>
+    console.log(`[NotifCapture] location skipped: no fix in ${HEADLESS_LOCATION_TIMEOUT_MS} ms`),
+  );
 }
 
 export async function captureLocationSnapshot(): Promise<LocationSnapshot | null> {
@@ -67,32 +59,10 @@ export async function captureLocationSnapshot(): Promise<LocationSnapshot | null
     const permission = await Location.getForegroundPermissionsAsync();
     if (permission.status !== 'granted') return null;
 
-    const current = await Location.getCurrentPositionAsync({
-      accuracy: Location.Accuracy.Balanced,
-    });
-
-    let locationName: string | null = null;
-    try {
-      const addresses = await Location.reverseGeocodeAsync({
-        latitude: current.coords.latitude,
-        longitude: current.coords.longitude,
-      });
-      const first = addresses[0];
-      if (first) {
-        locationName =
-          [first.name, first.street, first.city, first.region].filter(Boolean).join(', ').trim() ||
-          null;
-      }
-    } catch {
-      // Reverse geocode is best effort only.
-    }
-
-    return {
-      latitude: current.coords.latitude,
-      longitude: current.coords.longitude,
-      name: locationName,
-      capturedAt: new Date().toISOString(),
-    };
+    const { coords } = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+    const { latitude, longitude } = coords;
+    const name = await placeName({ latitude, longitude });
+    return { latitude, longitude, name, capturedAt: new Date().toISOString() };
   } catch {
     return null;
   }

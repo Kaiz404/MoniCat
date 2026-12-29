@@ -11,6 +11,22 @@ import type { TestId } from '@/lib/test-ids';
 /** `mdi` marks a wallet's or a type's icon, not a category's (`CategoryIcon`). */
 export type ChipLook = { name: string; icon: string | null; color: string | null; mdi?: boolean };
 
+export function LookBubble({ look }: { look: ChipLook }) {
+  return (
+    <View
+      className="h-7 w-7 items-center justify-center rounded-full bg-card"
+      style={look.color ? { backgroundColor: look.color } : undefined}
+    >
+      <CategoryIcon
+        icon={look.icon}
+        on={look.color}
+        size={16}
+        mdi={look.mdi}
+      />
+    </View>
+  );
+}
+
 export function PickerChip({
   testID,
   look,
@@ -67,17 +83,7 @@ export function PickerChip({
           : undefined
       }
     >
-      <View
-        className="h-7 w-7 items-center justify-center rounded-full bg-card"
-        style={look.color ? { backgroundColor: look.color } : undefined}
-      >
-        <CategoryIcon
-          icon={look.icon}
-          on={look.color}
-          size={16}
-          mdi={look.mdi}
-        />
-      </View>
+      <LookBubble look={look} />
       <Text
         className="min-w-0 shrink text-[14px] leading-[19px] font-display-semibold text-foreground"
         numberOfLines={1}

@@ -26,8 +26,9 @@ import { tid } from '@/lib/test-ids';
 import { showToast } from '@/lib/toast/toast-store';
 import { resolveTransactionIcon } from '@/lib/transactions/icon';
 
-import { InkCardLabel, SoftBubble, onMoniCard } from './ink-card';
+import { InkCardLabel, LinkButton, SoftBubble, onMoniCard } from './ink-card';
 import { pickWallet } from './pick-wallet';
+import { reviewOutcome } from './review-outcome';
 import { formatMoney, formatSignedMoney } from '@repo/core';
 
 type Settled = DraftOutcome['kind'];
@@ -89,16 +90,8 @@ function CaptureRow({
   const meta = `${amount}, ${proposal.walletId ? captureSourceLabel(proposal) : 'no wallet yet'}`;
 
   const decide = async (kind: Settled, run: () => Promise<ReviewResult>) => {
-    const result = await run();
-    if (result.status === 'needsInput') {
-      router.push({ pathname: '/review', params: { id: proposal.id } });
-      return;
-    }
-    if (result.status === 'error') {
-      showToast({ text: result.message, tone: 'removed' });
-      return;
-    }
-    onSettle({ kind, outcome: result.outcome });
+    const outcome = reviewOutcome(await run(), proposal.id);
+    if (outcome) onSettle({ kind, outcome });
   };
 
   const onApprove = async () => {
@@ -189,7 +182,6 @@ function CaptureRow({
 }
 
 export function CapturesCard({ proposalIds }: { proposalIds: readonly string[] }) {
-  const tokens = useThemeTokens();
   const currency = useMainCurrency();
   const [settled, setSettled] = useState<Record<string, { kind: Settled; outcome: ReviewOutcome | null }>>({});
   const proposals = useValue(() =>
@@ -241,20 +233,14 @@ export function CapturesCard({ proposalIds }: { proposalIds: readonly string[] }
           />
         ))}
       </View>
-      <Press
-        testID={tid('chat', 'answer', 'open-review')}
-        onPress={() => router.push('/review')}
-        radius={{ rest: 22, pressed: 16 }}
-        pressedClassName="bg-on-moni-card-body"
-        className="h-11 flex-row items-center gap-0.5 self-start bg-moni-card-action pl-4 pr-2.5"
-      >
-        <Text className="text-[15px] font-display-semibold text-on-moni-card-action">Open Review</Text>
-        <IconSymbol
-          name="chevron-right"
-          size={20}
-          color={tokens.onMoniCardAction}
+      <View className="flex-row">
+        <LinkButton
+          testID={tid('chat', 'answer', 'open-review')}
+          label="Open Review"
+          primary
+          onPress={() => router.push('/review')}
         />
-      </Press>
+      </View>
     </View>
   );
 }

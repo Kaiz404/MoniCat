@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react';
 import { Platform, View } from 'react-native';
 
 import { FormField } from '@/components/ui/form-field';
@@ -8,10 +9,11 @@ import { IconSymbol } from '@/components/ui/icon-symbol';
 import {
   NotificationAppIcon,
   useAppIcon,
-  useNotificationSourcePermission,
+  useListenerOn,
 } from '@/components/wallets/notification-source';
 import { labelForNotificationPackage } from '@/constants/notification-apps';
 import { useThemeTokens } from '@/hooks/use-theme-tokens';
+import { askForNotificationAccess } from '@/lib/notifications/permission';
 import { openSheet } from '@/lib/sheet/sheet-store';
 import { tid } from '@/lib/test-ids';
 import type { WalletAlertLink } from '@/lib/wallets/wallet-link';
@@ -28,7 +30,7 @@ export function WalletNotificationLinkSection({
   sharedPackageWalletNames = [],
 }: Props) {
   const tokens = useThemeTokens();
-  const permission = useNotificationSourcePermission();
+  const listenerOn = useListenerOn();
   const icon = useAppIcon(value.notificationPackage);
   const selectedLabel =
     value.notificationAppLabel ||
@@ -38,15 +40,14 @@ export function WalletNotificationLinkSection({
 
   // iOS has no notification access, so the sheet itself explains that linking is Android-only.
   const needsAccess =
-    Platform.OS === 'android' &&
-    !permission.notificationAccessEnabled;
+    Platform.OS === 'android' && !listenerOn;
   const accessRow = needsAccess ? (
     <Press
       testID={tid('wallet', 'enable-notification-access')}
       accessibilityLabel="Let Moni read alerts"
       pressedClassName="bg-sand-light"
       className="flex-row items-center gap-3 rounded-field bg-card px-3.5 py-3"
-      onPress={() => void permission.openNotificationSettings()}
+      onPress={() => void askForNotificationAccess()}
     >
       <IconSymbol
         name="bell-outline"
@@ -102,12 +103,9 @@ export function WalletNotificationLinkSection({
       />
       {value.notificationPackage &&
       sharedPackageWalletNames.length > 0 ? (
-        <FormField
-          testID={tid('wallet', 'account-hint')}
-          label="Account hint"
-          hint={`${selectedLabel ?? 'This app'} also sends alerts for ${sharedPackageWalletNames.join(', ')}. A hint such as Savings or ****4521 tells Moni which wallet an alert is for.`}
-          autoCapitalize="words"
-          placeholder="Savings or ****4521"
+        <AccountHintField
+          app={selectedLabel ?? 'This app'}
+          sharedWith={sharedPackageWalletNames}
           value={value.notificationAccountHint ?? ''}
           onChangeText={(hint) =>
             onChange({
@@ -118,5 +116,25 @@ export function WalletNotificationLinkSection({
         />
       ) : null}
     </View>
+  );
+}
+
+export function AccountHintField({
+  app,
+  sharedWith,
+  ...field
+}: {
+  app: string;
+  sharedWith: string[];
+} & Pick<ComponentProps<typeof FormField>, 'containerClassName' | 'value' | 'onChangeText' | 'onBlur'>) {
+  return (
+    <FormField
+      testID={tid('wallet', 'account-hint')}
+      label="Account hint"
+      hint={`${app} also sends alerts for ${sharedWith.join(', ')}. A hint such as Savings or ****4521 tells Moni which wallet an alert is for.`}
+      autoCapitalize="words"
+      placeholder="Savings or ****4521"
+      {...field}
+    />
   );
 }

@@ -1,16 +1,8 @@
 import { mdiArrowRight } from '@mdi/js';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { MdiIcon } from '@/components/mdi-icon';
 import { ANDROID_APP } from '@/lib/site-facts';
-
-/** An MDI icon by its path from `@mdi/js`, so the landing page needs no entry in the app's icon registry. */
-export function MdiIcon({ path, size = 22, className }: { path: string; size?: number; className?: string }) {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" width={size} height={size} className={className} style={{ flex: 'none' }}>
-      <path d={path} fill="currentColor" />
-    </svg>
-  );
-}
 
 /** Where "Use it on the web" goes: create account, since a signed-in visitor sees "Open MoniCat" instead. */
 export const WEB_APP_HREF = '/login';

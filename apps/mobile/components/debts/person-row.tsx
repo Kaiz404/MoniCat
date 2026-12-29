@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { View } from 'react-native';
 
 import { PersonAvatar } from '@/components/debts/person-avatar';
+import { RowText } from '@/components/transaction/row-text';
 import { Press } from '@/components/ui/press';
 import { Text } from '@/components/ui/text';
 import { tid } from '@/lib/test-ids';
@@ -33,26 +34,16 @@ export function PersonRow({ line }: { line: DebtLine }) {
       }
     >
       <PersonAvatar name={name} />
-      <View className="min-w-0 flex-1">
-        <Text
-          variant="rowTitle"
-          className="text-foreground"
-          numberOfLines={1}
-        >
-          {name}
-        </Text>
-        <Text
-          variant="meta"
-          className="text-muted"
-          numberOfLines={1}
-        >
-          {line.debt.note ??
-            `${line.noted ? words.noted : words.started} ${dateLabel(
-              deviceCalendar.dayKey(line.startedAt),
-              deviceCalendar.dayKey(new Date()),
-            )}`}
-        </Text>
-      </View>
+      <RowText
+        title={name}
+        meta={
+          line.debt.note ??
+          `${line.noted ? words.noted : words.started} ${dateLabel(
+            deviceCalendar.dayKey(line.startedAt),
+            deviceCalendar.dayKey(new Date()),
+          )}`
+        }
+      />
       <View className="items-end">
         <Text
           variant="rowTitle"

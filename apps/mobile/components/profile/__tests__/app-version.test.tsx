@@ -3,6 +3,7 @@ import { Clipboard } from 'react-native';
 import * as Updates from 'expo-updates';
 
 import { AppVersion } from '@/components/profile/app-version';
+import { legendPersistPlugin } from '@/lib/mmkv/legend-store';
 import { showToast } from '@/lib/toast/toast-store';
 
 let mockPending = false;
@@ -81,8 +82,11 @@ it('downloads a new update, then restarts only when asked', async () => {
   await press('Check for updates');
   expect(Updates.reloadAsync).not.toHaveBeenCalled();
 
+  const savedWhole = jest.spyOn(legendPersistPlugin, 'writeSnapshots');
   await press('Restart to update');
   expect(Updates.reloadAsync).toHaveBeenCalledTimes(1);
+  // The update may be a rollback to JS that reads only the snapshots.
+  expect(savedWhole.mock.invocationCallOrder[0]).toBeLessThan(jest.mocked(Updates.reloadAsync).mock.invocationCallOrder[0]!);
 });
 
 it('takes a rollback like an update', async () => {

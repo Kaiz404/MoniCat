@@ -1,7 +1,8 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { BackHandler, StyleSheet, View } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import { View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
+import { PageSheet } from '@/components/split/page-sheet';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { Press } from '@/components/ui/press';
 import { Sheet, type SheetFrameProps } from '@/components/ui/sheet/sheet';
@@ -186,30 +187,17 @@ export function PageGridPicker({
   open: boolean;
   onDismiss: () => void;
 }) {
-  const [mounted, setMounted] = useState(open);
-  if (open && !mounted) setMounted(true);
-
-  useEffect(() => {
-    if (!open) return;
-    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      onDismiss();
-      return true;
-    });
-    return () => subscription.remove();
-  }, [open, onDismiss]);
-
-  if (!mounted) return null;
   return (
-    <View
-      style={StyleSheet.absoluteFill}
-      pointerEvents={open ? 'auto' : 'none'}
+    <PageSheet
+      open={open}
+      onDismiss={onDismiss}
     >
-      <GridPickerSheet
-        {...picker}
-        open={open}
-        onDismiss={onDismiss}
-        onExited={() => setMounted(false)}
-      />
-    </View>
+      {(frame) => (
+        <GridPickerSheet
+          {...picker}
+          {...frame}
+        />
+      )}
+    </PageSheet>
   );
 }

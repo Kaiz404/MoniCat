@@ -67,23 +67,17 @@ export function ProfileSection() {
       <div className="set-group">
         <div className="set-row">
           <Icon name="account-outline" size={20} />
-          <span className="set-row-title" style={{ flex: '1 1 auto' }}>
-            Name
-          </span>
+          <span className="set-row-title">Name</span>
           <span className="set-row-value">{user.name}</span>
         </div>
         <div className="set-row">
           <Icon name="email-outline" size={20} />
-          <span className="set-row-title" style={{ flex: '1 1 auto' }}>
-            Email
-          </span>
+          <span className="set-row-title">Email</span>
           <span className="set-row-value">{user.email}</span>
         </div>
         <div className="set-row">
           <Icon name="weather-night" size={20} />
-          <span className="set-row-title" style={{ flex: '1 1 auto' }}>
-            Mode
-          </span>
+          <span className="set-row-title">Mode</span>
           <span className="seg seg-light" role="radiogroup" aria-label="Mode">
             {THEMES.map((theme) => (
               <button
@@ -103,15 +97,13 @@ export function ProfileSection() {
         </div>
         <button type="button" className="set-row" aria-haspopup="dialog" onClick={() => run({ kind: 'appearance' })}>
           <Icon name="palette-outline" size={20} />
-          <span className="set-row-title" style={{ flex: '1 1 auto' }}>
-            Appearance
-          </span>
+          <span className="set-row-title">Appearance</span>
           <Icon name="chevron-right" size={20} />
         </button>
       </div>
       <div className="set-group">
         <div className="set-row" style={{ flexWrap: 'wrap', paddingTop: 12, paddingBottom: 14 }}>
-          <span className="set-row-text" style={{ flexBasis: '100%' }}>
+          <span className="row-text" style={{ flexBasis: '100%' }}>
             <span className="set-row-title" id="tone-label">
               Moni&apos;s tone
             </span>
@@ -144,16 +136,12 @@ export function ProfileSection() {
       <div className="set-group">
         <Link href="/privacy" className="set-row">
           <Icon name="file-document-outline" size={20} />
-          <span className="set-row-title" style={{ flex: '1 1 auto' }}>
-            Privacy policy
-          </span>
+          <span className="set-row-title">Privacy policy</span>
           <Icon name="chevron-right" size={20} />
         </Link>
         <Link href="/terms" className="set-row">
           <Icon name="file-document-outline" size={20} />
-          <span className="set-row-title" style={{ flex: '1 1 auto' }}>
-            Terms
-          </span>
+          <span className="set-row-title">Terms</span>
           <Icon name="chevron-right" size={20} />
         </Link>
       </div>

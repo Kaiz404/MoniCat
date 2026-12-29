@@ -10,6 +10,7 @@ import {
   type TransactionType,
 } from '@repo/types';
 
+import { compareKeys } from '../collections';
 import { isFiled } from '../ledger';
 import { receiptPath } from '../receipts';
 import { merchantKey } from '../read-model/merchants';
@@ -274,7 +275,7 @@ export function similarRule(proposal: ProposedTransaction, edits: ReviewEdits = 
 function liveRule(rule: SimilarRule, rules: readonly StoredRow<'auto_add_rules'>[], userId: string) {
   return rules
     .filter((row) => !row.deleted && row.user_id === userId && row.source_app === rule.sourceApp && row.merchant_key === rule.merchantKey)
-    .sort((a, b) => (b.updated_at ?? '').localeCompare(a.updated_at ?? ''))[0];
+    .sort((a, b) => compareKeys(b.updated_at ?? '', a.updated_at ?? ''))[0];
 }
 
 export function planSimilarRule(

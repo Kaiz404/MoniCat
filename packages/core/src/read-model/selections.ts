@@ -1,6 +1,7 @@
 import { addMinor, subtractMinor, type CurrencyCode, type MinorAmount } from '@repo/types';
 
 import type { Calendar } from '../calendar';
+import { compareKeys, newestFirst } from '../collections';
 import { countsAsSpending, debtBalance, walletEffect, spendOf } from '../ledger';
 import { byCategoryRank } from './category-order';
 import { hideShadowedPresets } from './category-presets';
@@ -14,10 +15,6 @@ import type {
   FinanceWallet,
 } from './types';
 
-export type CurrencyTotal = {
-  currency: CurrencyCode;
-  amountMinor: MinorAmount;
-};
 export type BudgetProgress = {
   categoryId: string;
   categoryName: string;
@@ -32,16 +29,6 @@ export type BudgetProgress = {
   status: 'unbudgeted' | 'on_track' | 'near_limit' | 'over';
 };
 
-export type CategoryExpense = {
-  categoryId: string | null;
-  name: string;
-  icon: string | null;
-  color: string | null;
-  /** Compatibility fields for existing finance/AI consumers. */
-  x: string;
-  yMinor: MinorAmount;
-};
-
 export type CategoryChoice = { id: string; name: string; icon: string | null; color: string | null };
 
 export type CategoryListRow = CategoryChoice & {
@@ -53,43 +40,8 @@ export type CategoryListRow = CategoryChoice & {
 
 export type DebtWithBalance = { debt: FinanceDebt; balanceMinor: MinorAmount };
 
-export type CurrencyNetWorth = {
-  currency: CurrencyCode;
-  cashMinor: MinorAmount;
-  receivableMinor: MinorAmount;
-  payableMinor: MinorAmount;
-  netWorthMinor: MinorAmount;
-};
-
-export type TransactionFilter = {
-  userId: string | null;
-  walletId?: string;
-  categoryId?: string;
-  currency?: string;
-  month?: string;
-  limit?: number;
-};
-
 function values<T>(record: Record<string, T>): T[] {
   return Object.values(record);
-}
-
-function sortTransactions(transactions: FinanceTransaction[]): FinanceTransaction[] {
-  return [...transactions].sort((a, b) => b.transactionDate.localeCompare(a.transactionDate));
-}
-
-function addCurrencyTotal(
-  totals: Map<CurrencyCode, MinorAmount>,
-  currency: CurrencyCode,
-  amountMinor: MinorAmount,
-): void {
-  totals.set(currency, addMinor(totals.get(currency) ?? 0, amountMinor));
-}
-
-function currencyTotals(totals: Map<CurrencyCode, MinorAmount>): CurrencyTotal[] {
-  return [...totals.entries()]
-    .map(([currency, amountMinor]) => ({ currency, amountMinor }))
-    .sort((a, b) => a.currency.localeCompare(b.currency));
 }
 
 /** The user's active wallets in the order they arranged them. */
@@ -106,37 +58,7 @@ export function walletBalance(
   wallet: FinanceWallet,
   transactions: readonly FinanceTransaction[],
 ): MinorAmount {
-  return addMinor(
-    wallet.initialBalanceMinor,
-    ...transactions.map((transaction) => walletEffect(transaction, wallet.id)),
-  );
-}
-
-export function balanceTotals(
-  wallets: readonly FinanceWallet[],
-  balancesByWallet: Record<string, MinorAmount>,
-): CurrencyTotal[] {
-  const totals = new Map<CurrencyCode, MinorAmount>();
-  for (const wallet of wallets)
-    addCurrencyTotal(totals, wallet.currency, balancesByWallet[wallet.id] ?? (0 as MinorAmount));
-  return currencyTotals(totals);
-}
-
-/** The user's transactions that pass the filter, newest first. */
-export function filterTransactions(
-  transactions: readonly FinanceTransaction[],
-  filter: TransactionFilter,
-): FinanceTransaction[] {
-  const rows: FinanceTransaction[] = [];
-  for (const transaction of transactions) {
-    if (transaction.userId !== filter.userId) continue;
-    if (filter.categoryId && transaction.categoryId !== filter.categoryId) continue;
-    if (filter.currency && transaction.currency !== filter.currency.toUpperCase()) continue;
-    if (filter.month && transaction.transactionDate.slice(0, 7) !== filter.month) continue;
-    rows.push(transaction);
-  }
-  const sorted = sortTransactions(rows);
-  return filter.limit ? sorted.slice(0, filter.limit) : sorted;
+  return addMinor(transactions.reduce((total, transaction) => total + walletEffect(transaction, wallet.id), Number(wallet.initialBalanceMinor)));
 }
 
 export function userCategoriesById(
@@ -150,48 +72,9 @@ export function userCategoriesById(
   );
 }
 
-export function categoryNameMap(
-  categoriesById: Record<string, FinanceCategory>,
-  userId: string | null,
-): Record<string, string> {
-  const map: Record<string, string> = {};
-  for (const category of values(categoriesById)) {
-    if (category.isActive && (category.userId === null || category.userId === userId))
-      map[category.id] = category.name;
-  }
-  return map;
-}
-
-/** What pickers and lists show; lookups by id use every category, since a row may point at any. */
-function listedCategories(categories: readonly FinanceCategory[]): FinanceCategory[] {
-  return hideShadowedPresets(categories, (category) => category);
-}
-
-/** The active expense categories a picker offers, in the user's order and without the ones they hid. */
-export function expenseCategories(
-  categories: readonly FinanceCategory[],
-  userId: string | null,
-): CategoryChoice[] {
-  return listedCategories(categories)
-    .filter(
-      (category) =>
-        category.isActive &&
-        !category.hidden &&
-        category.type === 'expense' &&
-        (category.userId === null || category.userId === userId),
-    )
-    .sort(byCategoryRank)
-    .map((category) => ({
-      id: category.id,
-      name: category.name,
-      icon: category.icon,
-      color: category.color,
-    }));
-}
-
-/** Every listed category, by type, then the user's order. */
+/** What pickers and lists show, by type, then the user's order; lookups by id use every category, since a row may point at any. */
 export function categoryList(categories: readonly FinanceCategory[]): CategoryListRow[] {
-  return listedCategories(categories)
+  return hideShadowedPresets(categories, (category) => category)
     .sort(byCategoryRank)
     .map((category) => ({
       id: category.id,
@@ -215,7 +98,7 @@ export function recentExpenseCategories(
   const seen = new Set<string>();
   const recent = transactions
     .filter((transaction) => transaction.userId === userId && transaction.type === 'expense')
-    .sort((a, b) => b.transactionDate.localeCompare(a.transactionDate));
+    .sort(newestFirst);
   const output: CategoryChoice[] = [];
   for (const transaction of recent) {
     if (!transaction.categoryId || seen.has(transaction.categoryId)) continue;
@@ -231,51 +114,6 @@ export function recentExpenseCategories(
     if (output.length === 4) break;
   }
   return output;
-}
-
-export function categoryExpensesByCurrency(
-  transactions: FinanceTransaction[],
-  categories: Record<string, FinanceCategory>,
-): Record<string, CategoryExpense[]> {
-  const byCurrency = new Map<CurrencyCode, Map<string, CategoryExpense>>();
-  for (const transaction of transactions) {
-    if (!countsAsSpending(transaction)) continue;
-    const totals = byCurrency.get(transaction.currency) ?? new Map<string, CategoryExpense>();
-    const category = transaction.categoryId ? categories[transaction.categoryId] : null;
-    const key = category?.id ?? '__uncategorized';
-    const previous = totals.get(key);
-    totals.set(key, {
-      categoryId: category?.id ?? null,
-      name: category?.name ?? 'Uncategorized',
-      icon: category?.icon ?? null,
-      color: category?.color ?? null,
-      x: category?.name ?? 'Uncategorized',
-      yMinor: addMinor(previous?.yMinor ?? (0 as MinorAmount), spendOf(transaction)),
-    });
-    byCurrency.set(transaction.currency, totals);
-  }
-  return Object.fromEntries(
-    [...byCurrency.entries()].map(([currency, totals]) => {
-      const entries = [...totals.entries()]
-        .map(([, entry]) => entry)
-        .sort((a, b) => Number(b.yMinor) - Number(a.yMinor));
-      if (entries.length <= 6) return [currency, entries];
-      return [
-        currency,
-        [
-          ...entries.slice(0, 5),
-          {
-            categoryId: null,
-            name: 'Other',
-            icon: null,
-            color: null,
-            x: 'Other',
-            yMinor: addMinor(...entries.slice(5).map((entry) => entry.yMinor)),
-          },
-        ],
-      ];
-    }),
-  );
 }
 
 /**
@@ -359,52 +197,6 @@ export function debtsWithBalance(
     .map((debt) => ({ debt, balanceMinor: debtBalance(activitiesOf(debt.id)) }));
 }
 
-/** Cash in wallets plus what others owe minus what the user owes, per currency. */
-export function netWorthByCurrency(
-  wallets: readonly FinanceWallet[],
-  balancesByWallet: Record<string, MinorAmount>,
-  debts: readonly DebtWithBalance[],
-): CurrencyNetWorth[] {
-  const totals = new Map<
-    CurrencyCode,
-    {
-      cashMinor: MinorAmount;
-      receivableMinor: MinorAmount;
-      payableMinor: MinorAmount;
-    }
-  >();
-  for (const wallet of wallets) {
-    const total = totals.get(wallet.currency) ?? {
-      cashMinor: 0 as MinorAmount,
-      receivableMinor: 0 as MinorAmount,
-      payableMinor: 0 as MinorAmount,
-    };
-    total.cashMinor = addMinor(total.cashMinor, balancesByWallet[wallet.id] ?? (0 as MinorAmount));
-    totals.set(wallet.currency, total);
-  }
-  for (const { debt, balanceMinor } of debts) {
-    const total = totals.get(debt.currency) ?? {
-      cashMinor: 0 as MinorAmount,
-      receivableMinor: 0 as MinorAmount,
-      payableMinor: 0 as MinorAmount,
-    };
-    if (debt.direction === 'owed_to_me')
-      total.receivableMinor = addMinor(total.receivableMinor, balanceMinor);
-    else total.payableMinor = addMinor(total.payableMinor, balanceMinor);
-    totals.set(debt.currency, total);
-  }
-  return [...totals.entries()]
-    .map(([currency, total]) => ({
-      currency,
-      ...total,
-      netWorthMinor: subtractMinor(
-        addMinor(total.cashMinor, total.receivableMinor),
-        total.payableMinor,
-      ),
-    }))
-    .sort((a, b) => a.currency.localeCompare(b.currency));
-}
-
 /** Captures waiting for review that have an amount and a type, newest first. */
 export function pendingProposals(
   proposalsById: Record<string, FinanceProposal>,
@@ -415,5 +207,5 @@ export function pendingProposals(
       (proposal) =>
         proposal.userId === userId && proposal.amountMinor !== null && proposal.type !== null,
     )
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    .sort((a, b) => compareKeys(b.createdAt, a.createdAt));
 }

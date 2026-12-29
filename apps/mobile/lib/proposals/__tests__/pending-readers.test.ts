@@ -5,7 +5,7 @@ import { pendingProposals$ } from '@/lib/finance/selectors';
 import { approve, notMine } from '@/lib/proposals/review-actions';
 import {
   getLedgerEntries,
-  getProposedTransactions,
+  isAwaitingReview,
   listAwaitingReview,
 } from '@/lib/supabase/proposed-transactions';
 
@@ -93,9 +93,9 @@ describe('every reader of captures waiting for review skips reviewed history', (
     expect(sorted(Object.keys(financeProjection$.proposalsById.get()))).toEqual(['pending', 'stale']);
   });
 
-  it('the Review deck, proposal waits and notification actions list every unreviewed capture', async () => {
+  it('the Review deck lists every unreviewed capture, and proposal waits and notification actions see each as open', () => {
     expect(sorted(listAwaitingReview().map((p) => p.id))).toEqual(['pending', 'stale']);
-    expect(sorted((await getProposedTransactions()).map((p) => p.id))).toEqual(['pending', 'stale']);
+    expect(['pending', 'stale', 'ok', 'no'].filter(isAwaitingReview)).toEqual(['pending', 'stale']);
   });
 
   it('a Later row an older app stored reads as pending', () => {

@@ -16,6 +16,7 @@ Each line names what a module owns and its main entry points. Read the module fo
 | `src/charts/` | Chart geometry both apps draw: Spent by category bars (`categoryBarChart`), the rings hero (`heroRings`), the category ring (`ringSegments`, `spentCentre`), balance charts, and the scrub-hold-clear pick (`heldPick`) |
 | `src/chat/` | What Moni chat sends and shows: the gateway snapshot (`buildChatSnapshot`), answer cards (`pickAnswerCard`, `pickViewAnswerCard`), routing a message (`resolveRoute`), budget suggestion steps (`budgetReply`), the web's category draft (`draftCategoryChange`), Moni's fixed lines (`replies.ts`: `failureLine`, `recordedLine`) |
 | `src/chat/agent/` | Agentic Ask Moni: the tool registry (`AGENT_TOOLS`, `agentToolsJson`) and the bounded loop over `/v1/chat/step` (`runAgentTurn`) |
+| `src/collections.ts` | The order of machine strings (`compareKeys`, `newestFirst`; `localeCompare` is for words a person reads) and `groupBy` |
 | `src/currencies.ts` | Every active ISO 4217 currency with its name, symbol and decimals (`CURRENCIES`, `currencyInfo`); generates the gateway's `currencies.json` (`pnpm --filter @repo/core gen:currencies`) |
 | `src/currency-region.ts` | A first wallet's currency from the locale and time zone (`suggestedCurrency`; `deviceCurrency` falls back to US dollars) |
 | `src/debt-words.ts` | The words for each side of a debt (`SIDE_WORDS`) |
@@ -28,7 +29,7 @@ Each line names what a module owns and its main entry points. Read the module fo
 | `src/money-month/` | One user's month: `moneyLedger` and `buildMoneyMonth` (spend, even pace, bills and debts due, what is left, the sentences), recurring detection (`detectRecurring`), `nextDays`, the Budget calendar, `spendByMonth` |
 | `src/onboarding.ts` | Where onboarding resumes (`onboardingResumePoint`) and the guide's step (`guideAt`) |
 | `src/paged.ts` | `pageOf`: one page of a list with its range |
-| `src/read-model/` | The finance read model: rows as finance types, the projection (`projectFinance`), selections (balances, net worth, budgets, category spend), places and the map maths (`clusterPins`, `fitFrame`), Activity's filters, load states (`loadStateOf`), the main currency (`mainCurrencyOf`), Review's inbox (`inboxOrder`), category order, splits per transaction |
+| `src/read-model/` | The finance read model: rows as finance types, the projection (`projectFinance`, or a table at a time with `projectRows`), selections (balances, budgets, category spend), places and the map maths (`clusterPins`, `fitFrame`), Activity's filters, load states (`loadStateOf`), the main currency (`mainCurrencyOf`), Review's inbox (`inboxOrder`), category order, splits per transaction |
 | `src/receipts.ts` | Where a receipt photo sits in storage (`receiptPath`), a transaction's receipt lines (`receiptDetails`), `receiptMismatch` |
 | `src/split/` | Splitting paid bills: amounts per person (`planSplit`), items from a receipt, and the split page's state (`startDraft`, `splitReducer`, `previewSplit`) |
 | `src/user-photo.ts` | `userPhotoUrl`: the Google photo from a Supabase user |

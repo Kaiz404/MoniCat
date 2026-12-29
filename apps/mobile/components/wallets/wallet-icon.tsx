@@ -12,6 +12,9 @@ import { tid } from '@/lib/test-ids';
 import { keepAppIconOnline } from '@/lib/wallets/app-icon-upload';
 import { useWalletAppPackage } from '@/lib/wallets/wallet-link';
 
+// A Neutral card's Sand turns dark in dark mode, so its words take the theme's foreground there.
+export const WALLET_INK_CLASS = { 'on-category': 'text-on-category', foreground: 'text-foreground' } as const;
+
 export const WALLET_TINT_CLASS: Record<WalletTint, string> = {
   sand: 'bg-sand',
   mint: 'bg-mint',
@@ -36,7 +39,7 @@ type WalletIconProps = {
   color: ColorValue;
 };
 
-export function WalletIcon({
+function WalletIcon({
   icon,
   type,
   size = 16,

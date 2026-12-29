@@ -1,14 +1,13 @@
 import { useValue } from '@legendapp/state/react';
 import { View } from 'react-native';
 
-import {
-  IconSymbol,
-  type IconSymbolName,
-} from '@/components/ui/icon-symbol';
+import { RowText } from '@/components/transaction/row-text';
+import { IconBubble } from '@/components/ui/icon-bubble';
+import { type IconSymbolName } from '@/components/ui/icon-symbol';
 import { InPlaceField } from '@/components/ui/in-place-field';
 import { ListCard } from '@/components/ui/list-card';
+import { SectionHead } from '@/components/ui/section-head';
 import { Text } from '@/components/ui/text';
-import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import { financeProjection$ } from '@/lib/finance/projection';
 import { editDebtActivityAmount } from '@/lib/supabase/debts';
 import { tid } from '@/lib/test-ids';
@@ -39,7 +38,6 @@ export function DebtHistory({
   debt: FinanceDebt;
   activities: FinanceDebtActivity[];
 }) {
-  const tokens = useThemeTokens();
   const walletsById = useValue(financeProjection$.walletsById);
   const compactNames = compactWalletNames(Object.values(walletsById ?? {}));
   const words = SIDE_WORDS[debt.direction];
@@ -47,13 +45,7 @@ export function DebtHistory({
   const writtenOff = activities.some((activity) => activity.kind === 'write_off');
   return (
     <View className="gap-2 pt-1">
-      <Text
-        variant="sectionTitle"
-        className="text-foreground"
-        accessibilityRole="header"
-      >
-        History
-      </Text>
+      <SectionHead title="History" />
       <ListCard>
         {activities.map((activity) => {
           const wallet = activity.walletId
@@ -84,31 +76,15 @@ export function DebtHistory({
             .join(', ');
           const body = (
             <View className="flex-row items-center gap-3.5">
-              <View
-                className={`h-[42px] w-[42px] items-center justify-center rounded-full ${activity.kind === 'repayment' ? 'bg-primary-muted' : 'bg-sand'}`}
-              >
-                <IconSymbol
-                  name={GLYPHS[activity.kind]}
-                  size={20}
-                  color={tokens.foreground}
-                />
-              </View>
-              <View className="min-w-0 flex-1">
-                <Text
-                  variant="rowTitle"
-                  className="text-foreground"
-                  numberOfLines={1}
-                >
-                  {title}
-                </Text>
-                <Text
-                  variant="meta"
-                  className="text-muted"
-                  numberOfLines={2}
-                >
-                  {meta}
-                </Text>
-              </View>
+              <IconBubble
+                name={GLYPHS[activity.kind]}
+                fill={activity.kind === 'repayment' ? 'bg-primary-muted' : 'bg-sand'}
+              />
+              <RowText
+                title={title}
+                meta={meta}
+                metaLines={2}
+              />
               <Text
                 variant="rowTitle"
                 className={

@@ -7,7 +7,7 @@ import {
   type SplitSource,
 } from '@repo/types';
 
-import { isSplitRefusal, planSplit } from './plan';
+import { isSplitRefusal, planSplit, samePerson } from './plan';
 import { itemsFromReceipt } from './receipt';
 
 export type SplitMethod = SplitSource['method'];
@@ -92,8 +92,6 @@ export function startDraft(currency: string, bills: readonly SplitBill[], defini
   };
 }
 
-const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
-
 /** A key for a new person: their name as a slug, unique in this split, never Me's. */
 export function personKey(name: string, taken: ReadonlySet<string>): string {
   const base =
@@ -157,8 +155,8 @@ function withPeople(draft: SplitDraft, names: readonly string[]): SplitDraft {
   const people: SplitPerson[] = [ME_PERSON];
   for (const name of names) {
     const trimmed = name.trim();
-    if (!trimmed || sameName(trimmed, ME_PERSON.name) || people.some((person) => sameName(person.name, trimmed))) continue;
-    const known = draft.people.find((person) => person.key !== ME && sameName(person.name, trimmed));
+    if (!trimmed || samePerson(trimmed, ME_PERSON.name) || people.some((person) => samePerson(person.name, trimmed))) continue;
+    const known = draft.people.find((person) => person.key !== ME && samePerson(person.name, trimmed));
     people.push(known ?? { key: personKey(trimmed, new Set([...draft.people, ...people].map((p) => p.key))), name: trimmed });
   }
   const keys = people.map((person) => person.key);

@@ -1,11 +1,11 @@
 import { useValue } from '@legendapp/state/react';
 import { router } from 'expo-router';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Alert, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
-import { CategoryBubble } from '@/components/categories/category-bubble';
 import { CategorySpark } from '@/components/categories/category-spark';
+import { useBudgetProgress } from '@/components/transaction/use-budget-progress';
 import { Button } from '@/components/ui/button';
 import { HeaderIconButton } from '@/components/ui/header-icon-button';
 import { IconSymbol } from '@/components/ui/icon-symbol';
@@ -19,9 +19,8 @@ import { ReorderHandle, ReorderItem, useReorder } from '@/components/wallets/reo
 import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import { useUserId } from '@/lib/auth/use-user-id';
 import { useMainCurrency } from '@/lib/finance/main-currency';
-import { budgetProgress$, categoriesForUser$, transactions$ } from '@/lib/finance/selectors';
+import { categoriesForUser$, transactions$ } from '@/lib/finance/selectors';
 import { arrangeCategories } from '@/lib/supabase/categories';
-import { ensureFinanceTimezone } from '@/lib/supabase/profile';
 import { tid } from '@/lib/test-ids';
 import {
   listParams,
@@ -29,16 +28,13 @@ import {
   type CategoryListRow,
   formatMoney,
   moveCategory,
+  monthShort,
 } from '@repo/core';
 import { resolveTransactionIcon } from '@/lib/transactions/icon';
 import { deviceCalendar } from '@/lib/dates/device-calendar';
 
 type Kind = 'expense' | 'income';
 
-function dayOf(key: string): Date {
-  const [year, month, day] = key.split('-').map(Number);
-  return new Date(year, month - 1, day);
-}
 type Category = Pick<CategoryListRow, 'id' | 'userId' | 'name' | 'icon' | 'color' | 'type'>;
 
 const ROW = 66;
@@ -50,11 +46,11 @@ const KINDS = [
 ] as const;
 
 function Bubble({ category }: { category: Category }) {
-  const icon = resolveTransactionIcon(category.icon, category.type ?? 'expense');
-  return category.userId && category.color ? (
-    <CategoryBubble icon={icon} color={category.color} />
-  ) : (
-    <TintBubble icon={icon} color={category.color} />
+  return (
+    <TintBubble
+      icon={resolveTransactionIcon(category.icon, category.type ?? 'expense')}
+      color={category.color}
+    />
   );
 }
 
@@ -95,14 +91,6 @@ function Row({
   );
 }
 
-function SectionLabel({ children }: { children: string }) {
-  return (
-    <Text variant="caps" className="text-ink-2" accessibilityRole="header">
-      {children}
-    </Text>
-  );
-}
-
 function arrange(list: { id: string; hidden: boolean }[]) {
   arrangeCategories(list).catch((error: unknown) =>
     Alert.alert('Not saved', error instanceof Error ? error.message : 'Try again.'),
@@ -115,20 +103,13 @@ export default function CategoriesScreen() {
   const currency = useMainCurrency();
   const categories = useValue(categoriesForUser$(userId));
   const all = useValue(transactions$({ userId }));
-  const [timezone, setTimezone] = useState('UTC');
-  const progress = useValue(budgetProgress$(userId, timezone));
+  const progress = useBudgetProgress(userId);
   const [kind, setKind] = useState<Kind>('expense');
   const [reordering, setReordering] = useState(false);
-  const todayKey = deviceCalendar.dayKey(new Date());
-  const today = dayOf(todayKey);
+  const now = new Date();
+  const month = deviceCalendar.monthKey(now);
 
-  useEffect(() => {
-    void ensureFinanceTimezone()
-      .then(setTimezone)
-      .catch(() => {});
-  }, []);
-
-  const months = categoryMonths(all, currency, today, deviceCalendar);
+  const months = categoryMonths(all, currency, now, deviceCalendar);
   const listed = categories.filter(
     (category) =>
       category.type === kind &&
@@ -137,7 +118,6 @@ export default function CategoriesScreen() {
   );
   const shown = listed.filter((category) => !category.hidden);
   const hasOwn = listed.some((category) => category.userId === userId);
-  const since = `1 ${today.toLocaleDateString('en-US', { month: 'short' })}`;
 
   const spent = (category: Category) =>
     months[category.id]?.at(-1) ?? 0;
@@ -167,7 +147,7 @@ export default function CategoriesScreen() {
           params: listParams(category.name, {
             kind: 'category',
             categoryId: category.id,
-            month: todayKey.slice(0, 7),
+            month,
           }),
         });
   const create = () =>
@@ -216,7 +196,6 @@ export default function CategoriesScreen() {
               <ReorderList
                 key={kind}
                 categories={listed}
-                onArrange={arrange}
               />
             </Animated.View>
           </PageScroll>
@@ -236,9 +215,13 @@ export default function CategoriesScreen() {
 
           {shown.length ? (
             <View className="gap-1.5">
-              <View className="px-1.5">
-                <SectionLabel>{`Since ${since}`}</SectionLabel>
-              </View>
+              <Text
+                variant="caps"
+                className="px-1.5 text-ink-2"
+                accessibilityRole="header"
+              >
+                {`Since 1 ${monthShort(month)}`}
+              </Text>
               <ListCard>
                 {shown.map((category) => (
                   <Row
@@ -277,18 +260,12 @@ export default function CategoriesScreen() {
   );
 }
 
-function ReorderList({
-  categories,
-  onArrange,
-}: {
-  categories: CategoryListRow[];
-  onArrange: (list: { id: string; hidden: boolean }[]) => void;
-}) {
+function ReorderList({ categories }: { categories: CategoryListRow[] }) {
   const tokens = useThemeTokens();
   const hiddenOf = new Map(categories.map((category) => [category.id, category.hidden]));
   const ids = categories.map((category) => category.id);
   const save = (order: string[], flip?: string) =>
-    onArrange(order.map((id) => ({ id, hidden: id === flip ? !hiddenOf.get(id) : (hiddenOf.get(id) ?? false) })));
+    arrange(order.map((id) => ({ id, hidden: id === flip ? !hiddenOf.get(id) : (hiddenOf.get(id) ?? false) })));
   const reorder = useReorder({
     ids,
     step: ROW,
@@ -338,27 +315,11 @@ function ReorderRow({
       className="flex-row items-center gap-2 pl-1 pr-1"
       style={{ height: ROW }}
     >
-      <ReorderHandle>
-        <View
-          testID={tid('activity', 'categories', 'row', category.id, 'handle')}
-          accessible
-          accessibilityLabel={`Move ${category.name}`}
-          accessibilityActions={[
-            { name: 'decrement', label: 'Move up' },
-            { name: 'increment', label: 'Move down' },
-          ]}
-          onAccessibilityAction={(event) =>
-            onStep(event.nativeEvent.actionName === 'increment' ? 1 : -1)
-          }
-          className="h-11 w-11 items-center justify-center"
-        >
-          <IconSymbol
-            name="drag"
-            size={22}
-            color={tokens.muted}
-          />
-        </View>
-      </ReorderHandle>
+      <ReorderHandle
+        testID={tid('activity', 'categories', 'row', category.id, 'handle')}
+        name={category.name}
+        onStep={onStep}
+      />
       <View
         className="flex-1 flex-row items-center gap-3.5"
         style={{ opacity: category.hidden ? 0.45 : 1 }}

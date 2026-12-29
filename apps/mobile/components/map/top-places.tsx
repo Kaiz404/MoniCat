@@ -1,6 +1,7 @@
 import type { CurrencyCode } from '@repo/types';
 import { View } from 'react-native';
 
+import { RowText } from '@/components/transaction/row-text';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { ListCard } from '@/components/ui/list-card';
 import { Press } from '@/components/ui/press';
@@ -85,22 +86,10 @@ export function TopPlaces({ places, currency, look, onOpen, emptyLine }: TopPlac
                 icon={top.icon}
                 color={top.color}
               />
-              <View className="min-w-0 flex-1">
-                <Text
-                  variant="rowTitle"
-                  className="text-foreground"
-                  numberOfLines={1}
-                >
-                  {place.name}
-                </Text>
-                <Text
-                  variant="meta"
-                  className="text-muted"
-                  numberOfLines={1}
-                >
-                  {meta}
-                </Text>
-              </View>
+              <RowText
+                title={place.name}
+                meta={meta}
+              />
               <Text
                 variant="rowTitle"
                 className="text-foreground"

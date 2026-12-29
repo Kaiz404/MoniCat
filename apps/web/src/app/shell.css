@@ -398,17 +398,6 @@ html[data-layout='rail-one-column'] .cmd-field {
   justify-content: center;
 }
 
-.page-card {
-  flex: 1 1 auto;
-  min-height: 420px;
-  border-radius: var(--radius-card);
-  background: var(--color-card);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 32px 24px;
-}
-
 .empty {
   max-width: 380px;
   display: flex;
@@ -512,10 +501,6 @@ html[data-layout='phone'] .shell-main {
 
 html[data-layout='phone'] .page-enter {
   gap: 20px;
-}
-
-html[data-layout='phone'] .page-card {
-  min-height: 320px;
 }
 
 .tabbar {

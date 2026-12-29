@@ -2,8 +2,9 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 
+import { NoFile } from '@/components/import/no-file';
+import { RowText } from '@/components/transaction/row-text';
 import { Button } from '@/components/ui/button';
-import { EmptyTile } from '@/components/ui/empty-tile';
 import { ListCard, ListSection } from '@/components/ui/list-card';
 import { Page, PageScroll } from '@/components/ui/page';
 import { Text } from '@/components/ui/text';
@@ -67,24 +68,11 @@ function PlainRow({
       accessible
       className="min-h-[56px] flex-row items-center gap-3 px-[18px] py-2"
     >
-      <View className="min-w-0 flex-1">
-        <Text
-          variant="rowTitle"
-          className="text-foreground"
-          numberOfLines={1}
-        >
-          {title}
-        </Text>
-        {meta ? (
-          <Text
-            variant="meta"
-            className="text-muted"
-            numberOfLines={2}
-          >
-            {meta}
-          </Text>
-        ) : null}
-      </View>
+      <RowText
+        title={title}
+        meta={meta}
+        metaLines={2}
+      />
       {trailing ? (
         <Text
           variant="body"
@@ -115,17 +103,15 @@ function RowList({
       gap={8}
       className="mt-2"
     >
-      <ListCard>
-        {rows.slice(0, SHOWN_ROWS).map((row) => (
-          <PlainRow
-            key={row.line}
-            title={row.merchant ?? row.note ?? 'No merchant'}
-            meta={dayLabel(row.day, deviceCalendar.dayKey(new Date()))}
-            trailing={formatSignedMoney(row.type, row.amountMinor, currency)}
-          />
-        ))}
-        {more > 0 ? <PlainRow title={`And ${more.toLocaleString('en-US')} more`} /> : null}
-      </ListCard>
+      {rows.slice(0, SHOWN_ROWS).map((row) => (
+        <PlainRow
+          key={row.line}
+          title={row.merchant ?? row.note ?? 'No merchant'}
+          meta={dayLabel(row.day, deviceCalendar.dayKey(new Date()))}
+          trailing={formatSignedMoney(row.type, row.amountMinor, currency)}
+        />
+      ))}
+      {more > 0 ? <PlainRow title={`And ${more.toLocaleString('en-US')} more`} /> : null}
     </ListSection>
   );
 }
@@ -140,22 +126,7 @@ export default function ImportPreviewScreen() {
   const [progress, setProgress] = useState<ApplyProgress | null>(null);
 
   if (!session || !userId || !plan) {
-    return (
-      <Page
-        screen="import"
-        kind="pushed"
-        title="Check the file"
-      >
-        <View className="px-5">
-          <EmptyTile
-            icon="file-outline"
-            tone="notice"
-            title="No file chosen"
-            body="Go back and choose a CSV."
-          />
-        </View>
-      </Page>
-    );
+    return <NoFile title="Check the file" />;
   }
 
   const { fresh, here } = totals(plan);
@@ -249,15 +220,13 @@ export default function ImportPreviewScreen() {
             gap={8}
             className="mt-2"
           >
-            <ListCard>
-              {plan.problems.slice(0, SHOWN_ROWS).map((problem) => (
-                <PlainRow
-                  key={`${problem.line}-${problem.reason}`}
-                  title={`Line ${problem.line}`}
-                  meta={problem.reason}
-                />
-              ))}
-            </ListCard>
+            {plan.problems.slice(0, SHOWN_ROWS).map((problem) => (
+              <PlainRow
+                key={`${problem.line}-${problem.reason}`}
+                title={`Line ${problem.line}`}
+                meta={problem.reason}
+              />
+            ))}
           </ListSection>
         ) : null}
       </PageScroll>

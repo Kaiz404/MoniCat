@@ -8,7 +8,7 @@ import { saveSuggestedBudget } from '@/lib/budget-save';
 import { parseBudgetDraft } from '@/lib/budget-view';
 import type { ChatMessage } from '@/lib/chat-thread';
 import type { Ledger } from '@/lib/ledger/use-ledger';
-import { updateBudgetDraft } from './budget-ask';
+import { patchMessage } from './thread';
 
 type BudgetDraftMessage = Extract<ChatMessage, { kind: 'budget_draft' }>;
 
@@ -38,7 +38,7 @@ export function BudgetDraftCard({ message, ledger }: { message: BudgetDraftMessa
         setBusy(true);
         void saveSuggestedBudget(message.target, typed as MinorAmount, ledger).then((saved) => {
           setBusy(false);
-          if (saved) updateBudgetDraft(message.id, { amountMinor: typed, done: true });
+          if (saved) patchMessage(message.id, 'budget_draft', { amountMinor: typed, done: true });
         });
       }}
     >

@@ -37,7 +37,7 @@ export default function NewDebtScreen() {
   const tokens = useThemeTokens();
   const currency = useMainCurrency();
   const lines = useDebtLines();
-  const { wallets } = useDebtWallets(currency);
+  const wallets = useDebtWallets(currency);
   const [name, setName] = useState('');
   const [direction, setDirection] = useState<DebtSide>('owed_to_me');
   const [typed, setTyped] = useState('');

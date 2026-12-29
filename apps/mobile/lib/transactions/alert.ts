@@ -18,9 +18,11 @@ export function parseMetadata(metadata: unknown): Record<string, unknown> {
 }
 
 export function transactionAlert(metadata: unknown): TransactionAlert | null {
-  return transactionAlertSchema.safeParse(parseMetadata(metadata).alert).data ?? null;
+  const { alert } = parseMetadata(metadata);
+  return alert ? (transactionAlertSchema.safeParse(alert).data ?? null) : null;
 }
 
 export function transactionPairing(metadata: unknown): CapturePairing | null {
-  return capturePairingSchema.safeParse(parseMetadata(metadata).pairing).data ?? null;
+  const { pairing } = parseMetadata(metadata);
+  return pairing ? (capturePairingSchema.safeParse(pairing).data ?? null) : null;
 }

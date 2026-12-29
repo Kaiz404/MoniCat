@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { CategoryGlyph } from '@/components/ledger/glyph';
-import { MdiIcon } from './parts';
+import { MdiIcon } from '@/components/mdi-icon';
 
 /**
  * A row bubble in the hero's illustrations. `tone` is a bright category colour (Ink glyph in both themes) or a

@@ -145,6 +145,7 @@ export function WalletStrip({ ledger }: { ledger: Ledger }) {
                 const lifted = drag?.id === wallet.id;
                 const x = lifted ? drag.from * STEP + drag.offset : order.indexOf(wallet.id) * STEP;
                 const balance = formatMoney(balances[wallet.id] ?? 0, wallet.currency);
+                const tint = walletTint(wallet.cardStyleId, wallet.type);
                 return (
                   <Link
                     key={wallet.id}
@@ -158,7 +159,7 @@ export function WalletStrip({ ledger }: { ledger: Ledger }) {
                     aria-label={`${wallet.name}, ${balance}`}
                     aria-keyshortcuts="Alt+ArrowLeft Alt+ArrowRight"
                     title="Drag, or Alt and an arrow, to move"
-                    style={{ transform: `translateX(${x}px)`, background: `var(--color-${walletTint(wallet.cardStyleId, wallet.type)})`, color: `var(--color-${walletInk(walletTint(wallet.cardStyleId, wallet.type))})`, '--finish-colour': `var(--color-${walletTint(wallet.cardStyleId, wallet.type)})` } as CSSProperties}
+                    style={{ transform: `translateX(${x}px)`, background: `var(--color-${tint})`, color: `var(--color-${walletInk(tint)})`, '--finish-colour': `var(--color-${tint})` } as CSSProperties}
                     {...handlers(group, wallet.id)}
                   >
                     <FinishLayer finish={wallet.finish} />

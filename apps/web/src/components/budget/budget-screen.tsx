@@ -37,7 +37,6 @@ import { showToast } from '@/components/shell/shell-store';
 import { useLayout } from '@/components/shell/use-layout';
 import { Bubble, Glyph } from '@/components/ledger/glyph';
 import { TxnRow } from '@/components/ledger/txn-row';
-import { useViewPref } from '@/lib/view-prefs';
 import { useDiscardGuard } from '@/components/use-discard-guard';
 import { useQueryParams, useStepBack } from '@/components/ledger/use-query-param';
 import { useScreenKeys } from '@/lib/screen-keys';
@@ -47,11 +46,11 @@ import { loadState } from '@/lib/ledger/load-state';
 import { useLedger, type Ledger } from '@/lib/ledger/use-ledger';
 import { saveMonthlyTotal } from '@/lib/budget-save';
 import { startBudgetAsk } from '@/components/chat/budget-ask';
-import { BudgetBlocks, BudgetGridHead } from './budget-blocks';
+import { BudgetBlocks, BudgetGridHead, WeekHead } from './budget-blocks';
 import { BudgetEditor, type BudgetEdit } from './budget-editor';
 import { BudgetRing } from './budget-ring';
 import { CategoryPane } from './category-pane';
-import { MonthNav, ViewSwitch } from './month-nav';
+import { BudgetFrame, MonthNav, useBudgetView } from './month-nav';
 import { SpendRing } from './spend-ring';
 import { useBudget, type BudgetData } from './use-budget';
 import '@/components/ledger/ledger.css';
@@ -81,9 +80,7 @@ function BudgetLoaded({ ledger }: { ledger: Ledger }) {
   const [params, setParams] = useQueryParams();
   const [setup, setSetup] = useState(false);
   const data = useBudget(ledger, params.get('month'), setup);
-  const [savedView, saveView] = useViewPref('budget_view');
-  const linked = params.get('view');
-  const view = linked === 'calendar' || linked === 'month' ? linked : savedView;
+  const view = useBudgetView();
   const [edit, setEdit] = useState<BudgetEdit | null>(null);
   const [totalDraft, setTotalDraft] = useState<string | null>(null);
   const { pane, run } = useShellApi();
@@ -107,7 +104,8 @@ function BudgetLoaded({ ledger }: { ledger: Ledger }) {
     const next = index < 0 ? (by === 1 ? 0 : lines.length - 1) : Math.min(lines.length - 1, Math.max(0, index + by));
     select(lines[next]!.categoryId);
   };
-  const paneChanged = Boolean(selected && edit?.at === 'pane' && edit.categoryId === selected.categoryId && formChanged(wholeText(selected.budgetMinor), edit.draft));
+  const paneEdit = selected && edit?.at === 'pane' && edit.categoryId === selected.categoryId ? edit : null;
+  const paneChanged = Boolean(selected && paneEdit && formChanged(wholeText(selected.budgetMinor), paneEdit.draft));
   const leave = useDiscardGuard(paneChanged, close);
   const pickOrAsk = (categoryId: string) => leave.ask(() => pick(categoryId));
   const openOrAsk = (categoryId: string) => leave.ask(() => select(categoryId));
@@ -225,137 +223,107 @@ function BudgetLoaded({ ledger }: { ledger: Ledger }) {
     setEdit(null);
     setParams({ month: next === current ? null : next });
   };
-  const monthNav = <MonthNav month={month} first={data.firstMonth} current={current} onChange={setMonth} />;
-  const viewSwitch = <ViewSwitch view={view} onChange={(value) => {
-        saveView(value);
-        setParams({ view: null });
-      }} />;
-
-  const paneEditing = Boolean(edit && selected && edit.categoryId === selected.categoryId && edit.at === 'pane');
-  const payments = selected ? data.monthSpend(selected.categoryId) : [];
-  const toReview = selected ? data.toReview.filter((proposal) => proposal.categoryId === selected.categoryId) : [];
 
   return (
-    <Page
-      title="Budget"
-      phone="tab"
-      actions={
+    <BudgetFrame
+      monthNav={<MonthNav month={month} first={data.firstMonth} current={current} onChange={setMonth} />}
+      pane={
         <>
-          {monthNav}
-          {viewSwitch}
+          <SidePanel
+            label="Category"
+            name="category"
+            item={selected?.categoryId}
+            back="Budget"
+            steps={{ noun: 'category', position: `${index + 1} of ${lines.length}`, onMove: (by) => leave.ask(() => move(by)), first: index === 0, last: index === lines.length - 1 }}
+            open={Boolean(selected)}
+            onClose={() => leave.ask()}
+          >
+            {selected && (
+              <CategoryPane
+                line={selected}
+                data={data}
+                ledger={ledger}
+                draft={paneEdit?.draft ?? null}
+                onEdit={() => startEdit(selected, 'pane')}
+                onDraft={(draft) => setEdit((current) => current && { ...current, draft })}
+                onSave={save}
+                onCancel={() => setEdit(null)}
+                onAsk={() => {
+                  if (pane !== 'chat') run({ kind: 'ask' });
+                  startBudgetAsk({ kind: 'category', id: selected.categoryId, name: selected.name }, ledger);
+                }}
+                onClose={() => leave.ask()}
+              />
+            )}
+          </SidePanel>
+          {leave.dialog}
         </>
       }
     >
-      <div className="ledger" data-screen="budget">
-        <div className="ledger-main">
-          <div className="phone-controls" data-only="phone">
-            {viewSwitch}
-            {monthNav}
-          </div>
-          <div className="budget-top">
-            <RingCard data={data} currency={currency} onPick={openOrAsk} />
-            {view === 'month' && money.isCurrent && <BillsCard data={data} ledger={ledger} />}
-          </div>
-          {view === 'calendar' ? (
-            <CalendarCard data={data} ledger={ledger} />
-          ) : (
-            <>
-              <ByCategory lines={lines} currency={currency} selectedId={selectedId} onPick={pickOrAsk} />
-              {!showTable && (
-                <section className="card budgets-empty-card" aria-label="Budgets" data-only="phone">
-                  <NoBudgets data={data} currency={currency} onStart={() => setSetup(true)} />
-                </section>
-              )}
-              <section className="card budgets-card" aria-label="Budgets" data-only="sidebar rail rail-one-column">
-                <div className="card-head">
-                  <h2 className="card-title">Budgets</h2>
-                  {showTable && (
-                    <>
-                      {editable && (
-                        <button type="button" className="btn btn-out press suggest-btn" onClick={() => {
-                            if (pane !== 'chat') run({ kind: 'ask' });
-                            startBudgetAsk(null, ledger);
-                          }}>
-                          <AskMoniMark size={20} id="suggest-open" />
-                          Ask Moni to suggest
-                        </button>
-                      )}
-                      {editable && (
-                        <button type="button" className="btn btn-out press copy-btn" onClick={copyLastMonth}>
-                          <Glyph name="content-copy" size={18} />
-                          Copy last month&apos;s spending
-                        </button>
-                      )}
-                    </>
-                  )}
-                </div>
-                {showTable ? (
-                  <BudgetGrid
-                    data={data}
-                    currency={currency}
-                    selectedId={selectedId}
-                    edit={edit}
-                    editable={editable}
-                    onPick={pickOrAsk}
-                    onEdit={(line) => startEdit(line, 'table')}
-                    onDraft={(draft) => setEdit((current) => current && { ...current, draft })}
-                    onSave={save}
-                    onCancel={() => setEdit(null)}
-                    total={{
-                      draft: totalDraft,
-                      onEdit: startTotal,
-                      onDraft: setTotalDraft,
-                      onSave: saveTotal,
-                      onCancel: () => setTotalDraft(null),
-                    }}
-                  />
-                ) : (
-                  <NoBudgets data={data} currency={currency} onStart={() => setSetup(true)} />
-                )}
-              </section>
-            </>
-          )}
-        </div>
-        <SidePanel
-          label="Category"
-          name="category"
-          item={selected?.categoryId}
-          back="Budget"
-          steps={{ noun: 'category', position: `${index + 1} of ${lines.length}`, onMove: (by) => leave.ask(() => move(by)), first: index === 0, last: index === lines.length - 1 }}
-          open={Boolean(selected)}
-          onClose={() => leave.ask()}
-        >
-          {selected && (
-            <CategoryPane
-              line={selected}
-              month={month}
-              months={history.months}
-              currency={currency}
-              isCurrent={money.isCurrent}
-              payments={payments}
-              detail={data.categoryDetail(selected.categoryId)}
-              toReview={toReview}
-              walletNames={data.walletNames}
-              walletLook={data.walletLook}
-              calendar={ledger.calendar}
-              today={ledger.calendar.dayKey(ledger.now)}
-              edit={edit}
-              editing={paneEditing}
-              onEdit={() => startEdit(selected, 'pane')}
-              onDraft={(draft) => setEdit((current) => current && { ...current, draft })}
-              onSave={save}
-              onCancel={() => setEdit(null)}
-              onAsk={() => {
-                if (pane !== 'chat') run({ kind: 'ask' });
-                startBudgetAsk({ kind: 'category', id: selected.categoryId, name: selected.name }, ledger);
-              }}
-              onClose={() => leave.ask()}
-            />
-          )}
-        </SidePanel>
-        {leave.dialog}
+      <div className="budget-top">
+        <RingCard data={data} currency={currency} onPick={openOrAsk} />
+        {view === 'month' && money.isCurrent && <BillsCard data={data} ledger={ledger} />}
       </div>
-    </Page>
+      {view === 'calendar' ? (
+        <CalendarCard data={data} ledger={ledger} />
+      ) : (
+        <>
+          <ByCategory lines={lines} currency={currency} selectedId={selectedId} onPick={pickOrAsk} />
+          {!showTable && (
+            <section className="card budgets-empty-card" aria-label="Budgets" data-only="phone">
+              <NoBudgets data={data} currency={currency} onStart={() => setSetup(true)} />
+            </section>
+          )}
+          <section className="card budgets-card" aria-label="Budgets" data-only="sidebar rail rail-one-column">
+            <div className="card-head">
+              <h2 className="card-title">Budgets</h2>
+              {showTable && (
+                <>
+                  {editable && (
+                    <button type="button" className="btn btn-out press suggest-btn" onClick={() => {
+                        if (pane !== 'chat') run({ kind: 'ask' });
+                        startBudgetAsk(null, ledger);
+                      }}>
+                      <AskMoniMark size={20} id="suggest-open" />
+                      Ask Moni to suggest
+                    </button>
+                  )}
+                  {editable && (
+                    <button type="button" className="btn btn-out press copy-btn" onClick={copyLastMonth}>
+                      <Glyph name="content-copy" size={18} />
+                      Copy last month&apos;s spending
+                    </button>
+                  )}
+                </>
+              )}
+            </div>
+            {showTable ? (
+              <BudgetGrid
+                data={data}
+                currency={currency}
+                selectedId={selectedId}
+                edit={edit}
+                editable={editable}
+                onPick={pickOrAsk}
+                onEdit={(line) => startEdit(line, 'table')}
+                onDraft={(draft) => setEdit((current) => current && { ...current, draft })}
+                onSave={save}
+                onCancel={() => setEdit(null)}
+                total={{
+                  draft: totalDraft,
+                  onEdit: startTotal,
+                  onDraft: setTotalDraft,
+                  onSave: saveTotal,
+                  onCancel: () => setTotalDraft(null),
+                }}
+              />
+            ) : (
+              <NoBudgets data={data} currency={currency} onStart={() => setSetup(true)} />
+            )}
+          </section>
+        </>
+      )}
+    </BudgetFrame>
   );
 }
 
@@ -435,7 +403,7 @@ function BillsCard({ data, ledger }: { data: BudgetData; ledger: Ledger }) {
                   <span data-tone={due.tone}>{due.text}</span>
                   {look.wallet ? `, ${look.wallet}` : ''}
                 </span>
-                <span className="num bill-amount">{formatMoney(bill.amountMinor, bill.currency)}</span>
+                <span className="num bill-due">{formatMoney(bill.amountMinor, bill.currency)}</span>
               </li>
             );
           })}
@@ -495,7 +463,7 @@ function BudgetGrid({
         </span>
         <span role="gridcell" className="budget-cell" data-col="budget">
           {editing && edit ? (
-            <BudgetEditor name={`${line.name} budget`} draft={edit.draft} at={edit.at} onDraft={onDraft} onSave={onSave} onCancel={onCancel} />
+            <BudgetEditor name={`${line.name} budget`} draft={edit.draft} currency={currency} onDraft={onDraft} onSave={onSave} onCancel={onCancel} />
           ) : line.budgetMinor !== null ? (
             <button
               type="button"
@@ -565,7 +533,7 @@ function BudgetGrid({
         </span>
         <span className="budget-cell" data-col="budget">
           {total.draft !== null ? (
-            <BudgetEditor name="Monthly total" draft={total.draft} at="table" onDraft={total.onDraft} onSave={total.onSave} onCancel={total.onCancel} />
+            <BudgetEditor name="Monthly total" draft={total.draft} currency={currency} onDraft={total.onDraft} onSave={total.onSave} onCancel={total.onCancel} />
           ) : editable ? (
             <button
               type="button"
@@ -658,7 +626,6 @@ function ByCategory({
   );
 }
 
-const WEEK = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 const DAY_ROWS = 3;
 
 function CalendarCard({ data, ledger }: { data: BudgetData; ledger: Ledger }) {
@@ -701,11 +668,7 @@ function CalendarCard({ data, ledger }: { data: BudgetData; ledger: Ledger }) {
           <span className="num budget-cal-total">{formatMoney(money.spentMinor, currency)}</span>
         </div>
         <div className="budget-cal-grid" role="grid">
-          {WEEK.map((day, index) => (
-            <span key={index} className="budget-cal-dow" role="columnheader">
-              {day}
-            </span>
-          ))}
+          <WeekHead />
           {tiles.map((item) =>
             item.kind === 'outside' ? (
               <span key={item.day} className="budget-cal-day" data-kind="outside" aria-hidden="true">

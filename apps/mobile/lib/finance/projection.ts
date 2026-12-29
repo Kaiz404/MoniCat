@@ -1,4 +1,4 @@
-import { batch, observable, type Observable } from '@legendapp/state';
+import { batch, observable, ObservableHint, type Observable } from '@legendapp/state';
 import {
   categoryBudgets$,
   categories$,
@@ -11,13 +11,12 @@ import {
   wallets$,
 } from '@/lib/store';
 import {
+  activityIdsByDebt,
   emptyProjection,
-  type FinanceDebtActivity,
-  type FinanceProjection,
-  type FinanceTransaction,
+  newestFirst,
   projectCategories,
   projectFinance,
-  type RawTable,
+  projectRows,
   sortedInsert,
   toFinanceBudget,
   toFinanceDebt,
@@ -26,128 +25,108 @@ import {
   toFinanceSplit,
   toFinanceTransaction,
   toFinanceWallet,
+  transactionIdsByWallet,
   transactionWalletIds,
+  type FinanceDebtActivity,
+  type FinanceProjection,
+  type FinanceTransaction,
+  type RawTable,
+  type RowAdapter,
 } from '@repo/core';
 
-type Adapter<T> = (row: Record<string, unknown>) => T | null;
+type Rows<T> = Record<string, T>;
+type Lists = Record<string, string[]>;
 
-/** Not persisted: the synced tables stay the only source of truth. */
-export const financeProjection$ = observable<FinanceProjection>(emptyProjection());
+/** The lists of ids a table's rows are held in, each newest first. */
+type Index<T> = {
+  lists$: Observable<Lists>;
+  build: (rows: Rows<T>) => Lists;
+  listsOf: (row: T) => string[];
+  dateOf: (row: T) => string;
+};
 
-function activityDebtIds(activity: Pick<FinanceDebtActivity, 'debtId'>): string[] {
-  return activity.debtId ? [activity.debtId] : [];
-}
+/**
+ * Not persisted: the synced tables stay the only source of truth. Legend-State keeps a node for every
+ * value it can see, so a transaction and both id indexes are leaves: read a transaction whole
+ * (`transactionsById[id].get()`), since its fields have no nodes, and replace it whole.
+ */
+export const financeProjection$ = observable<FinanceProjection>(ObservableHint.plain(emptyProjection()));
 
-function removeIndexEntry(index$: any, indexId: string, itemId: string): void {
-  const current = (index$[indexId].peek() as string[] | undefined) ?? [];
-  const next = current.filter((id) => id !== itemId);
-  if (next.length) index$[indexId].set(next);
-  else index$[indexId].delete();
-}
+const leaf = ObservableHint.opaque;
+const toLeafTransaction: RowAdapter<FinanceTransaction> = (raw) => {
+  const row = toFinanceTransaction(raw);
+  return row && leaf(row);
+};
 
-function upsertTransaction(id: string, next: FinanceTransaction | null): void {
-  const previous = financeProjection$.transactionsById[id].peek() as FinanceTransaction | undefined;
-  for (const walletId of previous ? transactionWalletIds(previous) : []) {
-    removeIndexEntry(financeProjection$.transactionsByWallet, walletId, id);
-  }
-  if (!next) {
-    financeProjection$.transactionsById[id].delete();
-    return;
-  }
-  financeProjection$.transactionsById[id].set(next);
-  for (const walletId of transactionWalletIds(next)) {
-    const existing =
-      (financeProjection$.transactionsByWallet[walletId].peek() as string[] | undefined) ?? [];
-    financeProjection$.transactionsByWallet[walletId].set(
-      sortedInsert(
-        existing,
-        id,
-        (transactionId) =>
-          (
-            financeProjection$.transactionsById[transactionId].peek() as
-              | FinanceTransaction
-              | undefined
-          )?.transactionDate ?? '',
-      ),
-    );
-  }
-}
+const byWallet: Index<FinanceTransaction> = {
+  lists$: financeProjection$.transactionsByWallet,
+  build: (rows) => transactionIdsByWallet(Object.values(rows).sort(newestFirst)),
+  listsOf: transactionWalletIds,
+  dateOf: (row) => row.transactionDate,
+};
 
-function upsertDebtActivity(id: string, next: FinanceDebtActivity | null): void {
-  const previous = financeProjection$.debtActivitiesById[id].peek() as
-    | FinanceDebtActivity
-    | undefined;
-  for (const debtId of previous ? activityDebtIds(previous) : []) {
-    removeIndexEntry(financeProjection$.debtActivityIdsByDebt, debtId, id);
-  }
-  if (!next) {
-    financeProjection$.debtActivitiesById[id].delete();
-    return;
-  }
-  financeProjection$.debtActivitiesById[id].set(next);
-  const existing =
-    (financeProjection$.debtActivityIdsByDebt[next.debtId].peek() as string[] | undefined) ?? [];
-  financeProjection$.debtActivityIdsByDebt[next.debtId].set(
-    sortedInsert(
-      existing,
-      id,
-      (activityId) =>
-        (
-          financeProjection$.debtActivitiesById[activityId].peek() as
-            | FinanceDebtActivity
-            | undefined
-        )?.activityDate ?? '',
-    ),
-  );
-}
+const byDebt: Index<FinanceDebtActivity> = {
+  lists$: financeProjection$.debtActivityIdsByDebt,
+  build: activityIdsByDebt,
+  listsOf: (row) => [row.debtId],
+  dateOf: (row) => row.activityDate,
+};
 
-function readRaw(table$: Observable<any>): RawTable {
-  const value = table$.peek();
-  return value && typeof value === 'object' ? (value as RawTable) : {};
-}
+const readRaw = (table$: Observable<any>): RawTable => table$.peek() ?? {};
 
 export function rehydrateFinanceProjection(): void {
-  financeProjection$.set(
-    projectFinance({
-      wallets: readRaw(wallets$),
-      transactions: readRaw(transactions$),
-      categories: readRaw(categories$),
-      categoryPrefs: readRaw(categoryPrefs$),
-      budgets: readRaw(categoryBudgets$),
-      debts: readRaw(debts$),
-      debtActivities: readRaw(debtActivities$),
-      proposals: readRaw(proposedTransactions$),
-      splits: readRaw(splits$),
-    }),
-  );
+  const projection = projectFinance({
+    wallets: readRaw(wallets$),
+    transactions: readRaw(transactions$),
+    categories: readRaw(categories$),
+    categoryPrefs: readRaw(categoryPrefs$),
+    budgets: readRaw(categoryBudgets$),
+    debts: readRaw(debts$),
+    debtActivities: readRaw(debtActivities$),
+    proposals: readRaw(proposedTransactions$),
+    splits: readRaw(splits$),
+  });
+  Object.values(projection.transactionsById).forEach(leaf);
+  leaf(projection.transactionsByWallet);
+  leaf(projection.debtActivityIdsByDebt);
+  financeProjection$.set(projection);
 }
 
-function changedRowIds(changes: { path: string[] }[]): string[] | null {
-  const ids = new Set<string>();
-  for (const change of changes) {
-    if (!change.path.length) return null;
-    ids.add(change.path[0]);
-  }
-  return [...ids];
-}
-
-function subscribeRows<T>(
+/**
+ * Keeps `rows$` on its synced table: a change to the whole table projects it again, any other only the rows it names.
+ * The table is the listener's `value`, because after a row is added a `peek` walks every field of every row.
+ */
+function followRows<T>(
   table$: Observable<any>,
-  adapter: Adapter<T>,
-  apply: (id: string, entity: T | null) => void,
+  adapter: RowAdapter<T>,
+  rows$: Observable<any>,
+  index?: Index<T>,
 ): () => void {
-  return table$.onChange(({ changes }) => {
-    const ids = changedRowIds(changes);
-    if (!ids) {
-      rehydrateFinanceProjection();
-      return;
-    }
-    const raw = readRaw(table$);
+  return table$.onChange(({ value, changes }) => {
+    const raw: RawTable = value ?? {};
     batch(() => {
-      for (const id of ids) {
-        const row = raw[id];
-        apply(id, row && !row.deleted ? adapter({ ...row, id }) : null);
+      if (changes.some(({ path }) => path.length === 0)) {
+        const rows = projectRows(raw, adapter);
+        rows$.set(rows);
+        index?.lists$.set(leaf(index.build(rows)));
+        return;
       }
+      const rows = rows$.peek() as Rows<T>;
+      const lists: Lists = { ...index?.lists$.peek() };
+      for (const id of new Set(changes.map(({ path }) => path[0]!))) {
+        const before = rows[id];
+        for (const list of index && before ? index.listsOf(before) : []) {
+          lists[list] = lists[list]!.filter((held) => held !== id);
+          if (!lists[list].length) delete lists[list];
+        }
+        const row = raw[id];
+        const after = row && !row.deleted ? adapter({ ...row, id }) : null;
+        if (after) rows$[id].set(after);
+        else rows$[id].delete();
+        for (const list of index && after ? index.listsOf(after) : [])
+          lists[list] = sortedInsert(lists[list] ?? [], id, (held) => index!.dateOf(rows[held]!));
+      }
+      index?.lists$.set(leaf(lists));
     });
   });
 }
@@ -159,34 +138,19 @@ export function startFinanceProjection(): () => void {
   stopProjection?.();
   rehydrateFinanceProjection();
   const stops = [
-    subscribeRows(wallets$, toFinanceWallet, (id, entity) => {
-      if (entity) financeProjection$.walletsById[id].set(entity);
-      else financeProjection$.walletsById[id].delete();
-    }),
-    subscribeRows(transactions$, toFinanceTransaction, upsertTransaction),
+    followRows(wallets$, toFinanceWallet, financeProjection$.walletsById),
+    followRows(transactions$, toLeafTransaction, financeProjection$.transactionsById, byWallet),
+    followRows(categoryBudgets$, toFinanceBudget, financeProjection$.budgetsById),
+    followRows(debts$, toFinanceDebt, financeProjection$.debtsById),
+    followRows(debtActivities$, toFinanceDebtActivity, financeProjection$.debtActivitiesById, byDebt),
+    followRows(proposedTransactions$, toFinanceProposal, financeProjection$.proposalsById),
+    followRows(splits$, toFinanceSplit, financeProjection$.splitsById),
     // One change can move every category's rank, so the few dozen are projected again together.
     ...[categories$, categoryPrefs$].map((table$) =>
       table$.onChange(() =>
         financeProjection$.categoriesById.set(projectCategories(readRaw(categories$), readRaw(categoryPrefs$))),
       ),
     ),
-    subscribeRows(categoryBudgets$, toFinanceBudget, (id, entity) => {
-      if (entity) financeProjection$.budgetsById[id].set(entity);
-      else financeProjection$.budgetsById[id].delete();
-    }),
-    subscribeRows(debts$, toFinanceDebt, (id, entity) => {
-      if (entity) financeProjection$.debtsById[id].set(entity);
-      else financeProjection$.debtsById[id].delete();
-    }),
-    subscribeRows(debtActivities$, toFinanceDebtActivity, upsertDebtActivity),
-    subscribeRows(proposedTransactions$, toFinanceProposal, (id, entity) => {
-      if (entity) financeProjection$.proposalsById[id].set(entity);
-      else financeProjection$.proposalsById[id].delete();
-    }),
-    subscribeRows(splits$, toFinanceSplit, (id, entity) => {
-      if (entity) financeProjection$.splitsById[id].set(entity);
-      else financeProjection$.splitsById[id].delete();
-    }),
   ];
   stopProjection = () => {
     for (const stop of stops) stop();

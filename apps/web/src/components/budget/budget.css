@@ -42,7 +42,6 @@ html[data-layout='phone'] .budget-top {
 .ring-card {
   min-height: 236px;
   padding: 20px 24px 20px 20px;
-  display: flex;
   flex-direction: row;
   align-items: center;
   gap: 22px;
@@ -170,8 +169,6 @@ html[data-layout='phone'] .ring-card .spend-ring {
 
 .bills-card {
   padding: 8px 0;
-  display: flex;
-  flex-direction: column;
 }
 
 .bills-card .card-head {
@@ -220,7 +217,7 @@ html[data-layout='phone'] .ring-card .spend-ring {
   font-weight: 700;
 }
 
-.bill-amount {
+.bill-due {
   grid-area: amount;
   font-size: 15px;
   font-weight: 600;
@@ -248,9 +245,6 @@ html[data-layout='phone'] .phone-controls .round-btn {
 
 .budgets-card {
   padding-top: 6px;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
   container: budgets / inline-size;
 }
 
@@ -647,8 +641,6 @@ html:not([data-layout='phone']) .shell-main:has([data-screen='budget']) .page-he
   border: 0;
   outline: none;
   background: transparent;
-  font: inherit;
-  color: inherit;
 }
 
 .history {
@@ -672,13 +664,7 @@ html:not([data-layout='phone']) .shell-main:has([data-screen='budget']) .page-he
 .history-bar {
   transform-box: fill-box;
   transform-origin: bottom;
-  animation: grow-bar var(--duration-value) var(--ease-value) both;
-}
-
-@keyframes grow-bar {
-  from {
-    transform: scaleY(0);
-  }
+  animation: grow var(--duration-value) var(--ease-value) both;
 }
 
 .history-axis {
@@ -713,7 +699,6 @@ html[data-layout='phone'] .history-budget-label {
 
 .history-ticks {
   display: flex;
-  box-sizing: border-box;
 }
 
 .history-ticks > span {
@@ -736,15 +721,6 @@ html[data-layout='phone'] .history-budget-label {
   min-height: 36px;
 }
 
-.ledger .see-all {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  font-size: 14px;
-  color: var(--color-deep-mint);
-  font-weight: 700;
-}
-
 .pane-list {
   display: flex;
   flex-direction: column;
@@ -762,10 +738,6 @@ html[data-layout='phone'] .history-budget-label {
 
 .pane-row:hover {
   background: var(--color-sand-light);
-}
-
-.pane-row .row-text {
-  flex: 1 1 auto;
 }
 
 .pane-row .row-text > b {
@@ -990,9 +962,8 @@ html[data-layout='phone'] .history-budget-label {
 .budget-cal-all {
   min-height: 48px;
   padding: 0 16px;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
-  color: var(--color-deep-mint);
 }
 
 @media (prefers-reduced-motion: reduce) {

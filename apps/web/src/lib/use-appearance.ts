@@ -11,20 +11,14 @@ import {
   parseFieldTheme,
   type Appearance,
 } from './appearance';
+import { readStored, writeStored } from './storage';
 
 const listeners = new Set<() => void>();
 /** Private windows may refuse storage; a pick still holds for this page. */
 const memory = new Map<string, string>();
 let current: Appearance | null = null;
 
-function stored(key: string): string | null {
-  if (memory.has(key)) return memory.get(key)!;
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
+const stored = (key: string) => memory.get(key) ?? readStored(key);
 
 function snapshot(): Appearance {
   current ??= { theme: parseFieldTheme(stored(FIELD_THEME_KEY)), background: parseFieldBackground(stored(FIELD_BACKGROUND_KEY)) };
@@ -43,12 +37,8 @@ function applyTheme(theme: ThemeId) {
 }
 
 function write(key: string, value: string) {
-  try {
-    localStorage.setItem(key, value);
-    memory.delete(key);
-  } catch {
-    memory.set(key, value);
-  }
+  if (writeStored(key, value)) memory.delete(key);
+  else memory.set(key, value);
   changed();
 }
 

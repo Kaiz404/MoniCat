@@ -1,4 +1,4 @@
-import { router, type Href } from 'expo-router';
+import { router } from 'expo-router';
 import { Platform, View } from 'react-native';
 
 import { NotificationsDenied, PermissionRow } from '@/components/capture-sources/permission-row';
@@ -8,60 +8,11 @@ import { useCaptureHealth } from '@/components/capture-sources/use-capture-healt
 import { useLinkedApps } from '@/components/capture-sources/use-linked-apps';
 import { usePhoneAccess } from '@/components/capture-sources/use-phone-access';
 import { Banner } from '@/components/ui/banner';
-import { IconSymbol, type IconSymbolName } from '@/components/ui/icon-symbol';
 import { ListCard, ListSection } from '@/components/ui/list-card';
+import { NavRow } from '@/components/ui/nav-row';
 import { Page, PageScroll } from '@/components/ui/page';
-import { Press } from '@/components/ui/press';
-import { Text } from '@/components/ui/text';
-import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import { retryCaptures } from '@/lib/ai/queue-processor';
-import { tid, type TestId } from '@/lib/test-ids';
-
-function LinkRow({
-  testID,
-  icon,
-  tint,
-  title,
-  href,
-}: {
-  testID: TestId;
-  icon: IconSymbolName;
-  tint: string;
-  title: string;
-  href: Href;
-}) {
-  const tokens = useThemeTokens();
-  return (
-    <Press
-      testID={testID}
-      onPress={() => router.push(href)}
-      accessibilityLabel={title}
-      className="min-h-[66px] flex-row items-center gap-3.5 py-3 pl-[18px] pr-3"
-    >
-      <View className={`h-[42px] w-[42px] items-center justify-center rounded-full ${tint}`}>
-        <IconSymbol
-          name={icon}
-          size={20}
-          color={tokens.foreground}
-        />
-      </View>
-      <View className="min-w-0 flex-1">
-        <Text
-          variant="rowTitle"
-          className="text-foreground"
-          numberOfLines={1}
-        >
-          {title}
-        </Text>
-      </View>
-      <IconSymbol
-        name="chevron-right"
-        size={20}
-        color={tokens.muted}
-      />
-    </Press>
-  );
-}
+import { tid } from '@/lib/test-ids';
 
 export default function CaptureSourcesScreen() {
   const { access, change } = usePhoneAccess();
@@ -151,12 +102,11 @@ export default function CaptureSourcesScreen() {
 
         {Platform.OS === 'android' && apps.length === 0 ? (
           <ListCard>
-            <LinkRow
+            <NavRow
               testID={tid('sources', 'link-app')}
               icon="link-variant"
-              tint="bg-sand"
               title="Link an app"
-              href="/wallets"
+              onPress={() => router.push('/wallets')}
             />
           </ListCard>
         ) : null}

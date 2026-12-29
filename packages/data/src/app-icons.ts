@@ -34,7 +34,7 @@ export type UploadedIcons = {
 };
 
 /** Uploads a wallet's app icon from its PNG data URI; true once the bucket holds this very icon. Never throws. */
-export type AppIconUpload = (userId: string, packageName: string, dataUri: string) => Promise<boolean>;
+type AppIconUpload = (userId: string, packageName: string, dataUri: string) => Promise<boolean>;
 
 /**
  * Uploads each icon once: the same icon again asks storage nothing, a changed one replaces it, a failure

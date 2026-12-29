@@ -16,7 +16,6 @@ import {
   methodLine,
   itemsMinor,
   amountsLeft,
-  merchantName,
   previewSplit,
   readSplitDraftParam,
   receiptDetails,
@@ -38,6 +37,7 @@ import { ActivityIndicator, BackHandler, TextInput, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
 import { useDebtLines } from '@/components/debts/use-debts';
+import { BillRow, BillCard } from '@/components/split/bill-row';
 import { Face, FaceStack } from '@/components/split/face';
 import { ItemSheet, WhoSheet, type Candidate, type ItemPick } from '@/components/split/split-sheets';
 import { Button } from '@/components/ui/button';
@@ -50,14 +50,12 @@ import { Page, PageActions, PageScroll } from '@/components/ui/page';
 import { Press } from '@/components/ui/press';
 import { Segmented } from '@/components/ui/segmented';
 import { Text } from '@/components/ui/text';
-import { TintBubble } from '@/components/ui/transaction-row';
 import { useDiscardGuard } from '@/hooks/use-discard-guard';
 import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import { useAuth } from '@/lib/auth/auth-context';
 import { deviceCalendar } from '@/lib/dates/device-calendar';
 import { financeProjection$ } from '@/lib/finance/projection';
 import { OFFLINE_TRY_AGAIN } from '@/lib/network/offline';
-import { categoriesForUser$ } from '@/lib/finance/selectors';
 import { saveImageLocally } from '@/lib/receipts/images';
 import { pickReceiptImage, readReceiptFor, useReceiptReading, type ReceiptWay } from '@/lib/receipts/read-receipt';
 import { keepScannedReceipt } from '@/lib/receipts/upload-queue';
@@ -65,8 +63,6 @@ import { liveSplitOf } from '@/lib/split/live-split';
 import { editSplit, recordSplit } from '@/lib/supabase/splits';
 import { tid } from '@/lib/test-ids';
 import { showToast } from '@/lib/toast/toast-store';
-import { resolveTransactionIcon } from '@/lib/transactions/icon';
-import { useMerchantAliases } from '@/hooks/use-user-lists';
 
 const METHODS = [
   { value: 'evenly', label: 'Evenly' },
@@ -232,6 +228,7 @@ function SplitPage({ bills, draft: chatDraft }: { bills: FinanceTransaction[]; d
             <BillCard
               transaction={focusedTx}
               userId={userId}
+              meta={dateLabel(deviceCalendar.dayKey(focusedTx.transactionDate), deviceCalendar.dayKey(new Date()))}
             />
           ) : null}
           <PeopleStrip
@@ -372,54 +369,6 @@ function SplitPage({ bills, draft: chatDraft }: { bills: FinanceTransaction[]; d
           dispatch({ type: 'people', names });
         }}
       />
-    </View>
-  );
-}
-
-function useBillTitle(transaction: FinanceTransaction, userId: string | null) {
-  const categories = useValue(categoriesForUser$(userId));
-  const aliases = useMerchantAliases(userId);
-  const category = categories.find((each) => each.id === transaction.categoryId) ?? null;
-  return {
-    title: merchantName(transaction.merchant, aliases) ?? transaction.description ?? category?.name ?? 'Transaction',
-    category,
-  };
-}
-
-function BillCard({ transaction, userId }: { transaction: FinanceTransaction; userId: string | null }) {
-  const { title, category } = useBillTitle(transaction, userId);
-  return (
-    <View
-      accessible
-      className="min-h-[76px] flex-row items-center gap-3.5 rounded-card bg-card px-[18px] py-3"
-    >
-      <TintBubble
-        icon={resolveTransactionIcon(category?.icon, transaction.type)}
-        color={category?.color ?? null}
-      />
-      <View className="min-w-0 flex-1">
-        <Text
-          variant="rowTitle"
-          className="text-foreground"
-          numberOfLines={1}
-        >
-          {title}
-        </Text>
-        <Text
-          variant="meta"
-          className="text-muted"
-          numberOfLines={1}
-        >
-          {dateLabel(deviceCalendar.dayKey(transaction.transactionDate), deviceCalendar.dayKey(new Date()))}
-        </Text>
-      </View>
-      <Text
-        variant="rowTitle"
-        className="text-foreground"
-        style={{ fontVariant: ['tabular-nums'] }}
-      >
-        {formatMoney(transaction.amountMinor, transaction.currency)}
-      </Text>
     </View>
   );
 }
@@ -916,61 +865,18 @@ function BillsList({
           return (
             <BillRow
               key={bill.transactionId}
+              testID={tid('txn', 'split', 'bill', transaction.id)}
               transaction={transaction}
-              line={methodLine(bill, draft)}
               userId={userId}
+              meta={methodLine(bill, draft)}
+              amountMinor={transaction.amountMinor}
+              untitled="Transaction"
               onPress={() => onOpen(bill.transactionId)}
             />
           );
         })}
       </ListCard>
     </View>
-  );
-}
-
-function BillRow({ transaction, line, userId, onPress }: { transaction: FinanceTransaction; line: string; userId: string | null; onPress: () => void }) {
-  const tokens = useThemeTokens();
-  const { title, category } = useBillTitle(transaction, userId);
-  return (
-    <Press
-      testID={tid('txn', 'split', 'bill', transaction.id)}
-      accessibilityLabel={`${title}, ${line}, ${formatMoney(transaction.amountMinor, transaction.currency)}`}
-      onPress={onPress}
-      className="min-h-[66px] flex-row items-center gap-3.5 py-3 pl-[18px] pr-3"
-    >
-      <TintBubble
-        icon={resolveTransactionIcon(category?.icon, transaction.type)}
-        color={category?.color ?? null}
-      />
-      <View className="min-w-0 flex-1">
-        <Text
-          variant="rowTitle"
-          className="text-foreground"
-          numberOfLines={1}
-        >
-          {title}
-        </Text>
-        <Text
-          variant="meta"
-          className="text-muted"
-          numberOfLines={1}
-        >
-          {line}
-        </Text>
-      </View>
-      <Text
-        variant="rowTitle"
-        className="text-foreground"
-        style={{ fontVariant: ['tabular-nums'] }}
-      >
-        {formatMoney(transaction.amountMinor, transaction.currency)}
-      </Text>
-      <IconSymbol
-        name="chevron-right"
-        size={20}
-        color={tokens.muted}
-      />
-    </Press>
   );
 }
 

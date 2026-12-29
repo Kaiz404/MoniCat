@@ -39,7 +39,8 @@ it('says what Moni sees, keeps and stores, links the policy, and continues only 
       open
       onDismiss={onDismiss}
       onExited={() => {}}
-      onConfirm={onConfirm}
+      request={{ kind: 'notificationAccess' }}
+      onPick={onConfirm}
     />,
   );
 
@@ -75,7 +76,8 @@ it('warns a Xiaomi phone of the Danger dialog that follows, and no other phone',
       open
       onDismiss={() => {}}
       onExited={() => {}}
-      onConfirm={() => {}}
+      request={{ kind: 'notificationAccess' }}
+      onPick={() => {}}
     />
   );
   const warning =

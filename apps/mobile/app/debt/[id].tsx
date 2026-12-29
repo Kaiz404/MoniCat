@@ -3,6 +3,7 @@ import { useCallback, useRef, useState } from 'react';
 import { View } from 'react-native';
 
 import { TextTile } from '@/components/amount/text-tile';
+import { DebtGone, storedDebt, debtNotSaved } from '@/components/debt/debt-gone';
 import { DebtHistory } from '@/components/debt/debt-history';
 import { SplitBills } from '@/components/debt/split-bills';
 import {
@@ -23,7 +24,6 @@ import {
 import { useDebt } from '@/components/debts/use-debts';
 import { SyncBanner } from '@/components/providers/sync-banner';
 import { Button } from '@/components/ui/button';
-import { NotFound } from '@/components/ui/empty-tile';
 import { HeaderIconButton } from '@/components/ui/header-icon-button';
 import { InPlaceField, InPlaceGroup, type Saved } from '@/components/ui/in-place-field';
 import { ListCard } from '@/components/ui/list-card';
@@ -36,7 +36,6 @@ import { openSheet } from '@/lib/sheet/sheet-store';
 import {
   deleteDebt,
   deleteDebtActivity,
-  getDebtById,
   repayDebt,
   updateDebt,
   writeOffDebt,
@@ -58,33 +57,13 @@ export default function DebtDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { line, activities } = useDebt(id);
   if (!line)
-    return (
-      <Page
-        screen="debts"
-        kind="pushed"
-        title="Debt"
-      >
-        <NotFound
-          icon="handshake-outline"
-          title="This debt isn't here any more"
-          body="It may have been deleted on another phone."
-        />
-      </Page>
-    );
+    return <DebtGone />;
   return (
     <DebtPage
       line={line}
       activities={activities}
     />
   );
-}
-
-function failed(error: unknown) {
-  showToast({
-    text:
-      error instanceof Error ? error.message : "Couldn't save that",
-    tone: 'removed',
-  });
 }
 
 function saveField(
@@ -113,7 +92,7 @@ function DebtPage({
   } = debt;
   const words = SIDE_WORDS[direction];
   const reminded = useRemindedToday();
-  const { wallets } = useDebtWallets(currency);
+  const wallets = useDebtWallets(currency);
   const [dueOpen, setDueOpen] = useState(false);
   const closeDue = useCallback(() => setDueOpen(false), []);
   const settling = useRef(false);
@@ -137,8 +116,7 @@ function DebtPage({
     approve();
     settling.current = true;
     try {
-      const stored = await getDebtById(id);
-      if (!stored) throw new Error('This debt is gone');
+      const stored = await storedDebt(id);
       const activity = await repayDebt(
         stored,
         balanceMinor,
@@ -149,7 +127,7 @@ function DebtPage({
         undo: () => void deleteDebtActivity(stored, activity.id),
       });
     } catch (error) {
-      failed(error);
+      debtNotSaved(error);
     } finally {
       settling.current = false;
     }
@@ -166,8 +144,7 @@ function DebtPage({
     });
     if (!confirmed) return;
     try {
-      const stored = await getDebtById(id);
-      if (!stored) throw new Error('This debt is gone');
+      const stored = await storedDebt(id);
       const activity = await writeOffDebt(stored);
       showToast({
         text: `Wrote off ${money(balanceMinor)}`,
@@ -175,7 +152,7 @@ function DebtPage({
         undo: () => void deleteDebtActivity(stored, activity.id),
       });
     } catch (error) {
-      failed(error);
+      debtNotSaved(error);
     }
   };
 
@@ -192,13 +169,12 @@ function DebtPage({
     });
     if (!confirmed) return;
     try {
-      const stored = await getDebtById(id);
-      if (!stored) throw new Error('This debt is gone');
+      const stored = await storedDebt(id);
       const undo = deleteDebt(stored);
       router.back();
       showToast({ text: `Deleted the debt with ${name}`, tone: 'removed', undo });
     } catch (error) {
-      failed(error);
+      debtNotSaved(error);
     }
   };
 
@@ -390,7 +366,7 @@ function DebtPage({
             const { undo } = saveField(id, { dueDate }, { dueDate: debt.dueDate });
             showToast({ text: 'Due date saved', undo });
           } catch (error) {
-            failed(error);
+            debtNotSaved(error);
           }
         }}
       />
@@ -416,7 +392,7 @@ function NoteField({ id, note }: { id: string; note: string | null }) {
           const { undo } = saveField(id, { note: next }, { note });
           showToast({ text: 'Note saved', undo });
         } catch (error) {
-          failed(error);
+          debtNotSaved(error);
         }
       }}
     />

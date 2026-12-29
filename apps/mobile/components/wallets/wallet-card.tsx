@@ -1,21 +1,16 @@
-import { Canvas } from '@shopify/react-native-skia';
 import { View } from 'react-native';
-import { useSharedValue, type SharedValue } from 'react-native-reanimated';
-import type { WalletFinish } from '@repo/design';
+import { type SharedValue } from 'react-native-reanimated';
 
 import { Press, type PressProps } from '@/components/ui/press';
 import { Text } from '@/components/ui/text';
-import { FinishArt } from '@/components/wallets/finish-art';
-import { WALLET_TINT_CLASS, WalletBadge } from '@/components/wallets/wallet-icon';
+import { FinishCanvas } from '@/components/wallets/finish-art';
+import { WALLET_TINT_CLASS, WalletBadge, WALLET_INK_CLASS } from '@/components/wallets/wallet-icon';
 import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import type { TestId } from '@/lib/test-ids';
 import { type FinanceWallet, walletInk, walletTint } from '@repo/core';
 
 export const WALLET_CARD_WIDTH = 148;
 export const WALLET_CARD_HEIGHT = 96;
-
-// A Neutral card's Sand turns dark in dark mode, so its words take the theme's foreground there.
-const INK_CLASS = { 'on-category': 'text-on-category', foreground: 'text-foreground' } as const;
 
 export function WalletCard({
   testID,
@@ -33,9 +28,8 @@ export function WalletCard({
 } & Pick<PressProps, 'accessibilityActions' | 'onAccessibilityAction'>) {
   const tokens = useThemeTokens();
   const tint = walletTint(wallet.cardStyleId, wallet.type);
-  const ink = INK_CLASS[walletInk(tint)];
+  const ink = WALLET_INK_CLASS[walletInk(tint)];
   const { finish } = wallet;
-  const color = tokens[tint];
   return (
     <Press
       testID={testID}
@@ -46,9 +40,11 @@ export function WalletCard({
       className={`h-[96px] w-[148px] overflow-hidden rounded-[22px] ${WALLET_TINT_CLASS[tint]}`}
     >
       {finish === 'plain' ? null : (
-        <CardFinish
+        <FinishCanvas
           finish={finish}
-          color={color}
+          color={tokens[tint]}
+          width={WALLET_CARD_WIDTH}
+          height={WALLET_CARD_HEIGHT}
           clock={clock}
         />
       )}
@@ -77,23 +73,5 @@ export function WalletCard({
         {balance}
       </Text>
     </Press>
-  );
-}
-
-function CardFinish({ finish, color, clock }: { finish: WalletFinish; color: string; clock?: SharedValue<number> }) {
-  const resting = useSharedValue(0);
-  return (
-    <Canvas
-      pointerEvents="none"
-      style={{ position: 'absolute', left: 0, top: 0, width: WALLET_CARD_WIDTH, height: WALLET_CARD_HEIGHT }}
-    >
-      <FinishArt
-        finish={finish}
-        color={color}
-        width={WALLET_CARD_WIDTH}
-        height={WALLET_CARD_HEIGHT}
-        clock={clock ?? resting}
-      />
-    </Canvas>
   );
 }

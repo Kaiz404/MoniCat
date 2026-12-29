@@ -24,7 +24,7 @@ import {
 } from '@repo/core';
 
 import { appendMessage, type BudgetInto, type ChatMessage } from './messages';
-import { startTurn } from './turn';
+import { startTurn, type DistributiveOmit } from './turn';
 
 export type OpenBudgetStep = Extract<ChatMessage, { kind: 'assistant_budget_pick' | 'assistant_budget_question' }>;
 
@@ -36,8 +36,6 @@ export function openBudgetStep(messages: readonly ChatMessage[]): OpenBudgetStep
 function say(chatId: string, content: string) {
   appendMessage(chatId, { id: randomUUID(), role: 'user', kind: 'user_text', content, createdAt: new Date().toISOString() });
 }
-
-type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 
 function moniAsks(chatId: string, step: DistributiveOmit<OpenBudgetStep, 'id' | 'createdAt'>) {
   appendMessage(chatId, { ...step, id: randomUUID(), createdAt: new Date().toISOString() } as OpenBudgetStep);

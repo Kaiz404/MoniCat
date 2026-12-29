@@ -1,76 +1,49 @@
-import { forwardRef, useState } from 'react';
-import { TextInput, View, type TextInputInstance, type TextInputProps } from 'react-native';
+import { useState } from 'react';
+import { TextInput, View, type TextInputProps } from 'react-native';
 import { Text } from '@/components/ui/text';
 
 import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import type { TestId } from '@/lib/test-ids';
 
-type FormFieldProps = Omit<TextInputProps, 'testID'> & {
+type FormFieldProps = Pick<
+  TextInputProps,
+  'autoCapitalize' | 'placeholder' | 'value' | 'onChangeText' | 'onBlur'
+> & {
   testID: TestId;
   label: string;
-  hint?: string;
-  error?: string;
+  hint: string;
   containerClassName?: string;
 };
 
-export const FormField = forwardRef<TextInputInstance, FormFieldProps>(
-  function FormField(
-    {
-      testID,
-      label,
-      hint,
-      error,
-      containerClassName,
-      className,
-      placeholderTextColor,
-      accessibilityLabel,
-      onFocus,
-      onBlur,
-      ...props
-    },
-    ref,
-  ) {
-    const tokens = useThemeTokens();
-    const helper = error ?? hint;
-    const [isFocused, setIsFocused] = useState(false);
+export function FormField({
+  testID,
+  label,
+  hint,
+  containerClassName,
+  onBlur,
+  ...props
+}: FormFieldProps) {
+  const tokens = useThemeTokens();
+  const [isFocused, setIsFocused] = useState(false);
 
-    return (
-      <View className={`mb-4 ${containerClassName ?? ''}`}>
-        <Text className="mb-2 text-base font-display-semibold text-foreground">
-          {label}
-        </Text>
-        <TextInput
-          {...props}
-          ref={ref}
-          testID={testID}
-          accessibilityLabel={accessibilityLabel ?? label}
-          placeholderTextColor={placeholderTextColor ?? tokens.muted}
-          className={`min-h-13 rounded-2xl bg-surface-2 px-4 py-3 text-base text-foreground ${
-            error
-              ? 'border border-danger bg-danger/10'
-              : isFocused
-                ? 'border border-primary'
-                : ''
-          } ${className ?? ''}`}
-          onFocus={(event) => {
-            setIsFocused(true);
-            onFocus?.(event);
-          }}
-          onBlur={(event) => {
-            setIsFocused(false);
-            onBlur?.(event);
-          }}
-        />
-        {helper ? (
-          <Text
-            className={`mt-2 text-xs leading-4 ${
-              error ? 'text-danger' : 'text-muted'
-            }`}
-          >
-            {helper}
-          </Text>
-        ) : null}
-      </View>
-    );
-  },
-);
+  return (
+    <View className={`mb-4 ${containerClassName ?? ''}`}>
+      <Text className="mb-2 text-base font-display-semibold text-foreground">
+        {label}
+      </Text>
+      <TextInput
+        {...props}
+        testID={testID}
+        accessibilityLabel={label}
+        placeholderTextColor={tokens.muted}
+        className={`min-h-13 rounded-2xl bg-surface-2 px-4 py-3 text-base text-foreground ${isFocused ? 'border border-primary' : ''}`}
+        onFocus={() => setIsFocused(true)}
+        onBlur={(event) => {
+          setIsFocused(false);
+          onBlur?.(event);
+        }}
+      />
+      <Text className="mt-2 text-xs leading-4 text-muted">{hint}</Text>
+    </View>
+  );
+}

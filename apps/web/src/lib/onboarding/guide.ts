@@ -3,6 +3,7 @@ import { useValue } from '@legendapp/state/react';
 import { guideAt, momentFor, type GuideMomentKind, type GuideNow, type GuideScreen, type GuideStep } from '@repo/core';
 import type { OnboardingMark, OnboardingProgress } from '@repo/types';
 import { moniStore } from '@/lib/moni-store';
+import { readStored, writeStored } from '@/lib/storage';
 import type { GuideSeed } from './guide-start';
 
 /**
@@ -161,18 +162,10 @@ export const later$ = computed(() => {
 });
 
 export function readLater(userId: string): void {
-  try {
-    laterAt$.set((window.localStorage.getItem(laterKey(userId)) as GuideStep | null) ?? null);
-  } catch {
-    laterAt$.set(null);
-  }
+  laterAt$.set(readStored(laterKey(userId)) as GuideStep | null);
 }
 
 export function putGuideAway(userId: string, step: GuideStep): void {
   laterAt$.set(step);
-  try {
-    window.localStorage.setItem(laterKey(userId), step);
-  } catch {
-    // A private window refuses storage; Later then lasts until the tab reloads.
-  }
+  writeStored(laterKey(userId), step);
 }

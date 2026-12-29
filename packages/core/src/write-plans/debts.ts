@@ -1,7 +1,9 @@
 import { minorToDecimal, type DebtActivityKind, type DebtDirection, type MinorAmount } from '@repo/types';
 
+import { compareKeys } from '../collections';
 import { debtBalance, debtStatus } from '../ledger';
 import type { FinanceDebt, FinanceDebtActivity } from '../read-model/types';
+import { samePerson } from '../split/plan';
 import {
   planned,
   refused,
@@ -64,7 +66,7 @@ function cashMirror(
 export function activitiesOfDebt(view: Pick<LedgerView, 'debtActivitiesById'>, debtId: string): FinanceDebtActivity[] {
   return Object.values(view.debtActivitiesById)
     .filter((activity) => activity.debtId === debtId)
-    .sort((a, b) => b.activityDate.localeCompare(a.activityDate));
+    .sort((a, b) => compareKeys(b.activityDate, a.activityDate));
 }
 
 export type DebtActivityInput = {
@@ -306,8 +308,6 @@ export function planDebtFields(debt: FinanceDebt, edit: DebtEdit, ctx: Pick<Plan
   return planned({ patch: [{ table: 'debts', id: debt.id, patch: { ...patch, updated_at: ctx.now } }] }, null);
 }
 
-const nameKey = (name: string) => name.trim().toLowerCase();
-
 /**
  * Changes a debt's own fields. A split finds each person's debt by name, so renaming a debt from a
  * split renames that person in the split too, in the same write.
@@ -321,7 +321,7 @@ export function planDebtEdit(
   const own = planDebtFields(debt, edit, ctx);
   const split = debt.splitId ? view.splitsById[debt.splitId] : undefined;
   if (own.kind !== 'writes' || !split || edit.counterpartyName === undefined) return own;
-  const at = split.definition.people.findIndex((person) => nameKey(person.name) === nameKey(debt.counterpartyName));
+  const at = split.definition.people.findIndex((person) => samePerson(person.name, debt.counterpartyName));
   if (at < 0) return own;
   const people = split.definition.people.map((person, index) => (index === at ? { ...person, name: edit.counterpartyName!.trim() } : person));
   return planned(

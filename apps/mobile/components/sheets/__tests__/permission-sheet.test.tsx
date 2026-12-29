@@ -33,9 +33,8 @@ it('says what the microphone is for, and goes on only on Allow', async () => {
     <PermissionSheet
       {...frame}
       onDismiss={onDismiss}
-      onAllow={onAllow}
-      permission="microphone"
-      blocked={false}
+      onPick={onAllow}
+      request={{ kind: 'permission', permission: 'microphone', blocked: false }}
     />,
   );
 
@@ -62,9 +61,8 @@ it('offers Open settings once Android stops asking', async () => {
     <PermissionSheet
       {...frame}
       onDismiss={() => {}}
-      onAllow={() => {}}
-      permission="notifications"
-      blocked
+      onPick={() => {}}
+      request={{ kind: 'permission', permission: 'notifications', blocked: true }}
     />,
   );
   expect(screen.getByText('MoniCat needs notifications')).toBeTruthy();

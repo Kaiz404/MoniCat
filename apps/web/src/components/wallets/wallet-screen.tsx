@@ -26,6 +26,7 @@ import { moveDefaultWallet } from '@repo/data';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { Pager } from '@/components/ledger/pager';
 import { AmountInput } from '@/components/controls/amount-input';
 import { PhoneField } from '@/components/home/home-field';
 import { Icon } from '@/components/icon';
@@ -377,19 +378,7 @@ function WalletLoaded({ ledger, wallet }: { ledger: Ledger; wallet: FinanceWalle
                   })}
                 </div>
                 {pages > 1 && (
-                  <nav aria-label="Pages" className="pager wallet-pager">
-                    <button type="button" className="pg press" aria-label="Previous page" disabled={page <= 1} onClick={() => setPage(page - 1)}>
-                      <Glyph name="chevron-left" size={20} />
-                    </button>
-                    {Array.from({ length: pages }, (_, number) => number + 1).map((number) => (
-                      <button type="button" key={number} className="pg num press" aria-current={number === Math.min(page, pages) ? 'page' : undefined} onClick={() => setPage(number)}>
-                        {number}
-                      </button>
-                    ))}
-                    <button type="button" className="pg press" aria-label="Next page" disabled={page >= pages} onClick={() => setPage(page + 1)}>
-                      <Glyph name="chevron-right" size={20} />
-                    </button>
-                  </nav>
+                  <Pager className="wallet-pager" page={Math.min(page, pages)} pages={pages} onPage={setPage} />
                 )}
               </>
             )}

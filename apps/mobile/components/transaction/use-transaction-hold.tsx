@@ -1,15 +1,15 @@
 import { useValue } from '@legendapp/state/react';
 import { router } from 'expo-router';
-import { useEffect, useState, type ReactElement } from 'react';
+import { useState, type ReactElement } from 'react';
 import { Alert } from 'react-native';
 
+import { useBudgetProgress } from '@/components/transaction/use-budget-progress';
 import { HoldMenu, type HoldAction, type HoldAnchor } from '@/components/ui/hold-menu';
 import { rowAmount, rowMeta, TransactionRowBody } from '@/components/ui/transaction-row';
 import { useUserId } from '@/lib/auth/use-user-id';
-import { budgetProgress$, categoriesForUser$, transactions$, walletsForUser$ } from '@/lib/finance/selectors';
+import { categoriesForUser$, transactions$, walletsForUser$ } from '@/lib/finance/selectors';
 import { toCategoryTiles } from '@/lib/sheet/category-tiles';
 import { openSheet } from '@/lib/sheet/sheet-store';
-import { ensureFinanceTimezone } from '@/lib/supabase/profile';
 import { deleteTransaction, updateTransaction } from '@/lib/supabase/transactions';
 import type { Screen } from '@/lib/test-ids';
 import type { TransactionRowData } from '@/lib/transactions/row';
@@ -47,15 +47,8 @@ export function useTransactionHold(
   const categories = useValue(categoriesForUser$(userId));
   const transactions = useValue(transactions$({ userId }));
   const overrides = useRecurringOverrides(userId);
-  const [timezone, setTimezone] = useState('UTC');
-  const progress = useValue(budgetProgress$(userId, timezone));
+  const progress = useBudgetProgress(userId);
   const [held, setHeld] = useState<Held | null>(null);
-
-  useEffect(() => {
-    void ensureFinanceTimezone()
-      .then(setTimezone)
-      .catch(() => {});
-  }, []);
 
   const save = (id: string, change: Parameters<typeof updateTransaction>[1]) => {
     updateTransaction(id, change).catch((error: unknown) =>
@@ -84,17 +77,7 @@ export function useTransactionHold(
     const picked = await openSheet({
       kind: 'wallet',
       title: 'Change wallet',
-      wallets: wallets
-        .filter((wallet) => wallet.currency === transaction.currency)
-        .map((wallet) => ({
-          id: wallet.id,
-          name: wallet.name,
-          currency: wallet.currency,
-          type: wallet.type,
-          icon: wallet.icon,
-          color: wallet.color,
-          cardStyleId: wallet.cardStyleId,
-        })),
+      wallets: wallets.filter((wallet) => wallet.currency === transaction.currency),
       selectedId: transaction.walletId,
       emptyMessage: 'No other wallet uses this currency.',
     });

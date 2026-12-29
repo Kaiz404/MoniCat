@@ -1,4 +1,4 @@
-import type { SheetFrameProps } from '@/components/ui/sheet/sheet';
+import type { SheetKindProps } from '@/components/ui/sheet/sheet';
 import { Text } from '@/components/ui/text';
 import type { LocationRoute } from '@/lib/location/background-location';
 import { isXiaomiPhone } from '@/lib/notifications/battery';
@@ -26,13 +26,10 @@ function nextStep(route: LocationRoute): string {
  * keep saying "when the app is closed or not in use", and only its button counts as consent.
  */
 export function BackgroundLocationSheet({
-  onTurnOn,
-  route,
+  request: { route },
+  onPick,
   ...frame
-}: SheetFrameProps & {
-  onTurnOn: () => void;
-  route: LocationRoute;
-}) {
+}: SheetKindProps<'backgroundLocation'>) {
   return (
     <AskSheet
       {...frame}
@@ -43,7 +40,7 @@ export function BackgroundLocationSheet({
       action={{
         part: 'turn-on',
         label: route === 'app_settings' ? 'Open settings' : 'Turn on',
-        onPress: onTurnOn,
+        onPress: () => onPick(true),
       }}
     >
       <Text className="text-[15px] leading-[21px] text-ink-2">

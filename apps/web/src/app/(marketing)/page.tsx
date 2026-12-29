@@ -9,8 +9,9 @@ import { LandingFaq } from '@/components/marketing/landing-faq';
 import { LandingHero } from '@/components/marketing/landing-hero';
 import { LandingMap } from '@/components/marketing/landing-map';
 import { LandingPrivacy } from '@/components/marketing/landing-privacy';
-import { MdiIcon, StorePill, WEB_APP_HREF, WebButton } from '@/components/marketing/parts';
+import { StorePill, WEB_APP_HREF, WebButton } from '@/components/marketing/parts';
 import { SiteHeader } from '@/components/marketing/site-header';
+import { MdiIcon } from '@/components/mdi-icon';
 import { ANDROID_APP, TAGLINE } from '@/lib/site-facts';
 import '@/components/marketing/landing.css';
 

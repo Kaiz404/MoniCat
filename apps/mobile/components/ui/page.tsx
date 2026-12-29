@@ -189,6 +189,28 @@ function Trailing({ children }: { children: ReactNode }) {
   ) : null;
 }
 
+function OnFieldTitle({ over, title, header = false }: { over: string; title: string; header?: boolean }) {
+  return (
+    <View className="min-w-0 flex-1">
+      <Text
+        variant="meta"
+        className="text-on-field-2"
+        numberOfLines={1}
+      >
+        {over}
+      </Text>
+      <Text
+        variant="rowTitle"
+        className="text-on-field"
+        accessibilityRole={header ? 'header' : undefined}
+        numberOfLines={1}
+      >
+        {title}
+      </Text>
+    </View>
+  );
+}
+
 function HeaderRow(props: PageProps) {
   switch (props.kind) {
     case 'home':
@@ -202,22 +224,10 @@ function HeaderRow(props: PageProps) {
             accessibilityLabel="Profile and settings"
             onPress={props.onProfilePress}
           />
-          <View className="min-w-0 flex-1">
-            <Text
-              variant="meta"
-              className="text-on-field-2"
-              numberOfLines={1}
-            >
-              {props.date}
-            </Text>
-            <Text
-              variant="rowTitle"
-              className="text-on-field"
-              numberOfLines={1}
-            >
-              {props.greeting}
-            </Text>
-          </View>
+          <OnFieldTitle
+            over={props.date}
+            title={props.greeting}
+          />
           <Trailing>{props.trailing}</Trailing>
         </>
       );
@@ -249,23 +259,11 @@ function HeaderRow(props: PageProps) {
               onPress={props.onClose ?? (() => router.back())}
               onField
             />
-            <View className="min-w-0 flex-1">
-              <Text
-                variant="meta"
-                className="text-on-field-2"
-                numberOfLines={1}
-              >
-                {props.onField.overline}
-              </Text>
-              <Text
-                variant="rowTitle"
-                className="text-on-field"
-                accessibilityRole="header"
-                numberOfLines={1}
-              >
-                {props.title}
-              </Text>
-            </View>
+            <OnFieldTitle
+              over={props.onField.overline}
+              title={props.title}
+              header
+            />
             <Trailing>{props.trailing}</Trailing>
           </>
         );

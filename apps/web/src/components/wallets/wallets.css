@@ -210,7 +210,8 @@ html[data-layout='phone'] .wallet-line-balance {
   color: var(--wallet-ink);
 }
 
-.wallet-hero-badge {
+.wallet-hero-badge,
+.wallet-face-badge {
   flex: none;
   width: 48px;
   height: 48px;
@@ -357,18 +358,6 @@ html[data-layout='phone'] .wallet-form {
   gap: 12px;
 }
 
-.wallet-face-badge {
-  flex: none;
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--color-primary-foreground);
-  color: var(--color-primary);
-}
-
 .wallet-face-id {
   flex: 1 1 auto;
   min-width: 0;
@@ -395,12 +384,10 @@ html[data-layout='phone'] .wallet-form {
   border-radius: 0;
   outline: none;
   background: transparent;
-  font: inherit;
   font-size: 22px;
   line-height: 28px;
   font-weight: 700;
   letter-spacing: -0.02em;
-  color: inherit;
   text-overflow: ellipsis;
   appearance: none;
 }
@@ -433,14 +420,11 @@ html[data-layout='phone'] .wallet-form {
   gap: 4px;
   height: 28px;
   padding: 0 10px 0 12px;
-  border: 0;
   border-radius: 9999px;
   background: rgb(255 253 248 / 0.45);
   color: var(--color-on-category);
-  font: inherit;
   font-size: 13px;
   font-weight: 600;
-  cursor: pointer;
 }
 
 .wallet-face-pill:focus-visible {
@@ -582,7 +566,6 @@ input.wallet-face-balance[aria-invalid] {
   border: 0;
   outline: none;
   background: transparent;
-  font: inherit;
   font-size: 16px;
   color: var(--color-foreground);
   appearance: none;
@@ -615,15 +598,10 @@ input.wallet-face-balance[aria-invalid] {
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  padding: 0;
-  border: 0;
-  background: none;
   color: var(--color-muted);
-  font: inherit;
   font-size: 13px;
   line-height: 16px;
   font-weight: 600;
-  cursor: pointer;
 }
 
 .wallet-finish-swatch {

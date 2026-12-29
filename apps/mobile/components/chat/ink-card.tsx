@@ -30,14 +30,6 @@ export const onMoniCard = {
   body: 'text-on-moni-card-body',
 } as const;
 
-export function useOnInk() {
-  const tokens = useThemeTokens();
-  return {
-    meta: 'text-on-ink-meta',
-    metaGlyph: tokens.onInkMeta,
-  };
-}
-
 export function SoftBubble({
   icon,
   tint,
@@ -159,6 +151,53 @@ export function InkRow({
           name={done ? 'check' : 'arrow-up'}
           size={18}
           color={tokens.foreground}
+        />
+      </View>
+    </Press>
+  );
+}
+
+export function LinkButton({
+  testID,
+  label,
+  icon,
+  primary,
+  onPress,
+}: {
+  testID: TestId;
+  label: string;
+  icon?: 'chart-box';
+  primary: boolean;
+  onPress: () => void;
+}) {
+  const tokens = useThemeTokens();
+  const ink = primary ? tokens.onMoniCardAction : tokens.onMoniCard;
+  return (
+    <Press
+      testID={testID}
+      onPress={onPress}
+      radius={{ rest: 22, pressed: 16 }}
+      pressedClassName={primary ? 'bg-on-moni-card-body' : 'bg-moni-card-pressed'}
+      className={`h-11 flex-row items-center pl-4 pr-2.5 ${icon ? 'gap-1.5' : 'gap-0.5'} ${primary ? 'bg-moni-card-action' : 'bg-moni-card-quiet'}`}
+    >
+      {icon ? (
+        <IconSymbol
+          name={icon}
+          size={18}
+          color={ink}
+        />
+      ) : null}
+      <Text
+        className="text-[15px] font-display-semibold"
+        style={{ color: ink }}
+      >
+        {label}
+      </Text>
+      <View style={icon ? { marginLeft: -4 } : undefined}>
+        <IconSymbol
+          name="chevron-right"
+          size={20}
+          color={ink}
         />
       </View>
     </Press>

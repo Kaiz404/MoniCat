@@ -1,5 +1,7 @@
 import { createMMKV } from 'react-native-mmkv';
 
+import { readJson } from '@/lib/mmkv/json';
+
 const storage = createMMKV({ id: 'moni-notification-links' });
 const ICONS_KEY = 'launcher_icon_by_package';
 // Retired: held each alert's small icon, a one-colour silhouette, not the app's icon.
@@ -11,11 +13,7 @@ let listed: ReadonlyMap<string, string> = new Map();
 function savedIcons(): Record<string, string> {
   if (saved) return saved;
   storage.remove(RETIRED_ICONS_KEY);
-  try {
-    saved = JSON.parse(storage.getString(ICONS_KEY) ?? '{}') as Record<string, string>;
-  } catch {
-    saved = {};
-  }
+  saved = readJson<Record<string, string>>(storage, ICONS_KEY, {});
   return saved;
 }
 

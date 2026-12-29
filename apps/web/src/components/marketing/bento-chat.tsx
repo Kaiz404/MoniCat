@@ -3,7 +3,7 @@
 import { mdiArrowRight, mdiCheck, mdiCheckCircle, mdiCloseCircleOutline } from '@mdi/js';
 import { useEffect, useRef, useState } from 'react';
 import { Cat } from '@/components/brand';
-import { MdiIcon } from './parts';
+import { MdiIcon } from '@/components/mdi-icon';
 
 type Decision = 'draft' | 'approved' | 'declined';
 

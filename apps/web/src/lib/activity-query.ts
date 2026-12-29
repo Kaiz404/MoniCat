@@ -1,4 +1,4 @@
-import { formatMoney, monthName, textCell, valueCell, type ActivityKind } from '@repo/core';
+import { dayOfMonth, formatMoney, monthName, monthOf, monthShort, textCell, valueCell, type ActivityKind } from '@repo/core';
 import { activitySortKeySchema, minorToNumber, type ActivitySortKey } from '@repo/types';
 import { SOURCE_LABELS } from './ledger/format';
 
@@ -11,7 +11,6 @@ const SORT_KEYS = activitySortKeySchema.options;
 export type SortKey = ActivitySortKey;
 export const SOURCE_KEYS = ['manual', 'voice', 'moni', 'notification', 'camera', 'auto'] as const;
 export type SourceFilter = (typeof SOURCE_KEYS)[number];
-export const BUILT_IN_VIEWS = ['all', 'check', 'auto'] as const;
 
 export const PAGE_SIZE = 25;
 
@@ -145,7 +144,25 @@ export function checkReason(item: Pick<ActivityItem, 'kind' | 'categoryId' | 'ha
   return item.hasPlace ? null : 'No place';
 }
 
-function matches(item: ActivityItem, filters: ActivityFilters, range: { from: string; to: string }): boolean {
+type DayRange = { from: string; to: string };
+
+const BUILT_IN_RULES: Record<string, (item: ActivityItem) => boolean> = {
+  check: (item) => checkReason(item) !== null,
+  auto: (item) => item.auto,
+};
+
+/** A view's rule and its filters as one test. The search is split into words here, once for every row. */
+function viewTest(query: ActivityQuery, range: DayRange): (item: ActivityItem) => boolean {
+  const rule = BUILT_IN_RULES[query.saved];
+  const words = query.q
+    .split(',')
+    .map((word) => word.trim().toLowerCase())
+    .filter(Boolean)
+    .map((text) => ({ text, money: text.replace(/^rm/, '').replaceAll(',', '') }));
+  return (item) => (!rule || rule(item)) && matches(item, query, words, range);
+}
+
+function matches(item: ActivityItem, filters: ActivityFilters, words: readonly { text: string; money: string }[], range: DayRange): boolean {
   const from = filters.from ?? range.from;
   const to = filters.to ?? range.to;
   if (item.day < from || item.day > to) return false;
@@ -157,14 +174,10 @@ function matches(item: ActivityItem, filters: ActivityFilters, range: { from: st
   const amount = minorToNumber(item.amountMinor);
   if (filters.min !== null && amount < filters.min) return false;
   if (filters.max !== null && amount > filters.max) return false;
-  const words = filters.q
-    .split(',')
-    .map((word) => word.trim().toLowerCase())
-    .filter(Boolean);
   if (words.length) {
     const text = [item.title, item.category, item.notes].filter(Boolean).join(' ').toLowerCase();
     const money = amount.toFixed(2);
-    if (!words.some((word) => text.includes(word) || money.startsWith(word.replace(/^rm/, '').replaceAll(',', '')))) return false;
+    if (!words.some((word) => text.includes(word.text) || money.startsWith(word.money))) return false;
   }
   return true;
 }
@@ -182,21 +195,22 @@ const SORT_VALUE: Record<SortKey, (item: ActivityItem) => string | number> = {
  * The rows a view shows, in its order: the built-in view's rule, then the filters, then the sort, ties
  * newest first. `range` is the default date span (this month so far).
  */
-export function selectActivity(
-  items: readonly ActivityItem[],
-  query: ActivityQuery,
-  range: { from: string; to: string },
-): ActivityItem[] {
-  const rule = query.saved === 'check' ? (item: ActivityItem) => checkReason(item) !== null : query.saved === 'auto' ? (item: ActivityItem) => item.auto : () => true;
+export function selectActivity<T extends ActivityItem>(items: readonly T[], query: ActivityQuery, range: DayRange): T[] {
   const value = SORT_VALUE[query.sort];
   const direction = query.dir === 'asc' ? 1 : -1;
   return items
-    .filter((item) => rule(item) && matches(item, query, range))
+    .filter(viewTest(query, range))
     .sort((a, b) => {
       const left = value(a);
       const right = value(b);
       return (left < right ? -1 : left > right ? 1 : 0) * direction || b.at.localeCompare(a.at);
     });
+}
+
+/** How many rows a view shows. */
+export function countActivity(items: readonly ActivityItem[], query: ActivityQuery, range: DayRange): number {
+  const shows = viewTest(query, range);
+  return items.reduce((count, item) => (shows(item) ? count + 1 : count), 0);
 }
 
 export function nextSort(query: Pick<ActivityQuery, 'sort' | 'dir'>, key: SortKey): Pick<ActivityQuery, 'sort' | 'dir'> {
@@ -230,18 +244,14 @@ export function parseSavedViews(raw: string | null): SavedView[] {
   }
 }
 
-const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
 function dayRange(from: string, to: string): string {
-  const [, fromMonth, fromDay] = from.split('-').map(Number);
-  const [, toMonth, toDay] = to.split('-').map(Number);
-  const month = (m: number | undefined) => SHORT_MONTHS[(m ?? 1) - 1];
-  return fromMonth === toMonth ? `${fromDay} to ${toDay} ${month(toMonth)}` : `${fromDay} ${month(fromMonth)} to ${toDay} ${month(toMonth)}`;
+  const [start, end] = [monthShort(monthOf(from)), monthShort(monthOf(to))];
+  return `${dayOfMonth(from)}${start === end ? '' : ` ${start}`} to ${dayOfMonth(to)} ${end}`;
 }
 
 export function noMatchLine(
   filters: ActivityFilters,
-  range: { from: string; to: string },
+  range: DayRange,
   names: { categories: Record<string, string>; wallets: Record<string, string> },
 ): string {
   const or = (ids: readonly string[], byId: Record<string, string>) => ids.map((id) => byId[id] ?? 'one').join(' or ');

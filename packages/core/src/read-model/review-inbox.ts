@@ -1,6 +1,7 @@
 import type { MerchantAlias, ProposedTransaction } from '@repo/types';
 
 import type { Calendar } from '../calendar';
+import { compareKeys, newestFirst } from '../collections';
 import { isFiled } from '../ledger';
 import { similarRule, USUAL_AFTER, type ReviewEdits } from '../write-plans/review';
 import { merchantKey, merchantName } from './merchants';
@@ -94,7 +95,7 @@ export function similarMatches(
       const app = alertApp(transaction.metadata);
       return app ? app === rule.sourceApp : transaction.walletId === rule.walletId;
     })
-    .sort((a, b) => b.transactionDate.localeCompare(a.transactionDate));
+    .sort(newestFirst);
 }
 
 /** What the user filed at this merchant this month, newest first: the capture's history when no rule is shown. */
@@ -114,11 +115,11 @@ export function merchantHistory(
         merchantKey(transaction.merchant) === key &&
         calendar.monthKey(transaction.transactionDate) === month,
     )
-    .sort((a, b) => b.transactionDate.localeCompare(a.transactionDate));
+    .sort(newestFirst);
 }
 
 /** The Review inbox: waiting captures, oldest first by when the payment happened, so the longest wait goes first. */
 export function inboxOrder<P extends Pick<ProposedTransaction, 'transactionDate' | 'createdAt' | 'id'>>(waiting: readonly P[]): P[] {
   const at = (capture: P) => Date.parse(capture.transactionDate ?? capture.createdAt);
-  return [...waiting].sort((a, b) => at(a) - at(b) || a.id.localeCompare(b.id));
+  return [...waiting].sort((a, b) => at(a) - at(b) || compareKeys(a.id, b.id));
 }

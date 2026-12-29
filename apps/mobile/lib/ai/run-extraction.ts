@@ -1,5 +1,6 @@
 import {
   type CreateProposedTransaction,
+  type CreateTransaction,
   decimalToMinor,
   type AiWalletContext,
   type ExtractResult,
@@ -54,6 +55,7 @@ import {
 } from '@/lib/notifications/notification-package';
 import {
   resolveNotificationCandidates,
+  toAiWalletContext,
 } from '@/lib/notifications/notification-routing';
 import { getDefaultWalletId } from '@/lib/wallets/default-wallet';
 import {
@@ -80,8 +82,6 @@ export type RunExtractionResult = {
   /** The rows a paired capture now lives in, which its save waits for. */
   pairedInto?: string[];
 };
-
-const ROUTINE_HISTORY_LIMIT = 500;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -141,45 +141,22 @@ function enrichNotificationForExtraction(
   };
 }
 
-async function loadWalletContext(): Promise<AiWalletContext[]> {
-  const wallets = await getWallets();
-  return wallets.map((w) => ({
-    id: w.id,
-    name: w.name ?? '',
-    type: w.type ?? null,
-    currency: w.currency ?? null,
-    accountHint: w.notificationAccountHint ?? null,
-  }));
-}
+type ProposalSource = {
+  sourceType: 'text' | 'image' | 'notification';
+  sourceText?: string | null;
+  sourceImageUri?: string | null;
+  sourceApp?: string | null;
+  notificationTitle?: string | null;
+  notificationBody?: string | null;
+  notificationReceivedAt?: string | null;
+  notificationKey?: string | null;
+  /** When the user captured the input; relative dates resolve against it. */
+  capturedAt: Date;
+};
 
-async function loadWalletsForNotificationRouting() {
-  const wallets = await getWallets();
-  return wallets.map((w) => ({
-    id: w.id,
-    name: w.name ?? '',
-    type: w.type ?? null,
-    currency: w.currency ?? null,
-    notificationPackage: w.notificationPackage ?? null,
-    notificationAppLabel: w.notificationAppLabel ?? null,
-    notificationAccountHint: w.notificationAccountHint ?? null,
-  }));
-}
+type Extraction = Extract<ExtractResult, { status: 'ok' }>['extraction'];
 
-function proposalFromExtraction(
-  source: {
-    sourceType: 'text' | 'image' | 'notification';
-    sourceText?: string | null;
-    sourceImageUri?: string | null;
-    sourceApp?: string | null;
-    notificationTitle?: string | null;
-    notificationBody?: string | null;
-    notificationReceivedAt?: string | null;
-    notificationKey?: string | null;
-    /** When the user captured the input; relative dates resolve against it. */
-    capturedAt: Date;
-  },
-  extraction: Extract<ExtractResult, { status: 'ok' }>['extraction'],
-): CreateProposedTransaction {
+function proposalFromExtraction(source: ProposalSource, extraction: Extraction): CreateProposedTransaction {
   return {
     sourceType: source.sourceType,
     sourceApp: source.sourceApp ?? null,
@@ -219,8 +196,8 @@ function proposalFromExtraction(
 }
 
 function receiptLines(
-  sourceType: 'text' | 'image' | 'notification',
-  extraction: Extract<ExtractResult, { status: 'ok' }>['extraction'],
+  sourceType: ProposalSource['sourceType'],
+  extraction: Extraction,
 ): Pick<CreateProposedTransaction, 'receipt'> {
   const receipt = sourceType === 'image' ? receiptFromExtraction(extraction) : null;
   return receipt && receipt.lines.length > 0 ? { receipt } : {};
@@ -239,7 +216,7 @@ async function persistProposal(
   const automatic = proposal.sourceType === 'notification';
   try {
     const [history, categories, wallets, userId] = await Promise.all([
-      getTransactions(undefined, ROUTINE_HISTORY_LIMIT),
+      getTransactions(),
       getCategories(),
       getWallets(),
       getUserId(),
@@ -326,14 +303,13 @@ async function persistProposal(
     const repeated = automatic && isRepeatedAlert(alertKey(proposal));
     if (repeated) trace(logger, 'creator', 'repeated-alert');
 
-    if (moved?.confidence === 'high' && !duplicate && !repeated && proposal.amountMinor) {
-      const transaction = await createTransaction(
+    const addToLedger = async (
+      kind: 'transfer' | 'routine',
+      row: Omit<CreateTransaction, 'transactionDate' | 'metadata'>,
+    ): Promise<RunExtractionResult> => {
+      const { id: transactionId } = await createTransaction(
         {
-          walletId: moved.fromWalletId!,
-          amountMinor: proposal.amountMinor,
-          type: 'transfer',
-          transferToWalletId: moved.toWalletId,
-          description: moved.label,
+          ...row,
           transactionDate: proposal.transactionDate ?? undefined,
           metadata: {
             ai_suggested: true,
@@ -342,15 +318,22 @@ async function persistProposal(
           },
         },
         'notification',
+        // The queue item's id, so a retry after a kill finds this row instead of adding another.
+        // Items queued before intake used UUIDs cannot be row ids.
         { id: UUID.test(proposalId) ? proposalId : undefined },
       );
-      trace(logger, 'creator', 'auto-added-transfer', { transactionId: transaction.id });
-      return {
-        created: true,
-        skipped: false,
-        reason: 'Added automatically (transfer)',
-        transactionId: transaction.id,
-      };
+      trace(logger, 'creator', 'auto-added', { kind, transactionId });
+      return { created: true, skipped: false, reason: `Added automatically (${kind})`, transactionId };
+    };
+
+    if (moved?.confidence === 'high' && !duplicate && !repeated && proposal.amountMinor) {
+      return await addToLedger('transfer', {
+        walletId: moved.fromWalletId!,
+        amountMinor: proposal.amountMinor,
+        type: 'transfer',
+        transferToWalletId: moved.toWalletId,
+        description: moved.label,
+      });
     }
 
     const wallet = wallets.find((w) => w.id === proposal.walletId);
@@ -363,44 +346,19 @@ async function persistProposal(
       (proposal.type === 'income' || proposal.type === 'expense') &&
       wallet?.currency?.toUpperCase() === proposal.currency
     ) {
-      const transaction = await createTransaction(
-        {
-          walletId: wallet.id,
-          amountMinor: proposal.amountMinor,
-          type: proposal.type,
-          categoryId: proposal.categoryId,
-          description: proposal.description,
-          merchant: proposal.merchant,
-          transactionDate: proposal.transactionDate ?? undefined,
-          ...autoAddedPlaceColumns(userId, proposal, locationSnapshot),
-          metadata: {
-            ai_suggested: true,
-            ai_confidence: proposal.aiConfidence ?? undefined,
-            alert: captureAlert(proposal, proposalId),
-          },
-        },
-        'notification',
-        {
-          // The queue item's id, so a retry after a kill finds this row instead of adding another.
-          // Items queued before intake used UUIDs cannot be row ids.
-          id: UUID.test(proposalId) ? proposalId : undefined,
-        },
-      );
-      trace(logger, 'creator', 'auto-added', { transactionId: transaction.id });
-      return {
-        created: true,
-        skipped: false,
-        reason: 'Added automatically (routine)',
-        transactionId: transaction.id,
-      };
+      return await addToLedger('routine', {
+        walletId: wallet.id,
+        amountMinor: proposal.amountMinor,
+        type: proposal.type,
+        categoryId: proposal.categoryId,
+        description: proposal.description,
+        merchant: proposal.merchant,
+        ...autoAddedPlaceColumns(userId, proposal, locationSnapshot),
+      });
     }
 
-    const created = await createProposedTransaction(proposal, {
-      id: proposalId,
-    });
-    if (proposalId && locationSnapshot) {
-      saveProposalLocationSnapshot(proposalId, locationSnapshot);
-    }
+    await createProposedTransaction(proposal, proposalId);
+    if (locationSnapshot) saveProposalLocationSnapshot(proposalId, locationSnapshot);
     trace(logger, 'creator', 'created', {
       proposalId,
       walletId: proposal.walletId,
@@ -411,7 +369,7 @@ async function persistProposal(
       created: true,
       skipped: false,
       reason: `Created from ${proposal.sourceType}`,
-      proposalId: created.id,
+      proposalId,
     };
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
@@ -422,23 +380,6 @@ async function persistProposal(
       reason: 'Failed to create proposal',
     };
   }
-}
-
-function mapClientResult(
-  result: ExtractResult,
-  logger?: TraceLogger,
-): RunExtractionResult | Extract<ExtractResult, { status: 'ok' }> {
-  if (result.status === 'ok') {
-    trace(logger, 'extractor', 'ok', {
-      amount: result.extraction.amount,
-      type: result.extraction.type,
-    });
-    return result;
-  }
-  trace(logger, 'extractor', result.status, {
-    reason: result.reason,
-  });
-  return { created: false, skipped: result.status === 'skipped', reason: result.reason };
 }
 
 /** Android's post time, which a redelivery repeats; the listener's own clock when it is missing. */
@@ -474,77 +415,69 @@ export async function runExtraction(
   });
 
   try {
+    // The one in place when the user captured this; a change while the AI reads must not move it.
     const defaultWalletId = getDefaultWalletId();
-    const wallets = await loadWalletContext();
+    // Asked before the list is read: a pull landing in between then costs a retry, not the alert.
+    const walletsPulled = walletsArePulled();
+    const wallets = await getWallets();
+    const context: AiWalletContext[] = wallets.map(toAiWalletContext);
     const capturedAt = capturedAtOf(item);
+
+    const save = async (
+      result: ExtractResult,
+      source: Omit<ProposalSource, 'capturedAt'>,
+      among: AiWalletContext[] = context,
+    ): Promise<RunExtractionResult> => {
+      if (result.status !== 'ok') {
+        trace(logger, 'extractor', result.status, { reason: result.reason });
+        return { created: false, skipped: result.status === 'skipped', reason: result.reason };
+      }
+      const { extraction } = result;
+      trace(logger, 'extractor', 'ok', { amount: extraction.amount, type: extraction.type });
+      const proposal = finalizeProposalWallet(
+        proposalFromExtraction({ ...source, capturedAt }, extraction),
+        among,
+        defaultWalletId,
+        {
+          forceDefaultWallet: source.sourceType === 'image',
+          // A bank alert's own currency stands only when it is a real code; "US$" leaves the wallet's.
+          currencyFromWallet:
+            source.sourceType !== 'notification' || knownCurrencyCode(extraction.currency) === null,
+        },
+      );
+      return persistProposal(proposal, item.id, item.locationSnapshot, logger);
+    };
 
     switch (item.type) {
       case 'text': {
         const result = await client.extractFromText({
           text: item.text,
-          wallets,
+          wallets: context,
           ...extractDateContext(capturedAt),
         });
-        const mapped = mapClientResult(result, logger);
-        if ('status' in mapped && mapped.status === 'ok') {
-          return persistProposal(
-            finalizeProposalWallet(
-              proposalFromExtraction(
-                { sourceType: 'text', sourceText: item.text, capturedAt },
-                mapped.extraction,
-              ),
-              wallets,
-              defaultWalletId,
-            ),
-            item.id,
-            item.locationSnapshot,
-            logger,
-          );
-        }
-        return mapped as RunExtractionResult;
+        return await save(result, { sourceType: 'text', sourceText: item.text });
       }
 
       case 'image': {
+        const { imageUri, userContext } = item;
         const result = await client.extractFromImage({
-          imageUri: item.imageUri,
-          userContext: item.userContext,
-          wallets,
+          imageUri,
+          userContext,
+          wallets: context,
           ...extractDateContext(capturedAt),
         });
-        const mapped = mapClientResult(result, logger);
-        if ('status' in mapped && mapped.status === 'ok') {
-          return persistProposal(
-            finalizeProposalWallet(
-              proposalFromExtraction(
-                {
-                  sourceType: 'image',
-                  sourceText: item.userContext ?? null,
-                  sourceImageUri: item.imageUri,
-                  capturedAt,
-                },
-                mapped.extraction,
-              ),
-              wallets,
-              defaultWalletId,
-              { forceDefaultWallet: true },
-            ),
-            item.id,
-            item.locationSnapshot,
-            logger,
-          );
-        }
-        return mapped as RunExtractionResult;
+        return await save(result, {
+          sourceType: 'image',
+          sourceText: userContext ?? null,
+          sourceImageUri: imageUri,
+        });
       }
 
       case 'notification': {
         const n = enrichNotificationForExtraction(item.notification);
         // Checked again here, at the last step before the wire: the queue outlives an app update.
         if (!passesNotificationTransactionPrefilter(item.notification)) {
-          return {
-            created: false,
-            skipped: true,
-            reason: 'Failed deterministic prefilter',
-          };
+          return { created: false, skipped: true, reason: 'Failed deterministic prefilter' };
         }
 
         const delivery = {
@@ -557,56 +490,23 @@ export async function runExtraction(
         const processed = findProcessedAlert(alertKey(delivery), item.id);
         if (processed) return processed;
 
-        const packageName = resolveNotificationPackageName(n);
-        const walletLinks = await loadWalletsForNotificationRouting();
         const { candidates, lockedWalletId } = resolveNotificationCandidates(
-          packageName,
-          walletLinks,
+          resolveNotificationPackageName(n),
+          wallets,
         );
-
         if (candidates.length === 0) {
           // Final only against a list fresh from Supabase: the link may be newer than the phone's copy.
-          return walletsArePulled()
+          return walletsPulled
             ? { created: false, skipped: true, reason: 'No wallet linked to notification app' }
             : { created: false, skipped: false, reason: 'Wallet list not synced yet' };
         }
 
-        const result = await client.extractFromNotification({
-          notification: n,
-          wallets: candidates,
-          lockedWalletId,
-        });
-        const mapped = mapClientResult(result, logger);
-        if ('status' in mapped && mapped.status === 'ok') {
-          return persistProposal(
-            finalizeProposalWallet(
-              proposalFromExtraction(
-                {
-                  sourceType: 'notification',
-                  ...delivery,
-                  capturedAt,
-                },
-                mapped.extraction,
-              ),
-              candidates,
-              defaultWalletId,
-              // A bank alert's own currency stands only when it is a real code; "US$" leaves the wallet's.
-              { currencyFromWallet: knownCurrencyCode(mapped.extraction.currency) === null },
-            ),
-            item.id,
-            item.locationSnapshot,
-            logger,
-          );
-        }
-        return mapped as RunExtractionResult;
+        const result = await client.extractFromNotification({ notification: n, wallets: candidates, lockedWalletId });
+        return await save(result, { sourceType: 'notification', ...delivery }, candidates);
       }
 
       default:
-        return {
-          created: false,
-          skipped: true,
-          reason: 'Unknown item type',
-        };
+        return { created: false, skipped: true, reason: 'Unknown item type' };
     }
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);

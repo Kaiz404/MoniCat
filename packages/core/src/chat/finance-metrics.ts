@@ -5,6 +5,7 @@ import {
   type FinanceAssistantCurrencySnapshot,
   type FinanceAssistantToolSnapshot,
   type FinanceFacts,
+  type InsightMetricSnapshot,
   type MinorAmount,
   type PendingProposalsSnapshot,
   type SpendingStorySnapshot,
@@ -36,32 +37,22 @@ export const PACE_MIN_DAY_OF_MONTH = 7;
 /** Above this share of month-to-date spend, one bill (rent) would read as a fast daily pace. */
 export const PACE_MAX_SINGLE_EXPENSE_SHARE = 0.5;
 
-function sumExpenseInRange(
+/** What the expenses from `startMs` to `endMs`, both included, add up to, and the largest of them. */
+function expensesBetween(
   txs: readonly TxForMetrics[],
   startMs: number,
   endMs: number,
-): MinorAmount {
-  let s = 0 as MinorAmount;
+): { totalMinor: MinorAmount; largestMinor: number } {
+  let total = 0;
+  let largestMinor = 0;
   for (const tx of txs) {
     if (!countsAsSpending(tx)) continue;
-    const t = new Date(tx.transactionDate).getTime();
-    if (t >= startMs && t <= endMs) s = addMinor(s, spendOf(tx));
+    const at = Date.parse(tx.transactionDate);
+    if (!(at >= startMs && at <= endMs)) continue;
+    total += spendOf(tx);
+    largestMinor = Math.max(largestMinor, spendOf(tx));
   }
-  return s;
-}
-
-function largestExpenseInRange(
-  txs: readonly TxForMetrics[],
-  startMs: number,
-  endMs: number,
-): number {
-  let largest = 0;
-  for (const tx of txs) {
-    if (!countsAsSpending(tx)) continue;
-    const t = new Date(tx.transactionDate).getTime();
-    if (t >= startMs && t <= endMs) largest = Math.max(largest, Number(spendOf(tx)));
-  }
-  return largest;
+  return { totalMinor: addMinor(total), largestMinor };
 }
 
 export function buildCalendarMonthTrendSnapshot(
@@ -78,8 +69,8 @@ export function buildCalendarMonthTrendSnapshot(
   const startPrev = calendar.startOfDay(firstDayOf(previousMonthKey)).getTime();
   const endPrev = startCurr - 1;
 
-  const expenseCurrentMonthToDateMinor = sumExpenseInRange(transactions, startCurr, endNow);
-  const expensePreviousCalendarMonthMinor = sumExpenseInRange(transactions, startPrev, endPrev);
+  const { totalMinor: expenseCurrentMonthToDateMinor, largestMinor } = expensesBetween(transactions, startCurr, endNow);
+  const { totalMinor: expensePreviousCalendarMonthMinor } = expensesBetween(transactions, startPrev, endPrev);
   const expenseCurrentMonthToDate = minorToNumber(expenseCurrentMonthToDateMinor);
   const expensePreviousCalendarMonth = minorToNumber(expensePreviousCalendarMonthMinor);
 
@@ -94,9 +85,7 @@ export function buildCalendarMonthTrendSnapshot(
       ? Math.round((expensePreviousCalendarMonth / daysInPrevMonth) * 100) / 100
       : 0;
 
-  const oneBillDominates =
-    largestExpenseInRange(transactions, startCurr, endNow) >
-    Number(expenseCurrentMonthToDateMinor) * PACE_MAX_SINGLE_EXPENSE_SHARE;
+  const oneBillDominates = largestMinor > expenseCurrentMonthToDateMinor * PACE_MAX_SINGLE_EXPENSE_SHARE;
   const dailyPaceVsPreviousMonthPct =
     dayOfMonthNow >= PACE_MIN_DAY_OF_MONTH &&
     expensePreviousCalendarMonthMinor > 0 &&
@@ -123,60 +112,45 @@ export function buildCalendarMonthTrendSnapshot(
   };
 }
 
-export function buildSpendingStorySnapshot(
+/** Where the last 30 days' spending went, from the `rolling` metrics of the same days. */
+function buildSpendingStorySnapshot(
   transactions: readonly TxForMetrics[],
   categoryMap: Record<string, string>,
-  currencyHint: string,
+  rolling: InsightMetricSnapshot,
   now: Date,
   calendar: Calendar,
 ): SpendingStorySnapshot {
-  const rolling = buildInsightMetricSnapshot(
-    transactions,
-    categoryMap,
-    currencyHint,
-    now,
-    calendar,
-  );
   const total = rolling.current.expenseTotal || 1;
-  const topCategories = rolling.topCategories.slice(0, 5).map((c) => ({
-    ...c,
-    sharePct: Math.round((c.amount / total) * 1000) / 10,
-  }));
-  const topMerchants = rolling.topMerchants.slice(0, 5).map((m) => ({
-    ...m,
-    sharePct: Math.round((m.amount / total) * 1000) / 10,
-  }));
+  const withShare = <T extends { amount: number }>(entry: T) => ({
+    ...entry,
+    sharePct: Math.round((entry.amount / total) * 1000) / 10,
+  });
   const endMs = calendar.startOfDay(addDays(calendar.dayKey(now), 1)).getTime();
   const startMs = endMs - 30 * 86400000;
-  const catShares: Record<string, MinorAmount> = {};
+  const byCategory = new Map<string, number>();
+  let expenseTransactionCount = 0;
   for (const tx of transactions) {
     if (!countsAsSpending(tx)) continue;
-    const t = new Date(tx.transactionDate).getTime();
-    if (t < startMs || t >= endMs) continue;
+    const at = Date.parse(tx.transactionDate);
+    if (!(at >= startMs && at < endMs)) continue;
     const name = (tx.categoryId && categoryMap[tx.categoryId]) || 'Uncategorized';
-    catShares[name] = addMinor(catShares[name] ?? 0, spendOf(tx));
+    byCategory.set(name, (byCategory.get(name) ?? 0) + spendOf(tx));
+    expenseTransactionCount += 1;
   }
-  const shares = Object.values(catShares).map((amountMinor) => minorToNumber(amountMinor) / total);
-  const hhi = shares.reduce((s, p) => s + p * p, 0);
-
-  let expenseTx = 0;
-  for (const tx of transactions) {
-    if (!countsAsSpending(tx)) continue;
-    const t = new Date(tx.transactionDate).getTime();
-    if (t >= startMs && t < endMs) expenseTx += 1;
-  }
+  const shares = [...byCategory.values()].map((amountMinor) => minorToNumber(amountMinor) / total);
+  const concentration = shares.reduce((sum, share) => sum + share * share, 0);
 
   return {
-    currencyHint,
+    currencyHint: rolling.currencyHint,
     periodLabel: `last ${rolling.periodDays} days`,
-    topCategories,
-    topMerchants,
-    categoryConcentration: Math.round(hhi * 1000) / 1000,
-    expenseTransactionCount: expenseTx,
+    topCategories: rolling.topCategories.map(withShare),
+    topMerchants: rolling.topMerchants.map(withShare),
+    categoryConcentration: Math.round(concentration * 1000) / 1000,
+    expenseTransactionCount,
   };
 }
 
-export function buildPendingProposalsSnapshot(
+function buildPendingProposalsSnapshot(
   proposals: readonly ProposalForMetrics[],
 ): PendingProposalsSnapshot {
   let expense = 0 as MinorAmount;
@@ -230,13 +204,7 @@ function buildFinanceAssistantCurrencySnapshot(
     now,
     calendar,
   );
-  const spendingStory = buildSpendingStorySnapshot(
-    transactions,
-    categoryMap,
-    currencyHint,
-    now,
-    calendar,
-  );
+  const spendingStory = buildSpendingStorySnapshot(transactions, categoryMap, rolling30, now, calendar);
 
   return {
     generatedAt: now.toISOString(),

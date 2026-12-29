@@ -1,6 +1,7 @@
 import { transactionTypeSchema, type TransactionType } from '@repo/types';
 
 import { type Calendar, isMonthKey, type MonthKey } from '../calendar';
+import { newestFirst } from '../collections';
 import { billPayments } from '../money-month/bills';
 import { groupPlaces, placeRange, readMapFilters } from './places';
 import type { FinanceTransaction } from './types';
@@ -103,8 +104,6 @@ export function scopedRows(
   now: Date,
   calendar: Calendar,
 ): { rows: FinanceTransaction[]; currency: string } {
-  const newestFirst = (rows: FinanceTransaction[]) =>
-    rows.sort((a, b) => b.transactionDate.localeCompare(a.transactionDate));
   switch (scope.kind) {
     case 'bill': {
       const rows = billPayments(transactions, scope.seriesKey);
@@ -113,14 +112,14 @@ export function scopedRows(
     case 'merchant': {
       const key = scope.merchant.toLowerCase();
       return {
-        rows: newestFirst(
-          transactions.filter(
+        rows: transactions
+          .filter(
             (row) =>
               row.merchant?.toLowerCase() === key &&
               row.type === scope.type &&
               calendar.monthKey(row.transactionDate) === scope.month,
-          ),
-        ),
+          )
+          .sort(newestFirst),
         currency: scope.currency,
       };
     }
@@ -134,13 +133,11 @@ export function scopedRows(
         },
         calendar,
       ).find((candidate) => candidate.id === scope.placeId);
-      return { rows: newestFirst([...(place?.transactions ?? [])]), currency: mainCurrency };
+      return { rows: [...(place?.transactions ?? [])].sort(newestFirst), currency: mainCurrency };
     }
     case 'category':
       return {
-        rows: newestFirst(
-          transactions.filter((row) => inCategory(row, scope, calendar)),
-        ),
+        rows: transactions.filter((row) => inCategory(row, scope, calendar)).sort(newestFirst),
         currency: mainCurrency,
       };
   }

@@ -9,6 +9,7 @@ import { createMMKV } from 'react-native-mmkv';
 import type { SoftTint } from '@/components/chat/ink-card';
 
 import type { AnswerCard, BudgetAsk, CategoryDraft, MoniTurn, SuggestTarget } from '@repo/core';
+import { readJson } from '@/lib/mmkv/json';
 import { chatDay, todayChatDay } from './sessions';
 
 const storage = createMMKV({ id: 'moni-chat' });
@@ -118,18 +119,11 @@ export type Chat = {
 
 type IndexEntry = Pick<Chat, 'id' | 'createdAt'>;
 
-function readJson<T>(key: string): T | null {
-  try {
-    const raw = storage.getString(key);
-    return raw ? (JSON.parse(raw) as T) : null;
-  } catch {
-    return null;
-  }
-}
+const read = <T>(key: string) => readJson<T | null>(storage, key, null);
 
 function readIndex(): IndexEntry[] {
   migrateDays();
-  return readJson<IndexEntry[]>(INDEX_KEY) ?? [];
+  return read<IndexEntry[]>(INDEX_KEY) ?? [];
 }
 
 function writeIndex(entries: IndexEntry[]) {
@@ -170,9 +164,9 @@ function writeChat(chat: Chat): Chat {
  */
 function migrateDays() {
   if (storage.getString(MIGRATED_KEY)) return;
-  const entries = readJson<IndexEntry[]>(INDEX_KEY) ?? [];
-  for (const day of readJson<string[]>(LEGACY_DAYS_KEY) ?? []) {
-    const messages = (readJson<{ messages?: ChatMessage[] }>(legacyThreadKey(day))?.messages ?? []).filter(
+  const entries = read<IndexEntry[]>(INDEX_KEY) ?? [];
+  for (const day of read<string[]>(LEGACY_DAYS_KEY) ?? []) {
+    const messages = (read<{ messages?: ChatMessage[] }>(legacyThreadKey(day))?.messages ?? []).filter(
       (message) => message.kind !== 'assistant_status',
     );
     if (!messages.length) continue;
@@ -190,7 +184,7 @@ export function newChatId(): string {
 
 export function readChat(id: string): Chat | null {
   migrateDays();
-  return readJson<Chat>(chatKey(id));
+  return read<Chat>(chatKey(id));
 }
 
 type ChatDay = { day: string; chats: Chat[] };
@@ -198,7 +192,7 @@ type ChatDay = { day: string; chats: Chat[] };
 export function listChats(): ChatDay[] {
   const days: ChatDay[] = [];
   for (const entry of readIndex()) {
-    const chat = readJson<Chat>(chatKey(entry.id));
+    const chat = read<Chat>(chatKey(entry.id));
     if (!chat?.messages.length) continue;
     const group = days.find((each) => each.day === chat.day);
     if (group) group.chats.push(chat);
@@ -215,7 +209,7 @@ export function chatToContinue(now: Date = new Date()): Chat | null {
 
 export function chatOf(messageId: string): Chat | null {
   for (const entry of readIndex()) {
-    const chat = readJson<Chat>(chatKey(entry.id));
+    const chat = read<Chat>(chatKey(entry.id));
     if (chat?.messages.some((message) => message.id === messageId)) return chat;
   }
   return null;

@@ -1,5 +1,5 @@
 import { useValue } from '@legendapp/state/react';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import Animated, { FadeIn, ReduceMotion, useReducedMotion } from 'react-native-reanimated';
 
@@ -23,6 +23,7 @@ import { FieldGrid } from '@/components/ui/field-grid';
 import { PickerField } from '@/components/ui/picker-field';
 import { Text } from '@/components/ui/text';
 import { TintBubble } from '@/components/ui/transaction-row';
+import { useBudgetProgress } from '@/components/transaction/use-budget-progress';
 import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import { useUserId } from '@/lib/auth/use-user-id';
 import type {
@@ -38,7 +39,6 @@ import {
 } from '@/lib/capture/entry-place';
 import { useMainCurrency } from '@/lib/finance/main-currency';
 import {
-  budgetProgress$,
   categoriesForUser$,
   transactions$,
   walletsForUser$,
@@ -46,7 +46,6 @@ import {
 import { toCategoryTiles } from '@/lib/sheet/category-tiles';
 import { pickDate as pickNativeDate } from '@/lib/sheet/pick-date';
 import { openSheet } from '@/lib/sheet/sheet-store';
-import { ensureFinanceTimezone } from '@/lib/supabase/profile';
 import { tid, type TestId } from '@/lib/test-ids';
 import { resolveTransactionIcon } from '@/lib/transactions/icon';
 import { TRANSACTION_TYPE_COPY } from '@/lib/transactions/type-change';
@@ -102,14 +101,7 @@ export function CaptureResult({
   );
   const transactions = useValue(transactions$({ userId }));
   const aliases = useMerchantAliases(userId);
-  const [timezone, setTimezone] = useState('UTC');
-  const progress = useValue(budgetProgress$(userId, timezone));
-
-  useEffect(() => {
-    void ensureFinanceTimezone()
-      .then(setTimezone)
-      .catch(() => {});
-  }, []);
+  const progress = useBudgetProgress(userId);
 
   const category = categories.find((item) => item.id === draft.categoryId);
   const wallet = wallets.find((item) => item.id === draft.walletId) ?? null;
@@ -179,15 +171,7 @@ export function CaptureResult({
     const picked = await openSheet({
       kind: 'wallet',
       title: transfer ? (side === 'to' ? 'To' : 'From') : draft.kind === 'income' ? 'Paid into' : 'Paid with',
-      wallets: (side === 'to' ? landingWallets : wallets).map((item) => ({
-        id: item.id,
-        name: item.name,
-        currency: item.currency,
-        type: item.type,
-        icon: item.icon,
-        color: item.color,
-        cardStyleId: item.cardStyleId,
-      })),
+      wallets: side === 'to' ? landingWallets : wallets,
       selectedId: side === 'to' ? draft.toWalletId : draft.walletId,
     });
     if (picked?.walletId) onEdit(side === 'to' ? { toWalletId: picked.walletId } : { walletId: picked.walletId });

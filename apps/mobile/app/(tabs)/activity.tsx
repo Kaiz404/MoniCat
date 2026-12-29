@@ -4,15 +4,9 @@ import {
   useCallback,
   useDeferredValue,
   useMemo,
-  useRef,
   useState,
 } from 'react';
-import {
-  BackHandler,
-  View,
-  type ScrollViewInstance,
-} from 'react-native';
-import { useReducedMotion } from 'react-native-reanimated';
+import { BackHandler, View } from 'react-native';
 
 import { useActivityFilters } from '@/components/activity/use-activity-filters';
 import { PagedTransactions, PagedTransactionsBlank } from '@/components/activity/paged-transactions';
@@ -25,16 +19,12 @@ import { chooseSplit } from '@/lib/split/open-split';
 import { LoadErrorTile } from '@/components/providers/load-error-tile';
 import { SyncBanner } from '@/components/providers/sync-banner';
 import { EmptyTile } from '@/components/ui/empty-tile';
+import { usePagedScroll } from '@/components/transaction/use-paged-scroll';
 import { useTransactionHold } from '@/components/transaction/use-transaction-hold';
-import {
-  Page,
-  PageScroll,
-  usePageContentTop,
-} from '@/components/ui/page';
+import { Page, PageScroll } from '@/components/ui/page';
 import { SearchField } from '@/components/ui/search-field';
 import { useUserId } from '@/lib/auth/use-user-id';
 import { useMainCurrency } from '@/lib/finance/main-currency';
-import { usePageNumber } from '@/lib/finance/paged';
 import {
   categoriesForUser$,
   pendingProposals$,
@@ -59,11 +49,7 @@ import {
 } from '@/lib/finance/named-rows';
 
 export default function ActivityScreen() {
-  const scroll = useRef<ScrollViewInstance>(null);
-  useScrollToTop(scroll);
   const userId = useUserId();
-  const reduceMotion = useReducedMotion();
-  const contentTop = usePageContentTop();
   const clearance = useTabBarClearance();
   const currency = useMainCurrency();
   const all = useValue(transactions$({ userId }));
@@ -83,7 +69,6 @@ export default function ActivityScreen() {
   );
   const [query, setQuery] = useState('');
   const searched = useDeferredValue(query);
-  const listTop = useRef(0);
   const now = new Date();
 
   const lookups = useMemo(
@@ -111,9 +96,10 @@ export default function ActivityScreen() {
     () => withinRange(matching, range, deviceCalendar),
     [matching, range],
   );
-  const [page, setPage] = usePageNumber(
+  const { page, turnPage, scroll, onListLayout } = usePagedScroll(
     JSON.stringify([searched, filters]),
   );
+  useScrollToTop(scroll);
   const reviewTotal = sumInCurrency(proposals, currency);
 
   const toggle = (transaction: FinanceTransaction) =>
@@ -177,14 +163,6 @@ export default function ActivityScreen() {
       };
     }, [selected, selectedTotal, currency]),
   );
-
-  const turnPage = (next: number) => {
-    setPage(next);
-    scroll.current?.scrollTo({
-      y: contentTop + listTop.current,
-      animated: !reduceMotion,
-    });
-  };
 
   return (
     <Page
@@ -275,9 +253,7 @@ export default function ActivityScreen() {
             {row}
             <View
               className="gap-3.5"
-              onLayout={(event) => {
-                listTop.current = event.nativeEvent.layout.y;
-              }}
+              onLayout={onListLayout}
             >
               {loadState === 'loading' ? (
                 <PagedTransactionsBlank />

@@ -3,17 +3,10 @@
 import { useCallback, useSyncExternalStore } from 'react';
 import { parseThemePref, resolveTheme, THEME_KEY, themeAttribute, type ThemePref } from '@/lib/theme';
 import { prefersReducedMotion } from '@/lib/dom';
+import { readStored, writeStored } from '@/lib/storage';
 
 const DARK_QUERY = '(prefers-color-scheme: dark)';
 const listeners = new Set<() => void>();
-
-function readPref(): ThemePref {
-  try {
-    return parseThemePref(localStorage.getItem(THEME_KEY));
-  } catch {
-    return 'system';
-  }
-}
 
 function subscribe(onChange: () => void) {
   listeners.add(onChange);
@@ -26,15 +19,11 @@ function subscribe(onChange: () => void) {
 }
 
 function snapshot(): string {
-  return `${readPref()}:${window.matchMedia(DARK_QUERY).matches ? 'dark' : 'light'}`;
+  return `${parseThemePref(readStored(THEME_KEY))}:${window.matchMedia(DARK_QUERY).matches ? 'dark' : 'light'}`;
 }
 
 function apply(pref: ThemePref) {
-  try {
-    localStorage.setItem(THEME_KEY, pref);
-  } catch {
-    // Private windows may refuse storage; the theme still applies for this page.
-  }
+  writeStored(THEME_KEY, pref);
   const attribute = themeAttribute(pref);
   if (attribute) document.documentElement.dataset.theme = attribute;
   else delete document.documentElement.dataset.theme;

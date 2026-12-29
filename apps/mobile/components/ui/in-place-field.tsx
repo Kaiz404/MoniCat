@@ -199,7 +199,6 @@ type AmountFieldProps = Common & {
   currency: string;
   prefix: string;
   whole?: boolean;
-  signed?: boolean;
   /** Exclusive, in minor units. */
   max?: number;
   hint?: Hint<MinorAmount>;
@@ -222,13 +221,9 @@ type InPlaceFieldProps = AmountFieldProps | TextFieldProps;
 
 function typedAmount(
   draft: string,
-  { currency, whole, signed, max }: AmountFieldProps,
+  { currency, whole, max }: AmountFieldProps,
 ): MinorAmount | null {
-  const minor = parseTypedAmount(draft, currency, {
-    signed,
-    allowZero: signed,
-    max,
-  });
+  const minor = parseTypedAmount(draft, currency, { max });
   return minor !== null && whole && minor % 100 !== 0 ? null : minor;
 }
 
@@ -668,11 +663,9 @@ function Editor({
       keyboardType={
         field.kind !== 'amount'
           ? 'default'
-          : field.signed
-            ? 'numeric'
-            : field.whole
-              ? 'number-pad'
-              : 'decimal-pad'
+          : field.whole
+            ? 'number-pad'
+            : 'decimal-pad'
       }
       maxLength={field.kind === 'amount' ? 12 : field.maxLength}
       placeholder={

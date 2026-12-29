@@ -5,11 +5,7 @@ import {
   MASCOT_ART,
   MASCOT_MONO,
 } from '@/components/brand/mascot-art.generated';
-import {
-  MASCOT_MOODS,
-  Mascot,
-  MoniGlyph,
-} from '@/components/brand/mascot';
+import { MASCOT_MOODS, Mascot } from '@/components/brand/mascot';
 import { Wordmark } from '@/components/brand/wordmark';
 
 jest.mock('uniwind', () => ({
@@ -60,7 +56,7 @@ describe('mascot art', () => {
 describe('Mascot', () => {
   it.each(
     MOODS.flatMap((mood) =>
-      (['tile', 'light', 'dark', 'mono'] as const).map((variant) => [
+      (['tile', 'light', 'dark'] as const).map((variant) => [
         mood,
         variant,
       ]),
@@ -103,15 +99,21 @@ describe('Mascot', () => {
 });
 
 describe('brand marks', () => {
-  it('reads the wordmark as MoniCat and a labelled glyph as Moni', async () => {
-    await render(<Wordmark size={40} />);
+  const wordmark = (
+    <Wordmark
+      size={40}
+      color="#17181A"
+      dotColor="#7BD8A8"
+    />
+  );
+
+  it('reads the wordmark as MoniCat', async () => {
+    await render(wordmark);
     expect(screen.getByLabelText('MoniCat')).toBeOnTheScreen();
-    await render(<MoniGlyph accessibilityLabel="Moni" />);
-    expect(screen.getByLabelText('Moni')).toBeOnTheScreen();
   });
 
   it('lays the wordmark out left to right on a right-to-left phone', async () => {
-    await render(<Wordmark size={40} />);
+    await render(wordmark);
     expect(StyleSheet.flatten(screen.getByLabelText('MoniCat').props.style)).toMatchObject({ direction: 'ltr' });
   });
 });

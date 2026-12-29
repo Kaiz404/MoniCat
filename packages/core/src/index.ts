@@ -10,6 +10,7 @@ export * from './charts/hero-rings';
 export * from './charts/month-charts';
 export * from './charts/ring';
 export * from './chat';
+export * from './collections';
 export * from './currencies';
 export * from './currency-region';
 export * from './debt-words';

@@ -1,6 +1,7 @@
 import { addMinor, type MinorAmount, type UpcomingBill } from '@repo/types';
 
 import { addDays, daysBetween, type DayKey } from '../calendar';
+import { compareKeys } from '../collections';
 import { dateLabel } from '../glossary';
 import type { ComingUpRow } from '../read-model/debt-summary';
 
@@ -77,7 +78,7 @@ export function nextDays({
       categoryId: null,
     });
   }
-  items.sort((a, b) => a.day.localeCompare(b.day) || a.name.localeCompare(b.name));
+  items.sort((a, b) => compareKeys(a.day, b.day) || a.name.localeCompare(b.name));
   return {
     items,
     setAsideMinor: addMinor(0, ...items.filter((item) => item.kind !== 'owed').map((item) => item.amountMinor)),

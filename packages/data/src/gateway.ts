@@ -18,6 +18,10 @@ const PULL_PAGE = 1000;
 export const CHANGES_CAP = 1000;
 /** How long a page of a pull waits for its answer before it counts as lost. */
 const PAGE_TIMEOUT = 60_000;
+/** How many pages of one pull are out at once: what a browser sends one host over HTTP/1.1. React Native's OkHttp sends 5 and queues the sixth. */
+const PAGES_AT_ONCE = 6;
+/** Pages out at once share the connection, so after a first page slower than this the rest go one at a time, or each could outlast `PAGE_TIMEOUT`. */
+const QUICK_PAGE = 5_000;
 
 const COLOURED: ReadonlySet<SyncedTable> = new Set(['categories', 'wallets']);
 
@@ -114,29 +118,70 @@ export function createRowGateway(client: MoniSupabase) {
     },
 
     /**
+     * Every live row of a table, or with `changedSince` each row changed after it, deleted ones too.
+     *
      * PostgREST cuts a response at the server's `max_rows` and reports no error, so one request
-     * leaves a larger table short. Pages run in id order, which an edit never changes, so no row
-     * moves between pages. A page shorter than asked may just mean the server's cap is lower than
-     * the page size, so the pull ends once it holds as many rows as the server counted, or on an
-     * empty page when no count came. A page with no answer in time, or still out when `cut` fires,
-     * ends the pull as a lost request.
+     * leaves a larger table short. The first page brings the server's count, and its length is the
+     * most rows the server answers at once, so the rest are asked for by offset, several at a time,
+     * in id order, which an edit never changes.
+     *
+     * A row deleted while the pages are out moves each later row back a place, which would hide one
+     * between two pages. So each page starts on the row the page before it ended on, and a page that
+     * holds that row leaves no gap. After one that doesn't, after a full last page (the table grew),
+     * and when no count came, the pull goes on past the last row it holds, a page at a time, until a
+     * page brings nothing new. A page with no answer in time, or still out when `cut` fires, ends the
+     * pull as a lost request.
      */
     async list(table: SyncedTable, changedSince?: number, cut?: AbortSignal): Promise<ListResult> {
-      const rows: Row[] = [];
-      while (true) {
-        const all = supabase.from(table).select('*', { count: 'exact' });
-        const query = changedSince ? all.gt('updated_at', new Date(changedSince).toISOString()) : all;
+      async function page(from: number, size: number, after?: unknown) {
+        const all = supabase.from(table).select('*', from || after ? undefined : { count: 'exact' });
+        const wanted = changedSince ? all.gt('updated_at', new Date(changedSince).toISOString()) : all.eq('deleted', false);
         const request = deadline(PAGE_TIMEOUT, cut);
-        const page = await query
+        const { data, error, status, count } = await (after ? wanted.gt('id', after) : wanted)
           .order('id')
-          .range(rows.length, rows.length + PULL_PAGE - 1)
+          .range(from, from + size - 1)
           .abortSignal(request.signal);
         request.done();
-        if (page.error) return failure('read', page.error, page.status);
-        if (!page.data.length) return { ok: true, rows };
-        rows.push(...page.data);
-        if (page.count !== null && rows.length >= page.count) return { ok: true, rows };
+        return error ? failure('read', error, status) : { ok: true as const, rows: data as Row[], count };
       }
+
+      const asked = Date.now();
+      const first = await page(0, PULL_PAGE);
+      if (!first.ok) return first;
+      const size = first.rows.length;
+      const count = first.count ?? Infinity;
+      if (!size || size >= count) return { ok: true, rows: first.rows };
+
+      const rows = new Map(first.rows.map((row) => [row.id, row]));
+      /** Two pages share a row, and the one read first may be merged last, so the newer copy stays. */
+      const keep = (row: Row) => {
+        const held = rows.get(row.id);
+        if (!held || String(row.updated_at) >= String(held.updated_at)) rows.set(row.id, row);
+      };
+      let last = first.rows[size - 1]!.id;
+      let whole = false;
+      const step = size - 1;
+      const pages = step && count < Infinity ? Math.ceil((count - size) / step) : 0;
+      const atOnce = Date.now() - asked < QUICK_PAGE ? PAGES_AT_ONCE : 1;
+      const out: ReturnType<typeof page>[] = [];
+      for (let at = 0; at < pages; at += 1) {
+        while (out.length < Math.min(at + atOnce, pages)) out.push(page((out.length + 1) * step, size));
+        const next = await out[at]!;
+        if (!next.ok) return next;
+        if (!next.rows.some((row) => row.id === last)) break;
+        next.rows.forEach(keep);
+        last = next.rows.at(-1)!.id;
+        whole = next.rows.length < size;
+      }
+      while (!whole) {
+        const next = await page(0, PULL_PAGE, last);
+        if (!next.ok) return next;
+        const held = rows.size;
+        next.rows.forEach(keep);
+        last = next.rows.at(-1)?.id;
+        whole = rows.size === held;
+      }
+      return { ok: true, rows: [...rows.values()] };
     },
   };
 }

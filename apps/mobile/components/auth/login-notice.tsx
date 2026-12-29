@@ -1,5 +1,6 @@
 import { View } from 'react-native';
 
+import { IconBubble } from '@/components/ui/icon-bubble';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { Text } from '@/components/ui/text';
 import { useThemeTokens } from '@/hooks/use-theme-tokens';
@@ -39,13 +40,10 @@ export function LoginNotice({ status }: { status: LoginStatus }) {
           accessibilityLiveRegion="polite"
           className="flex-row items-start gap-3.5 rounded-card bg-block-lilac p-[18px]"
         >
-          <View className="h-[42px] w-[42px] items-center justify-center rounded-full bg-card">
-            <IconSymbol
-              name="email-check-outline"
-              size={20}
-              color={tokens.foreground}
-            />
-          </View>
+          <IconBubble
+            name="email-check-outline"
+            fill="bg-card"
+          />
           <View className="min-w-0 flex-1 gap-1">
             <Text
               variant="cardTitle"

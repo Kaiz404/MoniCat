@@ -8,8 +8,6 @@ import {
   inboxOrder,
   planReopen,
   planReview,
-  reviewStatus,
-  timesFiled,
   type FinanceProposal,
   type FinanceTransaction,
   type Planned,
@@ -29,7 +27,7 @@ import { moniStore } from '@/lib/moni-store';
 import { approvedText, captureName, notMineText, parseReviewView, waitingCount, waitingLine, type ReviewView } from '@/lib/review-view';
 import { useScreenKeys } from '@/lib/screen-keys';
 import { CapturePane } from './capture-pane';
-import { Fact } from './fact';
+import { FiledAs, StatusPill } from './fact';
 import { CaughtUp, RecentList } from './review-done';
 import { SourceBubble } from './source-bubble';
 import '@/components/ledger/ledger.css';
@@ -317,12 +315,6 @@ function ReviewBody({
               const next = edited(capture);
               const wallet = next.walletId ? projection.walletsById[next.walletId] : undefined;
               const category = next.categoryId ? projection.categoriesById[next.categoryId] : undefined;
-              const pill = reviewStatus({
-                hasWallet: Boolean(next.walletId),
-                paired: Boolean(capture.pairing),
-                maybeDuplicate: false,
-                timesFiled: timesFiled(next, ledger.transactions),
-              });
               return (
                 <div
                   key={capture.id}
@@ -349,24 +341,13 @@ function ReviewBody({
                   <span className="inbox-text">
                     <b className="inbox-name">{captureName(next)}</b>
                     <span className="facts">
-                      <Fact icon={category?.icon ?? 'help-circle-outline'} color={category?.color ?? null}>
-                        {category?.name ?? 'No category'}
-                      </Fact>
-                      {wallet && (
-                        <Fact mdi icon={wallet.icon} color={wallet.color}>
-                          {wallet.name}
-                        </Fact>
-                      )}
+                      <FiledAs category={category} wallet={wallet} />
                     </span>
                   </span>
                   <span className="inbox-end">
                     <span className="num inbox-amount">{formatMoney(next.amountMinor ?? 0, capture.currency)}</span>
                     <span className="num meta">{rowWhen(capture.transactionDate ?? capture.createdAt, now, calendar)}</span>
-                    {pill && (
-                      <span className="tone-pill" data-tone={pill.tone}>
-                        {pill.label}
-                      </span>
-                    )}
+                    <StatusPill capture={next} transactions={ledger.transactions} />
                   </span>
                 </div>
               );

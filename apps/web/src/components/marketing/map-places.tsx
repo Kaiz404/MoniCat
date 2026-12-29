@@ -1,33 +1,24 @@
 'use client';
 
 import { mdiMapMarkerOutline } from '@mdi/js';
-import { useEffect, useRef, useState, type PointerEvent } from 'react';
-import { CategoryGlyph } from '@/components/ledger/glyph';
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { MdiIcon } from '@/components/mdi-icon';
 import { MapArt } from './map-art';
 import { useMoment } from './moment';
-import { MdiIcon } from './parts';
 
-type Tone = 'mint' | 'peach' | 'coral' | 'sky';
-
-type Place = {
+export type MapPlace = {
   name: string;
   meta: string;
   amount: string;
   pinAmount: string;
-  icon: string;
-  tone: Tone;
+  tone: 'mint' | 'peach' | 'coral' | 'sky';
   /** The pin's centre on the 796 by 480 map. */
   x: number;
   y: number;
+  /** The category's icon on the pin and in the list, drawn on the server so the icon set stays off the page. */
+  pinGlyph: ReactNode;
+  rowGlyph: ReactNode;
 };
-
-const PLACES: readonly Place[] = [
-  { name: 'Bangsar', meta: '6 visits for Groceries, Food', amount: 'RM293.80', pinAmount: 'RM293', icon: 'cart', tone: 'mint', x: 401.8, y: 286.4 },
-  { name: 'Mid Valley', meta: '4 visits for Shopping, Food +2', amount: 'RM241.10', pinAmount: 'RM241', icon: 'shopping', tone: 'peach', x: 447.3, y: 377.7 },
-  { name: 'Home, Bangsar South', meta: '3 visits for Food', amount: 'RM106.10', pinAmount: 'RM106', icon: 'silverware-fork-knife', tone: 'coral', x: 361.3, y: 426.2 },
-  { name: 'SS2, Petaling Jaya', meta: '2 visits for Groceries, Food', amount: 'RM74.00', pinAmount: 'RM74', icon: 'cart', tone: 'mint', x: 44.1, y: 368.7 },
-  { name: 'TTDI', meta: '1 visit for Transport', amount: 'RM60.00', pinAmount: 'RM60', icon: 'car', tone: 'sky', x: 92.6, y: 216.5 },
-];
 
 const SPOTS: readonly { x: number; y: number }[] = [
   { x: 705.8, y: 81 },
@@ -53,7 +44,7 @@ const PLAY: readonly [number, number | null][] = [
 
 const pct = (value: number, of: number) => `${(value / of) * 100}%`;
 
-export function MapPlaces() {
+export function MapPlaces({ places }: { places: readonly MapPlace[] }) {
   const { playing } = useMoment();
   const [lit, setLit] = useState<number | null>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -88,7 +79,7 @@ export function MapPlaces() {
         {SPOTS.map((spot) => (
           <span key={`${spot.x},${spot.y}`} className="mp-spot" style={{ left: pct(spot.x, 796), top: pct(spot.y, 480) }} />
         ))}
-        {PLACES.map((place, index) => (
+        {places.map((place, index) => (
           <span
             key={place.name}
             className="mp-pin"
@@ -100,7 +91,7 @@ export function MapPlaces() {
             onClick={() => point(index)}
           >
             <span className={`mp-bubble mp-${place.tone}`}>
-              <CategoryGlyph name={place.icon} onColour size={15} />
+              {place.pinGlyph}
             </span>
             <span className="num">{place.pinAmount}</span>
           </span>
@@ -112,7 +103,7 @@ export function MapPlaces() {
           <span>This month</span>
         </div>
         <ul>
-          {PLACES.map((place, index) => (
+          {places.map((place, index) => (
             <li key={place.name}>
               <button
                 type="button"
@@ -125,7 +116,7 @@ export function MapPlaces() {
                 onClick={() => point(index)}
               >
                 <span className={`mp-bubble mp-bubble-row mp-${place.tone}`}>
-                  <CategoryGlyph name={place.icon} onColour size={20} />
+                  {place.rowGlyph}
                 </span>
                 <span className="mp-row-text">
                   <span className="mp-row-name">{place.name}</span>

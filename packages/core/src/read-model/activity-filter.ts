@@ -91,7 +91,6 @@ export function filterActivity(
       kept.push({ at: new Date(transaction.transactionDate).getTime(), transaction });
     }
   }
-  // Numbers, not localeCompare: Hermes pays for a collator on every comparison of a large sort.
   kept.sort((a, b) => b.at - a.at);
   return kept.map((row) => row.transaction);
 }

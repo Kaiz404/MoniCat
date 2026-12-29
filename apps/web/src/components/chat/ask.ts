@@ -6,14 +6,12 @@ import {
   draftCategoryChange,
   draftIntro,
   isConversing,
-  merchantName,
   openSplitContext,
   pickViewAnswerCard,
   planTransactionsEdit,
   receiptDetails,
   resolveRoute,
   runAgentTurn,
-  transactionRow,
   type AnswerCard,
   type DraftRow,
   type ToolContext,
@@ -21,17 +19,17 @@ import {
 import type { ChatAnalyzeRequest } from '@repo/types';
 import { openSplit } from '@/components/split';
 import { getShell, setShell } from '@/components/shell/shell-store';
-import { activityItems, monthSoFar, rowsInView } from '@/lib/activity-items';
+import { activityItems, monthSoFar, rowOf, rowsInView } from '@/lib/activity-items';
 import type { ActivityQuery } from '@/lib/activity-query';
 import { webAiClient } from '@/lib/ai';
 import { agentMessage, agentOn, billsLine, choicesFor, latestDrafts, recordedSplit, splitCardView, type BillRef } from '@/lib/chat-agent';
-import { friendlyFailure, historyForApi, moniTurns, type ChatMessage, type DraftState, type SplitState } from '@/lib/chat-thread';
+import { historyForApi, moniTurns, type ChatMessage } from '@/lib/chat-thread';
 import { commit, ledgerViewNow, planContext } from '@/lib/ledger/commit';
 import { recordSplit, undoSplit } from '@/lib/ledger/splits';
 import type { Ledger } from '@/lib/ledger/use-ledger';
 import { moniStore } from '@/lib/moni-store';
-import { answerBudgetStep, openBudgetStep } from './budget-ask';
-import { append, editMessages, replace, replaceWithAll, startNewChat } from './thread';
+import { answerBudgetStep, fail, openBudgetStep } from './budget-ask';
+import { append, editMessages, patchMessage, replace, replaceWithAll } from './thread';
 
 export type AskFrom = {
   ledger: Ledger;
@@ -44,11 +42,6 @@ export type AskFrom = {
 
 type SplitMessage = Extract<ChatMessage, { kind: 'split' }>;
 
-export function askMoniAbout(billIds: string[], text?: string): void {
-  startNewChat();
-  setShell((shell) => ({ chatBills: [...new Set(billIds)], chatDraft: text ?? shell.chatDraft }));
-}
-
 export function detachBill(id: string): void {
   setShell((shell) => ({ chatBills: shell.chatBills.filter((each) => each !== id) }));
 }
@@ -56,13 +49,9 @@ export function detachBill(id: string): void {
 function billRef(ledger: Ledger, id: string): BillRef | null {
   const transaction = ledger.projection.transactionsById[id];
   if (!transaction || transaction.userId !== ledger.userId) return null;
-  const row = transactionRow(
-    { ...transaction, merchant: merchantName(transaction.merchant, ledger.aliases) },
-    { categoriesById: ledger.projection.categoriesById, walletNames: ledger.walletNames },
-  );
   return {
     id,
-    name: row.title,
+    name: rowOf(ledger, transaction).title,
     amountMinor: Number(transaction.amountMinor),
     currency: transaction.currency,
     receipt: Boolean(transaction.receiptImageUrl) || receiptDetails(transaction) !== null,
@@ -198,11 +187,6 @@ async function answer(question: string, from: AskFrom, bills: readonly string[])
   }
 }
 
-function fail(id: string, reason: string) {
-  console.warn('[chat] failed:', reason);
-  replace(id, { role: 'moni', kind: 'text', text: friendlyFailure(reason), tone: 'error', analysis: false });
-}
-
 function addStep(id: string, label: string) {
   editMessages((messages) =>
     messages.map((message) =>
@@ -246,7 +230,7 @@ async function answerWithTools(
     (definition) => definition.sources.map((source) => source.transactionId),
   );
   if (splits.length) {
-    if (changing) setSplit(changing.id, { phase: 'replaced' });
+    if (changing) patchMessage(changing.id, 'split', { state: { phase: 'replaced' } });
     return replaceWithAll(
       id,
       splits.map((definition, index) => ({
@@ -273,10 +257,6 @@ async function answerWithTools(
   if (!reply.trim()) return fail(id, '');
   const choices = choicesFor(reply, changing?.definition ?? null);
   replace(id, { role: 'moni', kind: 'text', text: reply, tone: 'done', analysis: true, ...(choices ? { choices } : {}) });
-}
-
-function setSplit(id: string, state: SplitState) {
-  editMessages((messages) => messages.map((message) => (message.id === id && message.kind === 'split' ? { ...message, state } : message)));
 }
 
 export function recordSplitCard(id: string, ledger: Ledger): void {
@@ -308,10 +288,6 @@ export function editSplitCard(id: string): void {
   );
 }
 
-function setDraft(id: string, state: DraftState) {
-  editMessages((messages) => messages.map((message) => (message.id === id && message.kind === 'draft' ? { ...message, state } : message)));
-}
-
 export function approveDraft(id: string, ledger: Ledger): void {
   const message = getShell().chat.find((each) => each.id === id);
   if (message?.kind !== 'draft' || message.state.phase !== 'open') return;
@@ -325,11 +301,11 @@ export function approveDraft(id: string, ledger: Ledger): void {
     ),
     `Changed ${rows.length} ${rows.length === 1 ? 'row' : 'rows'} to ${to.name}`,
     undefined,
-    () => setDraft(id, { phase: 'open' }),
+    () => patchMessage(id, 'draft', { state: { phase: 'open' } }),
   );
-  if (done) setDraft(id, { phase: 'done', undo: done.undo });
+  if (done) patchMessage(id, 'draft', { state: { phase: 'done', undo: done.undo } });
 }
 
 export function keepDraft(id: string): void {
-  setDraft(id, { phase: 'kept' });
+  patchMessage(id, 'draft', { state: { phase: 'kept' } });
 }

@@ -8,10 +8,8 @@ import { GuideGlow } from '@/components/onboarding/guide-glow';
 import { useGuideBar } from '@/components/onboarding/use-guide';
 import { ListCard } from '@/components/ui/list-card';
 import { Text } from '@/components/ui/text';
-import {
-  DetailRow,
-  useListenerOn,
-} from '@/components/wallets/wallet-sections';
+import { useListenerOn } from '@/components/wallets/notification-source';
+import { DetailRow } from '@/components/wallets/wallet-sections';
 import { labelForNotificationPackage } from '@/constants/notification-apps';
 import { continueAlerts } from '@/lib/onboarding/alerts-step';
 import { tid } from '@/lib/test-ids';

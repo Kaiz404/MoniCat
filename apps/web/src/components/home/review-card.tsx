@@ -51,7 +51,7 @@ export function ReviewCard({ ledger }: { ledger: Ledger }) {
   return (
     <section aria-label="Captures to review" className="card review-card" data-card="review">
       <div className="review-head" data-block="review-head">
-        <div className="review-titles">
+        <div className="row-text">
           <h2 className="card-title num">{title}</h2>
           <span className="review-sub num">{waitingTotal(waiting, currency)}</span>
         </div>
@@ -151,7 +151,7 @@ export function ReviewCardBlocks() {
   return (
     <section aria-label="Captures to review" aria-busy="true" className="card review-card" data-card="review">
       <div className="review-head" data-block="review-head">
-        <div className="review-titles review-titles-sk">
+        <div className="row-text review-titles-sk">
           <Block w={200} h={18} />
           <Block w={110} h={12} />
         </div>

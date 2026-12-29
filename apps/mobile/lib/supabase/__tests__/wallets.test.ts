@@ -3,7 +3,6 @@ import { confirmWalletBalance } from '../wallets';
 
 jest.mock('expo-crypto', () => ({ randomUUID: jest.fn() }));
 jest.mock('@/lib/supabase/client', () => ({ getUserId: jest.fn() }));
-jest.mock('@/lib/supabase/balances', () => ({ getWalletBalances: jest.fn() }));
 jest.mock('@/lib/notifications/linked-packages-cache', () => ({
   refreshLinkedPackagesFromStore: jest.fn(),
 }));

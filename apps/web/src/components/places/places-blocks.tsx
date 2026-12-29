@@ -10,6 +10,8 @@ import { readPlacesQuery } from '@/lib/places-view';
 import { useViewPref } from '@/lib/view-prefs';
 import type { Ledger } from '@/lib/ledger/use-ledger';
 import { DayGrid } from './day-grid';
+import { SortPlaces } from './place-side';
+import { Pseg } from './pseg';
 
 const ignore = () => {};
 
@@ -42,14 +44,7 @@ export function PlacesRange({ ranges, value, onChange }: {
         />
       </span>
       <span className="map-float pseg-wrap" data-only="sidebar rail rail-one-column">
-        <span className="pseg" role="radiogroup" aria-label="Range">
-          <span className="pseg-pill" aria-hidden="true" style={{ width: 'calc((100% - 6px) / 3)', transform: `translateX(${ranges.findIndex((each) => each.key === value) * 100}%)` }} />
-          {ranges.map((each) => (
-            <button key={each.key} type="button" role="radio" aria-checked={each.key === value} onClick={() => onChange(each.key)}>
-              {each.label}
-            </button>
-          ))}
-        </span>
+        <Pseg label="Range" value={value} options={ranges} onChange={onChange} />
       </span>
     </>
   );
@@ -81,7 +76,7 @@ export function PlacesBlocks({ ledger }: { ledger: Ledger }) {
         </div>
       </div>
       <aside aria-label="Places" className="card places-side">
-        <div className="side-panel side-places">
+        <div className="places-panel side-places">
           <div className="side-list">
             <div className="side-summary" data-block="side-summary">
               <span className="caps">Spent at places</span>
@@ -99,21 +94,10 @@ export function PlacesBlocks({ ledger }: { ledger: Ledger }) {
             </div>
             <div className="side-list-head" data-block="side-list-head">
               <span className="caps">Places</span>
-              <span className="pseg pseg-sm" role="radiogroup" aria-label="Sort places">
-                <span className="pseg-pill" aria-hidden="true" style={{ transform: `translateX(${query.sort === 'visits' ? 100 : 0}%)` }} />
-                <button type="button" role="radio" aria-checked={query.sort === 'spent'} onClick={() => {
-                    saveSort('spent');
-                    setParams({ sort: null });
-                  }}>
-                  Spent
-                </button>
-                <button type="button" role="radio" aria-checked={query.sort === 'visits'} onClick={() => {
-                    saveSort('visits');
-                    setParams({ sort: null });
-                  }}>
-                  Visits
-                </button>
-              </span>
+              <SortPlaces sort={query.sort} onSort={(sort) => {
+                saveSort(sort);
+                setParams({ sort: null });
+              }} />
             </div>
             <ul className="place-rows">
               {[136, 104, 120, 92, 128].map((width, index) => (

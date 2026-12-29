@@ -15,10 +15,7 @@ import {
 } from '@/components/ui/icon-symbol';
 import { Press } from '@/components/ui/press';
 import { RiseIn, RiseInGroup } from '@/components/ui/rise-in';
-import {
-  Sheet,
-  type SheetFrameProps,
-} from '@/components/ui/sheet/sheet';
+import { Sheet, type SheetKindProps } from '@/components/ui/sheet/sheet';
 import { Text } from '@/components/ui/text';
 import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import {
@@ -92,14 +89,10 @@ function isFirstEntryStep(guide: GuideNow): boolean {
 
 const GUIDED_CHOICES = new Set<CaptureChoice>(['type', 'scan', 'say']);
 
-type CaptureChooserSheetProps = SheetFrameProps & {
-  onPick: (choice: CaptureChoice) => void;
-};
-
 export function CaptureChooserSheet({
   onPick,
   ...frame
-}: CaptureChooserSheetProps) {
+}: SheetKindProps<'chooser'>) {
   const insets = useSafeAreaInsets();
   const tokens = useThemeTokens();
   const dark = useUniwind().theme === 'dark';

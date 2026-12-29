@@ -1,13 +1,10 @@
 import { useState } from 'react';
-import { Modal, Pressable, View } from 'react-native';
+import { Modal, Pressable } from 'react-native';
 import Animated, { FadeInUp, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { HeaderIconButton } from '@/components/ui/header-icon-button';
-import { IconSymbol, type IconSymbolName } from '@/components/ui/icon-symbol';
-import { Press, PressRows } from '@/components/ui/press';
-import { Text } from '@/components/ui/text';
-import { useThemeTokens } from '@/hooks/use-theme-tokens';
+import { MENU_SHADOW, MenuRow, MenuRows, type MenuItem } from '@/components/ui/menu-rows';
 import { springs } from '@repo/design';
 import { tid, type Screen } from '@/lib/test-ids';
 
@@ -16,21 +13,6 @@ const RISE = FadeInUp.springify()
   .damping(springs.sheet.damping)
   .mass(springs.sheet.mass)
   .withInitialValues({ opacity: 0, transform: [{ translateY: 8 }] });
-
-const SHADOW = {
-  elevation: 12,
-  shadowColor: '#17181A',
-  shadowOpacity: 0.18,
-  shadowRadius: 16,
-  shadowOffset: { width: 0, height: 12 },
-};
-
-type HeaderMenuItem<A extends string> = {
-  action: A;
-  label: string;
-  icon: IconSymbolName;
-  destructive?: boolean;
-};
 
 export function HeaderMenu<A extends string>({
   screen,
@@ -41,12 +23,11 @@ export function HeaderMenu<A extends string>({
 }: {
   screen: Screen;
   accessibilityLabel: string;
-  items: readonly HeaderMenuItem<A>[];
+  items: readonly MenuItem<A>[];
   onAction: (action: A) => void;
   filled?: boolean;
 }) {
   const [open, setOpen] = useState(false);
-  const tokens = useThemeTokens();
   const insets = useSafeAreaInsets();
   const run = (action: A) => {
     setOpen(false);
@@ -80,33 +61,18 @@ export function HeaderMenu<A extends string>({
           exiting={FadeOut.duration(120)}
           accessibilityRole="menu"
           className="absolute right-5 w-[220px] rounded-tile bg-card"
-          style={[{ top: insets.top + 52 }, SHADOW]}
+          style={[{ top: insets.top + 52 }, MENU_SHADOW]}
         >
-          <View className="overflow-hidden rounded-tile">
-            <PressRows>
-              {items.map((item) => (
-                <Press
-                  key={item.action}
-                  testID={tid(screen, 'menu', item.action)}
-                  className="h-11 flex-row items-center gap-3 px-4"
-                  onPress={() => run(item.action)}
-                >
-                  <View pointerEvents="none">
-                    <IconSymbol
-                      name={item.icon}
-                      size={20}
-                      color={item.destructive ? tokens.over : tokens.foreground}
-                    />
-                  </View>
-                  <Text
-                    className={`font-display-semibold text-[15px] leading-[21px] ${item.destructive ? 'text-over' : 'text-foreground'}`}
-                  >
-                    {item.label}
-                  </Text>
-                </Press>
-              ))}
-            </PressRows>
-          </View>
+          <MenuRows>
+            {items.map((item) => (
+              <MenuRow
+                key={item.action}
+                testID={tid(screen, 'menu', item.action)}
+                item={item}
+                onPress={() => run(item.action)}
+              />
+            ))}
+          </MenuRows>
         </Animated.View>
       </Modal>
     </>

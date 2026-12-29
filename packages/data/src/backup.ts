@@ -19,7 +19,7 @@ type Tables = Pick<MoniStore, 'tables'>;
 
 export type ApplyProgress = { done: number; total: number };
 
-export type ApplyPlanOptions = {
+type ApplyPlanOptions = {
   /** Ids for a CSV's rows, which have none until they are written. */
   newId: () => string;
   onProgress?: (progress: ApplyProgress) => void;
@@ -34,7 +34,7 @@ function tableOf(store: Tables, table: TableName) {
 }
 
 /** A table's rows as the store holds them, soft-deleted ones included. */
-export function storeRows(store: Tables, table: TableName): RawRow[] {
+function storeRows(store: Tables, table: TableName): RawRow[] {
   const snapshot = tableOf(store, table).peek();
   if (!snapshot || typeof snapshot !== 'object') return [];
   return Object.entries(snapshot).flatMap(([id, row]) =>

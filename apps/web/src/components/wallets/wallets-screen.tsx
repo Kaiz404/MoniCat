@@ -47,22 +47,8 @@ export function WalletsScreen() {
 
 /** The check-in is left out: it asks about a wallet the rows pick, and grows in. */
 function WalletsBlocks({ ledger }: { ledger: Ledger }) {
-  const [, setParams] = useQueryParams();
   return (
-    <Frame
-      actions={
-        <>
-          <button type="button" className="btn btn-out press" data-only="sidebar rail rail-one-column" disabled>
-            <Glyph name="tray-arrow-down" size={18} />
-            Download CSV
-          </button>
-          <button type="button" className="btn btn-ink press" onClick={() => setParams({ new: 'wallet' }, 'push')}>
-            <Glyph name="plus" size={18} />
-            New wallet
-          </button>
-        </>
-      }
-    >
+    <Frame actions={<WalletsActions />}>
       <div className="ledger" data-screen="wallets" aria-busy="true">
         <div className="ledger-main">
           <BalanceCard rangePref="net_worth_range"
@@ -84,6 +70,23 @@ function WalletsBlocks({ ledger }: { ledger: Ledger }) {
         </div>
       </div>
     </Frame>
+  );
+}
+
+/** Download waits for the wallets it lists. */
+function WalletsActions({ onDownload }: { onDownload?: () => void }) {
+  const [, setParams] = useQueryParams();
+  return (
+    <>
+      <button type="button" className="btn btn-out press" data-only="sidebar rail rail-one-column" disabled={!onDownload} onClick={onDownload}>
+        <Glyph name="tray-arrow-down" size={18} />
+        Download CSV
+      </button>
+      <button type="button" className="btn btn-ink press" onClick={() => setParams({ new: 'wallet' }, 'push')}>
+        <Glyph name="plus" size={18} />
+        New wallet
+      </button>
+    </>
   );
 }
 
@@ -150,23 +153,8 @@ function WalletsLoaded({ ledger, late }: { ledger: Ledger; late: boolean }) {
   );
   const { assetsMinor, owedMinor } = assetsAndOwed(main, balances);
 
-  const startNew = () => setParams({ new: 'wallet' }, 'push');
-
-  const actions = (
-    <>
-      <button type="button" className="btn btn-out press" data-only="sidebar rail rail-one-column" onClick={() => downloadCsv('moni-wallets.csv', walletsCsv(groups, balances, changes, linked))}>
-        <Glyph name="tray-arrow-down" size={18} />
-        Download CSV
-      </button>
-      <button type="button" className="btn btn-ink press" onClick={startNew}>
-        <Glyph name="plus" size={18} />
-        New wallet
-      </button>
-    </>
-  );
-
   return (
-    <Frame actions={actions}>
+    <Frame actions={<WalletsActions onDownload={() => downloadCsv('moni-wallets.csv', walletsCsv(groups, balances, changes, linked))} />}>
       <div className="ledger" data-screen="wallets">
         <div className="ledger-main">
           <BalanceCard rangePref="net_worth_range"
@@ -235,7 +223,7 @@ function WalletsLoaded({ ledger, late }: { ledger: Ledger; late: boolean }) {
               </section>
             );
           })}
-          <button type="button" className="add-wallet press" onClick={startNew}>
+          <button type="button" className="add-wallet press" onClick={() => setParams({ new: 'wallet' }, 'push')}>
             <span className="add-wallet-plus">
               <Glyph name="plus" size={20} />
             </span>

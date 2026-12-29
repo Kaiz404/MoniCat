@@ -12,6 +12,7 @@ import {
 import { Alert, Keyboard, View } from 'react-native';
 
 import { TextTile } from '@/components/amount/text-tile';
+import { useBudgetProgress } from '@/components/transaction/use-budget-progress';
 import { WalletBubble } from '@/components/ui/field-bubble';
 import { BudgetLine } from '@/components/transaction/budget-line';
 import {
@@ -49,7 +50,6 @@ import { TintBubble } from '@/components/ui/transaction-row';
 import { useUserId } from '@/lib/auth/use-user-id';
 import { useMainCurrency } from '@/lib/finance/main-currency';
 import {
-  budgetProgress$,
   categoriesForUser$,
   transactionById$,
   transactions$,
@@ -61,7 +61,6 @@ import { transactions$ as transactionTable$ } from '@/lib/store';
 import {
   nameMerchant,
 } from '@/lib/supabase/merchant-aliases';
-import { ensureFinanceTimezone } from '@/lib/supabase/profile';
 import {
   deleteTransaction,
   updateTransaction,
@@ -83,6 +82,7 @@ import {
   groupPlaces,
   placeLabel,
   type FinanceTransaction,
+  type FinanceWallet,
   currencySymbol,
   dateLabel,
   formatMoney,
@@ -176,14 +176,7 @@ function Detail({ transaction: tx }: { transaction: FinanceTransaction }) {
     () => transactionTable$[tx.id].get() as RawRow | undefined,
   );
   const overrides = useRecurringOverrides(userId);
-  const [timezone, setTimezone] = useState('UTC');
-  const progress = useValue(budgetProgress$(userId, timezone));
-
-  useEffect(() => {
-    void ensureFinanceTimezone()
-      .then(setTimezone)
-      .catch(() => {});
-  }, []);
+  const progress = useBudgetProgress(userId);
 
   useEffect(() => {
     if (tx.debtActivityId) router.dismissTo('/debts');
@@ -291,16 +284,7 @@ function Detail({ transaction: tx }: { transaction: FinanceTransaction }) {
     router.push({ pathname: '/transaction/[id]/split', params: { id: tx.id } });
 
   const walletOptions = (exclude?: string | null) =>
-    walletChoices(wallets, mainCurrency, { lockedTo: transfer || tx.splitId ? tx.currency : null, exclude })
-      .map((w) => ({
-        id: w.id,
-        name: w.name,
-        currency: w.currency,
-        type: w.type,
-        icon: w.icon,
-        color: w.color,
-        cardStyleId: w.cardStyleId,
-      }));
+    walletChoices(wallets, mainCurrency, { lockedTo: transfer || tx.splitId ? tx.currency : null, exclude });
 
   const saveName = async (next: string): Promise<Saved | void> => {
     if (next === title) return;
@@ -410,16 +394,17 @@ function Detail({ transaction: tx }: { transaction: FinanceTransaction }) {
   };
 
   const compactNames = compactWalletNames(wallets);
+  const walletTile = (name: string, label: string, picked: FinanceWallet | null, role: 'from' | 'to'): Tile => ({
+    name,
+    label,
+    value: picked ? compactNames[picked.id] : 'Wallet',
+    spoken: picked?.name,
+    bubble: picked ? <WalletBubble wallet={picked} /> : undefined,
+    action: { kind: 'pick', onPress: () => void pickWallet(role) },
+  });
   const tiles: [Tile, Tile, Tile, Tile] = [
     transfer
-      ? {
-          name: 'from',
-          label: 'From',
-          value: wallet ? compactNames[wallet.id] : 'Wallet',
-          spoken: wallet?.name,
-          bubble: wallet ? <WalletBubble wallet={wallet} /> : undefined,
-          action: { kind: 'pick', onPress: () => void pickWallet('from') },
-        }
+      ? walletTile('from', 'From', wallet, 'from')
       : correction
       ? {
           name: 'category',
@@ -442,22 +427,8 @@ function Detail({ transaction: tx }: { transaction: FinanceTransaction }) {
           action: { kind: 'pick', onPress: () => void pickCategory() },
         },
     transfer
-      ? {
-          name: 'to',
-          label: 'To',
-          value: toWallet ? compactNames[toWallet.id] : 'Wallet',
-          spoken: toWallet?.name,
-          bubble: toWallet ? <WalletBubble wallet={toWallet} /> : undefined,
-          action: { kind: 'pick', onPress: () => void pickWallet('to') },
-        }
-      : {
-          name: 'wallet',
-          label: 'Wallet',
-          value: wallet ? compactNames[wallet.id] : 'Wallet',
-          spoken: wallet?.name,
-          bubble: wallet ? <WalletBubble wallet={wallet} /> : undefined,
-          action: { kind: 'pick', onPress: () => void pickWallet('from') },
-        },
+      ? walletTile('to', 'To', toWallet, 'to')
+      : walletTile('wallet', 'Wallet', wallet, 'from'),
     {
       name: 'type',
       label: 'Type',

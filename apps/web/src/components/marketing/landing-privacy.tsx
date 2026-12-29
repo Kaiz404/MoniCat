@@ -1,8 +1,9 @@
 import { mdiChevronRight, mdiShieldAccountOutline, mdiTrayArrowDown } from '@mdi/js';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { MdiIcon } from '@/components/mdi-icon';
 import { Fact } from './fact';
-import { LandingH2, MdiIcon } from './parts';
+import { LandingH2 } from './parts';
 import './privacy.css';
 
 const FACTS: readonly { title: string; body: ReactNode }[] = [

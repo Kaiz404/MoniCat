@@ -7,12 +7,11 @@ import { Keyboard, TextInput, View } from 'react-native';
 import { ReportPhotos } from '@/components/sheets/report-photos';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
-import { Sheet, type SheetFrameProps } from '@/components/ui/sheet/sheet';
+import { Sheet, type SheetKindProps } from '@/components/ui/sheet/sheet';
 import { Text } from '@/components/ui/text';
 import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import { gatherReportContext } from '@/lib/reports/context';
 import { pickReportPhotos, readReportPhoto, type ReportPhoto } from '@/lib/reports/photos';
-import type { SheetRequestOf } from '@/lib/sheet/sheet-store';
 import { supabase } from '@/lib/supabase/client';
 import { tid } from '@/lib/test-ids';
 
@@ -24,9 +23,9 @@ const REASONS: { id: AnswerReportReason; label: string }[] = [
 
 export function ReportSheet({
   request,
-  onSent,
+  onPick,
   ...frame
-}: SheetFrameProps & { request: SheetRequestOf<'report'>; onSent: () => void }) {
+}: SheetKindProps<'report'>) {
   const { subject } = request;
   const tokens = useThemeTokens();
   const route = usePathname();
@@ -51,7 +50,7 @@ export function ReportSheet({
       () => ({ kind: 'failed' }) as const,
     );
     if (result.kind === 'sent') {
-      onSent();
+      onPick(true);
       return;
     }
     setSending(false);

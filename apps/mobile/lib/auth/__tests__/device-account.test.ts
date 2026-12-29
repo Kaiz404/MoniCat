@@ -9,7 +9,7 @@ const mockSession = { userId: 'user-a' };
 const mockReminders = jest.fn(async (_bills: unknown[]) => {});
 
 jest.mock('@/lib/supabase/client', () => {
-  const empty: any = { gt: () => empty, order: () => empty, range: () => empty, limit: () => empty, abortSignal: () => empty, select: () => empty };
+  const empty: any = { gt: () => empty, eq: () => empty, order: () => empty, range: () => empty, limit: () => empty, abortSignal: () => empty, select: () => empty };
   empty.then = (resolve: any) => Promise.resolve({ data: [], error: null }).then(resolve);
   return {
     getUserId: async () => mockSession.userId,

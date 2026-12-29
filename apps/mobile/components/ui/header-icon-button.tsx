@@ -18,7 +18,6 @@ type HeaderIconButtonProps = {
   icon: IconSymbolName;
   accessibilityLabel: string;
   onPress: (event: GestureResponderEvent) => void;
-  disabled?: boolean;
   active?: boolean;
   glyphSize?: 20 | 22;
   filled?: boolean;
@@ -30,7 +29,6 @@ export function HeaderIconButton({
   icon,
   accessibilityLabel,
   onPress,
-  disabled = false,
   active = false,
   glyphSize = 20,
   filled = false,
@@ -39,8 +37,6 @@ export function HeaderIconButton({
   const tokens = useThemeTokens();
   const edge = onField
     ? 'border-transparent bg-on-field/15'
-    : disabled
-    ? 'border-sand-light'
     : active
       ? 'border-primary bg-primary'
       : filled
@@ -50,9 +46,8 @@ export function HeaderIconButton({
     <Press
       testID={testID}
       onPress={onPress}
-      disabled={disabled}
       accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ disabled, selected: active }}
+      accessibilityState={{ selected: active }}
       radius={PRESSED_CORNERS}
       hitSlop={TOUCH_SLOP}
       pressedClassName={active ? 'bg-primary-pressed' : 'bg-sand'}
@@ -65,8 +60,6 @@ export function HeaderIconButton({
           color={
             onField
               ? tokens.onField
-              : disabled
-              ? tokens.muted
               : active
                 ? tokens.primaryForeground
                 : tokens.foreground

@@ -21,7 +21,6 @@ type PickerFieldProps = {
   icon: IconSymbolName;
   leading?: ReactNode;
   className?: string;
-  disabled?: boolean;
 };
 
 export function PickerField({
@@ -34,7 +33,6 @@ export function PickerField({
   icon,
   leading,
   className,
-  disabled = false,
 }: PickerFieldProps) {
   const empty = value.trim().length === 0;
   return (
@@ -50,7 +48,6 @@ export function PickerField({
       press={{
         testID,
         hint: 'Opens a picker',
-        disabled,
         onPress: () => {
           Keyboard.dismiss();
           onPress();
@@ -90,7 +87,7 @@ export function FieldTile({
   chevron?: 'chevron-down' | 'chevron-right';
   className?: string;
   accessibilityLabel: string;
-  press?: { testID: TestId; onPress: () => void; hint?: string; disabled?: boolean };
+  press?: { testID: TestId; onPress: () => void; hint?: string };
 }) {
   const tokens = useThemeTokens();
   const shell = `min-h-[60px] flex-row items-start gap-2.5 rounded-[22px] py-[11.5px] ${leading ? 'pl-2.5' : 'pl-3.5'} pr-2.5 ${SURFACES[surface].fill} ${className ?? ''}`;
@@ -117,8 +114,6 @@ export function FieldTile({
       testID={press.testID}
       accessibilityLabel={accessibilityLabel}
       accessibilityHint={press.hint}
-      accessibilityState={press.disabled === undefined ? undefined : { disabled: press.disabled }}
-      disabled={press.disabled}
       radius={{ rest: 22, pressed: 16 }}
       pressedClassName={SURFACES[surface].pressed}
       className={shell}
@@ -129,10 +124,10 @@ export function FieldTile({
   );
 }
 
-export function FieldGlyph({ name }: { name: IconSymbolName }) {
+export function FieldGlyph({ name, fill = 'card' }: { name: IconSymbolName; fill?: 'card' | 'sand' }) {
   const tokens = useThemeTokens();
   return (
-    <FieldBubble color={tokens.card}>
+    <FieldBubble color={tokens[fill]}>
       <IconSymbol
         name={name}
         size={17}

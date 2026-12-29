@@ -6,6 +6,7 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 import { sameName } from '@/components/debts/past-people';
 import { PersonAvatar } from '@/components/debts/person-avatar';
 import { useMultiPick } from '@/components/sheets/multi-pick';
+import { IconBubble } from '@/components/ui/icon-bubble';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { Press, PressRows } from '@/components/ui/press';
 import { SearchField } from '@/components/ui/search-field';
@@ -14,13 +15,14 @@ import {
   SheetFlatList,
   SHEET_ROWS_STYLE,
   type SheetFrameProps,
+  type SheetKindProps,
 } from '@/components/ui/sheet/sheet';
 import { Text } from '@/components/ui/text';
 import {
   NotificationAppIcon,
   useInstalledApps,
 } from '@/components/wallets/notification-source';
-import { WalletIcon, WalletRoundBadge } from '@/components/wallets/wallet-icon';
+import { WalletRoundBadge } from '@/components/wallets/wallet-icon';
 import { labelForNotificationPackage } from '@/constants/notification-apps';
 import { WALLET_TYPE_OPTIONS } from '@/constants/wallet-form';
 import { useThemeTokens } from '@/hooks/use-theme-tokens';
@@ -29,11 +31,7 @@ import { walletBalanceMinor$, walletById$ } from '@/lib/finance/selectors';
 import { getCachedAppIcon, saveAppIcon } from '@/lib/notifications/app-icon-cache';
 import { appPickerRows } from '@/lib/notifications/app-picker';
 import { curatedPackagesEquivalent } from '@/lib/notifications/notification-package-aliases';
-import type {
-  SheetRequestOf,
-  SheetResult,
-  WalletOption,
-} from '@/lib/sheet/sheet-store';
+import type { WalletOption } from '@/lib/sheet/sheet-store';
 import { tid } from '@/lib/test-ids';
 import { resolveTransactionIcon } from '@/lib/transactions/icon';
 import {
@@ -51,21 +49,13 @@ import {
 } from '@repo/core';
 import { deviceCalendar } from '@/lib/dates/device-calendar';
 
-export type PickerOption = {
-  id: string;
+export type PickerOption<Id extends string = string> = {
+  id: Id;
   name: string;
   meta?: string;
   leading?: ReactNode;
   suggested?: boolean;
 };
-
-function Bubble({ children }: { children: ReactNode }) {
-  return (
-    <View className="h-[42px] w-[42px] items-center justify-center rounded-full bg-sand">
-      {children}
-    </View>
-  );
-}
 
 const MARK_IN = FadeIn.duration(120);
 
@@ -130,19 +120,19 @@ function OptionRow({
   );
 }
 
-type OptionPickerSheetProps = SheetFrameProps & {
+type OptionPickerSheetProps<Id extends string> = SheetFrameProps & {
   title: string;
   note?: string;
-  options: PickerOption[];
+  options: PickerOption<Id>[];
   selectedId: string | null;
-  onPick: (id: string) => void;
+  onPick: (id: Id) => void;
   searchPlaceholder?: string;
   size?: 'fit' | 'large';
   footer?: ReactNode;
   empty?: string;
 };
 
-export function OptionPickerSheet({
+export function OptionPickerSheet<Id extends string>({
   title,
   note,
   options,
@@ -153,7 +143,7 @@ export function OptionPickerSheet({
   footer,
   empty = 'Nothing to pick yet.',
   ...frame
-}: OptionPickerSheetProps) {
+}: OptionPickerSheetProps<Id>) {
   const [query, setQuery] = useState('');
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -211,21 +201,6 @@ export function OptionPickerSheet({
   );
 }
 
-type KindSheetProps<
-  K extends
-    | 'wallet'
-    | 'currency'
-    | 'walletType'
-    | 'transactionType'
-    | 'activityKind'
-    | 'date'
-    | 'notificationApp'
-    | 'person',
-> = SheetFrameProps & {
-  request: SheetRequestOf<K>;
-  onPick: (result: SheetResult<K>) => void;
-};
-
 const NONE = 'none';
 
 function useWalletOptions(
@@ -252,22 +227,13 @@ export function WalletSheet({
   request,
   onPick,
   ...frame
-}: KindSheetProps<'wallet'>) {
-  const tokens = useThemeTokens();
+}: SheetKindProps<'wallet'>) {
   const options = useWalletOptions(request.wallets, request.suggestedId);
   if (request.noneLabel)
     options.unshift({
       id: NONE,
       name: request.noneLabel,
-      leading: request.noneIcon ? (
-        <Bubble>
-          <IconSymbol
-            name={request.noneIcon}
-            size={20}
-            color={tokens.foreground}
-          />
-        </Bubble>
-      ) : undefined,
+      leading: request.noneIcon ? <IconBubble name={request.noneIcon} /> : undefined,
     });
   return (
     <OptionPickerSheet
@@ -334,32 +300,25 @@ function MultiPickSheet({
 
 export function WalletsSheet({
   request,
-  onApply,
+  onPick,
   ...frame
-}: SheetFrameProps & {
-  request: SheetRequestOf<'wallets'>;
-  onApply: (result: SheetResult<'wallets'>) => void;
-}) {
+}: SheetKindProps<'wallets'>) {
   return (
     <MultiPickSheet
       {...frame}
       title={request.title}
       options={useWalletOptions(request.wallets)}
       selectedIds={request.selectedIds}
-      onApply={(walletIds) => onApply({ walletIds })}
+      onApply={(walletIds) => onPick({ walletIds })}
     />
   );
 }
 
 export function ChoicesSheet({
   request,
-  onApply,
+  onPick,
   ...frame
-}: SheetFrameProps & {
-  request: SheetRequestOf<'choices'>;
-  onApply: (result: SheetResult<'choices'>) => void;
-}) {
-  const tokens = useThemeTokens();
+}: SheetKindProps<'choices'>) {
   return (
     <MultiPickSheet
       {...frame}
@@ -368,18 +327,10 @@ export function ChoicesSheet({
         id: option.id,
         name: option.label,
         meta: option.meta,
-        leading: (
-          <Bubble>
-            <IconSymbol
-              name={option.icon}
-              size={20}
-              color={tokens.foreground}
-            />
-          </Bubble>
-        ),
+        leading: <IconBubble name={option.icon} />,
       }))}
       selectedIds={request.selectedIds}
-      onApply={(ids) => onApply({ ids })}
+      onApply={(ids) => onPick({ ids })}
     />
   );
 }
@@ -388,7 +339,7 @@ export function CurrencySheet({
   request,
   onPick,
   ...frame
-}: KindSheetProps<'currency'>) {
+}: SheetKindProps<'currency'>) {
   const mainCurrency = useMainCurrency();
   const main = request.markMain === false ? null : mainCurrency;
   const selected = request.selected.toUpperCase();
@@ -409,11 +360,11 @@ export function CurrencySheet({
           meta:
             currency.code === main ? 'Your main currency' : undefined,
           leading: (
-            <Bubble>
+            <View className="h-[42px] w-[42px] items-center justify-center rounded-full bg-sand">
               <Text className="text-[15px] font-display-bold text-foreground">
                 {currencySymbol(currency.code)}
               </Text>
-            </Bubble>
+            </View>
           ),
         }),
       );
@@ -436,36 +387,19 @@ export function WalletTypeSheet({
   request,
   onPick,
   ...frame
-}: KindSheetProps<'walletType'>) {
-  const tokens = useThemeTokens();
-  const options: PickerOption[] = WALLET_TYPE_OPTIONS.map(
-    (option) => ({
-      id: option.value,
-      name: option.label,
-      leading: (
-        <Bubble>
-          <WalletIcon
-            color={tokens.foreground}
-            icon={option.icon}
-            size={20}
-          />
-        </Bubble>
-      ),
-    }),
-  );
+}: SheetKindProps<'walletType'>) {
   return (
     <OptionPickerSheet
       {...frame}
       title="Wallet type"
       note="Changes the icon and where it sits in Wallets."
-      options={options}
+      options={WALLET_TYPE_OPTIONS.map((option) => ({
+        id: option.value,
+        name: option.label,
+        leading: <IconBubble name={option.icon} />,
+      }))}
       selectedId={request.selected}
-      onPick={(id) => {
-        const picked = WALLET_TYPE_OPTIONS.find(
-          (option) => option.value === id,
-        );
-        if (picked) onPick(picked.value);
-      }}
+      onPick={onPick}
     />
   );
 }
@@ -474,33 +408,20 @@ export function TransactionTypeSheet({
   request,
   onPick,
   ...frame
-}: KindSheetProps<'transactionType'>) {
-  const tokens = useThemeTokens();
-  const options: PickerOption[] = TRANSACTION_TYPES.map((type) => ({
-    id: type,
-    name: TRANSACTION_TYPE_COPY[type].label,
-    meta: TRANSACTION_TYPE_COPY[type].meta,
-    leading: (
-      <Bubble>
-        <IconSymbol
-          name={resolveTransactionIcon(null, type)}
-          size={20}
-          color={tokens.foreground}
-        />
-      </Bubble>
-    ),
-  }));
+}: SheetKindProps<'transactionType'>) {
   return (
     <OptionPickerSheet
       {...frame}
       title="Type"
       note="A new type clears the category, so you choose one that fits."
-      options={options}
+      options={TRANSACTION_TYPES.map((type) => ({
+        id: type,
+        name: TRANSACTION_TYPE_COPY[type].label,
+        meta: TRANSACTION_TYPE_COPY[type].meta,
+        leading: <IconBubble name={resolveTransactionIcon(null, type)} />,
+      }))}
       selectedId={request.selected}
-      onPick={(id) => {
-        const picked = TRANSACTION_TYPES.find((type) => type === id);
-        if (picked) onPick(picked);
-      }}
+      onPick={onPick}
     />
   );
 }
@@ -509,31 +430,22 @@ export function ActivityKindSheet({
   request,
   onPick,
   ...frame
-}: KindSheetProps<'activityKind'>) {
-  const tokens = useThemeTokens();
-  const options: PickerOption[] = ACTIVITY_KINDS.map((kind) => ({
-    id: kind,
-    name: ACTIVITY_KIND_LABELS[kind],
-    leading: (
-      <Bubble>
-        <IconSymbol
-          name={kind === 'all' ? 'format-list-bulleted' : resolveTransactionIcon(null, kind)}
-          size={20}
-          color={tokens.foreground}
-        />
-      </Bubble>
-    ),
-  }));
+}: SheetKindProps<'activityKind'>) {
   return (
     <OptionPickerSheet
       {...frame}
       title="Type"
-      options={options}
+      options={ACTIVITY_KINDS.map((kind) => ({
+        id: kind,
+        name: ACTIVITY_KIND_LABELS[kind],
+        leading: (
+          <IconBubble
+            name={kind === 'all' ? 'format-list-bulleted' : resolveTransactionIcon(null, kind)}
+          />
+        ),
+      }))}
       selectedId={request.selected}
-      onPick={(id) => {
-        const picked = ACTIVITY_KINDS.find((kind) => kind === id);
-        if (picked) onPick(picked);
-      }}
+      onPick={onPick}
     />
   );
 }
@@ -545,7 +457,7 @@ export function DateSheet({
   request,
   onPick,
   ...frame
-}: KindSheetProps<'date'>) {
+}: SheetKindProps<'date'>) {
   const options = useMemo(() => {
     const today = new Date();
     return Array.from(
@@ -576,17 +488,16 @@ export function PersonSheet({
   request,
   onPick,
   ...frame
-}: KindSheetProps<'person'>) {
-  const options: PickerOption[] = request.people.map((name) => ({
-    id: name,
-    name,
-    leading: <PersonAvatar name={name} />,
-  }));
+}: SheetKindProps<'person'>) {
   return (
     <OptionPickerSheet
       {...frame}
       title={request.title}
-      options={options}
+      options={request.people.map((name) => ({
+        id: name,
+        name,
+        leading: <PersonAvatar name={name} />,
+      }))}
       selectedId={
         request.people.find((name) =>
           sameName(name, request.selected),
@@ -606,7 +517,7 @@ export function NotificationAppSheet({
   request,
   onPick,
   ...frame
-}: KindSheetProps<'notificationApp'>) {
+}: SheetKindProps<'notificationApp'>) {
   const tokens = useThemeTokens();
   const listing = useInstalledApps();
   const installed = listing.kind === 'listed' ? listing.apps : null;
@@ -647,15 +558,7 @@ export function NotificationAppSheet({
       id: NONE,
       name: "Don't link",
       meta: 'Add spending yourself or with Moni',
-      leading: (
-        <Bubble>
-          <IconSymbol
-            name="link-variant-off"
-            size={20}
-            color={tokens.foreground}
-          />
-        </Bubble>
-      ),
+      leading: <IconBubble name="link-variant-off" />,
     },
     ...rows.filter((app) => !app.named).map(appOption),
   ];

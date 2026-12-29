@@ -2,7 +2,7 @@ import { applyChanges, type Change } from '@legendapp/state';
 import type { ObservablePersistPlugin, PersistMetadata } from '@legendapp/state/sync';
 
 /** Small facts the store keeps beside its tables, such as whose rows it holds. MMKV fits it as is. */
-export type FlagStore = {
+type FlagStore = {
   getString(key: string): string | undefined;
   set(key: string, value: string): void;
   clearAll(): void;

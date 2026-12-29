@@ -6,7 +6,6 @@ import {
   reviewedLately,
   reviewedProposals,
   toProposal,
-  type AlertDelivery,
   type CaptureMark,
   type Planned,
   type ReviewChanges,
@@ -23,7 +22,6 @@ import {
 import { getRecordValues, hasRow, patchRow } from '@/lib/store/helpers';
 import { commit, ledgerView, planContext } from '@/lib/store/writes';
 import { getUserId } from '@/lib/supabase/client';
-import { randomUUID } from 'expo-crypto';
 import {
   decimalToMinor,
   minorToDecimal,
@@ -34,11 +32,7 @@ import {
 } from '@repo/types';
 import { getTransactions } from './transactions';
 import { findDuplicate, type DuplicateMatch, type LedgerEntry } from '@/lib/ai/duplicates';
-import {
-  institutionOfWallet,
-  moneySideOfWallet,
-  type InstitutionWallet,
-} from '@/lib/ai/institutions';
+import { institutionOfWallet, moneySideOfWallet } from '@/lib/ai/institutions';
 import { transactionAlert, transactionPairing } from '@/lib/transactions/alert';
 import {
   getProposalLocationSnapshot,
@@ -75,25 +69,30 @@ function isReviewableRow(row: ProposedTransactionRow): boolean {
   }
 }
 
-function isUnreviewed(proposal: Pick<ProposedTransaction, 'status'>): boolean {
-  return proposal.status === 'pending';
+function readProposals(rows = getRecordValues<ProposedTransactionRow>(proposedTransactions$)): ProposedTransaction[] {
+  return rows.filter(isReviewableRow).flatMap((row) => toProposal(row) ?? []);
 }
 
-function readProposals(): ProposedTransaction[] {
-  return getRecordValues<ProposedTransactionRow>(proposedTransactions$)
-    .filter(isReviewableRow)
-    .flatMap((row) => toProposal(row) ?? []);
+/** Any other status reads as pending, as `toProposal` reads it. */
+function isReviewed(row: ProposedTransactionRow): boolean {
+  return row.status === 'approved' || row.status === 'rejected';
 }
 
-/** Safe in a reactive selector. */
+/** Skips 90 days of decided captures before adapting them. Safe in a reactive selector. */
 export function listAwaitingReview(): ProposedTransaction[] {
-  return inboxOrder(readProposals().filter(isUnreviewed));
+  const rows = getRecordValues<ProposedTransactionRow>(proposedTransactions$);
+  return inboxOrder(readProposals(rows.filter((row) => !isReviewed(row))));
 }
 
 export function isOpenProposal(id: string): boolean {
-  const row = proposedTransactions$[id].peek() as ProposedTransactionRow | undefined;
-  const proposal = row ? toProposal(row) : null;
-  return !!proposal && isUnreviewed(proposal);
+  if (!hasRow(proposedTransactions$, id)) return false;
+  const row = proposedTransactions$[id].peek() as ProposedTransactionRow;
+  return !isReviewed(row) && toProposal(row) !== null;
+}
+
+/** An open capture that reads as money, so Review and the chat draft card can show it. */
+export function isAwaitingReview(id: string): boolean {
+  return isOpenProposal(id) && isReviewableRow(proposedTransactions$[id].peek() as ProposedTransactionRow);
 }
 
 /** Safe in a reactive selector. */
@@ -115,26 +114,11 @@ export function pruneReviewHistory(now = new Date()): number {
   return old.length;
 }
 
-export async function getProposedTransactions(): Promise<ProposedTransaction[]> {
-  return listAwaitingReview();
-}
-
 /** Image-upload races leave stub rows with no amount or type. */
-export async function pruneIncompleteProposals(): Promise<number> {
-  const rows = getRecordValues<ProposedTransactionRow>(proposedTransactions$);
-  let pruned = 0;
-
-  for (const row of rows) {
-    if (isReviewableRow(row)) continue;
-    try {
-      softDelete(row.id);
-      pruned++;
-    } catch {
-      // The row is already gone.
-    }
+export async function pruneIncompleteProposals(): Promise<void> {
+  for (const row of getRecordValues<ProposedTransactionRow>(proposedTransactions$)) {
+    if (!isReviewableRow(row)) softDelete(row.id);
   }
-
-  return pruned;
 }
 
 export function proposalExists(id: string): boolean {
@@ -143,12 +127,10 @@ export function proposalExists(id: string): boolean {
 
 export async function createProposedTransaction(
   data: CreateProposedTransaction,
-  options?: { id?: string },
-): Promise<ProposedTransaction> {
+  id: string,
+): Promise<void> {
   const userId = await getUserId();
   if (!userId) throw new Error('User ID required');
-
-  const id = options?.id ?? randomUUID();
 
   proposedTransactions$[id].set({
     id,
@@ -180,12 +162,7 @@ export async function createProposedTransaction(
     deleted: false,
   });
 
-  const created = getRecordValues<ProposedTransactionRow>(proposedTransactions$).find((r) => r.id === id);
-  if (!created) throw new Error('Failed to create proposed transaction');
-  const result = toProposal(created);
-  if (!result) throw new Error('Failed to create proposed transaction');
   emitProposedTransactionsChanged();
-  return result;
 }
 
 export function reviewView(): ReviewView {
@@ -249,73 +226,45 @@ export function retireProposal(id: string): void {
 }
 
 function softDelete(id: string): void {
-  const row$ = proposedTransactions$[id] as { delete?: () => void } | undefined;
-  if (!row$?.delete) {
-    throw new Error(`Cannot delete missing proposal: ${id}`);
-  }
-  row$.delete();
+  proposedTransactions$[id].delete();
   clearProposalLocationSnapshot(id);
   emitProposedTransactionsChanged();
 }
 
-function ledgerType(type: string | null): LedgerEntry['type'] {
-  return type === 'income' || type === 'expense' || type === 'transfer' ? type : null;
-}
+type WalletFacts = Pick<LedgerEntry, 'side' | 'institutionId'>;
 
-type WalletRow = StoredRow<'wallets'>;
-
-function readWalletLookup(): Map<string, InstitutionWallet> {
+function readWalletFacts(): Map<string, WalletFacts> {
   return new Map(
-    getRecordValues<WalletRow>(wallets$).map((row) => [
-      row.id,
-      {
-        id: row.id,
-        name: row.name,
-        type: row.type,
-        notificationPackage: row.notification_package ?? null,
-      },
-    ]),
+    getRecordValues<StoredRow<'wallets'>>(wallets$).map((row) => {
+      const wallet = { ...row, notificationPackage: row.notification_package ?? null };
+      return [row.id, { side: moneySideOfWallet(wallet), institutionId: institutionOfWallet(wallet)?.id ?? null }];
+    }),
   );
 }
 
-function walletFacts(
-  wallets: ReadonlyMap<string, InstitutionWallet>,
-  walletId: string | null,
-  transferToWalletId: string | null,
-) {
-  const wallet = walletId ? wallets.get(walletId) : undefined;
-  const to = transferToWalletId ? wallets.get(transferToWalletId) : undefined;
+type Payment = Omit<LedgerEntry, 'side' | 'institutionId' | 'transferToInstitutionId'>;
+
+function ledgerEntry(payment: Payment, wallets: ReadonlyMap<string, WalletFacts>): LedgerEntry {
+  const from = wallets.get(payment.walletId ?? '');
+  const to = wallets.get(payment.transferToWalletId ?? '');
   return {
-    side: wallet ? moneySideOfWallet(wallet) : null,
-    institutionId: wallet ? (institutionOfWallet(wallet)?.id ?? null) : null,
-    transferToInstitutionId: to ? (institutionOfWallet(to)?.id ?? null) : null,
+    ...payment,
+    side: from?.side ?? null,
+    institutionId: from?.institutionId ?? null,
+    transferToInstitutionId: to?.institutionId ?? null,
   };
 }
 
-function proposalLedgerEntry(
+function proposalPayment(
   id: string,
-  proposal: Pick<
-    CreateProposedTransaction,
-    | 'type'
-    | 'walletId'
-    | 'transferToWalletId'
-    | 'currency'
-    | 'amountMinor'
-    | 'merchant'
-    | 'transactionDate'
-    | 'sourceType'
-    | keyof AlertDelivery
-  > & { pairing?: ProposedTransaction['pairing'] },
-  wallets: ReadonlyMap<string, InstitutionWallet>,
-): LedgerEntry {
-  const walletId = proposal.walletId ?? null;
-  const transferToWalletId = proposal.transferToWalletId ?? null;
+  proposal: CreateProposedTransaction & Pick<Partial<ProposedTransaction>, 'pairing'>,
+): Payment {
   return {
     id,
     kind: 'proposal',
-    type: ledgerType(proposal.type ?? null),
-    walletId,
-    transferToWalletId,
+    type: proposal.type ?? null,
+    walletId: proposal.walletId ?? null,
+    transferToWalletId: proposal.transferToWalletId ?? null,
     currency: (proposal.currency ?? 'USD').toUpperCase(),
     amountMinor: proposal.amountMinor ?? null,
     merchant: proposal.merchant ?? null,
@@ -323,46 +272,37 @@ function proposalLedgerEntry(
     fromAlert: proposal.sourceType === 'notification',
     alertKey: proposal.sourceType === 'notification' ? alertKey(proposal) : null,
     paired: !!proposal.pairing,
-    ...walletFacts(wallets, walletId, transferToWalletId),
   };
 }
 
-export async function getLedgerEntries(): Promise<LedgerEntry[]> {
-  const transactions = await getTransactions(undefined, 500);
-  const proposals = listAwaitingReview();
-  const wallets = readWalletLookup();
-  return [
+export async function getLedgerEntries(wallets = readWalletFacts()): Promise<LedgerEntry[]> {
+  const transactions = await getTransactions();
+  const payments: Payment[] = [
     ...transactions
       .filter((t) => !t.debtActivityId && !t.analysisExcluded)
-      .map((t): LedgerEntry => {
-        const walletId = t.walletId || null;
-        const transferToWalletId = t.transferToWalletId ?? null;
-        return {
-          id: t.id,
-          kind: 'transaction',
-          type: ledgerType(t.type),
-          walletId,
-          transferToWalletId,
-          currency: t.currency,
-          amountMinor: t.amountMinor,
-          merchant: t.merchant,
-          at: t.transactionDate,
-          fromAlert: t.metadata.source === 'notification',
-          alertKey: transactionAlert(t.metadata)?.key ?? null,
-          paired: !!transactionPairing(t.metadata),
-          ...walletFacts(wallets, walletId, transferToWalletId),
-        };
-      }),
-    ...proposals.map((p) => proposalLedgerEntry(p.id, p, wallets)),
+      .map((t): Payment => ({
+        id: t.id,
+        kind: 'transaction',
+        type: t.type,
+        walletId: t.walletId || null,
+        transferToWalletId: t.transferToWalletId ?? null,
+        currency: t.currency,
+        amountMinor: t.amountMinor,
+        merchant: t.merchant,
+        at: t.transactionDate,
+        fromAlert: t.metadata.source === 'notification',
+        alertKey: transactionAlert(t.metadata)?.key ?? null,
+        paired: !!transactionPairing(t.metadata),
+      })),
+    ...listAwaitingReview().map((p) => proposalPayment(p.id, p)),
   ];
+  return payments.map((payment) => ledgerEntry(payment, wallets));
 }
 
 export async function findProposalDuplicate(
   id: string,
-  proposal: Parameters<typeof proposalLedgerEntry>[1],
+  proposal: CreateProposedTransaction,
 ): Promise<DuplicateMatch | null> {
-  return findDuplicate(
-    proposalLedgerEntry(id, proposal, readWalletLookup()),
-    await getLedgerEntries(),
-  );
+  const wallets = readWalletFacts();
+  return findDuplicate(ledgerEntry(proposalPayment(id, proposal), wallets), await getLedgerEntries(wallets));
 }

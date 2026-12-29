@@ -1,10 +1,5 @@
 import { useEffect } from 'react';
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withSpring,
-  type SharedValue,
-} from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { SvgXml } from 'react-native-svg';
 import { useUniwind } from 'uniwind';
 
@@ -14,10 +9,7 @@ import {
   type MascotMood,
 } from '@/components/brand/mascot-art.generated';
 import type { MascotAct } from '@/components/brand/mascot-behaviour';
-import {
-  MascotRig,
-  type GazePoint,
-} from '@/components/brand/mascot-rig';
+import { MascotRig } from '@/components/brand/mascot-rig';
 import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import { springs } from '@repo/design';
 
@@ -30,13 +22,10 @@ export {
   type MascotAct,
 } from '@/components/brand/mascot-behaviour';
 
-type MascotVariant = 'tile' | 'light' | 'dark' | 'mono';
-
 type MascotProps = {
   mood?: MascotMood;
   size?: number;
-  variant?: MascotVariant;
-  color?: string;
+  variant?: 'tile' | 'light' | 'dark';
   pop?: boolean;
   decorative?: boolean;
   alive?: boolean;
@@ -44,30 +33,25 @@ type MascotProps = {
   /** Change it to play the same act again. */
   actId?: number | string;
   interactive?: boolean;
-  /** A finger anywhere on the page, in page coordinates, for the eyes to follow. */
-  gaze?: SharedValue<GazePoint | null>;
   testID?: string;
 };
 
 const POP_FROM = 0.6;
 
-/** `tile` and `mono` stay still, drawn from the locked art (`scripts/brand/export.py`). */
+/** `tile` stays still, drawn from the locked art (`scripts/brand/export.py`). */
 export function Mascot({
   mood = 'neutral',
   size = 72,
   variant,
-  color,
   pop = false,
   decorative = false,
   alive = false,
   act,
   actId,
   interactive = false,
-  gaze,
   testID,
 }: MascotProps) {
   const dark = useUniwind().theme === 'dark';
-  const tokens = useThemeTokens();
   const scale = useSharedValue(pop ? POP_FROM : 1);
   const shape = variant ?? (dark ? 'dark' : 'light');
 
@@ -96,7 +80,13 @@ export function Mascot({
         decorative ? 'no-hide-descendants' : 'auto'
       }
     >
-      {shape === 'light' || shape === 'dark' ? (
+      {shape === 'tile' ? (
+        <SvgXml
+          xml={MASCOT_ART.tile[mood]}
+          width={size}
+          height={size}
+        />
+      ) : (
         <MascotRig
           mood={mood}
           size={size}
@@ -105,36 +95,14 @@ export function Mascot({
           act={act}
           actId={actId}
           interactive={interactive}
-          gaze={gaze}
           testID={testID}
-        />
-      ) : (
-        <SvgXml
-          xml={
-            shape === 'mono'
-              ? MASCOT_MONO[mood]
-              : MASCOT_ART[shape][mood]
-          }
-          width={size}
-          height={size}
-          color={color ?? tokens.foreground}
         />
       )}
     </Animated.View>
   );
 }
 
-type MoniGlyphProps = {
-  size?: number;
-  color?: string;
-  accessibilityLabel?: string;
-};
-
-export function MoniGlyph({
-  size = 18,
-  color,
-  accessibilityLabel,
-}: MoniGlyphProps) {
+export function MoniGlyph({ size = 18, color }: { size?: number; color?: string }) {
   const tokens = useThemeTokens();
   return (
     <SvgXml
@@ -142,11 +110,7 @@ export function MoniGlyph({
       width={size}
       height={size}
       color={color ?? tokens.foreground}
-      accessible={accessibilityLabel != null}
-      accessibilityRole={
-        accessibilityLabel != null ? 'image' : undefined
-      }
-      accessibilityLabel={accessibilityLabel}
+      accessible={false}
     />
   );
 }

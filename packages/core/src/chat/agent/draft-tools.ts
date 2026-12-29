@@ -5,9 +5,10 @@ import {
   type SplitPerson,
   type SplitSource,
 } from '@repo/types';
-import { z } from 'zod/v4';
+import * as z from 'zod/v4';
 
 import { monthOf } from '../../calendar';
+import { compareKeys, groupBy } from '../../collections';
 import { weekdayShort } from '../../glossary';
 import { countsAsSpending } from '../../ledger';
 import type { FinanceTransaction } from '../../read-model/types';
@@ -50,9 +51,7 @@ const billView = (ledger: AgentLedger, tx: FinanceTransaction): BillView => ({
 });
 
 function byCurrency(rows: readonly FinanceTransaction[]): [string, FinanceTransaction[]][] {
-  const groups = new Map<string, FinanceTransaction[]>();
-  for (const tx of rows) groups.set(tx.currency, [...(groups.get(tx.currency) ?? []), tx]);
-  return [...groups].sort(([a], [b]) => a.localeCompare(b));
+  return [...groupBy(rows, (tx) => tx.currency)].sort(([a], [b]) => compareKeys(a, b));
 }
 
 /**

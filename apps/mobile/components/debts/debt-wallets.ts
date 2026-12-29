@@ -7,14 +7,13 @@ import { walletsForUser$ } from '@/lib/finance/selectors';
 import { openSheet } from '@/lib/sheet/sheet-store';
 
 /** A debt's money moves only through wallets in its own currency. */
-export function useDebtWallets(currency: string): { wallets: FinanceWallet[] } {
+export function useDebtWallets(currency: string): FinanceWallet[] {
   const { user } = useAuth();
   const all = useValue(walletsForUser$(user?.id ?? null));
-  const wallets = useMemo(
+  return useMemo(
     () => all.filter((wallet) => wallet.currency === currency),
     [all, currency],
   );
-  return { wallets };
 }
 
 /** `NO_WALLET` when no money moved; null before one is chosen. */

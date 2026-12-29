@@ -1,6 +1,6 @@
 import { mdiBattery, mdiChevronDown, mdiChevronRight, mdiSignal, mdiWifi } from '@mdi/js';
+import { MdiIcon } from '@/components/mdi-icon';
 import { HeroBubble } from './hero-parts';
-import { MdiIcon } from './parts';
 import { SpentSample } from './spent-sample';
 
 const ROWS = [

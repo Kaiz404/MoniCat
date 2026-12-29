@@ -77,10 +77,10 @@ describe('pulling a table larger than the server returns in one response', () =>
     expect(heldIds()).toHaveLength(1000);
   });
 
-  it('asks for pages from where the last one stopped, ending once it holds the rows the server counted', async () => {
+  it('asks for as many pages as the server counted, each from the row the last one ended on', async () => {
     server.tables.set('transactions', rows(2500));
     await launch();
-    expect(pullsOfTransactions()).toEqual(['transactions 0-999', 'transactions 1000-1999', 'transactions 2000-2999']);
+    expect(pullsOfTransactions()).toEqual(['transactions 0-999', 'transactions 999-1998', 'transactions 1998-2997']);
   });
 
   it('asks once for a table smaller than a page', async () => {
@@ -105,7 +105,7 @@ describe('pulling a table larger than the server returns in one response', () =>
     await syncState(store.transactions$).get().sync?.();
     await settle();
     expect(heldIds()).toHaveLength(2300);
-    expect(pullsOfTransactions()).toEqual(['transactions 0-999', 'transactions 1000-1999']);
+    expect(pullsOfTransactions()).toEqual(['transactions 0-999', 'transactions 999-1998']);
   });
 
   it('keeps what the device holds when a later page fails offline, then pulls again', async () => {

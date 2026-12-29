@@ -1,0 +1,68 @@
+diff --git a/sync.js b/sync.js
+index 15663ad..7360bd3 100644
+--- a/sync.js
++++ b/sync.js
+@@ -628,6 +628,19 @@ async function doChangeLocal(changeInfo) {
+     }
+   }
+ }
++// A write holds the rows it sends as they were, to tell what changes before the answer comes. No other row needs a copy.
++function cloneChanged(value, changes) {
++  if (!state.isPlainObject(value) || changes.some(({ path }) => path.length === 0)) {
++    return clone2(value);
++  }
++  const out = { ...value };
++  for (const key of new Set(changes.map(({ path }) => path[0]))) {
++    if (key in out) {
++      out[key] = clone2(out[key]);
++    }
++  }
++  return out;
++}
+ async function doChangeRemote(changeInfo) {
+   var _a, _b;
+   if (!changeInfo)
+@@ -660,8 +673,8 @@ async function doChangeRemote(changeInfo) {
+     if (waitForSetParam) {
+       await waitForSet(waitForSetParam, changesRemote, obs$.peek());
+     }
+-    let value = clone2(obs$.peek());
+     const transformSave = (_a = syncOptions == null ? void 0 : syncOptions.transform) == null ? void 0 : _a.save;
++    let value = transformSave ? clone2(obs$.peek()) : cloneChanged(obs$.peek(), changesRemote);
+     if (transformSave) {
+       value = transformSave(value);
+     }
+diff --git a/sync.mjs b/sync.mjs
+index fd3595e..6b5fd22 100644
+--- a/sync.mjs
++++ b/sync.mjs
+@@ -626,6 +626,19 @@ async function doChangeLocal(changeInfo) {
+     }
+   }
+ }
++// A write holds the rows it sends as they were, to tell what changes before the answer comes. No other row needs a copy.
++function cloneChanged(value, changes) {
++  if (!isPlainObject(value) || changes.some(({ path }) => path.length === 0)) {
++    return clone2(value);
++  }
++  const out = { ...value };
++  for (const key of new Set(changes.map(({ path }) => path[0]))) {
++    if (key in out) {
++      out[key] = clone2(out[key]);
++    }
++  }
++  return out;
++}
+ async function doChangeRemote(changeInfo) {
+   var _a, _b;
+   if (!changeInfo)
+@@ -658,8 +671,8 @@ async function doChangeRemote(changeInfo) {
+     if (waitForSetParam) {
+       await waitForSet(waitForSetParam, changesRemote, obs$.peek());
+     }
+-    let value = clone2(obs$.peek());
+     const transformSave = (_a = syncOptions == null ? void 0 : syncOptions.transform) == null ? void 0 : _a.save;
++    let value = transformSave ? clone2(obs$.peek()) : cloneChanged(obs$.peek(), changesRemote);
+     if (transformSave) {
+       value = transformSave(value);
+     }

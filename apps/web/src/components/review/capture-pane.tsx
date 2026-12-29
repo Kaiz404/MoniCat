@@ -11,10 +11,8 @@ import {
   merchantHistory,
   receiptMatchText,
   retypeEdits,
-  reviewStatus,
   similarMatches,
   similarRule,
-  timesFiled,
   type FinanceProposal,
   type FinanceTransaction,
   type ReviewEdits,
@@ -25,7 +23,7 @@ import {
 import type { TransactionType } from '@repo/types';
 import { useEffect, useState, type ReactNode } from 'react';
 import { NewCategoryDialog, newCategoryAction } from '@/components/categories/new-category';
-import { AmountInput } from '@/components/controls/amount-input';
+import { InPlace } from '@/components/controls/in-place';
 import { Select, type SelectAction, type SelectOption } from '@/components/controls/select';
 import { Icon } from '@/components/icon';
 import { Bubble, Glyph } from '@/components/ledger/glyph';
@@ -35,7 +33,7 @@ import { captureSource } from '@/lib/ledger/format';
 import type { Ledger } from '@/lib/ledger/use-ledger';
 import { useReceiptPhoto } from '@/lib/receipt-photo';
 import { captureName } from '@/lib/review-view';
-import { Fact } from './fact';
+import { FiledAs, StatusPill } from './fact';
 import { SourceBubble } from './source-bubble';
 
 
@@ -106,12 +104,6 @@ export function CapturePane({
   const at = capture.transactionDate ?? capture.createdAt;
   const ago = daysAgo(calendar.dayKey(capture.notificationReceivedAt ?? at), calendar.dayKey(now));
   const whenAt = (time: string) => `${dayLabel(calendar.dayKey(time), calendar.dayKey(now))} at ${clockTime(time, calendar)}`;
-  const pill = reviewStatus({
-    hasWallet: Boolean(next.walletId),
-    paired: Boolean(capture.pairing),
-    maybeDuplicate: false,
-    timesFiled: timesFiled(next, ledger.transactions),
-  });
   const month = calendar.monthKey(now);
   const canSimilar = capture.sourceType === 'notification' && edits.type === undefined && type !== 'transfer';
   const rule = similar ? similarRule(capture, edits) : null;
@@ -122,22 +114,9 @@ export function CapturePane({
     : undefined;
   const needsWallet = !next.walletId;
   const match = payment ? receiptMatchText(payment, projection.walletsById[payment.walletId]?.name, ledger.aliases, calendar) : null;
-  const filedAs = (categoryId: string | null, walletId: string | null) => {
-    const filed = categoryId ? projection.categoriesById[categoryId] : undefined;
-    const into = walletId ? projection.walletsById[walletId] : undefined;
-    return (
-      <>
-        <Fact icon={filed?.icon ?? 'help-circle-outline'} color={filed?.color ?? null}>
-          {filed?.name ?? 'No category'}
-        </Fact>
-        {into && (
-          <Fact mdi icon={into.icon} color={into.color}>
-            {into.name}
-          </Fact>
-        )}
-      </>
-    );
-  };
+  const filedAs = (categoryId: string | null, walletId: string | null) => (
+    <FiledAs category={projection.categoriesById[categoryId ?? '']} wallet={projection.walletsById[walletId ?? '']} />
+  );
 
   const set = (patch: ReviewEdits) => {
     onEdits({ ...edits, ...patch });
@@ -155,31 +134,17 @@ export function CapturePane({
     }
     setEditing(null);
   };
-  const escape = (event: React.KeyboardEvent) => {
-    if (event.key !== 'Escape') return;
-    event.stopPropagation();
-    setEditing(null);
-  };
   const editor = (label: string, className: string) => (
-    <form
-      className={`in-place ${className}`}
-      onSubmit={(event) => {
-        event.preventDefault();
-        saveEdit();
-      }}
-    >
-      {editing === 'amount' ? (
-        <AmountInput currency={capture.currency} aria-label={label} autoFocus value={draft} onValue={setDraft} onKeyDown={escape} />
-      ) : (
-        <input aria-label={label} autoFocus value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={escape} />
-      )}
-      <button type="button" className="icon-round press" aria-label="Cancel" onClick={() => setEditing(null)}>
-        <Icon name="chevron-left" size={18} />
-      </button>
-      <button type="submit" className="icon-round icon-round-ink press" aria-label="Save">
-        <Glyph name="check" size={18} />
-      </button>
-    </form>
+    <InPlace
+      label={label}
+      className={className}
+      currency={editing === 'amount' ? capture.currency : undefined}
+      value={draft}
+      cancelIcon="chevron-left"
+      onValue={setDraft}
+      onSave={saveEdit}
+      onCancel={() => setEditing(null)}
+    />
   );
   const row = <T extends string>(
     label: string,
@@ -239,11 +204,7 @@ export function CapturePane({
                 {ago && <span className="capture-ago">, {ago}</span>}
               </span>
             </span>
-            {pill && (
-              <span className="tone-pill" data-tone={pill.tone}>
-                {pill.label}
-              </span>
-            )}
+            <StatusPill capture={next} transactions={ledger.transactions} />
           </div>
           {capture.sourceType === 'notification' && <blockquote className="source-quote">“{capture.notificationBody ?? capture.sourceText ?? ''}”</blockquote>}
           {capture.sourceType === 'text' && (
@@ -278,7 +239,7 @@ export function CapturePane({
               </span>
             )}
             {editing === 'amount' ? (
-              editor('Amount', 'capture-amount-edit')
+              editor('Amount', 'in-place-amount')
             ) : (
               <span className="capture-amount">
                 <span className="num hero-amount" data-testid="capture-amount">

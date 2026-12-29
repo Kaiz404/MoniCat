@@ -1,6 +1,8 @@
 import type { UpcomingBill } from '@repo/types';
 import { View } from 'react-native';
 
+import { RowText } from '@/components/transaction/row-text';
+import { IconBubble } from '@/components/ui/icon-bubble';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { ListCard } from '@/components/ui/list-card';
 import { Press } from '@/components/ui/press';
@@ -47,7 +49,7 @@ type BillsListProps = {
   currency: string;
   /** Without it the header shows no total. */
   monthEnd?: string;
-  onOpen?: (bill: UpcomingBill) => void;
+  onOpen: (bill: UpcomingBill) => void;
   onAdd?: () => void;
 };
 
@@ -91,45 +93,7 @@ export function BillsList({
           const look = looks[bill.seriesKey];
           const due = dueLabel(bill.dueDate, now);
           const amount = formatMoney(bill.amountMinor, bill.currency);
-          const body = (
-            <>
-              <TintBubble
-                icon={resolveTransactionIcon(
-                  look?.icon ?? 'repeat',
-                  'expense',
-                )}
-                color={look?.color ?? null}
-              />
-              <View className="min-w-0 flex-1">
-                <Text
-                  variant="rowTitle"
-                  className="text-foreground"
-                  numberOfLines={1}
-                >
-                  {bill.name}
-                </Text>
-                <Text
-                  variant="meta"
-                  className="text-muted"
-                  numberOfLines={1}
-                >
-                  <Text
-                    className={`font-display-bold ${toneClass[due.tone]}`}
-                  >
-                    {due.text}
-                  </Text>
-                  {look?.wallet ? `, ${look.wallet}` : ''}
-                </Text>
-              </View>
-              <Text
-                className="text-[15px] leading-5 text-ink-2"
-                style={{ fontVariant: ['tabular-nums'] }}
-              >
-                {amount}
-              </Text>
-            </>
-          );
-          return onOpen ? (
+          return (
             <Press
               key={bill.seriesKey}
               testID={tid('budget', 'bills', 'row', bill.name)}
@@ -137,22 +101,38 @@ export function BillsList({
               onPress={() => onOpen(bill)}
               className="min-h-[66px] flex-row items-center gap-3.5 py-3 pl-[18px] pr-3"
             >
-              {body}
+              <TintBubble
+                icon={resolveTransactionIcon(
+                  look?.icon ?? 'repeat',
+                  'expense',
+                )}
+                color={look?.color ?? null}
+              />
+              <RowText
+                title={bill.name}
+                meta={
+                  <>
+                    <Text
+                      className={`font-display-bold ${toneClass[due.tone]}`}
+                    >
+                      {due.text}
+                    </Text>
+                    {look?.wallet ? `, ${look.wallet}` : ''}
+                  </>
+                }
+              />
+              <Text
+                className="text-[15px] leading-5 text-ink-2"
+                style={{ fontVariant: ['tabular-nums'] }}
+              >
+                {amount}
+              </Text>
               <IconSymbol
                 name="chevron-right"
                 size={20}
                 color={tokens.muted}
               />
             </Press>
-          ) : (
-            <View
-              key={bill.seriesKey}
-              accessible
-              accessibilityLabel={`${bill.name}, ${amount}, ${due.text}${look?.wallet ? `, from ${look.wallet}` : ''}`}
-              className="min-h-[66px] flex-row items-center gap-3.5 px-[18px] py-3"
-            >
-              {body}
-            </View>
           );
         })}
         {onAdd ? (
@@ -162,13 +142,10 @@ export function BillsList({
             onPress={onAdd}
             className="min-h-[66px] flex-row items-center gap-3.5 py-3 pl-[18px] pr-3"
           >
-            <View className="h-[42px] w-[42px] items-center justify-center rounded-full border-[1.5px] border-dashed border-inactive">
-              <IconSymbol
-                name="plus"
-                size={20}
-                color={tokens.foreground}
-              />
-            </View>
+            <IconBubble
+              name="plus"
+              fill="border-[1.5px] border-dashed border-inactive"
+            />
             <Text
               variant="rowTitle"
               className="min-w-0 flex-1 text-foreground"

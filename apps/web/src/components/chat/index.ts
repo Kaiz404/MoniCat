@@ -1,1 +1,0 @@
-export { askMoniAbout } from './ask';

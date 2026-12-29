@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 
 import type { IconSymbolName } from '@/components/ui/icon-symbol';
-import type { SheetFrameProps } from '@/components/ui/sheet/sheet';
+import type { SheetKindProps } from '@/components/ui/sheet/sheet';
 import { Text } from '@/components/ui/text';
 import { isXiaomiPhone, type SettingsGuide } from '@/lib/notifications/battery';
 
@@ -32,10 +32,10 @@ function guideFor(guide: SettingsGuide, xiaomi: boolean): Guide {
 }
 
 export function SettingsGuideSheet({
-  guide,
-  onOpenSettings,
+  request: { guide },
+  onPick,
   ...frame
-}: SheetFrameProps & { guide: SettingsGuide; onOpenSettings: () => void }) {
+}: SheetKindProps<'settingsGuide'>) {
   const { title, icon, why, steps } = guideFor(guide, isXiaomiPhone());
   return (
     <AskSheet
@@ -44,7 +44,7 @@ export function SettingsGuideSheet({
       title={title}
       icon={icon}
       disc="lemon"
-      action={{ part: 'open-settings', label: 'Open settings', onPress: onOpenSettings }}
+      action={{ part: 'open-settings', label: 'Open settings', onPress: () => onPick(true) }}
     >
       <View className="gap-4">
         <Text className="text-[15px] leading-[21px] text-ink-2">{why}</Text>

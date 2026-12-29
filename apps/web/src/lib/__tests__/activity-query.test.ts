@@ -5,6 +5,7 @@ import {
   activityCsv,
   activityQueryString,
   checkReason,
+  countActivity,
   nextSort,
   noMatchLine,
   deleteWords,
@@ -96,6 +97,11 @@ describe('selectActivity', () => {
     expect(titles(selectActivity(rows, { ...DEFAULT_QUERY, saved: 'auto' }, october))).toEqual(["Touch 'n Go reload"]);
     expect(checkReason({ kind: 'expense', categoryId: null, hasPlace: true, debt: false })).toBe('No category');
     expect(checkReason({ kind: 'expense', categoryId: null, hasPlace: false, debt: true })).toBeNull();
+  });
+
+  it('counts the rows it would list', () => {
+    const count = (over: Partial<typeof DEFAULT_QUERY>) => countActivity(rows, { ...DEFAULT_QUERY, ...over }, october);
+    expect([count({}), count({ saved: 'check' }), count({ saved: 'auto' }), count({ q: 'rm23, shell' }), count({ q: 'nothing' })]).toEqual([5, 1, 1, 2, 0]);
   });
 
   it('sorts by amount as money moved, spending most first, and flips on a second click', () => {

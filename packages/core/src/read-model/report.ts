@@ -7,13 +7,14 @@ import {
   daysInMonth,
   firstDayOf,
   isMonthKey,
-  lastDayOf,
   type MonthKey,
   parseDayKey,
   shiftMonth,
 } from '../calendar';
+import { newestFirst } from '../collections';
 import { formatMoney, monthShort } from '../glossary';
 import { countsAsSpending, spendOf } from '../ledger';
+import { monthRange } from './activity-filter';
 import { merchantName, topMerchants, type MerchantSpend } from './merchants';
 import type { FinanceCategory, FinanceTransaction } from './types';
 
@@ -80,10 +81,6 @@ export type ReportInput = {
 };
 
 const TOP_MERCHANTS = 5;
-
-function monthRange(month: MonthKey): ReportRange {
-  return { from: firstDayOf(month), to: lastDayOf(month) };
-}
 
 /**
  * A past month against the whole month before. The running month against the same days of the
@@ -161,7 +158,7 @@ export function spendingRows(
     .filter((transaction) => countsAsSpending(transaction) && calendar.monthKey(transaction.transactionDate) === month)
     .map((transaction) => withName(transaction, aliases))
     .filter((transaction) => isInScope(transaction, scope, calendar))
-    .sort((a, b) => b.transactionDate.localeCompare(a.transactionDate));
+    .sort(newestFirst);
 }
 
 /** A month's spending in one currency, newest first; `categoryId` narrows it to one category. */
@@ -179,7 +176,7 @@ export function monthSpend(
         (categoryId === undefined || transaction.categoryId === categoryId) &&
         calendar.monthKey(transaction.transactionDate) === month,
     )
-    .sort((a, b) => b.transactionDate.localeCompare(a.transactionDate));
+    .sort(newestFirst);
 }
 
 function withName(transaction: FinanceTransaction, aliases: Aliases): FinanceTransaction {

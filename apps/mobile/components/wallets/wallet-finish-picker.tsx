@@ -1,4 +1,3 @@
-import { Canvas } from '@shopify/react-native-skia';
 import { useIsFocused } from 'expo-router';
 import { Keyboard, View } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
@@ -6,7 +5,7 @@ import { walletFinishes, walletFinishIds, type WalletFinish } from '@repo/design
 
 import { Press } from '@/components/ui/press';
 import { Text } from '@/components/ui/text';
-import { FinishArt } from '@/components/wallets/finish-art';
+import { FinishCanvas } from '@/components/wallets/finish-art';
 import { PickRail } from '@/components/wallets/pick-rail';
 import { tid } from '@/lib/test-ids';
 import { useMotionClock } from '@/lib/theme/motion-clock';
@@ -78,18 +77,13 @@ function FinishSwatch({
           style={{ width: SWATCH_WIDTH, height: SWATCH_HEIGHT, backgroundColor: color }}
         >
           {finish === 'plain' ? null : (
-            <Canvas
-              pointerEvents="none"
-              style={{ position: 'absolute', left: 0, top: 0, width: SWATCH_WIDTH, height: SWATCH_HEIGHT }}
-            >
-              <FinishArt
-                finish={finish}
-                color={color}
-                width={SWATCH_WIDTH}
-                height={SWATCH_HEIGHT}
-                clock={clock}
-              />
-            </Canvas>
+            <FinishCanvas
+              finish={finish}
+              color={color}
+              width={SWATCH_WIDTH}
+              height={SWATCH_HEIGHT}
+              clock={clock}
+            />
           )}
         </View>
       </View>

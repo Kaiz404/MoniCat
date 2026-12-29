@@ -27,8 +27,15 @@ type FeedParams = {
 const PULL_RETRY = { infinite: true, backoff: 'exponential', delay: 1_000, maxDelay: 5 * 60_000 } as const;
 /** Whose rows the device holds, kept beside them. */
 const HELD_ACCOUNT = 'held-account';
+/** When a full pull of every table last landed for that account, by the device's clock. */
+const FULL_PULL_AT = 'full-pull-at';
 /** Marks a table a pull has landed for on this device since its rows were last cleared. */
 const landedFlag = (table: SyncedTable) => `landed:${table}`;
+/**
+ * The newest server stamp a pull of a table has brought, where its next one starts. Legend-State's lastSync also moves
+ * with each row the feed brings or this device writes, past rows changed before those that never reached it.
+ */
+const readTo = (table: SyncedTable) => `read-to:${table}`;
 /** How long a table's first pull, on a device no pull of it has reached, may go without landing before it counts as lost (M5). */
 const FIRST_PULL_WAIT = 10_000;
 /** How long a catch-up waits for the rest of one rejoin's channels before it asks. */
@@ -46,13 +53,16 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const isNewAccount = (user: { created_at?: string } | undefined) =>
   !!user?.created_at && Date.now() - Date.parse(user.created_at) < DAY_MS;
 
+const stampOf = (row: Row) => Date.parse(String(row.updated_at)) || 0;
+const newestOf = (rows: Row[]) => rows.reduce((latest, row) => Math.max(latest, stampOf(row)), 0);
+
 /** What signing out does on one platform besides clearing the store, such as the phone's capture queue. */
-export type SignOutEffects = {
+type SignOutEffects = {
   beforeClear?: () => void | Promise<void>;
   afterClear?: () => void | Promise<void>;
 };
 
-export type CreateMoniStoreOptions = {
+type CreateMoniStoreOptions = {
   supabase: MoniSupabase;
   persist: MoniPersist;
   uuid: () => string;
@@ -130,11 +140,13 @@ export function createMoniStore({ supabase, persist, uuid, platform }: CreateMon
     return result.row;
   };
 
-  /** Tables whose next pull reads every row and leaves the device holding what the server holds. */
+  /** Tables whose next pull reads every live row and leaves the device holding what the server holds, as a table's first pull does. */
   const fullPulls = new Set<SyncedTable>();
+  /** Set while a full pull of every table is owed; `fullPulls` alone also holds a single table a catch-up overflowed. */
+  let everyTableOwed = false;
 
   /**
-   * What a full pull hands Legend-State: the server's rows, and a deleted mark for each row the device
+   * What a full pull hands Legend-State: the server's live rows, and a deleted mark for each row the device
    * held when the pull began that the server no longer holds. Legend-State's own reset empties the
    * table first, which also drops a row this device made that has not landed yet, and with it the
    * write. So a row is never marked while a write to it is pending, nor when one landed during the
@@ -147,32 +159,68 @@ export function createMoniStore({ supabase, persist, uuid, platform }: CreateMon
     return [...rows, ...gone.map((id) => ({ id, deleted: true }))];
   }
 
+  /** Legend-State stores a pull's rows in the microtasks after it is handed them. A mark written before that would skip them for good if the app were killed in between. */
+  function onceStored(mark: () => void): void {
+    const account = accountNumber;
+    setTimeout(() => {
+      if (account === accountNumber) mark();
+    });
+  }
+
   const fullList = async (table: SyncedTable, cut: AbortSignal): Promise<ListResult> => {
     const heldBefore = Object.keys((tables[table].peek() as Record<string, unknown> | undefined) ?? {});
     const seq = rowSync.seq();
     const result = await gateway.list(table, undefined, cut);
     if (!result.ok) return result;
     fullPulls.delete(table);
+    if (everyTableOwed && !fullPulls.size) {
+      everyTableOwed = false;
+      onceStored(() => persist.flags.set(FULL_PULL_AT, String(Date.now())));
+    }
     return { ok: true as const, rows: leavingOnlyServerRows(table, heldBefore, rowSync.landedSince(table, seq), result.rows) };
   };
 
   /**
-   * Each pull of a table still out, under the wake it started in. A sign-in asks for every table twice
-   * at once (the screens' wait for auth and `pullAll`), and a pull asked for while one is out joins it.
+   * Each pull of a table still out, under the wake it started in. A pull asked for while one is out
+   * joins it, as Legend-State's own retry of a pull `wake` dropped does when Retry has sent another,
+   * unless it needs the whole table and the one out brings only what changed.
    */
-  const pullsOut = new Map<SyncedTable, { cut: AbortSignal; result: Promise<ListResult> }>();
+  const pullsOut = new Map<SyncedTable, { cut: AbortSignal; full: boolean; result: Promise<ListResult> }>();
   function pull(table: SyncedTable, lastSync: number | undefined): Promise<ListResult> {
     const cut = rowSync.woken();
+    const since = Number(persist.flags.getString(readTo(table)));
+    const full = fullPulls.has(table) || !lastSync || !since;
     const out = pullsOut.get(table);
-    if (out?.cut === cut) return out.result;
+    if (out?.cut === cut && (out.full || !full)) return out.result;
     if (!overdueTimers.has(table) && !persist.flags.getString(landedFlag(table))) {
       overdueTimers.set(table, setTimeout(() => overdue$[table].set(true), FIRST_PULL_WAIT));
     }
-    const result = (fullPulls.has(table) ? fullList(table, cut) : gateway.list(table, lastSync, cut)).finally(() => {
+    const result = (full ? fullList(table, cut) : gateway.list(table, since - CATCH_UP_MARGIN, cut)).finally(() => {
       if (pullsOut.get(table)?.result === result) pullsOut.delete(table);
     });
-    pullsOut.set(table, { cut, result });
+    void result.then((landed) => {
+      if (!landed.ok) return;
+      const newest = newestOf(landed.rows);
+      if (full || newest > since) onceStored(() => persist.flags.set(readTo(table), String(newest)));
+    }, () => {});
+    pullsOut.set(table, { cut, full, result });
     return result;
+  }
+
+  /**
+   * The rows of a pull worth handing Legend-State, which takes as long to merge one the device already
+   * holds as a new one, and a launch's full pull is nearly all of those. The newest always goes, as
+   * Legend-State takes its lastSync from it. Compared by value: a refused edit keeps the stamp of the row it changed.
+   */
+  function newToDevice(table: SyncedTable, rows: Row[]): Row[] {
+    const newest = newestOf(rows);
+    const held = (tables[table].peek() as Record<string, Row> | undefined) ?? {};
+    const same = (row: Row, mine: Row) =>
+      Object.entries(row).every(([key, value]) => value === mine[key] || JSON.stringify(value) === JSON.stringify(mine[key]));
+    return rows.filter((row) => {
+      const mine = held[String(row.id)];
+      return !mine || row.deleted || stampOf(row) === newest || !same(row, mine);
+    });
   }
 
   // `wake` (Retry, the network or the app coming back) drops a pull still waiting, as it does a write.
@@ -186,7 +234,7 @@ export function createMoniStore({ supabase, persist, uuid, platform }: CreateMon
       persist.flags.set(landedFlag(table), '1');
       see(result.rows);
       if (catchUpOwed) askCatchUp();
-      return result.rows;
+      return newToDevice(table, result.rows);
     }
     if (result.reauth) reauth();
     // Thrown, so Legend-State's retry runs it again.
@@ -354,22 +402,23 @@ export function createMoniStore({ supabase, persist, uuid, platform }: CreateMon
     });
   }
 
+  /** In the order they are asked for: a phone or browser sends 5 or 6 requests at a time, so what the first screen draws goes first. */
   const tables = {
     wallets: observable(syncTable('wallets')),
     transactions: observable(syncTable('transactions')),
     categories: observable(syncTable('categories')),
-    tags: observable(syncTable('tags')),
-    transaction_tags: observable(syncTable('transaction_tags')),
     category_budgets: observable(syncTable('category_budgets')),
     debts: observable(syncTable('debts')),
     debt_activities: observable(syncTable('debt_activities')),
     proposed_transactions: observable(syncTable('proposed_transactions')),
     recurring_overrides: observable(syncTable('recurring_overrides')),
-    auto_add_rules: observable(syncTable('auto_add_rules')),
     merchant_aliases: observable(syncTable('merchant_aliases')),
-    place_memories: observable(syncTable('place_memories')),
     user_category_prefs: observable(syncTable('user_category_prefs')),
     splits: observable(syncTable('splits')),
+    auto_add_rules: observable(syncTable('auto_add_rules')),
+    place_memories: observable(syncTable('place_memories')),
+    tags: observable(syncTable('tags')),
+    transaction_tags: observable(syncTable('transaction_tags')),
   } satisfies Record<SyncedTable, Observable<unknown>>;
 
   /** The profile's read still out and the account it is for; a read asked for meanwhile joins it, as a table's pull does. */
@@ -445,6 +494,9 @@ export function createMoniStore({ supabase, persist, uuid, platform }: CreateMon
    * token) leaves its rows on the device, unsent ones included, so when the device holds another
    * account's, the platform's sign-out clean-up runs and the store is cleared first. Sync stays off
    * until then, so nothing of that account is shown or sent under this one.
+   *
+   * `fullReset` is an app opening. A change the feed and the pulls both missed stays missed until every
+   * row is read again, but that costs mobile data at each open, so it happens once a day.
    */
   async function startSync(options: { fullReset?: boolean } = {}, effects: Pick<SignOutEffects, 'beforeClear'> = {}): Promise<void> {
     const { data } = await supabase.auth.getSession();
@@ -457,26 +509,54 @@ export function createMoniStore({ supabase, persist, uuid, platform }: CreateMon
       await clearStore();
     }
     persist.flags.set(HELD_ACCOUNT, userId);
+    const fullReset = options.fullReset && fullPullDue();
+    // Before auth opens, which starts a pull of every table a screen is waiting on.
+    if (fullReset) wantWholeTables();
     authReady$.set(true);
-    return enableStoreSync(options);
+    return enableStoreSync({ fullReset });
+  }
+
+  /** False while the rows here are another account's, which `startSync` clears before it turns sync on. */
+  const holdsRowsOf = (userId: string) => persist.flags.getString(HELD_ACCOUNT) === userId;
+
+  /** A clock set back can leave a time still to come, which counts as none. */
+  function fullPullDue(): boolean {
+    const age = Date.now() - Number(persist.flags.getString(FULL_PULL_AT));
+    return !(age >= 0 && age < DAY_MS);
+  }
+
+  /** For a device that has lost rows it stored: the next open reads every table whole, whenever the last time was. */
+  function oweFullPull(): void {
+    try {
+      persist.flags.set(FULL_PULL_AT, '');
+    } catch {
+      // The storage that lost the rows may refuse this too; the daily pull still comes.
+    }
+  }
+
+  const tableNames = Object.keys(tables) as SyncedTable[];
+  function wantWholeTables(): void {
+    everyTableOwed = true;
+    tableNames.forEach((table) => fullPulls.add(table));
   }
 
   async function pullAll(options: { fullReset?: boolean }): Promise<void> {
     if (!authReady$.get()) return;
-    const opened = async (obs$: ObservableParam): Promise<boolean> => {
+    if (options.fullReset) wantWholeTables();
+    const opened = (obs$: ObservableParam): Promise<unknown> => {
       const state$ = syncState(obs$);
       state$.assign({ isSyncEnabled: true, isPersistEnabled: true, error: undefined });
-      await when(state$.isPersistLoaded);
-      return (options.fullReset ?? false) || !state$.isLoaded.peek();
+      return when(state$.isPersistLoaded);
     };
-    // A table's full pull is `list`'s work. Legend-State's reset is for the preferences, which
-    // hold no rows to lose. Neither stamps lastSync from the device's clock: a fast one would skip rows
-    // the server stamps before it.
-    for (const table of Object.keys(tables) as SyncedTable[]) {
-      if (await opened(tables[table])) fullPulls.add(table);
-      await syncState(tables[table]).get().sync?.();
+    // Nothing here stamps lastSync from the device's clock: a fast one would skip rows the server stamps before it.
+    for (const table of tableNames) {
+      await opened(tables[table]);
+      // The screens' wait for auth may have asked for the whole table already; Legend-State would merge the same rows twice.
+      const out = pullsOut.get(table);
+      if (!out?.full || out.cut !== rowSync.woken()) await syncState(tables[table]).get().sync?.();
     }
-    await syncState(profilePreferences$).get().sync?.({ resetLastSync: await opened(profilePreferences$) });
+    await opened(profilePreferences$);
+    await syncState(profilePreferences$).get().sync?.();
     await markStepsOnServer();
     keepFirstWalletCurrency();
   }
@@ -484,7 +564,7 @@ export function createMoniStore({ supabase, persist, uuid, platform }: CreateMon
   /** The user's Retry: drops what is stuck, sends every waiting write now, and pulls again. */
   function retryNow(): Promise<void> {
     wake();
-    return enableStoreSync();
+    return enableStoreSync({ fullReset: true });
   }
 
   let stopKeepingCurrency: (() => void) | null = null;
@@ -567,6 +647,8 @@ export function createMoniStore({ supabase, persist, uuid, platform }: CreateMon
     accountNumber += 1;
     onboardingSent.clear();
     rowSync.reset();
+    everyTableOwed = false;
+    fullPulls.clear();
     clearTimeout(catchUpTimer);
     catchUpOwed = false;
     catchUpAgain = false;
@@ -642,6 +724,8 @@ export function createMoniStore({ supabase, persist, uuid, platform }: CreateMon
     setViewPref,
     viewPref,
     startSync,
+    holdsRowsOf,
+    oweFullPull,
     enableStoreSync,
     whenStoreSynced,
     whenPulled,

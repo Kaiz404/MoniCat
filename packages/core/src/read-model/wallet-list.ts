@@ -1,5 +1,6 @@
 import type { MinorAmount } from '@repo/types';
 
+import { compareKeys, groupBy } from '../collections';
 import { currencyInfo } from '../currencies';
 import { formatMoney } from '../glossary';
 import { walletEffect } from '../ledger';
@@ -126,16 +127,14 @@ export function walletGroups(
   balances: Readonly<Record<string, MinorAmount>>,
   mainCurrency: string,
 ): WalletGroup[] {
-  const byCurrency = new Map<string, FinanceWallet[]>();
-  for (const wallet of wallets) byCurrency.set(wallet.currency, [...(byCurrency.get(wallet.currency) ?? []), wallet]);
-  return [...byCurrency.entries()]
+  return [...groupBy(wallets, (wallet) => wallet.currency)]
     .map(([currency, members]) => ({
       currency,
       main: currency === mainCurrency,
       wallets: members,
       totalMinor: members.reduce((sum, wallet) => sum + Number(balances[wallet.id] ?? 0), 0),
     }))
-    .sort((a, b) => (a.main ? -1 : b.main ? 1 : a.currency.localeCompare(b.currency)));
+    .sort((a, b) => (a.main ? -1 : b.main ? 1 : compareKeys(a.currency, b.currency)));
 }
 
 /**

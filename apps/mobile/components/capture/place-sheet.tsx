@@ -28,27 +28,23 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useUniwind } from 'uniwind';
 
-import { FieldBubble } from '@/components/ui/field-bubble';
 import { FALLBACK_REGION } from '@/components/map/map-style';
 import { mapsAvailable } from '@/components/map/maps-available';
 import { Button } from '@/components/ui/button';
-import {
-  IconSymbol,
-  type IconSymbolName,
-} from '@/components/ui/icon-symbol';
+import { IconSymbol } from '@/components/ui/icon-symbol';
 import { LayoutView } from '@/components/ui/layout-view';
+import { FieldGlyph } from '@/components/ui/picker-field';
 import { Press } from '@/components/ui/press';
 import { SearchField } from '@/components/ui/search-field';
 import {
   Sheet,
   SheetDragArea,
   SheetScrollView,
-  type SheetFrameProps,
+  type SheetKindProps,
 } from '@/components/ui/sheet/sheet';
 import { Text } from '@/components/ui/text';
 import { TintBubble } from '@/components/ui/transaction-row';
 import { useThemeTokens } from '@/hooks/use-theme-tokens';
-import type { PlacePick } from '@/lib/capture/entry-place';
 import {
   distanceWords,
   nearPlaces,
@@ -68,7 +64,6 @@ import {
   type GoogleSearch,
 } from '@/lib/places/place-search';
 import type { PlacePrediction } from '@repo/types';
-import type { SheetRequestOf } from '@/lib/sheet/sheet-store';
 import { tid } from '@/lib/test-ids';
 import { resolveTransactionIcon } from '@/lib/transactions/icon';
 import { placeName } from '@/lib/transactions/prefetch-location';
@@ -267,18 +262,12 @@ function ListRow({
   );
 }
 
-function GlyphBubble({ name }: { name: IconSymbolName }) {
-  const tokens = useThemeTokens();
-  return (
-    <FieldBubble color={tokens.sand}>
-      <IconSymbol
-        name={name}
-        size={17}
-        color={tokens.foreground}
-      />
-    </FieldBubble>
-  );
-}
+const PLACE_GLYPH = (
+  <FieldGlyph
+    name="map-marker-outline"
+    fill="sand"
+  />
+);
 
 function CategoryBubble({
   categoryId,
@@ -290,7 +279,7 @@ function CategoryBubble({
       ? financeProjection$.categoriesById[categoryId].get()
       : undefined,
   );
-  if (!category) return <GlyphBubble name="map-marker-outline" />;
+  if (!category) return PLACE_GLYPH;
   return (
     <TintBubble
       size={32}
@@ -300,17 +289,12 @@ function CategoryBubble({
   );
 }
 
-type PlaceSheetProps = SheetFrameProps & {
-  request: SheetRequestOf<'place'>;
-  onPick: (pick: PlacePick) => void;
-};
-
 /** Only the header drags the sheet, so the map keeps every gesture. */
 export function PlaceSheet({
   request,
   onPick,
   ...frame
-}: PlaceSheetProps) {
+}: SheetKindProps<'place'>) {
   const tokens = useThemeTokens();
   const dark = useUniwind().theme === 'dark';
   const [permission, requestPermission] =
@@ -684,7 +668,7 @@ export function PlaceSheet({
                 <ListRow
                   key={`google:${row.prediction.placeId}`}
                   id={row.prediction.placeId}
-                  leading={<GlyphBubble name="map-marker-outline" />}
+                  leading={PLACE_GLYPH}
                   title={row.prediction.primaryText}
                   meta={
                     [
@@ -712,7 +696,7 @@ export function PlaceSheet({
                         categoryId={row.option.categoryId}
                       />
                     ) : (
-                      <GlyphBubble name="map-marker-outline" />
+                      PLACE_GLYPH
                     )
                   }
                   title={row.option.title}

@@ -1,4 +1,3 @@
-import { Canvas } from '@shopify/react-native-skia';
 import { useIsFocused } from 'expo-router';
 import { useRef, useState } from 'react';
 import {
@@ -11,7 +10,7 @@ import { walletFinishes, type WalletFinish } from '@repo/design';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { Press } from '@/components/ui/press';
 import { Text } from '@/components/ui/text';
-import { FinishArt } from '@/components/wallets/finish-art';
+import { FinishCanvas } from '@/components/wallets/finish-art';
 import {
   WALLET_TINT_CLASS,
   WalletBadge,
@@ -323,23 +322,12 @@ function CardFinish({
     useIsFocused() && walletFinishes[finish].moving,
   );
   return (
-    <Canvas
-      pointerEvents="none"
-      style={{
-        position: 'absolute',
-        left: 0,
-        top: 0,
-        width,
-        height: WALLET_EDIT_CARD_HEIGHT,
-      }}
-    >
-      <FinishArt
-        finish={finish}
-        color={color}
-        width={width}
-        height={WALLET_EDIT_CARD_HEIGHT}
-        clock={clock}
-      />
-    </Canvas>
+    <FinishCanvas
+      finish={finish}
+      color={color}
+      width={width}
+      height={WALLET_EDIT_CARD_HEIGHT}
+      clock={clock}
+    />
   );
 }

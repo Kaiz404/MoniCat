@@ -4,6 +4,16 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useRef } from 'react';
 
 /**
+ * Goes to an address in this app. When only the params change the browser's history does it, which Next reads
+ * without asking the server: every screen filters the ledger it already holds, so a request per key was only a wait.
+ */
+export function visit(router: ReturnType<typeof useRouter>, how: 'push' | 'replace', href: string) {
+  if (href.split('?')[0] !== window.location.pathname) router[how](href, { scroll: false });
+  else if (how === 'push') window.history.pushState(null, '', href);
+  else window.history.replaceState(null, '', href);
+}
+
+/**
  * Where a screen is lives in the URL (the month, the selected row, an open form), so a reload or a
  * resize across a breakpoint keeps it. Setting a value keeps every other param, Moni chat's pane too.
  */
@@ -20,7 +30,7 @@ export function useQueryParams(): [URLSearchParams, (patch: Record<string, strin
         else next.set(key, value);
       }
       const query = next.toString();
-      router[how](`${pathname}${query ? `?${query}` : ''}`, { scroll: false });
+      visit(router, how, `${pathname}${query ? `?${query}` : ''}`);
     },
     [pathname, router],
   );

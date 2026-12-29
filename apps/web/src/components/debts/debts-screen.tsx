@@ -17,6 +17,7 @@ import {
   planDebtDelete,
   type DebtFilter,
   type DebtLine,
+  type DebtSide,
   type NewDebt,
 } from '@repo/core';
 import type { MinorAmount } from '@repo/types';
@@ -51,6 +52,7 @@ import { applyPlan, commit, ledgerViewNow, planContext } from '@/lib/ledger/comm
 import { useLedger, type Ledger } from '@/lib/ledger/use-ledger';
 import { useScreenKeys } from '@/lib/screen-keys';
 import { DebtsBlocks } from './debts-blocks';
+import { NetEnd, RecordButton, RecordCard, RecordsColumns } from './debts-parts';
 import { PersonPane, type RepayDraft } from './person-pane';
 import { RecordDebt, type DebtDraft } from './record-debt';
 import { useDebts, type DebtsData } from './use-debts';
@@ -58,15 +60,13 @@ import '@/components/ledger/ledger.css';
 import '@/components/ledger/table-pane.css';
 import './debts.css';
 
-type Side = 'owed_to_me' | 'i_owe';
-
 export function DebtsScreen() {
   const ledger = useLedger();
   if (!ledger.loaded) return <DebtsBlocks />;
   return <DebtsLoaded ledger={ledger} />;
 }
 
-function emptyDraft(name = '', direction: Side = 'owed_to_me'): DebtDraft {
+function emptyDraft(name = '', direction: DebtSide = 'owed_to_me'): DebtDraft {
   return { direction, name, amount: '', walletId: NO_WALLET, dueDate: '', note: '' };
 }
 
@@ -102,7 +102,7 @@ function DebtsLoaded({ ledger }: { ledger: Ledger }) {
     const next = index < 0 ? (by === 1 ? 0 : order.length - 1) : Math.min(order.length - 1, Math.max(0, index + by));
     select(order[next]!.debt.id);
   };
-  const startRecord = (name = '', direction: Side = 'owed_to_me') => {
+  const startRecord = (name = '', direction: DebtSide = 'owed_to_me') => {
     setRepay(null);
     setDraft(emptyDraft(name, direction));
     setParams({ record: 'debt', person: null }, selectedId || recording ? 'replace' : 'push');
@@ -138,6 +138,11 @@ function DebtsLoaded({ ledger }: { ledger: Ledger }) {
     showToast({ text: shared ? `Reminder sent to ${name}` : `Reminder copied. Paste it in a chat with ${name}.`, tone: 'done' });
   };
 
+  const undoActivity =
+    ({ debt }: DebtLine) =>
+    ({ activity }: { activity: { id: string } }) =>
+      applyPlan(planDebtActivityDelete(debt, activity.id, ledgerViewNow(), { now: new Date().toISOString() }));
+
   const saveRepay = (line: DebtLine, amountMinor: MinorAmount, walletId: string | null, activityDate: string) => {
     const recorded = commit(
       planDebtActivity(
@@ -147,7 +152,7 @@ function DebtsLoaded({ ledger }: { ledger: Ledger }) {
         planContext(ledger.userId),
       ),
       `Recorded ${formatMoney(amountMinor, line.debt.currency)}`,
-      ({ activity }) => applyPlan(planDebtActivityDelete(line.debt, activity.id, ledgerViewNow(), { now: new Date().toISOString() })),
+      undoActivity(line),
     );
     if (recorded) setRepay(null);
   };
@@ -156,7 +161,7 @@ function DebtsLoaded({ ledger }: { ledger: Ledger }) {
     commit(
       planDebtActivity(line.debt, { kind: 'write_off', amountMinor: line.balanceMinor }, ledger.projection, planContext(ledger.userId)),
       `Wrote off ${formatMoney(line.balanceMinor, line.debt.currency)} with ${line.debt.counterpartyName}`,
-      ({ activity }) => applyPlan(planDebtActivityDelete(line.debt, activity.id, ledgerViewNow(), { now: new Date().toISOString() })),
+      undoActivity(line),
     );
   };
 
@@ -209,17 +214,10 @@ function DebtsLoaded({ ledger }: { ledger: Ledger }) {
     }
   });
 
-  const recordButton = !empty && (
-    <button type="button" className="btn btn-ink press record-btn" onClick={() => startRecord()}>
-      <Glyph name="plus" />
-      Record a debt
-      <span className="kbd kbd-on-ink">D</span>
-    </button>
-  );
   const paneOpen = Boolean(selected) || recording;
 
   return (
-    <Page title="Debts" phone="tab" actions={recordButton || undefined}>
+    <Page title="Debts" phone="tab" actions={empty ? undefined : <RecordButton className=" record-btn" onRecord={() => startRecord()} />}>
       <div className="ledger" data-screen="debts">
         <div className="ledger-main">
           {empty ? (
@@ -227,22 +225,12 @@ function DebtsLoaded({ ledger }: { ledger: Ledger }) {
               <Cat mood="happy" size={72} id="debts-empty" />
               <h2 className="empty-title">No debts yet</h2>
               <p className="empty-line">Lent a friend money, or they covered you? Note it here.</p>
-              <button type="button" className="btn btn-ink press" onClick={() => startRecord()}>
-                <Glyph name="plus" />
-                Record a debt
-                <span className="kbd kbd-on-ink">D</span>
-              </button>
+              <RecordButton onRecord={() => startRecord()} />
             </section>
           ) : (
             <>
               <NetStrip data={data} currency={currency} />
-              <button type="button" className="card record-card press" data-only="phone" onClick={() => startRecord()}>
-                <span className="record-plus">
-                  <Glyph name="plus" />
-                </span>
-                <b>Record a debt</b>
-                <Glyph name="chevron-right" />
-              </button>
+              <RecordCard onRecord={() => startRecord()} />
               <PeopleCard
                 lines={order}
                 summary={data.summary}
@@ -344,17 +332,6 @@ function DebtsLoaded({ ledger }: { ledger: Ledger }) {
 function NetStrip({ data, currency }: { data: DebtsData; currency: string }) {
   const { summary } = data;
   const bar = owedBar(summary);
-  const end = (value: Side, icon: 'arrow-bottom-left' | 'arrow-top-right', amount: number) => (
-    <span className="net-end" data-side={value}>
-      <span className="net-end-label">
-        <Glyph name={icon} size={16} />
-        {SIDE_LABEL[value]}
-      </span>
-      <span className="num net-end-amount" data-testid={`net-${value}`}>
-        {formatMoney(amount, currency)}
-      </span>
-    </span>
-  );
   return (
     <section className="card net-strip" aria-label="Where you stand">
       <div className="net-words" data-block="net-words">
@@ -371,8 +348,11 @@ function NetStrip({ data, currency }: { data: DebtsData; currency: string }) {
             ))}
           </div>
           <div className="net-ends" data-block="net-ends">
-            {end('owed_to_me', 'arrow-bottom-left', summary.owedToMeMinor)}
-            {end('i_owe', 'arrow-top-right', summary.iOweMinor)}
+            {DEBT_SIDES.map((side) => (
+              <NetEnd key={side} side={side} testId={`net-${side}`}>
+                {formatMoney(side === 'owed_to_me' ? summary.owedToMeMinor : summary.iOweMinor, currency)}
+              </NetEnd>
+            ))}
           </div>
         </div>
       )}
@@ -488,7 +468,7 @@ function PeopleCard({
   onFilter: (filter: DebtFilter) => void;
 }) {
   const open = lines.filter((line) => line.state === 'open');
-  const sum = (direction: Side) => open.filter((line) => line.debt.direction === direction).reduce((total, line) => total + line.balanceMinor, 0);
+  const sum = (direction: DebtSide) => open.filter((line) => line.debt.direction === direction).reduce((total, line) => total + line.balanceMinor, 0);
   const onlyOpen = filter.statuses.length === 1 && filter.statuses[0] === 'open';
   const allSettled = onlyOpen && summary.open.length === 0;
   return (
@@ -514,21 +494,7 @@ function PeopleCard({
           <p className="meta nobody">No debts here right now.</p>
         ) : (
           <div role="grid" aria-label="Debts">
-            <div className="grid-head people-row" role="row" data-only="sidebar rail rail-one-column">
-              <span role="columnheader" className="caps">
-                Who
-              </span>
-              <span role="columnheader" className="caps" style={{ justifySelf: 'start' }}>
-                Due
-              </span>
-              <span role="columnheader" className="caps">
-                Owes you
-              </span>
-              <span role="columnheader" className="caps">
-                You owe
-              </span>
-              <span />
-            </div>
+            <RecordsColumns />
             {lines.map((line) => (
               <PersonRow key={line.debt.id} line={line} today={today} selected={selectedId === line.debt.id} onPick={onPick} />
             ))}

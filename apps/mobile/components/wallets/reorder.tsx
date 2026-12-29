@@ -6,6 +6,7 @@ import {
   useRef,
   type ReactNode,
 } from 'react';
+import { View } from 'react-native';
 import {
   Gesture,
   GestureDetector,
@@ -28,7 +29,10 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { reorderSlot } from '@repo/core';
 import { springs } from '@repo/design';
+import { IconSymbol } from '@/components/ui/icon-symbol';
+import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import { glideSnap, holdCommit, scrubStep } from '@/lib/haptics';
+import type { TestId } from '@/lib/test-ids';
 
 const HOLD_MS = 500;
 const EDGE_ZONE = 56;
@@ -253,8 +257,38 @@ export function ReorderItem({
   return <GestureDetector gesture={gesture}>{item}</GestureDetector>;
 }
 
-export function ReorderHandle({ children }: { children: ReactNode }) {
+/** The grip a `handle` list drags by. A screen reader moves the row one step instead. */
+export function ReorderHandle({
+  testID,
+  name,
+  onStep,
+}: {
+  testID: TestId;
+  name: string;
+  onStep: (by: number) => void;
+}) {
+  const tokens = useThemeTokens();
   const gesture = use(ItemGesture);
-  if (!gesture) return children;
-  return <GestureDetector gesture={gesture}>{children}</GestureDetector>;
+  const grip = (
+    <View
+      testID={testID}
+      accessible
+      accessibilityLabel={`Move ${name}`}
+      accessibilityActions={[
+        { name: 'decrement', label: 'Move up' },
+        { name: 'increment', label: 'Move down' },
+      ]}
+      onAccessibilityAction={(event) =>
+        onStep(event.nativeEvent.actionName === 'increment' ? 1 : -1)
+      }
+      className="h-11 w-11 items-center justify-center"
+    >
+      <IconSymbol
+        name="drag"
+        size={22}
+        color={tokens.muted}
+      />
+    </View>
+  );
+  return gesture ? <GestureDetector gesture={gesture}>{grip}</GestureDetector> : grip;
 }

@@ -1,18 +1,20 @@
-import { firstDayOf, merchantName, transactionRow, type TransactionRow } from '@repo/core';
+import { firstDayOf, merchantName, transactionRow, type FinanceTransaction, type TransactionRow } from '@repo/core';
 import { DEFAULT_QUERY, selectActivity, type ActivityItem, type ActivityQuery } from './activity-query';
 import { sourceOf } from './ledger/format';
 import type { Ledger } from './ledger/use-ledger';
 
 export type ActivityEntry = ActivityItem & { row: TransactionRow };
 
+/** A transaction as every list draws it: under the user's name for its merchant, with its category and wallets by name. */
+export function rowOf({ aliases, projection, walletNames }: Pick<Ledger, 'aliases' | 'projection' | 'walletNames'>, transaction: FinanceTransaction): TransactionRow {
+  return transactionRow({ ...transaction, merchant: merchantName(transaction.merchant, aliases) }, { categoriesById: projection.categoriesById, walletNames });
+}
+
 /** Activity's rows in every currency, as its list and Moni chat both read them. */
 export function activityItems(ledger: Ledger): ActivityEntry[] {
-  const { transactions, aliases, projection, walletNames, calendar } = ledger;
+  const { transactions, calendar } = ledger;
   return transactions.map((transaction) => {
-    const row = transactionRow(
-      { ...transaction, merchant: merchantName(transaction.merchant, aliases) },
-      { categoriesById: projection.categoriesById, walletNames },
-    );
+    const row = rowOf(ledger, transaction);
     return {
       id: transaction.id,
       at: transaction.transactionDate,

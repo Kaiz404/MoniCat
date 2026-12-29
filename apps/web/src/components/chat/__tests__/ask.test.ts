@@ -25,7 +25,8 @@ vi.mock('@/lib/ai', () => ({
 const recordSplit = vi.fn();
 vi.mock('@/lib/ledger/splits', () => ({ recordSplit: (...args: unknown[]) => recordSplit(...args), undoSplit: vi.fn() }));
 
-const { ask, askMoniAbout, recordSplitCard } = await import('../ask');
+const { ask, recordSplitCard } = await import('../ask');
+const { askMoniAbout } = await import('../thread');
 const { getShell, setShell } = await import('@/components/shell/shell-store');
 
 const USER = 'kai';

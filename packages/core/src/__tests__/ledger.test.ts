@@ -10,7 +10,6 @@ import {
   isFiled,
   debtStatus,
   repaymentMinor,
-  touchesWallet,
   walletEffect,
   type LedgerDebtActivity,
 } from '../ledger';
@@ -85,14 +84,6 @@ describe('walletEffect', () => {
   it('counts a balance fix and debt cash against the wallet, since the money did move', () => {
     expect(walletEffect(row('expense', { analysisExcluded: true }), 'cash')).toBe(-2500);
     expect(walletEffect(row('income', { debtActivityId: 'activity-3' }), 'cash')).toBe(2500);
-  });
-
-  it('knows which wallets a row touches', () => {
-    expect(['cash', 'bank', 'card'].map((id) => touchesWallet(row('transfer'), id))).toEqual([
-      true,
-      true,
-      false,
-    ]);
   });
 });
 

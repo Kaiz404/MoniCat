@@ -1,5 +1,5 @@
 import type { CurrencyCode } from '@repo/types';
-import { z } from 'zod/v4';
+import * as z from 'zod/v4';
 
 import {
   addDays,
@@ -10,6 +10,7 @@ import {
   weekday,
   type DayKey,
 } from '../../calendar';
+import { compareKeys, newestFirst } from '../../collections';
 import { formatMoney, formatSignedMoney, monthName, weekdayShort } from '../../glossary';
 import { countsAsSpending, countsAsIncome, spendOf } from '../../ledger';
 import { receiptDetails } from '../../receipts';
@@ -184,7 +185,7 @@ export function agentLedger(ctx: ToolContext): AgentLedger {
   const aliases = ctx.aliases ?? [];
   const transactions = Object.values(projection.transactionsById)
     .filter((tx) => tx.userId === userId)
-    .sort((a, b) => b.transactionDate.localeCompare(a.transactionDate) || a.id.localeCompare(b.id));
+    .sort((a, b) => newestFirst(a, b) || compareKeys(a.id, b.id));
   return {
     ctx,
     today: calendar.dayKey(ctx.now),
@@ -233,7 +234,7 @@ function countsAs(
   );
 }
 
-const toMinor = (amount: number) => Math.round(amount * 100);
+export const toMinor = (amount: number) => Math.round(amount * 100);
 
 /** The rows a filter picks, newest first, in one currency. */
 export function selectRows(

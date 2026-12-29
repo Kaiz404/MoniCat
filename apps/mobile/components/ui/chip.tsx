@@ -1,10 +1,5 @@
-import {
-  IconSymbol,
-  type IconSymbolName,
-} from '@/components/ui/icon-symbol';
 import { Press } from '@/components/ui/press';
 import { Text } from '@/components/ui/text';
-import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import type { TestId } from '@/lib/test-ids';
 
 type ChipProps = {
@@ -12,49 +7,24 @@ type ChipProps = {
   label: string;
   onPress: () => void;
   selected?: boolean;
-  disabled?: boolean;
-  icon?: IconSymbolName;
-  onSand?: boolean;
 };
 
-export function Chip({
-  testID,
-  label,
-  onPress,
-  selected = false,
-  disabled = false,
-  icon,
-  onSand = false,
-}: ChipProps) {
-  const tokens = useThemeTokens();
-  const ink = disabled
-    ? tokens.muted
-    : selected
-      ? tokens.primaryForeground
-      : tokens.foreground;
+export function Chip({ testID, label, onPress, selected = false }: ChipProps) {
   return (
     <Press
       testID={testID}
       onPress={onPress}
-      disabled={disabled}
       hitSlop={4}
       accessibilityLabel={label}
-      accessibilityState={{ selected, disabled }}
+      accessibilityState={{ selected }}
       radius={{ rest: 18, pressed: 16 }}
       pressedClassName={
         selected ? 'bg-primary-pressed' : 'bg-hairline'
       }
-      className={`h-9 flex-row items-center gap-1.5 self-start px-3.5 ${disabled ? 'bg-sand-light' : selected ? 'bg-primary' : onSand ? 'bg-card' : 'bg-sand'}`}
+      className={`h-9 flex-row items-center gap-1.5 self-start px-3.5 ${selected ? 'bg-primary' : 'bg-sand'}`}
     >
-      {icon ? (
-        <IconSymbol
-          name={icon}
-          size={18}
-          color={ink}
-        />
-      ) : null}
       <Text
-        className={`text-[14px] leading-[19px] font-display-semibold ${disabled ? 'text-muted' : selected ? 'text-primary-foreground' : 'text-foreground'}`}
+        className={`text-[14px] leading-[19px] font-display-semibold ${selected ? 'text-primary-foreground' : 'text-foreground'}`}
         numberOfLines={1}
       >
         {label}

@@ -1,10 +1,10 @@
 import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
-import { useFocusEffect } from 'expo-router';
 import { ExpoSpeechRecognitionModule } from 'expo-speech-recognition';
-import { useCallback, useEffect, useState } from 'react';
-import { AppState, Linking } from 'react-native';
+import { useCallback, useState } from 'react';
+import { Linking } from 'react-native';
 
+import { useRefreshOnReturn } from '@/components/capture-sources/use-refresh-on-return';
 import { askForBackgroundLocation } from '@/lib/location/background-location';
 import { askForPermission } from '@/lib/permissions/ask-for-permission';
 import {
@@ -100,18 +100,7 @@ export function usePhoneAccess() {
     setAccess(await readAll());
   }, []);
 
-  useFocusEffect(
-    useCallback(() => {
-      void refresh();
-    }, [refresh]),
-  );
-
-  useEffect(() => {
-    const sub = AppState.addEventListener('change', (state) => {
-      if (state === 'active') void refresh();
-    });
-    return () => sub.remove();
-  }, [refresh]);
+  useRefreshOnReturn(refresh);
 
   const change = useCallback(
     async (id: PhoneAccessId) => {

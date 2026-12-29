@@ -2,10 +2,17 @@ import { DeviceEventEmitter } from 'react-native';
 
 import { getAll } from '@/lib/ai/processing-queue';
 import { PROPOSED_TRANSACTIONS_CHANGED } from '@/lib/proposals/proposed-transactions-events';
-import { getProposedTransactions } from '@/lib/supabase/proposed-transactions';
+import { isAwaitingReview } from '@/lib/supabase/proposed-transactions';
 
 /** `retrying`: the backend could not be reached, and the capture stays queued for Review. */
 type ProposalWaitResult = 'ready' | 'error' | 'retrying' | 'timeout';
+
+function progress(proposalId: string): Exclude<ProposalWaitResult, 'timeout'> | null {
+  if (isAwaitingReview(proposalId)) return 'ready';
+  const item = getAll().find((entry) => entry.id === proposalId);
+  if (item?.status === 'error') return 'error';
+  return item?.status === 'pending' && (item.attempts ?? 0) > 0 ? 'retrying' : null;
+}
 
 export function waitForProposal(
   proposalId: string,
@@ -13,46 +20,15 @@ export function waitForProposal(
 ): Promise<ProposalWaitResult> {
   return new Promise((resolve) => {
     const deadline = Date.now() + timeoutMs;
-    let settled = false;
-
-    const finish = (result: ProposalWaitResult) => {
-      if (settled) return;
-      settled = true;
+    const check = () => {
+      const result = progress(proposalId) ?? (Date.now() > deadline ? 'timeout' : null);
+      if (!result) return;
       subscription.remove();
       clearInterval(interval);
       resolve(result);
     };
-
-    const check = async () => {
-      try {
-        const proposals = await getProposedTransactions();
-        if (proposals.some((proposal) => proposal.id === proposalId)) {
-          finish('ready');
-          return;
-        }
-
-        const item = getAll().find((entry) => entry.id === proposalId);
-        if (item?.status === 'error') {
-          finish('error');
-          return;
-        }
-        if (item?.status === 'pending' && (item.attempts ?? 0) > 0) {
-          finish('retrying');
-          return;
-        }
-
-        if (Date.now() > deadline) finish('timeout');
-      } catch {
-        if (Date.now() > deadline) finish('timeout');
-      }
-    };
-
-    const subscription = DeviceEventEmitter.addListener(
-      PROPOSED_TRANSACTIONS_CHANGED,
-      () => void check(),
-    );
-    const interval = setInterval(() => void check(), 400);
-
-    void check();
+    const subscription = DeviceEventEmitter.addListener(PROPOSED_TRANSACTIONS_CHANGED, check);
+    const interval = setInterval(check, 400);
+    check();
   });
 }

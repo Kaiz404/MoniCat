@@ -37,7 +37,6 @@ export function toCategoryTiles(
         name: category.name,
         icon: category.icon,
         color: category.color,
-        custom: category.userId !== null,
         spentMinor: row?.spentMinor ?? (0 as MinorAmount),
         budgetMinor: row?.budgetAmountMinor ?? null,
       };

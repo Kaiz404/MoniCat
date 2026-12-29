@@ -1,4 +1,4 @@
-import { z } from 'zod/v4';
+import * as z from 'zod/v4';
 
 import { draftChangeCategory, draftSplit, getReceipt } from './draft-tools';
 import { findUnusual } from './find-unusual';

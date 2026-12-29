@@ -3,13 +3,23 @@ import type { MerchantAlias, MinorAmount } from '@repo/types';
 import { spendOf } from '../ledger';
 import type { FinanceTransaction } from './types';
 
+let merchantKeys: Map<string, string | null> | undefined;
+
 /**
  * Drops id-like tokens (any digit), then keeps letters: "GRAB* A-12XY" and "Grab A-98QZ" become
  * "grab". Card processors write "GRAB*1234 KL": a reference right after the star means the
- * merchant is the part before it.
+ * merchant is the part before it. Kept per text: bills, habits and names each ask it of every payment.
  */
 export function merchantKey(merchant: string | null): string | null {
-  const text = (merchant ?? '').toLowerCase();
+  if (!merchant) return null;
+  merchantKeys ??= new Map();
+  let key = merchantKeys.get(merchant);
+  if (key === undefined) merchantKeys.set(merchant, (key = readMerchantKey(merchant)));
+  return key;
+}
+
+function readMerchantKey(merchant: string): string | null {
+  const text = merchant.toLowerCase();
   const star = text.indexOf('*');
   const afterStar = star < 0 ? '' : (text.slice(star + 1).trim().split(/\s+/)[0] ?? '');
   const name = star > 0 && /\d/.test(afterStar) ? text.slice(0, star) : text.replace(/\*/g, ' ');

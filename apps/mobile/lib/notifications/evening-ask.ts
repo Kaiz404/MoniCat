@@ -1,6 +1,7 @@
 import * as Notifications from 'expo-notifications';
 import { z } from 'zod';
 
+import { readJson } from '@/lib/mmkv/json';
 import { preferencesMMKV } from '@/lib/mmkv/preferences';
 import { openSheet } from '@/lib/sheet/sheet-store';
 
@@ -20,16 +21,8 @@ const keyOf = (userId: string) => `evening-ask.${userId}`;
 
 const FRESH: AskState = { visits: 0, asked: false };
 
-function read(userId: string): AskState {
-  const raw = preferencesMMKV.getString(keyOf(userId));
-  if (!raw) return FRESH;
-  try {
-    const parsed = stateSchema.safeParse(JSON.parse(raw));
-    return parsed.success ? parsed.data : FRESH;
-  } catch {
-    return FRESH;
-  }
-}
+const read = (userId: string): AskState =>
+  stateSchema.safeParse(readJson(preferencesMMKV, keyOf(userId), null)).data ?? FRESH;
 
 function write(userId: string, state: AskState): void {
   preferencesMMKV.set(keyOf(userId), JSON.stringify(state));

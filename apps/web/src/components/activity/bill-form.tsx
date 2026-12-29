@@ -5,7 +5,8 @@ import { billNameSchema } from '@repo/types';
 import { useEffect, useState } from 'react';
 import { AmountInput } from '@/components/controls/amount-input';
 import { DateField } from '@/components/controls/date-picker';
-import { Icon } from '@/components/icon';
+import { formKeys } from '@/components/controls/form-keys';
+import { PaneTop } from '@/components/ledger/pane-top';
 import { commit, planContext } from '@/lib/ledger/commit';
 import type { Ledger } from '@/lib/ledger/use-ledger';
 import { moniStore } from '@/lib/moni-store';
@@ -69,34 +70,18 @@ export function BillForm({
     );
     if (commit(planAddBill(rows, bill, planContext(userId)), `${name.trim()} added to bills`)) onSaved();
   };
-  const keys = (event: React.KeyboardEvent) => {
-    if (event.key === 'Enter' && event.target instanceof HTMLInputElement) {
-      event.preventDefault();
-      event.stopPropagation();
-      save();
-    } else if (event.key === 'Escape') {
-      event.preventDefault();
-      event.stopPropagation();
-      onClose();
-    }
-  };
 
   return (
-    <div className="detail-body bill-form" role="form" aria-label="New bill" onKeyDown={keys}>
-      <div className="pane-top" data-only="phone">
-        <button type="button" className="icon-round icon-round-line press" aria-label="Back" onClick={onClose}>
-          <Icon name="chevron-left" size={22} />
-        </button>
-        <span className="pane-top-title">New bill</span>
-      </div>
+    <div className="detail-body bill-form" role="form" aria-label="New bill" onKeyDown={formKeys(save, onClose)}>
+      <PaneTop title="New bill" onBack={onClose} />
       <h2 className="detail-name" data-only="sidebar rail rail-one-column">
         New bill
       </h2>
-      <label className="bill-input">
+      <label className="pane-input bill-input">
         <span className="label-text">Name</span>
         <input value={name} placeholder="e.g. Unifi fibre" autoFocus onChange={(event) => setName(event.target.value)} />
       </label>
-      <label className="bill-input bill-amount">
+      <label className="pane-input pane-input-amount bill-input bill-amount">
         <span className="label-text">Amount</span>
         <b>{currencySymbol(currency)}</b>
         <AmountInput currency={currency} className="num" value={amount} aria-label={`Amount in ${currency}`} onValue={setAmount} />

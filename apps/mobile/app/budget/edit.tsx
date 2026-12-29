@@ -15,12 +15,14 @@ import {
   useBudgetData,
   useBudgetMonth,
 } from '@/components/budget/use-budget';
+import { RowText } from '@/components/transaction/row-text';
 import { Button } from '@/components/ui/button';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { InPlaceField, InPlaceGroup } from '@/components/ui/in-place-field';
 import { ListCard } from '@/components/ui/list-card';
 import { Page, PageActions, PageScroll } from '@/components/ui/page';
 import { Press } from '@/components/ui/press';
+import { SectionHead } from '@/components/ui/section-head';
 import { Text } from '@/components/ui/text';
 import { TintBubble } from '@/components/ui/transaction-row';
 import { useDiscardGuard } from '@/hooks/use-discard-guard';
@@ -288,13 +290,7 @@ export default function EditBudgetsScreen() {
 
         {rows.length ? (
           <View className="gap-2.5">
-            <Text
-              variant="sectionTitle"
-              className="text-foreground"
-              accessibilityRole="header"
-            >
-              Budgets
-            </Text>
+            <SectionHead title="Budgets" />
             <ListCard>
               {rows.map((category) => {
                 const cap = caps[category.id];
@@ -343,22 +339,10 @@ export default function EditBudgetsScreen() {
                               style={{ backgroundColor: category.color ?? tokens.inactive }}
                             />
                           </View>
-                          <View className="min-w-0 flex-1">
-                            <Text
-                              variant="rowTitle"
-                              className="text-foreground"
-                              numberOfLines={1}
-                            >
-                              {category.name}
-                            </Text>
-                            <Text
-                              variant="meta"
-                              className="text-muted"
-                              numberOfLines={1}
-                            >
-                              {`${was !== undefined && was !== cap ? `Was ${money(was)}, ` : ''}${spent(category.id)} spent`}
-                            </Text>
-                          </View>
+                          <RowText
+                            title={category.name}
+                            meta={`${was !== undefined && was !== cap ? `Was ${money(was)}, ` : ''}${spent(category.id)} spent`}
+                          />
                           {editor
                             ? null
                             : editable(
@@ -386,13 +370,7 @@ export default function EditBudgetsScreen() {
 
         {extras.length ? (
           <View className="gap-2.5">
-            <Text
-              variant="sectionTitle"
-              className="text-foreground"
-              accessibilityRole="header"
-            >
-              No budget yet
-            </Text>
+            <SectionHead title="No budget yet" />
             <ListCard>
               {extras.map((category) => (
                 <View
@@ -406,22 +384,10 @@ export default function EditBudgetsScreen() {
                     )}
                     color={category.color}
                   />
-                  <View className="min-w-0 flex-1">
-                    <Text
-                      variant="rowTitle"
-                      className="text-foreground"
-                      numberOfLines={1}
-                    >
-                      {category.name}
-                    </Text>
-                    <Text
-                      variant="meta"
-                      className="text-muted"
-                      numberOfLines={1}
-                    >
-                      {`${spent(category.id)} spent in ${thisMonth}`}
-                    </Text>
-                  </View>
+                  <RowText
+                    title={category.name}
+                    meta={`${spent(category.id)} spent in ${thisMonth}`}
+                  />
                   <Press
                     testID={tid(
                       'budget',

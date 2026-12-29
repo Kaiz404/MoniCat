@@ -1,6 +1,4 @@
 import { useValue } from '@legendapp/state/react';
-import { glyphOn } from '@/lib/theme/glyph-on';
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
@@ -46,6 +44,7 @@ import { showToast, undoToast } from '@/lib/toast/toast-store';
 import { resolveTransactionIcon } from '@/lib/transactions/icon';
 
 import { pickWallet } from './pick-wallet';
+import { reviewOutcome } from './review-outcome';
 
 type DraftMessage = Extract<ChatMessage, { kind: 'assistant_draft' }>;
 
@@ -112,15 +111,8 @@ export function DraftCard({ message }: { message: DraftMessage }) {
     setBusy(true);
     const result = await run();
     setBusy(false);
-    if (result.status === 'needsInput') {
-      router.push({ pathname: '/review', params: { id: proposal.id } });
-      return;
-    }
-    if (result.status === 'error') {
-      showToast({ text: result.message, tone: 'removed' });
-      return;
-    }
-    const { outcome } = result;
+    const outcome = reviewOutcome(result, proposal.id);
+    if (!outcome) return;
     const { outcome: _, ...draft } = message;
     const done = view(outcome);
     setShown(done);
@@ -394,12 +386,6 @@ export function DoneRow({
   );
 }
 
-/** Sand carries the page's ink; blocks carry onPastel, which flips in dark; category colours carry the dark or light glyph that reads on them. */
-function inkOn(fill: string, color: string | undefined, tokens: ReturnType<typeof useThemeTokens>) {
-  if (color) return glyphOn(color);
-  return fill === 'bg-sand' ? tokens.foreground : tokens.onPastel;
-}
-
 export function ActionButton({
   testID,
   label,
@@ -416,7 +402,8 @@ export function ActionButton({
   onPress: () => void;
 }) {
   const tokens = useThemeTokens();
-  const ink = inkOn(fill, undefined, tokens);
+  // Sand carries the page's ink; blocks carry onPastel, which flips in dark.
+  const ink = fill === 'bg-sand' ? tokens.foreground : tokens.onPastel;
   return (
     <Press
       testID={testID}

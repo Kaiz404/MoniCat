@@ -5,17 +5,16 @@ import { Mascot } from '@/components/brand/mascot';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { Press } from '@/components/ui/press';
 import { RiseIn, RiseInGroup } from '@/components/ui/rise-in';
-import { Sheet, type SheetFrameProps } from '@/components/ui/sheet/sheet';
+import { Sheet, type SheetKindProps } from '@/components/ui/sheet/sheet';
 import { Text } from '@/components/ui/text';
 import { useThemeTokens } from '@/hooks/use-theme-tokens';
-import type { SheetRequestOf } from '@/lib/sheet/sheet-store';
 import { tid } from '@/lib/test-ids';
 
 export function WaysSheet({
   request,
   onPick,
   ...frame
-}: SheetFrameProps & { request: SheetRequestOf<'ways'>; onPick: (id: string) => void }) {
+}: SheetKindProps<'ways'>) {
   const tokens = useThemeTokens();
   const dark = useUniwind().theme === 'dark';
   return (

@@ -15,19 +15,14 @@ import type { PlaceMemory } from '@repo/types';
 import type { LocationSnapshot } from '@/lib/location/location-snapshot';
 import { placeMemories$ } from '@/lib/store';
 import { commit, planContext } from '@/lib/store/writes';
-
-function memoryRows(): PlaceMemoryRow[] {
-  return Object.values((placeMemories$.peek() ?? {}) as Record<string, PlaceMemoryRow | undefined>).filter(
-    (row): row is PlaceMemoryRow => row != null,
-  );
-}
+import { everyRow } from './every-row';
 
 export function listPlaceMemories(userId: string): PlaceMemory[] {
   return placeMemoriesFromRows(placeMemories$.get() ?? {}, userId);
 }
 
 export async function rememberPlace(choice: PlaceChoice): Promise<void> {
-  commit(planRememberPlace(memoryRows(), choice, await planContext()));
+  commit(planRememberPlace(everyRow<PlaceMemoryRow>(placeMemories$), choice, await planContext()));
 }
 
 /** A remembered Google place is saved at the spot under its name, since nothing here asks Google for its coordinates. */

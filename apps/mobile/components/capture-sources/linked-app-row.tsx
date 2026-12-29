@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import { View } from 'react-native';
 
 import { useAppIcon } from '@/components/wallets/notification-source';
+import { IconBubble } from '@/components/ui/icon-bubble';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { Press } from '@/components/ui/press';
 import { Text } from '@/components/ui/text';
@@ -10,7 +11,6 @@ import { lastCapturedLine, reportedMissedLine, type CaptureSourceHealth } from '
 import { tid, type TestId } from '@/lib/test-ids';
 
 export function AppBubble({ packageName }: { packageName: string }) {
-  const tokens = useThemeTokens();
   const icon = useAppIcon(packageName);
   if (icon) {
     return (
@@ -21,15 +21,7 @@ export function AppBubble({ packageName }: { packageName: string }) {
       />
     );
   }
-  return (
-    <View className="h-[42px] w-[42px] items-center justify-center rounded-full bg-sand">
-      <IconSymbol
-        name="bell-outline"
-        size={20}
-        color={tokens.foreground}
-      />
-    </View>
-  );
+  return <IconBubble name="bell-outline" />;
 }
 
 export function LinkedAppRow({

@@ -1,7 +1,7 @@
 import type { MoniSupabase } from '../supabase';
 
 type Row = Record<string, unknown>;
-type Result = { data: Row[] | null; error: { message: string; code?: string } | null; status?: number; count?: number };
+type Result = { data: Row[] | null; error: { message: string; code?: string } | null; status?: number; count?: number | null };
 
 /** What a request made offline reports on the phone: the words of Expo's fetch on Android. */
 export const OFFLINE_MESSAGE =
@@ -17,6 +17,8 @@ export function fakeSupabase() {
   const server = {
     tables: new Map<string, Row[]>(),
     maxRows: 1000,
+    /** Unset, no answer carries the count a request asked for. */
+    counts: true,
     offline: false,
     failOnRequest: null as number | null,
     requests: 0,
@@ -82,7 +84,7 @@ export function fakeSupabase() {
       },
       select: () => builder,
       gt: (field: string, value: string) => {
-        filters.push((row) => new Date(String(row[field])) > new Date(value));
+        filters.push((row) => (field === 'id' ? String(row.id) > value : new Date(String(row[field])) > new Date(value)));
         return builder;
       },
       eq: (field: string, value: unknown) => {
@@ -177,11 +179,11 @@ export function fakeSupabase() {
       if (op === 'update') for (const changed of all) notify(table, 'UPDATE', changed);
       if (orderBy) {
         const field = orderBy;
-        all.sort((a, b) => String(a[field]).localeCompare(String(b[field])));
+        all.sort((a, b) => (String(a[field]) < String(b[field]) ? -1 : 1));
       }
       const asked = window ? all.slice(window[0], window[1] + 1) : all;
       const data = asked.slice(0, Math.min(server.maxRows, limit ?? Infinity)).map((row) => ({ ...row }));
-      return { data, error: null, ...(counted ? { count: all.length } : {}) };
+      return { data, error: null, count: counted && server.counts ? all.length : null };
     }
     return builder;
   }

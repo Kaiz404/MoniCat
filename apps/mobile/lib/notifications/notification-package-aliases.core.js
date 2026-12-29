@@ -1,67 +1,65 @@
-/** Keep in sync with the aliases in constants/notification-apps.ts. CommonJS: headless index.js requires it. */
+/**
+ * The apps Moni knows by name. Any app on the phone can be linked: this list only puts these first in
+ * the picker and names a package no wallet or listing has a label for. `aliases` holds old ids still
+ * seen on devices. CommonJS: headless index.js requires it.
+ */
 
-/** @type {Array<{ canonical: string, aliases?: string[] }>} */
-const CURATED_PACKAGE_GROUPS = [
-  { canonical: 'com.maybank2u.life' },
-  { canonical: 'com.cimb.cimbocto' },
-  { canonical: 'com.rhbgroup.rhbmobilebanking' },
-  { canonical: 'com.pbb.mypb', aliases: ['com.publicbank.pbbmobile'] },
-  { canonical: 'my.com.hongleongconnect.mobileconnect', aliases: ['com.hongleongconnect.mobileconnect'] },
-  { canonical: 'com.ambank.ambankonline', aliases: ['com.ambank.amonline'] },
-  { canonical: 'com.bankislam.bimbmobile' },
-  { canonical: 'com.uob.mightymy', aliases: ['com.uob.uobmighty'] },
-  { canonical: 'my.com.hsbc.hsbcmalaysia', aliases: ['com.hsbc.hsbcmy'] },
-  {
-    canonical: 'air.app.scb.breeze.android.main.my.prod',
-    aliases: ['com.sc.mobilebanking.my'],
-  },
-  { canonical: 'my.com.tngdigital.ewallet', aliases: ['com.tngdigital.ewallet'] },
-  { canonical: 'my.com.myboost', aliases: ['com.boostorium.boost'] },
-  { canonical: 'me.bigpay.mobile', aliases: ['com.bigpay.mobile'] },
-  { canonical: 'com.dbs.sg.dbsmbanking' },
-  { canonical: 'com.dbs.dbspaylah' },
-  { canonical: 'com.ocbc.mobile' },
-  { canonical: 'com.grabtaxi.passenger' },
-  { canonical: 'com.phonepe.app' },
-  { canonical: 'com.dreamplug.androidapp' },
-  { canonical: 'com.paytm.paytm' },
-  { canonical: 'com.google.android.apps.nbu.paisa.user' },
+/** @type {ReadonlyArray<{ packageName: string, label: string, aliases?: string[] }>} */
+const CURATED_NOTIFICATION_APPS = [
+  { packageName: 'com.maybank2u.life', label: 'Maybank2u' },
+  { packageName: 'com.cimb.cimbocto', label: 'CIMB OCTO' },
+  { packageName: 'com.rhbgroup.rhbmobilebanking', label: 'RHB Mobile Banking' },
+  { packageName: 'com.pbb.mypb', label: 'MyPB by Public Bank', aliases: ['com.publicbank.pbbmobile'] },
+  { packageName: 'my.com.hongleongconnect.mobileconnect', label: 'HLB Connect', aliases: ['com.hongleongconnect.mobileconnect'] },
+  { packageName: 'com.ambank.ambankonline', label: 'AmOnline', aliases: ['com.ambank.amonline'] },
+  { packageName: 'com.bankislam.bimbmobile', label: 'Bank Islam' },
+  { packageName: 'com.uob.mightymy', label: 'UOB TMRW', aliases: ['com.uob.uobmighty'] },
+  { packageName: 'my.com.hsbc.hsbcmalaysia', label: 'HSBC Malaysia', aliases: ['com.hsbc.hsbcmy'] },
+  { packageName: 'air.app.scb.breeze.android.main.my.prod', label: 'SC Mobile Malaysia', aliases: ['com.sc.mobilebanking.my'] },
+  { packageName: 'my.com.tngdigital.ewallet', label: 'Touch n Go eWallet', aliases: ['com.tngdigital.ewallet'] },
+  { packageName: 'my.com.myboost', label: 'Boost', aliases: ['com.boostorium.boost'] },
+  { packageName: 'me.bigpay.mobile', label: 'BigPay', aliases: ['com.bigpay.mobile'] },
+  { packageName: 'com.dbs.sg.dbsmbanking', label: 'DBS digibank' },
+  { packageName: 'com.dbs.dbspaylah', label: 'PayLah!' },
+  { packageName: 'com.ocbc.mobile', label: 'OCBC Digital' },
+  { packageName: 'com.grabtaxi.passenger', label: 'Grab' },
+  { packageName: 'com.phonepe.app', label: 'PhonePe' },
+  { packageName: 'com.dreamplug.androidapp', label: 'CRED' },
+  { packageName: 'com.paytm.paytm', label: 'Paytm' },
+  { packageName: 'com.google.android.apps.nbu.paisa.user', label: 'Google Pay' },
 ];
 
-const canonicalByPackage = new Map();
+function allPackagesForApp(app) {
+  return [app.packageName, ...(app.aliases ?? [])];
+}
 
-for (const group of CURATED_PACKAGE_GROUPS) {
-  canonicalByPackage.set(group.canonical, group.canonical);
-  for (const alias of group.aliases ?? []) {
-    canonicalByPackage.set(alias, group.canonical);
-  }
+const appByPackage = new Map(
+  CURATED_NOTIFICATION_APPS.flatMap((app) => allPackagesForApp(app).map((packageName) => [packageName, app])),
+);
+
+function findCuratedAppByPackage(packageName) {
+  return appByPackage.get(packageName.trim());
 }
 
 function canonicalNotificationPackage(packageName) {
   if (!packageName || typeof packageName !== 'string') return packageName;
   const trimmed = packageName.trim();
-  return canonicalByPackage.get(trimmed) ?? trimmed;
+  return appByPackage.get(trimmed)?.packageName ?? trimmed;
 }
 
 function curatedPackagesEquivalent(a, b) {
   if (!a || !b) return false;
-  const left = String(a).trim();
-  const right = String(b).trim();
-  if (left === right) return true;
-  return canonicalNotificationPackage(left) === canonicalNotificationPackage(right);
+  return canonicalNotificationPackage(String(a)) === canonicalNotificationPackage(String(b));
 }
 
 function allCuratedProbePackages() {
-  const out = new Set();
-  for (const group of CURATED_PACKAGE_GROUPS) {
-    out.add(group.canonical);
-    for (const alias of group.aliases ?? []) out.add(alias);
-  }
-  return [...out];
+  return [...appByPackage.keys()];
 }
 
 module.exports = {
   allCuratedProbePackages,
+  allPackagesForApp,
   canonicalNotificationPackage,
   curatedPackagesEquivalent,
+  findCuratedAppByPackage,
 };
