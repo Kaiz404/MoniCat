@@ -475,6 +475,8 @@ export async function runExtraction(
 
   try {
     const defaultWalletId = getDefaultWalletId();
+    // Asked before the list is read: a pull landing in between then costs a retry, not the alert.
+    const walletsPulled = walletsArePulled();
     const wallets = await loadWalletContext();
     const capturedAt = capturedAtOf(item);
 
@@ -566,7 +568,7 @@ export async function runExtraction(
 
         if (candidates.length === 0) {
           // Final only against a list fresh from Supabase: the link may be newer than the phone's copy.
-          return walletsArePulled()
+          return walletsPulled
             ? { created: false, skipped: true, reason: 'No wallet linked to notification app' }
             : { created: false, skipped: false, reason: 'Wallet list not synced yet' };
         }

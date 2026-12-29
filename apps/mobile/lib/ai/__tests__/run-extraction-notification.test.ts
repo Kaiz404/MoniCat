@@ -2,6 +2,7 @@ import { runExtraction } from '../run-extraction';
 import type { NotificationQueueItem } from '../processing-queue';
 
 const mockExtract = jest.fn(async () => ({ status: 'skipped', reason: 'stub' }));
+/** One pull brings the rows and the answer that they are in, as the synced store does. */
 const mockWallets = { pulled: true };
 const mockCategories: { list: { id: string; name: string; type: string; isActive: boolean }[] } = { list: [] };
 
@@ -10,7 +11,7 @@ jest.mock('@/lib/ai/client', () => ({
 }));
 jest.mock('@/lib/supabase/wallets', () => ({
   walletsArePulled: () => mockWallets.pulled,
-  getWallets: async () => [
+  getWallets: async () => (mockWallets.pulled ? [
     { id: 'w1', name: 'Maybank', notificationPackage: 'com.maybank2u.life', isActive: true },
     {
       id: 'w2',
@@ -31,7 +32,7 @@ jest.mock('@/lib/supabase/wallets', () => ({
       isActive: true,
       recordLocation: false,
     },
-  ],
+  ] : []),
 }));
 jest.mock('@/lib/supabase/categories', () => ({ getCategories: async () => mockCategories.list }));
 jest.mock('@/lib/supabase/transactions', () => ({
@@ -207,6 +208,24 @@ describe('an alert from an app Moni has never heard of', () => {
 
     expect(mockExtract).not.toHaveBeenCalled();
     expect(result).toEqual({ created: false, skipped: false, reason: 'Wallet list not synced yet' });
+  });
+
+  it.each([0, 1, 2, 3, 4, 5])('is still proposed when the wallets finish downloading %i steps into sorting it', async (steps) => {
+    mockWallets.pulled = false;
+    mockExtract.mockResolvedValueOnce(extraction('w2') as never);
+    const download = (async () => {
+      for (let step = 0; step < steps; step++) await null;
+      mockWallets.pulled = true;
+    })();
+
+    const first = await runExtraction(alert('com.example.anybank'));
+    await download;
+
+    expect(first).toMatchObject({ skipped: false });
+    if (!first.created) await runExtraction(alert('com.example.anybank'));
+    expect(proposal().mock.calls.map(([row]) => row)).toEqual([
+      expect.objectContaining({ walletId: 'w2', status: 'pending' }),
+    ]);
   });
 });
 
