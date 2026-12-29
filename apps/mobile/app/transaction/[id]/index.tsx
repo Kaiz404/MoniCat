@@ -44,6 +44,7 @@ import { Face } from '@/components/split/face';
 import { chooseSplit } from '@/lib/split/open-split';
 import { liveSplitOf } from '@/lib/split/live-split';
 import { Text } from '@/components/ui/text';
+import { AutoBadge } from '@/components/ui/auto-mark';
 import { TintBubble } from '@/components/ui/transaction-row';
 import { useUserId } from '@/lib/auth/use-user-id';
 import { useMainCurrency } from '@/lib/finance/main-currency';
@@ -546,21 +547,23 @@ function Detail({ transaction: tx }: { transaction: FinanceTransaction }) {
 
   const nameRow = (name: ReactNode) => (
     <View className="flex-row items-center gap-3">
-      <TintBubble
-        size={52}
-        icon={
-          correction
-            ? 'scale-balance'
-            : resolveTransactionIcon(category?.icon, tx.type)
-        }
-        color={
-          correction
-            ? tokens.lemon
-            : transfer
-              ? null
-              : (category?.color ?? null)
-        }
-      />
+      <AutoBadge on={tx.autoAdded}>
+        <TintBubble
+          size={52}
+          icon={
+            correction
+              ? 'scale-balance'
+              : resolveTransactionIcon(category?.icon, tx.type)
+          }
+          color={
+            correction
+              ? tokens.lemon
+              : transfer
+                ? null
+                : (category?.color ?? null)
+          }
+        />
+      </AutoBadge>
       <View className="min-w-0 flex-1">
         {name}
         <Text

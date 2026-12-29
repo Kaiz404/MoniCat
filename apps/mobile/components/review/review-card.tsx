@@ -11,6 +11,7 @@ import { mapsAvailable } from '@/components/map/maps-available';
 import { CaptureMap } from '@/components/review/capture-map';
 import { FieldRow, FieldRows } from '@/components/review/field-row';
 import type { ChipLook } from '@/components/review/picker-chip';
+import { AutoMark } from '@/components/ui/auto-mark';
 import { StatusText } from '@/components/ui/status-text';
 import {
   NotificationAppIcon,
@@ -431,17 +432,10 @@ export const ReviewCard = memo(function ReviewCard({
               radius={{ rest: 12, pressed: 12 }}
               className="-ml-1 h-11 flex-row items-center gap-2.5 self-start pl-1 pr-2"
             >
-              <View
-                className={`h-[22px] w-[22px] items-center justify-center rounded-[6px] border-2 border-foreground ${similar ? 'bg-primary' : ''}`}
-              >
-                {similar ? (
-                  <IconSymbol
-                    name="check"
-                    size={16}
-                    color={tokens.primaryForeground}
-                  />
-                ) : null}
-              </View>
+              <AutoMark
+                size={24}
+                on={similar}
+              />
               <Text
                 className="text-[15px] leading-[20px] font-display-semibold text-foreground"
                 numberOfLines={1}

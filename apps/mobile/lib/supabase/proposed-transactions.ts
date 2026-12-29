@@ -1,10 +1,12 @@
 import {
+  alertKey,
   editedProposal,
   inboxOrder,
   planReview,
   reviewedLately,
   reviewedProposals,
   toProposal,
+  type AlertDelivery,
   type CaptureMark,
   type Planned,
   type ReviewChanges,
@@ -37,7 +39,7 @@ import {
   moneySideOfWallet,
   type InstitutionWallet,
 } from '@/lib/ai/institutions';
-import { transactionPairing } from '@/lib/transactions/alert';
+import { transactionAlert, transactionPairing } from '@/lib/transactions/alert';
 import {
   getProposalLocationSnapshot,
   clearProposalLocationSnapshot,
@@ -158,6 +160,7 @@ export async function createProposedTransaction(
     notification_title: data.notificationTitle ?? null,
     notification_body: data.notificationBody ?? null,
     notification_received_at: data.notificationReceivedAt ?? null,
+    notification_key: data.notificationKey ?? null,
     ai_reasoning: data.aiReasoning ?? null,
     ai_confidence: data.aiConfidence ?? null,
     wallet_id: data.walletId ?? null,
@@ -301,6 +304,7 @@ function proposalLedgerEntry(
     | 'merchant'
     | 'transactionDate'
     | 'sourceType'
+    | keyof AlertDelivery
   > & { pairing?: ProposedTransaction['pairing'] },
   wallets: ReadonlyMap<string, InstitutionWallet>,
 ): LedgerEntry {
@@ -317,6 +321,7 @@ function proposalLedgerEntry(
     merchant: proposal.merchant ?? null,
     at: proposal.transactionDate ?? '',
     fromAlert: proposal.sourceType === 'notification',
+    alertKey: proposal.sourceType === 'notification' ? alertKey(proposal) : null,
     paired: !!proposal.pairing,
     ...walletFacts(wallets, walletId, transferToWalletId),
   };
@@ -343,6 +348,7 @@ export async function getLedgerEntries(): Promise<LedgerEntry[]> {
           merchant: t.merchant,
           at: t.transactionDate,
           fromAlert: t.metadata.source === 'notification',
+          alertKey: transactionAlert(t.metadata)?.key ?? null,
           paired: !!transactionPairing(t.metadata),
           ...walletFacts(wallets, walletId, transferToWalletId),
         };

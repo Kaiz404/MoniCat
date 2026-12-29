@@ -12,6 +12,7 @@ import {
   resetStore,
   run,
   seedRoutine,
+  SHOPPING,
   store,
   T0,
   TNG,
@@ -382,5 +383,93 @@ describe('spending totals', () => {
     )[0]!;
     expect(today.spentMinor).toBe(1590);
     expect(today.transactions).toHaveLength(1);
+  });
+});
+
+describe('a bank that posts one payment again and again', () => {
+  const HOUR = 60;
+  const GRAB = "You've just spent RM 22.90 at GRAB-EC with your Maybank Debit Card Visa ending 3626.";
+  const PANDA =
+    "You've just spent RM 23.98 at Foodpanda Malaysia with your Maybank Debit Card Visa ending 3626.";
+  const grab = (minutes: number) =>
+    delivered(MAYBANK_APP, GRAB, { amount: 22.9, type: 'expense', merchant: 'GRAB-EC' }, minutes);
+  const panda = (minutes: number) =>
+    delivered(MAYBANK_APP, PANDA, { amount: 23.98, type: 'expense', merchant: 'Foodpanda Malaysia' }, minutes);
+  const top = () => listAwaitingReview()[0]!;
+  const file = () => approve(top(), { categoryId: SHOPPING });
+
+  it('asks about every copy of a Grab order, 14 hours of them, and warns on the last', async () => {
+    await run(grab(0));
+    await notMine(top());
+    await run(grab(3));
+    await file();
+    await run(grab(8));
+    await notMine(top());
+    await run(grab(78));
+    await notMine(top());
+
+    const last = await run(grab(13 * HOUR + 55));
+
+    expect(last.transactionId).toBeUndefined();
+    expect(ledgerRows()).toHaveLength(1);
+    expect(openProposals()).toHaveLength(1);
+    expect(await duplicateOf(top())).toMatchObject({ kind: 'same_purchase', confidence: 'low' });
+  });
+
+  it('asks about every copy of a Foodpanda order', async () => {
+    seedRoutine(MAYBANK, 'Foodpanda Malaysia');
+    const before = ledgerRows().length;
+    for (const minutes of [0, 0.12, 2.8, 10.15]) await run(panda(minutes));
+
+    expect(ledgerRows()).toHaveLength(before + 1);
+    expect(openProposals()).toHaveLength(3);
+  });
+
+  it('asks again after Not mine, even when the shop is routine or has a rule', async () => {
+    await run(grab(0));
+    await notMine(top());
+    seedRoutine(MAYBANK, 'GRAB-EC');
+    store.autoAddRules$.set({
+      rule: {
+        id: 'rule',
+        user_id: 'user-1',
+        merchant_key: 'grab ec',
+        source_app: MAYBANK_APP,
+        wallet_id: MAYBANK,
+        category_id: SHOPPING,
+        deleted: false,
+      },
+    });
+
+    const again = await run(grab(13 * HOUR));
+
+    expect(again.transactionId).toBeUndefined();
+    expect(openProposals()).toHaveLength(1);
+  });
+
+  it('still adds the same daily payment by itself the next day', async () => {
+    await run(grab(0));
+    await file();
+
+    const nextDay = await run(grab(23 * HOUR));
+
+    expect(nextDay.transactionId).toBeTruthy();
+    expect(openProposals()).toEqual([]);
+  });
+
+  it("keeps Android's key on a waiting capture and on a row it adds", async () => {
+    const keyed = (minutes: number) => {
+      const item = grab(minutes);
+      return { ...item, notification: { ...item.notification, key: '0|com.maybank2u.life|7|null|10123' } };
+    };
+    await run(keyed(0));
+    expect(openProposals()[0]).toMatchObject({ notification_key: '0|com.maybank2u.life|7|null|10123' });
+    await file();
+
+    const added = await run(keyed(23 * HOUR));
+
+    expect(store.transactions$[added.transactionId!].peek()!.metadata).toMatchObject({
+      alert: { notificationKey: '0|com.maybank2u.life|7|null|10123' },
+    });
   });
 });

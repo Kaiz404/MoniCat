@@ -19,6 +19,7 @@ import {
 } from '@/lib/supabase/proposed-transactions';
 import {
   findProcessedAlert,
+  isRepeatedAlert,
   pairCapture,
   toAbsorbedCapture,
 } from '@/lib/proposals/pairing';
@@ -173,6 +174,7 @@ function proposalFromExtraction(
     notificationTitle?: string | null;
     notificationBody?: string | null;
     notificationReceivedAt?: string | null;
+    notificationKey?: string | null;
     /** When the user captured the input; relative dates resolve against it. */
     capturedAt: Date;
   },
@@ -186,6 +188,7 @@ function proposalFromExtraction(
     notificationTitle: source.notificationTitle ?? null,
     notificationBody: source.notificationBody ?? null,
     notificationReceivedAt: source.notificationReceivedAt ?? null,
+    notificationKey: source.notificationKey ?? null,
     aiReasoning: extraction.reasoning,
     aiConfidence: extraction.confidence,
     walletId: extraction.walletId,
@@ -320,7 +323,10 @@ async function persistProposal(
       }
     }
 
-    if (moved?.confidence === 'high' && !duplicate && proposal.amountMinor) {
+    const repeated = automatic && isRepeatedAlert(alertKey(proposal));
+    if (repeated) trace(logger, 'creator', 'repeated-alert');
+
+    if (moved?.confidence === 'high' && !duplicate && !repeated && proposal.amountMinor) {
       const transaction = await createTransaction(
         {
           walletId: moved.fromWalletId!,
@@ -351,6 +357,7 @@ async function persistProposal(
     if (
       automatic &&
       !duplicate &&
+      !repeated &&
       match.kind !== 'proposal' &&
       proposal.amountMinor &&
       (proposal.type === 'income' || proposal.type === 'expense') &&
@@ -545,6 +552,7 @@ export async function runExtraction(
           notificationTitle: n.title,
           notificationBody: n.bigText || n.text || null,
           notificationReceivedAt: postedAt(n),
+          notificationKey: item.notification.key ?? null,
         };
         const processed = findProcessedAlert(alertKey(delivery), item.id);
         if (processed) return processed;

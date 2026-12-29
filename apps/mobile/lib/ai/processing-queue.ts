@@ -51,7 +51,8 @@ export type ImageQueueItem = QueueItemBase & {
 
 export type NotificationQueueItem = QueueItemBase & {
   type: 'notification';
-  notification: RawNotification;
+  /** `key` is Android's (CaptureHandoff.kt), which the backend is never sent. */
+  notification: RawNotification & { key?: string };
 };
 
 export type ProcessingQueueItem = TextQueueItem | ImageQueueItem | NotificationQueueItem;

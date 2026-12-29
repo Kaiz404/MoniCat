@@ -23,7 +23,7 @@ export function TxnRow({
   return (
     <Link href={href} className="txn-row rise" style={style} data-row={row.id} data-block="txn-row">
       {lead}
-      <Bubble icon={row.icon} color={row.color} />
+      <Bubble icon={row.icon} color={row.color} auto={row.autoAdded} />
       <span className="row-text">
         <span className="row-title">{row.title}</span>
         <span className="row-meta">

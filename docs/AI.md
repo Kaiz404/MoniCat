@@ -20,7 +20,7 @@ Input (chat text / receipt photo / notification / + chooser scan or voice)
   → routine detection                     packages/core/src/capture/routine.ts
       second alert for one payment → counted once with the first (apps/mobile/lib/proposals/pairing.ts; see Duplicate detection)
       reload or card bill naming both wallets → a transfer in transactions (metadata.ai_suggested)
-      routine notification → transactions (metadata.ai_suggested, "added automatically" on its page; metadata.alert keeps the alert)
+      routine notification → transactions (metadata.ai_suggested, a bolt on its row and "added automatically" on its page; metadata.alert keeps the alert)
       otherwise            → proposed_transactions (category/merchant prefilled from history)
   → Review deck (apps/mobile/app/review.tsx) → Approve / Not mine
 ```
@@ -92,9 +92,10 @@ One payment often reaches Moni twice. `apps/mobile/lib/ai/duplicates.ts` is a pu
 
 | Kind | Rule | Confidence and resolution |
 | --- | --- | --- |
-| Re-posted notification | Same Android notification key and post time as one already queued (title and text when a copy has no key), at any age. The same words with another post time are a second payment | Not queued (`apps/mobile/lib/notifications/notification-repeat.core.js`). Past the 50-entry log, `findProcessedAlert` skips it before the model call |
+| Re-posted notification | Same Android notification key and post time as one already queued (title and text when a copy has no key), at any age. The same words with another post time go on to the rows below | Not queued (`apps/mobile/lib/notifications/notification-repeat.core.js`). Past the 50-entry log, `findProcessedAlert` skips it before the model call |
 | `same_purchase` | Bank alert and e-wallet alert (two notifications, wallets of those two kinds per `apps/mobile/lib/ai/institutions.ts`), within 10 min, and the merchants share a word or the bank's merchant names the e-wallet ("TNG DIGITAL", "GRAB\*FOOD") | `high`: counted once |
 | `same_purchase` | The same two alerts within 60 min otherwise: merchants disagree, one is unknown, or past 10 min | `low`: both stay in Review |
+| `same_purchase` | One alert posted again: the same app, title and text within 20 h with another post time (`repeatsAlert` in `@repo/core`) | `low`, and never auto-added, even with a rule or when every earlier copy was Not mine |
 | `same_purchase` | Any other same-type pair within 12 h whose merchants share a word (company suffixes like "Sdn Bhd" ignored) or where one is unknown. Includes two alerts from one app, which are never counted once without asking, so three real identical payments stay three | `low`: both stay in Review |
 | `transfer_pair` | The two legs of one movement within 10 min: an expense in one wallet and income in another, or a transfer row that fills the other's gap. A one-way alert joins a complete transfer only if its merchant names the far side, so a second RM100 purchase from Maybank is not the reload's leg | `high`: one transfer. On a notification, counted once and added automatically. A Review capture this completes joins the ledger, as when the bank's alert came first |
 
@@ -113,7 +114,7 @@ A row counts at most two captures. `apps/mobile/lib/proposals/pairing.ts` is the
 - With no wallet for that e-wallet the alert stays an expense in Review, because it is the only trace of that money, and the card says what would make it a transfer.
 - Either alert can arrive first. The second is a `transfer_pair` and folds in, and a Review capture it completes joins the ledger.
 
-Processing is idempotent. A proposal's `notification_received_at` is Android's post time, which a redelivery repeats, and `alertKey` (app, title, body, post time) identifies the delivery on proposals, ledger rows and folded captures. A redelivered notification creates nothing and is logged Ignored. The same words with another post time are a second payment.
+Processing is idempotent. A proposal's `notification_received_at` is Android's post time, which a redelivery repeats, and `alertKey` (app, title, body, post time) identifies the delivery on proposals, ledger rows and folded captures. A redelivered notification creates nothing and is logged Ignored. The same words with another post time within 20 hours may be one payment told twice, so they go to Review; later than that they are a second payment. Android's own notification key is kept on the capture (`notification_key`) and on the row it adds (`metadata.alert.notificationKey`): the same key on two copies means the bank's app updated one notification.
 
 A possible `same_purchase` duplicate is never auto-added. Saving a manual entry that matches an existing purchase asks "Add anyway?".
 

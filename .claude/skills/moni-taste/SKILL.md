@@ -44,7 +44,7 @@ Each rule is an imperative, the owner's words and the source. Cite a rule by its
 - **L16.** Make a page's summary card look nothing like the rows under it. "I don't like how the card that shows the total spendings is very similar to the individual transactions" (23 Dec)
 - **L17.** Open a detail page on one strong card that sums the page up, with its actions inside it, side by side. "there's nothing in this page that is like capturing or like encapsulates the whole page"; "one is at the top, one is at the bottom" (24 Dec)
 
-- **L19.** Label a row only when the label sets it apart; what most rows would share goes on the detail page, not the list. "would this kind of end up looking too cluttered, assuming that most of the transactions would probably be automated" (28 Dec)
+- **L19.** Label a row only when the label sets it apart; what most rows would share goes on the detail page, not the list. "would this kind of end up looking too cluttered, assuming that most of the transactions would probably be automated" (28 Dec) What Moni added by itself carries one small bolt on its icon and no words, and the control that turns it on is the same bolt, so the user learns it there. "Just to let users have that semantic link where lighting icon = auto added" (29 Dec)
 
 - **L20.** Put a section's title and its control above its card, the same on every section; a map is its own card, with no padding. "I would want those texts to be outside of the card instead… the whole card is the map" (28 Dec)
 

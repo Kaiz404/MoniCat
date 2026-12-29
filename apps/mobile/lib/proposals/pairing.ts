@@ -1,5 +1,5 @@
 /** The one pairing path, for run-extraction and the Review card's controls. */
-import { receiptPath, toProposal, alertKey } from '@repo/core';
+import { receiptPath, toProposal, alertKey, repeatsAlert } from '@repo/core';
 import {
   type AbsorbedCapture,
   type CapturePairing,
@@ -41,6 +41,7 @@ export function toAbsorbedCapture(
     notificationTitle: proposal.notificationTitle ?? null,
     notificationBody: proposal.notificationBody ?? null,
     notificationReceivedAt: proposal.notificationReceivedAt ?? null,
+    notificationKey: proposal.notificationKey ?? null,
     aiReasoning: proposal.aiReasoning ?? null,
     aiConfidence: proposal.aiConfidence ?? null,
     walletId: proposal.walletId ?? null,
@@ -270,4 +271,29 @@ export function findProcessedAlert(key: string, captureId: string): ProcessedAle
     }
   }
   return null;
+}
+
+function* capturedAlertKeys(): Generator<string> {
+  for (const row of getRecordValues<ProposedTransactionRow>(proposedTransactions$)) {
+    const proposal = toProposal(row);
+    if (proposal?.sourceType === 'notification') yield alertKey(proposal);
+    if (proposal?.pairing) yield alertKey(proposal.pairing.absorbed);
+  }
+  for (const row of getRecordValues<Row>(transactions$)) {
+    const key = transactionAlert(row.metadata)?.key;
+    if (key) yield key;
+    const absorbed = transactionPairing(row.metadata)?.absorbed;
+    if (absorbed) yield alertKey(absorbed);
+  }
+}
+
+/**
+ * Whether a bank already posted this alert's words lately, whatever was decided about that copy. A
+ * copy the user said Not mine to counts too: it is the clearest sign that the next one is a repeat.
+ */
+export function isRepeatedAlert(key: string): boolean {
+  for (const captured of capturedAlertKeys()) {
+    if (captured !== key && repeatsAlert(captured, key)) return true;
+  }
+  return false;
 }
