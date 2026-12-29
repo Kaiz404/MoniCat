@@ -1,11 +1,8 @@
 import { View } from 'react-native';
 
 import { Mascot, type MascotMood } from '@/components/brand/mascot';
-import {
-  IconSymbol,
-  type IconSymbolName,
-} from '@/components/ui/icon-symbol';
-import { Button } from '@/components/ui/button';
+import { IconBubble } from '@/components/ui/icon-bubble';
+import { IconSymbol, type IconSymbolName } from '@/components/ui/icon-symbol';
 import { Press } from '@/components/ui/press';
 import { Text } from '@/components/ui/text';
 import { useThemeTokens } from '@/hooks/use-theme-tokens';
@@ -77,13 +74,7 @@ export function EmptyTile({
           size={72}
         />
       ) : icon !== undefined ? (
-        <View className="h-[42px] w-[42px] items-center justify-center rounded-full bg-sand">
-          <IconSymbol
-            name={icon}
-            size={20}
-            color={tokens.foreground}
-          />
-        </View>
+        <IconBubble name={icon} />
       ) : null}
       <View style={{ gap: look.textGap }}>
         <Text
@@ -122,12 +113,10 @@ export function NotFound({
   icon,
   title,
   body,
-  action,
 }: {
   icon: IconSymbolName;
   title: string;
   body?: string;
-  action?: { testID: TestId; label: string; onPress: () => void };
 }) {
   const tokens = useThemeTokens();
   return (
@@ -158,13 +147,6 @@ export function NotFound({
           </Text>
         ) : null}
       </View>
-      {action ? (
-        <Button
-          testID={action.testID}
-          label={action.label}
-          onPress={action.onPress}
-        />
-      ) : null}
     </View>
   );
 }

@@ -17,7 +17,6 @@ export type CategoryTile = {
   name: string;
   icon: string | null;
   color: string | null;
-  custom: boolean;
   spentMinor: MinorAmount;
   budgetMinor: MinorAmount | null;
 };

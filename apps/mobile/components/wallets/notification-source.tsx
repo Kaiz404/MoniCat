@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AppState, Platform, View } from 'react-native';
 import { Image } from 'expo-image';
 
@@ -13,11 +13,7 @@ import {
   refreshInstalledApps,
   type InstalledAppInfo,
 } from '@/lib/notifications/installed-apps';
-import {
-  askForNotificationAccess,
-  readNotificationListenerPermission,
-  type NotificationListenerPermission,
-} from '@/lib/notifications/permission';
+import { readNotificationListenerPermission } from '@/lib/notifications/permission';
 
 type AppListing =
   | { kind: 'not_android' }
@@ -67,29 +63,24 @@ export function useAppIcon(packageName: string | null): string | null {
   return found.packageName === packageName ? found.icon : kept(packageName);
 }
 
-export function useNotificationSourcePermission() {
-  const [permission, setPermission] =
-    useState<NotificationListenerPermission>('unknown');
-
-  const refresh = useCallback(async () => {
-    setPermission(await readNotificationListenerPermission());
-  }, []);
-
+/** Whether Moni may read alerts, read again each time the app comes back. */
+export function useListenerOn(): boolean {
+  const [on, setOn] = useState(false);
   useEffect(() => {
-    void refresh();
+    const read = () =>
+      void readNotificationListenerPermission().then((permission) =>
+        setOn(permission === 'authorized'),
+      );
+    read();
     const subscription = AppState.addEventListener(
       'change',
       (state) => {
-        if (state === 'active') void refresh();
+        if (state === 'active') read();
       },
     );
     return () => subscription.remove();
-  }, [refresh]);
-
-  return {
-    notificationAccessEnabled: permission === 'authorized',
-    openNotificationSettings: askForNotificationAccess,
-  };
+  }, []);
+  return on;
 }
 
 export function NotificationAppIcon({

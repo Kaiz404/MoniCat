@@ -8,8 +8,7 @@ import { useMainCurrency } from '@/lib/finance/main-currency';
 import { financeProjection$ } from '@/lib/finance/projection';
 import { categoriesForUser$, debtsWithBalance$, transactions$, walletsForUser$ } from '@/lib/finance/selectors';
 import { profilePreferences$ } from '@/lib/store';
-import { compactWalletNames } from '@repo/core';
-import { buildMoneyMonth, moneyLedger, type MoneyMonth, type MonthKey } from '@repo/core';
+import { buildMoneyMonth, compactWalletNames, moneyLedger, monthName, type MoneyMonth, type MonthKey } from '@repo/core';
 import { useMerchantAliases, useRecurringOverrides } from '@/hooks/use-user-lists';
 
 export function useNow(): Date {
@@ -60,6 +59,13 @@ export function useBudgetData() {
     /** Deleted ones too, for spending that still belongs to them. */
     everyCategory,
   };
+}
+
+/** "October", or "October 2025" outside this year. */
+export function monthInWords(month: MonthKey, now: Date): string {
+  const year = month.slice(0, 4);
+  const thisYear = deviceCalendar.monthKey(now).slice(0, 4);
+  return year === thisYear ? monthName(month) : `${monthName(month)} ${year}`;
 }
 
 export type BudgetData = ReturnType<typeof useBudgetData>;

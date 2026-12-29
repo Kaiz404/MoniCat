@@ -5,8 +5,6 @@ import { View } from 'react-native';
 import Svg, { Line, Rect } from 'react-native-svg';
 
 import { PaceChart } from '@/components/charts/pace-chart';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Press } from '@/components/ui/press';
 import { Text } from '@/components/ui/text';
 import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import {
@@ -34,7 +32,7 @@ import { tid } from '@/lib/test-ids';
 
 import { CapturesCard } from './captures-card';
 import { RevealText } from './reveal-text';
-import { InkCardLabel, onMoniCard } from './ink-card';
+import { InkCardLabel, LinkButton, onMoniCard } from './ink-card';
 import { ReportAnswerButton } from './report-answer-button';
 import { deviceCalendar } from '@/lib/dates/device-calendar';
 
@@ -210,53 +208,6 @@ function BillTimeline({
   );
 }
 
-function LinkButton({
-  testID,
-  label,
-  icon,
-  primary,
-  onPress,
-}: {
-  testID: ReturnType<typeof tid>;
-  label: string;
-  icon?: 'chart-box';
-  primary: boolean;
-  onPress: () => void;
-}) {
-  const tokens = useThemeTokens();
-  const ink = primary ? tokens.onMoniCardAction : tokens.onMoniCard;
-  return (
-    <Press
-      testID={testID}
-      onPress={onPress}
-      radius={{ rest: 22, pressed: 16 }}
-      pressedClassName={primary ? 'bg-on-moni-card-body' : 'bg-moni-card-pressed'}
-      className={`h-11 flex-row items-center pl-4 pr-2.5 ${icon ? 'gap-1.5' : 'gap-0.5'} ${primary ? 'bg-moni-card-action' : 'bg-moni-card-quiet'}`}
-    >
-      {icon ? (
-        <IconSymbol
-          name={icon}
-          size={18}
-          color={ink}
-        />
-      ) : null}
-      <Text
-        className="text-[15px] font-display-semibold"
-        style={{ color: ink }}
-      >
-        {label}
-      </Text>
-      <View style={icon ? { marginLeft: -4 } : undefined}>
-        <IconSymbol
-          name="chevron-right"
-          size={20}
-          color={ink}
-        />
-      </View>
-    </Press>
-  );
-}
-
 export function AnswerCard({ message, onReport }: { message: CardMessage; onReport?: () => void }) {
   if (message.card.kind === 'captures') return <CapturesCard proposalIds={message.card.proposalIds} />;
   return (
@@ -328,14 +279,7 @@ function LedgerAnswer({
         ) : null}
       </View>
 
-      {card.kind === 'category_spend' && card.budget !== null ? (
-        <Bar
-          spent={card.spent}
-          budget={card.budget}
-          currency={currency}
-        />
-      ) : null}
-      {card.kind === 'budget_progress' ? (
+      {card.kind !== 'bill_due' && card.budget !== null ? (
         <Bar
           spent={card.spent}
           budget={card.budget}

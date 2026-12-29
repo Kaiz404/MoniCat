@@ -7,6 +7,7 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { MoniGlyph } from '@/components/brand/mascot';
 import { DueDaySheet } from '@/components/budget/due-day-sheet';
+import { RowText } from '@/components/transaction/row-text';
 import { Toggle } from '@/components/ui/toggle';
 import { useBudgetData } from '@/components/budget/use-budget';
 import { Button } from '@/components/ui/button';
@@ -238,15 +239,7 @@ export default function BillScreen() {
       kind: 'wallet',
       title: 'Pays from',
       selectedId: walletId,
-      wallets: mainWallets.map((item) => ({
-        id: item.id,
-        name: item.name,
-        currency: item.currency,
-        type: item.type,
-        icon: item.icon,
-        color: item.color,
-        cardStyleId: item.cardStyleId,
-      })),
+      wallets: mainWallets,
     });
     if (!picked?.walletId || picked.walletId === walletId) return;
     const name = data.walletNames[picked.walletId];
@@ -560,21 +553,11 @@ export default function BillScreen() {
                       icon={bubbleIcon}
                       color={category?.color ?? null}
                     />
-                    <View className="min-w-0 flex-1">
-                      <Text
-                        variant="rowTitle"
-                        className="text-foreground"
-                        numberOfLines={1}
-                      >
-                        {bill.name}
-                      </Text>
-                      <Text
-                        variant="meta"
-                        className="text-muted"
-                      >
-                        {`Skipped in ${monthName(period)}`}
-                      </Text>
-                    </View>
+                    <RowText
+                      title={bill.name}
+                      meta={`Skipped in ${monthName(period)}`}
+                      metaLines={0}
+                    />
                     <Text
                       variant="rowTitle"
                       className="text-muted"
@@ -693,20 +676,11 @@ function SwitchRow({
           <IconSymbol name={icon} size={20} color={tokens.foreground} />
         )}
       </View>
-      <View className="min-w-0 flex-1">
-        <Text
-          variant="rowTitle"
-          className="text-foreground"
-        >
-          {title}
-        </Text>
-        <Text
-          variant="meta"
-          className="text-muted"
-        >
-          {meta}
-        </Text>
-      </View>
+      <RowText
+        title={title}
+        meta={meta}
+        lines={0}
+      />
       {children}
     </View>
   );

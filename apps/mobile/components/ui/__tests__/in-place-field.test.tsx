@@ -138,7 +138,6 @@ describe('InPlaceField', () => {
           kind="amount"
           currency="MYR"
           prefix="RM"
-          signed
           value={rm(5000)}
           onSave={jest.fn()}
         >

@@ -21,7 +21,7 @@ module.exports = {
     '<rootDir>/__tests__',
   ],
   testMatch: ['**/__tests__/**/*.test.ts?(x)'],
-  transform: { '/scripts/e2e/fixtures\\.mjs$': 'babel-jest' },
+  transform: { 'fixtures\\.mjs$': 'babel-jest' },
   moduleNameMapper: {
     '^react$': require.resolve('react'),
     '^react/jsx-runtime$': require.resolve('react/jsx-runtime'),

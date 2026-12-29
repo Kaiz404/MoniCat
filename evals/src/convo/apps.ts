@@ -10,6 +10,7 @@ const stubs: Record<string, string> = {
   'react-native-mmkv': new URL('./stubs/mmkv.mjs', import.meta.url).href,
   '@/lib/store': new URL('./stubs/store.mjs', import.meta.url).href,
   'expo-crypto': new URL('./stubs/expo-crypto.mjs', import.meta.url).href,
+  '@/lib/mmkv/json': new URL('../../../apps/mobile/lib/mmkv/json.ts', import.meta.url).href,
   '@/lib/dates/device-calendar': new URL('../../../apps/mobile/lib/dates/device-calendar.ts', import.meta.url).href,
 };
 

@@ -7,7 +7,7 @@ const mockWallets = { pulled: true };
 const mockCategories: { list: { id: string; name: string; type: string; isActive: boolean }[] } = { list: [] };
 
 jest.mock('@/lib/ai/client', () => ({
-  getAiClient: () => ({ extractFromNotification: mockExtract }),
+  getAiClient: () => ({ extractFromNotification: mockExtract, extractFromImage: mockExtract }),
 }));
 jest.mock('@/lib/supabase/wallets', () => ({
   walletsArePulled: () => mockWallets.pulled,
@@ -47,7 +47,11 @@ jest.mock('@/lib/supabase/proposed-transactions', () => ({
 }));
 jest.mock('@/lib/supabase/auto-add-rules', () => ({ listAutoAddRules: () => [] }));
 jest.mock('@/lib/supabase/client', () => ({ getUserId: async () => 'user-1' }));
-jest.mock('@/lib/wallets/default-wallet', () => ({ getDefaultWalletId: () => null }));
+let mockDefaultWalletId: string | null = null;
+jest.mock('@/lib/wallets/default-wallet', () => ({
+  getDefaultWalletId: () => mockDefaultWalletId,
+  resolveDefaultWalletId: (_wallets: unknown, preferred: string | null) => preferred,
+}));
 jest.mock('@/lib/ai/proposal-location-cache', () => ({ saveProposalLocationSnapshot: jest.fn() }));
 
 function queued(notification: Record<string, unknown>): NotificationQueueItem {
@@ -110,6 +114,18 @@ describe('an alert from an app Moni has never heard of', () => {
     return jest.mocked(saveProposalLocationSnapshot);
   };
   const place = { latitude: 3.1, longitude: 101.6, name: 'Bangsar', capturedAt: 'now' };
+
+  it('saves a receipt to the default wallet of when it was scanned, though the default changes while it is read', async () => {
+    mockDefaultWalletId = 'w2';
+    mockExtract.mockImplementationOnce(async () => {
+      mockDefaultWalletId = 'w3';
+      return extraction('w1') as never;
+    });
+    const result = await runExtraction({ id: 'r1', type: 'image', status: 'pending', createdAt: '2026-11-01T01:00:00.000Z', imageUri: 'file:///receipt.jpg' } as never);
+    expect(result).toMatchObject({ created: true });
+    expect(proposal().mock.calls[0]![0]).toMatchObject({ walletId: 'w2' });
+    mockDefaultWalletId = null;
+  });
 
   beforeEach(() => {
     proposal()

@@ -1,7 +1,6 @@
 import { useMemo, useState, type ReactElement } from 'react';
 import { View } from 'react-native';
 
-import { CategoryBubble } from '@/components/categories/category-bubble';
 import { CategoryIcon } from '@/components/categories/category-icon';
 import { useMultiPick } from '@/components/sheets/multi-pick';
 import {
@@ -13,7 +12,7 @@ import { SearchField } from '@/components/ui/search-field';
 import {
   Sheet,
   SheetScrollView,
-  type SheetFrameProps,
+  type SheetKindProps,
 } from '@/components/ui/sheet/sheet';
 import { Text } from '@/components/ui/text';
 import { TintBubble } from '@/components/ui/transaction-row';
@@ -23,21 +22,9 @@ import {
   suggestedFirst,
   type BudgetNote,
 } from '@repo/core';
-import type {
-  CategoryTile,
-  SheetRequestOf,
-  SheetResult,
-} from '@/lib/sheet/sheet-store';
+import type { CategoryTile } from '@/lib/sheet/sheet-store';
 import { tid } from '@/lib/test-ids';
 import { resolveTransactionIcon } from '@/lib/transactions/icon';
-
-type CategoryPickerSheetProps = SheetFrameProps & {
-  request: SheetRequestOf<'category'>;
-  onPick: (categoryId: string) => void;
-  onCreate: () => void;
-  onTransfer: () => void;
-  onDebtPayment: () => void;
-};
 
 type UncountedChoice = {
   id: string;
@@ -117,19 +104,11 @@ function Tile({
         </View>
       ) : null}
       <View>
-        {tile.custom && tile.color ? (
-          <CategoryBubble
-            size={44}
-            icon={icon}
-            color={tile.color}
-          />
-        ) : (
-          <TintBubble
-            size={44}
-            icon={icon}
-            color={tile.color}
-          />
-        )}
+        <TintBubble
+          size={44}
+          icon={icon}
+          color={tile.color}
+        />
         {selected && mark === 'radio' ? (
           <View
             pointerEvents="none"
@@ -236,17 +215,14 @@ function CategoryGrid({
 /** Several categories, applied together. */
 export function CategoriesSheet({
   request,
-  onApply,
+  onPick,
   ...frame
-}: SheetFrameProps & {
-  request: SheetRequestOf<'categories'>;
-  onApply: (result: SheetResult<'categories'>) => void;
-}) {
+}: SheetKindProps<'categories'>) {
   const search = useCategorySearch(request.categories);
   const { picked, toggle, headerAction, actions } = useMultiPick({
     ids: request.categories.map((tile) => tile.id),
     selectedIds: request.selectedIds,
-    onApply: (categoryIds) => onApply({ categoryIds }),
+    onApply: (categoryIds) => onPick({ categoryIds }),
     onDismiss: frame.onDismiss,
   });
   return (
@@ -278,28 +254,29 @@ export function CategoriesSheet({
 export function CategoryPickerSheet({
   request,
   onPick,
-  onCreate,
-  onTransfer,
-  onDebtPayment,
   ...frame
-}: CategoryPickerSheetProps) {
+}: SheetKindProps<'category'>) {
   const tokens = useThemeTokens();
   const search = useCategorySearch(request.categories);
   const { q, tiles } = search;
+  const closeThen = (run: () => void) => () => {
+    frame.onDismiss();
+    run();
+  };
   const uncounted: UncountedChoice[] = [];
   if (request.onTransfer)
     uncounted.push({
       id: 'transfer',
       label: 'Transfer',
       icon: 'swap-horizontal',
-      onPress: onTransfer,
+      onPress: closeThen(request.onTransfer),
     });
   if (request.onDebtPayment)
     uncounted.push({
       id: 'debt-payment',
       label: 'Debt payment',
       icon: 'handshake-outline',
-      onPress: onDebtPayment,
+      onPress: closeThen(request.onDebtPayment),
     });
   const listed = suggestedFirst(
     tiles,
@@ -324,7 +301,7 @@ export function CategoryPickerSheet({
         key="new"
         testID={tid('sheet', 'new-category')}
         className="min-w-0 flex-1 items-center justify-center gap-1 rounded-tile border-[1.5px] border-hairline px-1.5 py-2"
-        onPress={onCreate}
+        onPress={closeThen(request.onCreate)}
       >
         <View className="h-11 w-11 items-center justify-center rounded-full bg-sand">
           <CategoryIcon

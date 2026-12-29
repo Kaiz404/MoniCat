@@ -23,13 +23,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import {
-  IconSymbol,
-  type IconSymbolName,
-} from '@/components/ui/icon-symbol';
-import { Press, PressRows } from '@/components/ui/press';
-import { Text } from '@/components/ui/text';
-import { useThemeTokens } from '@/hooks/use-theme-tokens';
+import { MENU_SHADOW, MenuRow, MenuRows, type MenuItem } from '@/components/ui/menu-rows';
 import { holdCommit } from '@/lib/haptics';
 import { springs } from '@repo/design';
 import { tid, type Screen } from '@/lib/test-ids';
@@ -160,11 +154,7 @@ export type HoldAction =
   | 'makeBill'
   | 'delete';
 
-const ITEMS: {
-  action: HoldAction;
-  label: string;
-  icon: IconSymbolName;
-}[] = [
+const ITEMS: readonly MenuItem<HoldAction>[] = [
   {
     action: 'select',
     label: 'Select',
@@ -181,7 +171,7 @@ const ITEMS: {
     icon: 'wallet-outline',
   },
   { action: 'makeBill', label: 'Make it a bill', icon: 'repeat' },
-  { action: 'delete', label: 'Delete', icon: 'trash-can-outline' },
+  { action: 'delete', label: 'Delete', icon: 'trash-can-outline', destructive: true },
 ];
 
 const MENU_WIDTH = 220;
@@ -195,13 +185,6 @@ const DEFAULT_ACTIONS: readonly HoldAction[] = [
 const EDGE = 20;
 const OVERLAP = 10;
 const SCRIM = 'rgba(23,24,26,0.16)';
-const LIFT_SHADOW = {
-  elevation: 12,
-  shadowColor: '#17181A',
-  shadowOpacity: 0.18,
-  shadowRadius: 16,
-  shadowOffset: { width: 0, height: 12 },
-};
 
 type HoldMenuProps = {
   screen: Screen;
@@ -275,7 +258,6 @@ function HoldMenuLayer({
 }: HoldMenuProps & { anchor: HoldAnchor }) {
   const items = ITEMS.filter((item) => actions.includes(item.action));
   const menuHeight = items.length * ROW_HEIGHT;
-  const tokens = useThemeTokens();
   const reduceMotion = useReducedMotion();
   const insets = useSafeAreaInsets();
   const window = useWindowDimensions();
@@ -337,7 +319,7 @@ function HoldMenuLayer({
             width: frame.width,
             height: frame.height,
           },
-          LIFT_SHADOW,
+          MENU_SHADOW,
           liftStyle,
         ]}
       >
@@ -354,38 +336,20 @@ function HoldMenuLayer({
             width: MENU_WIDTH,
             transformOrigin: `${anchor.x - left}px ${fitsBelow ? 0 : menuHeight}px`,
           },
-          LIFT_SHADOW,
+          MENU_SHADOW,
           menuStyle,
         ]}
       >
-        <View className="overflow-hidden rounded-tile">
-          <PressRows>
-            {items.map((item) => {
-              const destructive = item.action === 'delete';
-              return (
-                <Press
-                  key={item.action}
-                  testID={tid(screen, 'hold', item.action)}
-                  className="h-11 flex-row items-center gap-3 px-4"
-                  onPress={() => onAction(item.action)}
-                >
-                  <IconSymbol
-                    name={item.icon}
-                    size={20}
-                    color={
-                      destructive ? tokens.over : tokens.foreground
-                    }
-                  />
-                  <Text
-                    className={`text-[15px] leading-[21px] font-display-semibold ${destructive ? 'text-over' : 'text-foreground'}`}
-                  >
-                    {item.label}
-                  </Text>
-                </Press>
-              );
-            })}
-          </PressRows>
-        </View>
+        <MenuRows>
+          {items.map((item) => (
+            <MenuRow
+              key={item.action}
+              testID={tid(screen, 'hold', item.action)}
+              item={item}
+              onPress={() => onAction(item.action)}
+            />
+          ))}
+        </MenuRows>
       </Animated.View>
     </View>
   );

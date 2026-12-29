@@ -5,6 +5,7 @@ import { View } from 'react-native';
 
 import { CalendarGrid } from '@/components/budget/calendar-grid';
 import { openSpending } from '@/components/budget/open-spending';
+import { RowText } from '@/components/transaction/row-text';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { ListCard } from '@/components/ui/list-card';
 import { Press } from '@/components/ui/press';
@@ -181,24 +182,10 @@ export function CalendarView({
                 icon={resolveTransactionIcon(due.icon, 'expense')}
                 color={due.color}
               />
-              <View className="min-w-0 flex-1">
-                <Text
-                  variant="rowTitle"
-                  className="text-foreground"
-                  numberOfLines={1}
-                >
-                  {due.bill.name}
-                </Text>
-                {dueWallet ? (
-                  <Text
-                    variant="meta"
-                    className="text-muted"
-                    numberOfLines={1}
-                  >
-                    {dueWallet}
-                  </Text>
-                ) : null}
-              </View>
+              <RowText
+                title={due.bill.name}
+                meta={dueWallet}
+              />
               <Text
                 variant="rowTitle"
                 className="text-foreground"

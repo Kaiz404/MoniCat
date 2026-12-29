@@ -1,26 +1,25 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useMemo, useRef } from 'react';
-import { View, type ScrollViewInstance } from 'react-native';
-import { useReducedMotion } from 'react-native-reanimated';
+import { useMemo } from 'react';
+import { View } from 'react-native';
 
 import { PagedTransactions } from '@/components/activity/paged-transactions';
 import { TotalCard } from '@/components/budget/total-card';
 import {
   useBudgetData,
   type BudgetData,
+  monthInWords,
 } from '@/components/budget/use-budget';
+import { usePagedScroll } from '@/components/transaction/use-paged-scroll';
 import { useTransactionHold } from '@/components/transaction/use-transaction-hold';
 import { EmptyTile, NotFound } from '@/components/ui/empty-tile';
 import {
   Page,
   PageScroll,
-  usePageContentTop,
 } from '@/components/ui/page';
-import { usePageNumber } from '@/lib/finance/paged';
+import { rowLookups } from '@/lib/finance/named-rows';
 import { tid } from '@/lib/test-ids';
 import { resolveTransactionIcon } from '@/lib/transactions/icon';
 import {
-  type RowLookups,
   NO_CATEGORY_NAME,
   readSpendingParams,
   spendingChange,
@@ -31,7 +30,6 @@ import {
   dateLabel,
   formatMoney,
   type MonthKey,
-  monthName,
   parseDayKey,
 } from '@repo/core';
 import { deviceCalendar } from '@/lib/dates/device-calendar';
@@ -81,16 +79,10 @@ function Spending({
     aliases,
     now,
     everyCategory,
-    walletNames,
+    wallets,
   } = data;
-  const scroll = useRef<ScrollViewInstance>(null);
-  const listY = useRef(0);
-  const reduceMotion = useReducedMotion();
-  const contentTop = usePageContentTop();
   const hold = useTransactionHold('budget');
-  const [page, setPage] = usePageNumber(
-    JSON.stringify([month, scope]),
-  );
+  const { page, turnPage, scroll, onListLayout } = usePagedScroll(JSON.stringify([month, scope]));
   const rows = useMemo(
     () =>
       spendingRows(
@@ -115,14 +107,9 @@ function Spending({
       ),
     [scope, month, now, transactions, currency, aliases],
   );
-  const lookups = useMemo<RowLookups>(
-    () => ({
-      categoriesById: Object.fromEntries(
-        everyCategory.map((item) => [item.id, item]),
-      ),
-      walletNames,
-    }),
-    [everyCategory, walletNames],
+  const lookups = useMemo(
+    () => rowLookups(everyCategory, wallets),
+    [everyCategory, wallets],
   );
 
   const categoryOf = (id: string | null | undefined) =>
@@ -141,11 +128,7 @@ function Spending({
             parseDayKey(scope.day) ?? deviceCalendar.dayKey(now),
             deviceCalendar.dayKey(now),
           );
-  const year = month.slice(0, 4);
-  const monthLabel =
-    year === deviceCalendar.monthKey(now).slice(0, 4)
-      ? monthName(month)
-      : `${monthName(month)} ${year}`;
+  const monthLabel = monthInWords(month, now);
   const meta = [
     scope.kind === 'day' ? null : monthLabel,
     scope.kind === 'merchant'
@@ -157,13 +140,6 @@ function Spending({
     .join(', ');
   const total = formatMoney(totalMinor(rows, currency), currency);
 
-  const turnPage = (next: number) => {
-    setPage(next);
-    scroll.current?.scrollTo({
-      y: contentTop + listY.current,
-      animated: !reduceMotion,
-    });
-  };
 
   return (
     <Page
@@ -197,9 +173,7 @@ function Spending({
         {rows.length ? (
           <View
             className="gap-3.5"
-            onLayout={(event) => {
-              listY.current = event.nativeEvent.layout.y;
-            }}
+            onLayout={onListLayout}
           >
             <PagedTransactions
               screen="budget"

@@ -1,24 +1,10 @@
 import { useValue } from '@legendapp/state/react';
-import { updateProfilePreferences } from '@repo/data';
-import { userPreferencesSchema } from '@repo/types';
 
 import { ProfileRow } from '@/components/profile/profile-row';
+import { saveSetting } from '@/components/profile/setting-row';
 import { Toggle } from '@/components/ui/toggle';
 import { profilePreferences$ } from '@/lib/store';
-import { supabase } from '@/lib/supabase/client';
 import { tid } from '@/lib/test-ids';
-import { showToast } from '@/lib/toast/toast-store';
-
-async function saveSoundsOn(on: boolean) {
-  const previous = profilePreferences$.peek();
-  profilePreferences$.set({ ...userPreferencesSchema.parse(previous ?? {}), sounds_on: on });
-  try {
-    profilePreferences$.set(await updateProfilePreferences(supabase, { sounds_on: on }));
-  } catch {
-    profilePreferences$.set(previous);
-    showToast({ text: "Couldn't change sounds. Try again.", tone: 'removed' });
-  }
-}
 
 export function SoundsRow() {
   const on = useValue(() => profilePreferences$.get()?.sounds_on !== false);
@@ -32,7 +18,7 @@ export function SoundsRow() {
           testID={tid('profile', 'sounds')}
           accessibilityLabel="Sounds"
           value={on}
-          onChange={(next) => void saveSoundsOn(next)}
+          onChange={(next) => void saveSetting({ sounds_on: next }, "Couldn't change sounds. Try again.")}
         />
       }
     />

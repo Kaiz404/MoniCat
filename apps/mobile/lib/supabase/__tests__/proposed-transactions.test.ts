@@ -1,7 +1,6 @@
 import type { Observable } from '@legendapp/state';
 import {
   commitReview,
-  getProposedTransactions,
   listAwaitingReview,
   listRecentlyReviewed,
   pruneReviewHistory,
@@ -61,12 +60,12 @@ function seed(id: string, over: Record<string, unknown>) {
 }
 
 describe('Review', () => {
-  it('lists every unreviewed capture, a Later row an older app stored among them, as pending', async () => {
+  it('lists every unreviewed capture, a Later row an older app stored among them, as pending', () => {
     seed('pending', {});
     seed('stale', { status: 'later', snoozed_until: new Date(NOW.getTime() + HOUR).toISOString() });
     seed('done', { status: 'approved', reviewed_at: daysAgo(0.1) });
 
-    const waiting = (await getProposedTransactions()).map((p) => [p.id, p.status]).sort();
+    const waiting = listAwaitingReview().map((p) => [p.id, p.status]).sort();
 
     expect(waiting).toEqual([
       ['pending', 'pending'],

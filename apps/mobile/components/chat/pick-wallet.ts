@@ -10,15 +10,7 @@ export async function pickWallet(
   const picked = await openSheet({
     kind: 'wallet',
     title: 'Which wallet paid?',
-    wallets: (sameCurrency.length ? sameCurrency : wallets).map((wallet) => ({
-      id: wallet.id,
-      name: wallet.name,
-      currency: wallet.currency,
-      type: wallet.type,
-      icon: wallet.icon,
-      color: wallet.color,
-      cardStyleId: wallet.cardStyleId,
-    })),
+    wallets: sameCurrency.length ? sameCurrency : [...wallets],
     selectedId,
   });
   return picked?.walletId ?? null;

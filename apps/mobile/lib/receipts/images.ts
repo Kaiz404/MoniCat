@@ -1,11 +1,8 @@
-import { Image } from 'react-native';
 import { Directory, File, Paths } from 'expo-file-system';
 import { randomUUID } from 'expo-crypto';
 import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
 import { supabase } from '@/lib/supabase/client';
-
-/** Longer-edge cap for on-device vision; avoids OOM and timeouts on huge photos. */
-const VISION_MAX_EDGE_PX = 1024;
+import { VISION_MAX_EDGE_PX, visionResize } from './vision-size';
 
 let receiptsBucketMissingLogged = false;
 
@@ -31,27 +28,10 @@ function getExtension(input: string): string {
   return rawExt in EXT_TO_MIME ? rawExt : DEFAULT_EXT;
 }
 
-function getImageSize(uri: string): Promise<{ width: number; height: number }> {
-  return new Promise((resolve, reject) => {
-    Image.getSize(
-      uri,
-      (width, height) => resolve({ width, height }),
-      (err) => reject(err ?? new Error('Image.getSize failed')),
-    );
-  });
-}
-
 export async function resizeImageToVisionMax(sourceUri: string): Promise<string> {
   try {
-    const { width: w, height: h } = await getImageSize(sourceUri);
-    if (w <= VISION_MAX_EDGE_PX && h <= VISION_MAX_EDGE_PX) {
-      return sourceUri;
-    }
-    const actions =
-      w >= h
-        ? [{ resize: { width: VISION_MAX_EDGE_PX } }]
-        : [{ resize: { height: VISION_MAX_EDGE_PX } }];
-
+    const actions = await visionResize(sourceUri);
+    if (actions.length === 0) return sourceUri;
     const result = await manipulateAsync(sourceUri, actions, {
       compress: 0.88,
       format: SaveFormat.JPEG,

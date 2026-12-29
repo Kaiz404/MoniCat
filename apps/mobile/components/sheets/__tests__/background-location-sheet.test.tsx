@@ -32,8 +32,8 @@ it('says location is read with the app closed, and continues only on its button'
       open
       onDismiss={onDismiss}
       onExited={() => {}}
-      onTurnOn={onTurnOn}
-      route="app_settings"
+      onPick={onTurnOn}
+      request={{ kind: 'backgroundLocation', route: 'app_settings' }}
     />,
   );
 

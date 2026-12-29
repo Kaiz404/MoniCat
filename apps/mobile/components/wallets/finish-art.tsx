@@ -8,9 +8,10 @@ import {
   RadialGradient,
   Rect,
   vec,
+  Canvas,
 } from '@shopify/react-native-skia';
 import { useMemo } from 'react';
-import { useDerivedValue, type SharedValue } from 'react-native-reanimated';
+import { useDerivedValue, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import {
   cardSweep,
   dotGrid,
@@ -49,6 +50,22 @@ type FinishArtProps = {
   height: number;
   clock: SharedValue<number>;
 };
+
+/** Over the whole card. Without a `clock` the finish holds still. */
+export function FinishCanvas({ clock, ...art }: Omit<FinishArtProps, 'clock'> & { clock?: SharedValue<number> }) {
+  const resting = useSharedValue(0);
+  return (
+    <Canvas
+      pointerEvents="none"
+      style={{ position: 'absolute', left: 0, top: 0, width: art.width, height: art.height }}
+    >
+      <FinishArt
+        {...art}
+        clock={clock ?? resting}
+      />
+    </Canvas>
+  );
+}
 
 /** Draw it inside a Canvas or a clip of the card (custom-r1/gen.py `finish_layer`). */
 export function FinishArt({ finish, color, width: w, height: h, clock }: FinishArtProps) {

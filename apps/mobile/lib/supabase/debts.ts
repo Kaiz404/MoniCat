@@ -33,30 +33,10 @@ import { showToast } from '@/lib/toast/toast-store';
 type DebtRow = StoredRow<'debts'>;
 type ActivityRow = StoredRow<'debt_activities'>;
 
-
-async function getDebts(): Promise<Debt[]> {
-  const userId = await getUserId();
-  if (!userId) return [];
-  return getRecordValues<DebtRow>(debts$)
-    .filter((row) => row.user_id === userId)
-    .flatMap((row) => toFinanceDebt(row) ?? []);
-}
-
 export async function getDebtById(id: string): Promise<Debt | null> {
-  return (await getDebts()).find((debt) => debt.id === id) ?? null;
-}
-
-async function getDebtActivities(debtId?: string): Promise<DebtActivity[]> {
   const userId = await getUserId();
-  if (!userId) return [];
-  return activitiesOf(userId, debtId);
-}
-
-function activitiesOf(userId: string, debtId?: string): DebtActivity[] {
-  return getRecordValues<ActivityRow>(debtActivities$)
-    .filter((row) => row.user_id === userId && (!debtId || row.debt_id === debtId))
-    .flatMap((row) => toFinanceDebtActivity(row) ?? [])
-    .sort((a, b) => b.activityDate.localeCompare(a.activityDate));
+  const row = getRecordValues<DebtRow>(debts$).find((debt) => debt.id === id);
+  return row && row.user_id === userId ? toFinanceDebt(row) : null;
 }
 
 async function addActivity(debt: Debt, data: DebtActivityInput): Promise<DebtActivity> {
@@ -99,38 +79,21 @@ export function updateDebt(
   );
 }
 
-export async function addDebtPrincipal(
-  debt: Debt,
-  amountMinor: MinorAmount,
-  walletId: string | null,
-  note?: string | null,
-) {
-  const parsed = createDebtActivityInputSchema.safeParse({
-    kind: 'principal',
-    amountMinor,
-    walletId,
-    note,
-  });
+type DebtEntry = [debt: Debt, amountMinor: MinorAmount, walletId: string | null, note?: string | null];
+
+async function addMoney(kind: 'principal' | 'repayment', [debt, amountMinor, walletId, note]: DebtEntry) {
+  const parsed = createDebtActivityInputSchema.safeParse({ kind, amountMinor, walletId, note });
   if (!parsed.success) throw new Error(parsed.error.errors[0]?.message ?? 'Invalid debt activity');
   return addActivity(debt, parsed.data);
 }
-export async function repayDebt(
-  debt: Debt,
-  amountMinor: MinorAmount,
-  walletId: string | null,
-  note?: string | null,
-) {
-  const parsed = createDebtActivityInputSchema.safeParse({
-    kind: 'repayment',
-    amountMinor,
-    walletId,
-    note,
-  });
-  if (!parsed.success) throw new Error(parsed.error.errors[0]?.message ?? 'Invalid debt activity');
-  return addActivity(debt, parsed.data);
-}
+
+export const addDebtPrincipal = (...entry: DebtEntry) => addMoney('principal', entry);
+export const repayDebt = (...entry: DebtEntry) => addMoney('repayment', entry);
+
 export async function writeOffDebt(debt: Debt, note?: string | null) {
-  const activities = await getDebtActivities(debt.id);
+  const activities = getRecordValues<ActivityRow>(debtActivities$)
+    .filter((row) => row.debt_id === debt.id)
+    .flatMap((row) => toFinanceDebtActivity(row) ?? []);
   return addActivity(debt, {
     kind: 'write_off',
     amountMinor: debtBalance(activities),

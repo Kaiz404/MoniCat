@@ -21,26 +21,16 @@ import {
 } from '@/lib/notifications/evening';
 import { profilePreferences$, proposedTransactions$, wallets$ } from '@/lib/store';
 
-function useForegroundNow(): Date {
-  const [now, setNow] = useState(() => new Date());
+/** Counts each time the app comes to the front, and when that was. */
+function useForeground(): { visit: number; now: Date } {
+  const [front, setFront] = useState(() => ({ visit: 1, now: new Date() }));
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'active') setNow(new Date());
+      if (state === 'active') setFront(({ visit }) => ({ visit: visit + 1, now: new Date() }));
     });
     return () => subscription.remove();
   }, []);
-  return now;
-}
-
-function useForegroundVisit(): number {
-  const [visit, setVisit] = useState(1);
-  useEffect(() => {
-    const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'active') setVisit((count) => count + 1);
-    });
-    return () => subscription.remove();
-  }, []);
-  return visit;
+  return front;
 }
 
 /** Lets a moment or a sheet that opens with Home go before the ask. */
@@ -78,8 +68,7 @@ function useEveningAsk(visit: number) {
 export function EveningSync() {
   const { user } = useAuth();
   const userId = user?.id ?? null;
-  const now = useForegroundNow();
-  const visit = useForegroundVisit();
+  const { visit, now } = useForeground();
   const wanted = useValue(() => {
     wallets$.get();
     proposedTransactions$.get();

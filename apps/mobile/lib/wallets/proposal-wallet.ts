@@ -36,22 +36,6 @@ function currenciesAlign(
   return walletCur === proposalCur;
 }
 
-export function displayCurrencyForProposal(
-  proposal: { walletId: string | null; currency: string },
-  wallets: readonly ProposalWallet[],
-  defaultWalletId: string | null = null,
-): string {
-  const proposalCur = normalizeCurrency(proposal.currency);
-  const walletCur =
-    currencyForWallet(wallets, proposal.walletId) ?? currencyForWallet(wallets, defaultWalletId);
-
-  if (walletCur && proposalCur && walletCur === proposalCur) {
-    return walletCur;
-  }
-  if (proposalCur) return proposalCur;
-  return walletCur ?? FALLBACK_CURRENCY;
-}
-
 export function resolveInitialWalletId(
   proposal: { walletId: string | null; currency: string },
   wallets: readonly { id: string }[],

@@ -1,13 +1,11 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useReducer, useRef, useState } from 'react';
-import { ScrollView, type TextInputInstance } from 'react-native';
+import { type TextInputInstance } from 'react-native';
 
 import { AuthField } from '@/components/auth/auth-field';
-import { LoginError, LoginNotice } from '@/components/auth/login-notice';
+import { AuthPage } from '@/components/auth/auth-page';
+import { LoginError } from '@/components/auth/login-notice';
 import { PasswordField } from '@/components/auth/password-field';
-import { Button } from '@/components/ui/button';
-import { KeyboardRoom } from '@/components/ui/keyboard-room';
-import { Page, PageActions } from '@/components/ui/page';
 import { useAuth } from '@/lib/auth/auth-context';
 import { checkDetails, loginReducer } from '@/lib/auth/login-mode';
 import { tid } from '@/lib/test-ids';
@@ -37,54 +35,39 @@ export default function NewAccountScreen() {
   };
 
   return (
-    <Page
-      screen="auth"
-      kind="pushed"
+    <AuthPage
       title="Create your account"
       subtitle={email}
+      status={status}
+      action={{
+        testID: tid('auth', 'create-account'),
+        label: 'Create account',
+        loadingLabel: 'Creating account…',
+        onPress: () => void submit(),
+      }}
     >
-      <ScrollView
-        className="flex-1"
-        contentContainerClassName="gap-4 px-5 pb-6 pt-2"
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-      >
-        <LoginNotice status={status} />
-        <AuthField
-          testID={tid('auth', 'name')}
-          label="Name"
-          placeholder="How should Moni greet you?"
-          value={name}
-          onChangeText={edit(setName)}
-          autoFocus
-          autoCapitalize="words"
-          autoComplete="name"
-          returnKeyType="next"
-          onSubmitEditing={() => passwordRef.current?.focus()}
-          editable={!busy}
-        />
-        <PasswordField
-          ref={passwordRef}
-          creating
-          value={password}
-          onChangeText={edit(setPassword)}
-          onSubmitEditing={() => void submit()}
-          editable={!busy}
-        />
-        {status.kind === 'failed' ? <LoginError message={status.message} /> : null}
-      </ScrollView>
-      <PageActions>
-        <Button
-          testID={tid('auth', 'create-account')}
-          className="flex-1"
-          pinned
-          label="Create account"
-          loading={busy}
-          loadingLabel="Creating account…"
-          onPress={() => void submit()}
-        />
-      </PageActions>
-      <KeyboardRoom screen="auth" />
-    </Page>
+      <AuthField
+        testID={tid('auth', 'name')}
+        label="Name"
+        placeholder="How should Moni greet you?"
+        value={name}
+        onChangeText={edit(setName)}
+        autoFocus
+        autoCapitalize="words"
+        autoComplete="name"
+        returnKeyType="next"
+        onSubmitEditing={() => passwordRef.current?.focus()}
+        editable={!busy}
+      />
+      <PasswordField
+        ref={passwordRef}
+        creating
+        value={password}
+        onChangeText={edit(setPassword)}
+        onSubmitEditing={() => void submit()}
+        editable={!busy}
+      />
+      {status.kind === 'failed' ? <LoginError message={status.message} /> : null}
+    </AuthPage>
   );
 }

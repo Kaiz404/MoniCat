@@ -1,4 +1,3 @@
-import { randomUUID } from 'expo-crypto';
 import {
   minorToDecimal,
   setRecurringOverrideInputSchema,
@@ -13,21 +12,23 @@ import {
   type RecurringOverrideRow,
 } from '@repo/core';
 import { recurringOverrides$ } from '@/lib/store';
+import { patchRow } from '@/lib/store/helpers';
 import { commit, planContext } from '@/lib/store/writes';
-import { getUserId } from '@/lib/supabase/client';
+import { everyRow } from './every-row';
 
 export function listRecurringOverrides(userId: string): RecurringOverride[] {
   return recurringOverridesFromRows(recurringOverrides$.get() ?? {}, userId);
 }
 
-/** Columns from the bills migration; writing one before it runs would stall the table's sync. */
-type BillFields = Pick<
-  SetRecurringOverrideInput,
-  'skipPeriod' | 'remind' | 'name' | 'walletId' | 'categoryId' | 'dueOnce'
->;
-
-function billColumns(data: BillFields): Partial<RecurringOverrideRow> {
+/**
+ * Only the columns `data` names: writing one from the bills migration before it runs would stall
+ * the table's sync.
+ */
+function billColumns(data: Partial<SetRecurringOverrideInput>): Partial<RecurringOverrideRow> {
   const columns: Partial<RecurringOverrideRow> = {};
+  if (data.status !== undefined) columns.status = data.status;
+  if (data.expectedAmountMinor != null) columns.expected_amount = minorToDecimal(data.expectedAmountMinor);
+  if (data.expectedDay != null) columns.expected_day = data.expectedDay;
   if (data.skipPeriod !== undefined) columns.skip_period = data.skipPeriod;
   if (data.remind !== undefined) columns.remind = data.remind;
   if (data.name !== undefined) columns.name = data.name;
@@ -37,96 +38,46 @@ function billColumns(data: BillFields): Partial<RecurringOverrideRow> {
   return columns;
 }
 
-function ownRow(userId: string, seriesKey: string): RecurringOverrideRow | undefined {
-  return Object.values(
-    (recurringOverrides$.peek() ?? {}) as Record<string, RecurringOverrideRow | undefined>,
-  ).find((row) => row?.user_id === userId && row.series_key === seriesKey);
-}
-
-async function setRecurringOverride(input: SetRecurringOverrideInput): Promise<void> {
-  const userId = await getUserId();
-  if (!userId) throw new Error('Not authenticated');
-  const data = setRecurringOverrideInputSchema.parse(input);
-  const fields = {
-    status: data.status,
-    kind: data.kind ?? null,
-    expected_amount:
-      data.expectedAmountMinor == null ? null : minorToDecimal(data.expectedAmountMinor),
-    expected_day: data.expectedDay ?? null,
-    currency: data.currency,
-    ...billColumns(data),
-  };
-
-  const existing = ownRow(userId, data.seriesKey);
-  if (existing) {
-    recurringOverrides$[existing.id].set({
-      ...existing,
-      ...fields,
-      deleted: false,
-      updated_at: new Date().toISOString(),
-    });
-    return;
-  }
-
-  const id = randomUUID();
-  recurringOverrides$[id].set({
-    id,
-    user_id: userId,
-    series_key: data.seriesKey,
-    ...fields,
-    deleted: false,
-  });
-}
-
-export type BillPatch = BillFields & {
-  expectedAmountMinor?: MinorAmount;
-  expectedDay?: number;
-  status?: 'confirmed' | 'dismissed';
-};
+export type BillPatch = Omit<
+  Partial<SetRecurringOverrideInput>,
+  'seriesKey' | 'currency' | 'kind' | 'expectedAmountMinor' | 'expectedDay'
+> & { expectedAmountMinor?: MinorAmount; expectedDay?: number };
 
 export async function updateBill(
   bill: { seriesKey: string; currency: string; amountMinor: MinorAmount; dueDate: string },
   patch: BillPatch,
 ): Promise<void> {
-  const userId = await getUserId();
-  if (!userId) throw new Error('Not authenticated');
-  const existing = ownRow(userId, bill.seriesKey);
+  const { userId, now, newId } = await planContext();
+  const existing = everyRow<RecurringOverrideRow>(recurringOverrides$).find(
+    (row) => row.user_id === userId && row.series_key === bill.seriesKey,
+  );
   if (existing && !existing.deleted) {
-    const columns = billColumns(patch);
-    recurringOverrides$[existing.id].set({
-      ...existing,
-      ...columns,
-      ...(patch.status ? { status: patch.status } : {}),
-      ...(patch.expectedAmountMinor !== undefined
-        ? { expected_amount: minorToDecimal(patch.expectedAmountMinor) }
-        : {}),
-      ...(patch.expectedDay !== undefined ? { expected_day: patch.expectedDay } : {}),
-      updated_at: new Date().toISOString(),
-    });
+    patchRow(recurringOverrides$, existing.id, { ...billColumns(patch), updated_at: now });
     return;
   }
-  await setRecurringOverride({
+  // The first edit of a bill Moni only detected confirms it, with the amount and day it shows.
+  const data = setRecurringOverrideInputSchema.parse({
     seriesKey: bill.seriesKey,
-    status: patch.status ?? 'confirmed',
+    status: 'confirmed',
     currency: bill.currency,
-    kind: 'bill',
-    expectedAmountMinor: patch.expectedAmountMinor ?? bill.amountMinor,
-    expectedDay: patch.expectedDay ?? Number(bill.dueDate.slice(8, 10)),
+    expectedAmountMinor: bill.amountMinor,
+    expectedDay: Number(bill.dueDate.slice(8, 10)),
     ...patch,
+  });
+  const row = existing
+    ? { ...existing, updated_at: now }
+    : { id: newId(), user_id: userId, series_key: data.seriesKey };
+  recurringOverrides$[row.id].set({
+    ...row,
+    ...billColumns(data),
+    status: data.status,
+    kind: 'bill',
+    currency: data.currency,
+    deleted: false,
   });
 }
 
-/** `period` is `YYYY-MM`. */
-export async function skipBill(
-  bill: { seriesKey: string; currency: string; amountMinor: MinorAmount; dueDate: string },
-  period: string | null,
-): Promise<void> {
-  await updateBill(bill, { skipPeriod: period });
-}
-
 export async function addBill(bill: NewBill): Promise<string> {
-  const rows = Object.values(
-    (recurringOverrides$.peek() ?? {}) as Record<string, RecurringOverrideRow | undefined>,
-  ).filter((row): row is RecurringOverrideRow => Boolean(row));
+  const rows = everyRow<RecurringOverrideRow>(recurringOverrides$);
   return commit(planAddBill(rows, bill, await planContext())).seriesKey;
 }

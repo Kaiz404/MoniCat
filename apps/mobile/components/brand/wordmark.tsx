@@ -1,32 +1,19 @@
 import { View } from 'react-native';
-import { useUniwind } from 'uniwind';
 
-import {
-  BRAND_COLORS,
-  WORDMARK,
-} from '@/components/brand/mascot-art.generated';
+import { WORDMARK } from '@/components/brand/mascot-art.generated';
 import { Text } from '@/components/ui/text';
-import { useThemeTokens } from '@/hooks/use-theme-tokens';
 
 type WordmarkProps = {
   /** Font size; the line box is the same height. */
   size: number;
-  dot?: boolean;
-  color?: string;
-  dotColor?: string;
+  color: string;
+  dotColor: string;
 };
 
 /** Left to right on a right-to-left phone too. The cat never goes inside it. */
-export function Wordmark({
-  size,
-  dot = true,
-  color,
-  dotColor,
-}: WordmarkProps) {
-  const dark = useUniwind().theme === 'dark';
-  const tokens = useThemeTokens();
+export function Wordmark({ size, color, dotColor }: WordmarkProps) {
   const style = {
-    color: color ?? tokens.foreground,
+    color,
     fontSize: size,
     lineHeight: size,
     letterSpacing: size * WORDMARK.tracking,
@@ -45,42 +32,34 @@ export function Wordmark({
         className="font-display-bold"
         style={style}
       >
-        {dot ? 'mon' : 'monicat'}
+        mon
       </Text>
-      {dot ? (
-        <>
-          <View>
-            <Text
-              className="font-display-bold"
-              style={style}
-            >
-              ı
-            </Text>
-            <View
-              style={{
-                position: 'absolute',
-                left: '50%',
-                top: size * WORDMARK.dotTop,
-                width: d,
-                height: d,
-                marginLeft: -d / 2,
-                borderRadius: d / 2,
-                backgroundColor:
-                  dotColor ??
-                  (dark
-                    ? BRAND_COLORS.mintKey
-                    : BRAND_COLORS.deepMint),
-              }}
-            />
-          </View>
-          <Text
-            className="font-display-bold"
-            style={style}
-          >
-            cat
-          </Text>
-        </>
-      ) : null}
+      <View>
+        <Text
+          className="font-display-bold"
+          style={style}
+        >
+          ı
+        </Text>
+        <View
+          style={{
+            position: 'absolute',
+            left: '50%',
+            top: size * WORDMARK.dotTop,
+            width: d,
+            height: d,
+            marginLeft: -d / 2,
+            borderRadius: d / 2,
+            backgroundColor: dotColor,
+          }}
+        />
+      </View>
+      <Text
+        className="font-display-bold"
+        style={style}
+      >
+        cat
+      </Text>
     </View>
   );
 }

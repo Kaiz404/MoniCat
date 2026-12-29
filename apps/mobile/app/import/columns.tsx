@@ -4,8 +4,8 @@ import { useCallback, useMemo, useState } from 'react';
 import { View } from 'react-native';
 
 import { ColumnSheet } from '@/components/import/column-sheet';
+import { NoFile } from '@/components/import/no-file';
 import { Button } from '@/components/ui/button';
-import { EmptyTile } from '@/components/ui/empty-tile';
 import { Page, PageScroll } from '@/components/ui/page';
 import { PickerField } from '@/components/ui/picker-field';
 import { Segmented } from '@/components/ui/segmented';
@@ -60,22 +60,7 @@ export default function ImportColumnsScreen() {
   );
 
   if (!generic || !choices) {
-    return (
-      <Page
-        screen="import"
-        kind="pushed"
-        title="Match columns"
-      >
-        <View className="px-5">
-          <EmptyTile
-            icon="file-outline"
-            tone="notice"
-            title="No file chosen"
-            body="Go back and choose a CSV."
-          />
-        </View>
-      </Page>
-    );
+    return <NoFile title="Match columns" />;
   }
 
   const { mapping, wallet } = choices;
@@ -83,15 +68,7 @@ export default function ImportColumnsScreen() {
     const picked = await openSheet({
       kind: 'wallet',
       title: 'Add to',
-      wallets: wallets.map((item) => ({
-        id: item.id,
-        name: item.name,
-        currency: item.currency,
-        type: item.type,
-        icon: item.icon,
-        color: item.color,
-        cardStyleId: item.cardStyleId,
-      })),
+      wallets,
       selectedId: wallet?.id ?? null,
     });
     const chosen = wallets.find((item) => item.id === picked?.walletId);

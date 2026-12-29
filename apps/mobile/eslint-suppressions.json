@@ -135,7 +135,7 @@
   },
   "components/wallets/notification-source.tsx": {
     "react-hooks/set-state-in-effect": {
-      "count": 2
+      "count": 1
     }
   },
   "components/wallets/reorder.tsx": {

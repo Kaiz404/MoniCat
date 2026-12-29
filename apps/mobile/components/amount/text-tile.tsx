@@ -35,7 +35,6 @@ type TextTileProps = Pick<
   testID: TestId;
   label: string;
   icon: IconSymbolName;
-  prefix?: string;
   trailing?: ReactNode;
 };
 
@@ -53,7 +52,6 @@ export function TextTile({
   testID,
   label,
   icon,
-  prefix,
   trailing,
   ...input
 }: TextTileProps) {
@@ -71,8 +69,8 @@ export function TextTile({
   // drawn as text from its start, cut at the end, over the input hidden beneath for the next tap.
   const textAlign = I18nManager.isRTL ? 'right' : 'left';
   const atRest = !focused && !input.multiline && !!input.value;
-  const field = (layout: string) => (
-    <View className={layout} style={{ marginHorizontal: -GLYPH_ROOM }}>
+  const field = (
+    <View style={{ marginHorizontal: -GLYPH_ROOM }}>
       <TextInput
         ref={ref}
         testID={testID}
@@ -118,16 +116,7 @@ export function TextTile({
         <Text className="text-[12px] leading-[16px] text-ink-2">
           {label}
         </Text>
-        {prefix ? (
-          <View className="flex-row items-center">
-            <Text className={`${fieldValueText} text-muted`}>
-              {prefix}
-            </Text>
-            {field('min-w-0 flex-1')}
-          </View>
-        ) : (
-          field('')
-        )}
+        {field}
       </View>
       {trailing}
     </View>

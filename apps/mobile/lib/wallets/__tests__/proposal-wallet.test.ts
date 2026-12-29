@@ -4,7 +4,6 @@ import { resolveDefaultWalletId } from '@/lib/wallets/default-wallet';
 import {
   applyDefaultWallet,
   applyWalletCurrency,
-  displayCurrencyForProposal,
   finalizeProposalWallet,
   lastWalletForMerchant,
   resolveInitialWalletId,
@@ -84,15 +83,12 @@ describe('the default wallet and currency of a proposal', () => {
     expect([match.walletId, match.currency]).toEqual(['a', 'MYR']);
   });
 
-  it('shows the extracted currency over a wallet that disagrees, and preselects the default only when it agrees', () => {
-    expect(displayCurrencyForProposal({ walletId: 'a', currency: 'SGD' }, wallets, 'a')).toBe('SGD');
-    expect(displayCurrencyForProposal({ walletId: 'a', currency: 'MYR' }, wallets, 'a')).toBe('MYR');
+  it('preselects the default wallet only when its currency agrees', () => {
     expect(resolveInitialWalletId({ walletId: null, currency: 'SGD' }, wallets, 'a')).toBeNull();
     expect(resolveInitialWalletId({ walletId: null, currency: 'MYR' }, wallets, 'a')).toBe('a');
   });
 
-  it('reads "US$" as no currency, so the wallet\'s shows and the default wallet is kept', () => {
-    expect(displayCurrencyForProposal({ walletId: 'a', currency: 'US$' }, wallets, 'a')).toBe('MYR');
+  it('reads "US$" as no currency, so the default wallet is kept', () => {
     expect(resolveInitialWalletId({ walletId: null, currency: 'US$' }, wallets, 'a')).toBe('a');
     const kept = finalizeProposalWallet(proposal({ walletId: null, currency: 'US$', amount: 5 }), wallets, 'a', {
       currencyFromWallet: false,

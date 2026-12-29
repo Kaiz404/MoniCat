@@ -1,11 +1,11 @@
-import { useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
-import { AppState, Platform } from 'react-native';
+import { useCallback, useState } from 'react';
+import { Platform } from 'react-native';
 
 import { reportMissedFrom } from '@/components/capture-sources/report-missed';
 import { useBatteryExemption } from '@/components/capture-sources/use-battery-exemption';
 import { useCaptureHealth } from '@/components/capture-sources/use-capture-health';
 import { useLinkedApps } from '@/components/capture-sources/use-linked-apps';
+import { useRefreshOnReturn } from '@/components/capture-sources/use-refresh-on-return';
 import {
   hasAutostartSetting,
   askForAutostart,
@@ -44,14 +44,7 @@ function useListenerState(): ListenerState | 'checking' {
     );
   }, []);
 
-  useFocusEffect(refresh);
-
-  useEffect(() => {
-    const sub = AppState.addEventListener('change', (next) => {
-      if (next === 'active') refresh();
-    });
-    return () => sub.remove();
-  }, [refresh]);
+  useRefreshOnReturn(refresh);
 
   return state;
 }

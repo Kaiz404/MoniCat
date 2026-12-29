@@ -39,7 +39,7 @@ import {
   type QuickReplyOption,
 } from './messages';
 import { billsLine, splitTotals } from './split-card';
-import { startTurn, type Turn } from './turn';
+import { startTurn, type DistributiveOmit, type Turn } from './turn';
 
 type SendChatInput = {
   /** The chat it goes in; a new id starts that chat. */
@@ -303,7 +303,6 @@ async function answer(text: string, turn: Turn, billsLine?: string): Promise<voi
 }
 
 type NewMessage = DistributiveOmit<Extract<ChatMessage, { kind: 'assistant_split' | 'assistant_category_change' }>, 'id' | 'createdAt'>;
-type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 
 function draftMessage(draft: Exclude<AgentDraft, { kind: 'capture' }>): NewMessage {
   return draft.kind === 'split'

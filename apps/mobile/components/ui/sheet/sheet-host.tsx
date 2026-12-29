@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ComponentType } from 'react';
 import { BackHandler, StyleSheet, View } from 'react-native';
 
 import { RangeSheet } from '@/components/activity/range-sheet';
@@ -28,7 +28,7 @@ import {
   WalletsSheet,
   WalletTypeSheet,
 } from '@/components/sheets/option-picker-sheet';
-import type { SheetFrameProps } from '@/components/ui/sheet/sheet';
+import type { SheetKindProps } from '@/components/ui/sheet/sheet';
 import {
   dismissSheet,
   useOpenSheet,
@@ -40,226 +40,51 @@ import {
 const UNDER_PAGES: ReadonlySet<SheetKind> = new Set(['chooser', 'appearance']);
 const PAGE_STAYS_LIVE: ReadonlySet<SheetKind> = new Set(['appearance']);
 
-function renderSheet(sheet: OpenSheet, frame: SheetFrameProps) {
-  switch (sheet.kind) {
-    case 'category':
-      return (
-        <CategoryPickerSheet
-          {...frame}
-          request={sheet.request}
-          onPick={sheet.settle}
-          onCreate={() => {
-            sheet.settle(null);
-            sheet.request.onCreate?.();
-          }}
-          onTransfer={() => {
-            sheet.settle(null);
-            sheet.request.onTransfer?.();
-          }}
-          onDebtPayment={() => {
-            sheet.settle(null);
-            sheet.request.onDebtPayment?.();
-          }}
-        />
-      );
-    case 'categories':
-      return (
-        <CategoriesSheet
-          {...frame}
-          request={sheet.request}
-          onApply={sheet.settle}
-        />
-      );
-    case 'wallet':
-      return (
-        <WalletSheet
-          {...frame}
-          request={sheet.request}
-          onPick={sheet.settle}
-        />
-      );
-    case 'wallets':
-      return (
-        <WalletsSheet
-          {...frame}
-          request={sheet.request}
-          onApply={sheet.settle}
-        />
-      );
-    case 'currency':
-      return (
-        <CurrencySheet
-          {...frame}
-          request={sheet.request}
-          onPick={sheet.settle}
-        />
-      );
-    case 'walletType':
-      return (
-        <WalletTypeSheet
-          {...frame}
-          request={sheet.request}
-          onPick={sheet.settle}
-        />
-      );
-    case 'transactionType':
-      return (
-        <TransactionTypeSheet
-          {...frame}
-          request={sheet.request}
-          onPick={sheet.settle}
-        />
-      );
-    case 'choices':
-      return (
-        <ChoicesSheet
-          {...frame}
-          request={sheet.request}
-          onApply={sheet.settle}
-        />
-      );
-    case 'activityKind':
-      return (
-        <ActivityKindSheet
-          {...frame}
-          request={sheet.request}
-          onPick={sheet.settle}
-        />
-      );
-    case 'date':
-      return (
-        <DateSheet
-          {...frame}
-          request={sheet.request}
-          onPick={sheet.settle}
-        />
-      );
-    case 'notificationApp':
-      return (
-        <NotificationAppSheet
-          {...frame}
-          request={sheet.request}
-          onPick={sheet.settle}
-        />
-      );
-    case 'chooser':
-      return (
-        <CaptureChooserSheet
-          {...frame}
-          onPick={sheet.settle}
-        />
-      );
-    case 'activityRange':
-      return (
-        <RangeSheet
-          {...frame}
-          request={sheet.request}
-          onPick={sheet.settle}
-        />
-      );
-    case 'person':
-      return (
-        <PersonSheet
-          {...frame}
-          request={sheet.request}
-          onPick={sheet.settle}
-        />
-      );
-    case 'place':
-      return (
-        <PlaceSheet
-          {...frame}
-          request={sheet.request}
-          onPick={sheet.settle}
-        />
-      );
-    case 'balance':
-      return (
-        <BalanceSheet
-          {...frame}
-          request={sheet.request}
-          onSave={sheet.settle}
-        />
-      );
-    case 'notificationAccess':
-      return (
-        <NotificationAccessSheet
-          {...frame}
-          onConfirm={() => sheet.settle(true)}
-        />
-      );
-    case 'backgroundLocation':
-      return (
-        <BackgroundLocationSheet
-          {...frame}
-          route={sheet.request.route}
-          onTurnOn={() => sheet.settle(true)}
-        />
-      );
-    case 'settingsGuide':
-      return (
-        <SettingsGuideSheet
-          {...frame}
-          guide={sheet.request.guide}
-          onOpenSettings={() => sheet.settle(true)}
-        />
-      );
-    case 'permission':
-      return (
-        <PermissionSheet
-          {...frame}
-          permission={sheet.request.permission}
-          blocked={sheet.request.blocked}
-          onAllow={() => sheet.settle(true)}
-        />
-      );
-    case 'gridPicker':
-      return (
-        <GridPickerSheet
-          {...frame}
-          title={sheet.request.title}
-          layout={sheet.request.layout}
-          selectedId={sheet.request.selected}
-          startPage={sheet.request.startPage}
-          onPick={sheet.settle}
-        />
-      );
-    case 'deleteAccount':
-      return (
-        <DeleteAccountSheet
-          {...frame}
-          request={sheet.request}
-          onDeleted={() => sheet.settle(true)}
-        />
-      );
-    case 'report':
-      return (
-        <ReportSheet
-          {...frame}
-          request={sheet.request}
-          onSent={() => sheet.settle(true)}
-        />
-      );
-    case 'ways':
-      return (
-        <WaysSheet
-          {...frame}
-          request={sheet.request}
-          onPick={sheet.settle}
-        />
-      );
-    case 'appearance':
-      return <AppearanceDrawer {...frame} />;
-    case 'confirm':
-      return (
-        <ConfirmSheet
-          {...frame}
-          request={sheet.request}
-          onConfirm={() => sheet.settle(true)}
-        />
-      );
-  }
-}
+const SHEETS: { [K in SheetKind]: ComponentType<SheetKindProps<K>> } = {
+  category: CategoryPickerSheet,
+  categories: CategoriesSheet,
+  wallet: WalletSheet,
+  wallets: WalletsSheet,
+  currency: CurrencySheet,
+  walletType: WalletTypeSheet,
+  transactionType: TransactionTypeSheet,
+  choices: ChoicesSheet,
+  activityKind: ActivityKindSheet,
+  date: DateSheet,
+  notificationApp: NotificationAppSheet,
+  chooser: CaptureChooserSheet,
+  activityRange: RangeSheet,
+  person: PersonSheet,
+  place: PlaceSheet,
+  balance: BalanceSheet,
+  notificationAccess: NotificationAccessSheet,
+  backgroundLocation: BackgroundLocationSheet,
+  settingsGuide: SettingsGuideSheet,
+  permission: PermissionSheet,
+  gridPicker: function GridPicker({ request: { title, layout, selected, startPage }, ...sheet }) {
+    return (
+      <GridPickerSheet
+        {...sheet}
+        title={title}
+        layout={layout}
+        selectedId={selected}
+        startPage={startPage}
+      />
+    );
+  },
+  deleteAccount: function DeleteAccount({ onPick, ...sheet }) {
+    return (
+      <DeleteAccountSheet
+        {...sheet}
+        onDeleted={() => onPick(true)}
+      />
+    );
+  },
+  report: ReportSheet,
+  ways: WaysSheet,
+  appearance: AppearanceDrawer,
+  confirm: ConfirmSheet,
+};
 
 /**
  * The `root` layer sits above the root Stack, covering every page and the tab bar; the `tabs` layer
@@ -297,6 +122,10 @@ export function SheetHost({
 
   if (!shown) return null;
   const live = PAGE_STAYS_LIVE.has(shown.kind);
+  // `request` and `settle` always belong to `kind`, which a lookup by `kind` can't tell TypeScript.
+  const Shown = SHEETS[shown.kind] as ComponentType<
+    Omit<SheetKindProps<SheetKind>, 'onPick'> & { onPick: OpenSheet['settle'] }
+  >;
 
   return (
     <View
@@ -312,11 +141,13 @@ export function SheetHost({
         style={StyleSheet.absoluteFill}
         pointerEvents={live ? 'box-none' : 'auto'}
       >
-        {renderSheet(shown, {
-          open: shown === open,
-          onDismiss: dismissSheet,
-          onExited,
-        })}
+        <Shown
+          open={shown === open}
+          onDismiss={dismissSheet}
+          onExited={onExited}
+          request={shown.request}
+          onPick={shown.settle}
+        />
       </View>
     </View>
   );

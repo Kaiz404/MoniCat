@@ -4,6 +4,7 @@ import {
   useEffect,
   useMemo,
   type ComponentProps,
+  type ReactElement,
   type ReactNode,
 } from 'react';
 import {
@@ -46,6 +47,7 @@ import {
   projectedPosition,
   springs,
 } from '@repo/design';
+import type { SheetKind, SheetRequestOf, SheetResult } from '@/lib/sheet/sheet-store';
 import { tid } from '@/lib/test-ids';
 
 /** A large sheet stops 154 from the top of an 844 phone with a 48 inset. */
@@ -93,11 +95,19 @@ export function SheetDragArea({
 
 const AT_TOP_PX = 1;
 
-function useSheetScrollProps() {
+function useSheetScroll() {
   const sheet = useContext(SheetScrollContext);
-  const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) =>
-    sheet?.scrollY.set(event.nativeEvent.contentOffset.y);
-  return { sheet, onScroll };
+  return {
+    props: {
+      onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) =>
+        sheet?.scrollY.set(event.nativeEvent.contentOffset.y),
+      scrollEventThrottle: 16,
+      overScrollMode: 'never',
+      bounces: false,
+    } as const,
+    wrap: (list: ReactElement) =>
+      sheet ? <GestureDetector gesture={sheet.gesture}>{list}</GestureDetector> : list,
+  };
 }
 
 /** Pulls rows out by their own 18 padding so their text lines up with the title. */
@@ -112,31 +122,13 @@ export function SheetRows({ children }: { children: ReactNode }) {
 }
 
 export function SheetScrollView(props: ScrollViewProps) {
-  const { sheet, onScroll } = useSheetScrollProps();
-  const list = (
-    <ScrollView
-      {...props}
-      onScroll={onScroll}
-      scrollEventThrottle={16}
-      overScrollMode="never"
-      bounces={false}
-    />
-  );
-  return sheet ? <GestureDetector gesture={sheet.gesture}>{list}</GestureDetector> : list;
+  const scroll = useSheetScroll();
+  return scroll.wrap(<ScrollView {...props} {...scroll.props} />);
 }
 
 export function SheetFlatList<T>(props: FlatListProps<T>) {
-  const { sheet, onScroll } = useSheetScrollProps();
-  const list = (
-    <FlatList
-      {...props}
-      onScroll={onScroll}
-      scrollEventThrottle={16}
-      overScrollMode="never"
-      bounces={false}
-    />
-  );
-  return sheet ? <GestureDetector gesture={sheet.gesture}>{list}</GestureDetector> : list;
+  const scroll = useSheetScroll();
+  return scroll.wrap(<FlatList {...props} {...scroll.props} />);
 }
 
 export type SheetProps = {
@@ -164,6 +156,12 @@ export type SheetFrameProps = Pick<
   SheetProps,
   'open' | 'onDismiss' | 'onExited'
 >;
+
+/** What the host gives the sheet of each kind. `onPick` settles the request, which closes the sheet. */
+export type SheetKindProps<K extends SheetKind> = SheetFrameProps & {
+  request: SheetRequestOf<K>;
+  onPick: (result: SheetResult<K>) => void;
+};
 
 export function Sheet({
   open,
@@ -329,6 +327,8 @@ export function Sheet({
     };
   });
 
+  const content = <View style={size === 'large' ? styles.large : styles.body}>{children}</View>;
+
   return (
     <GestureHandlerRootView
       style={StyleSheet.absoluteFill}
@@ -427,23 +427,13 @@ export function Sheet({
               )}
             </View>
           </GestureDetector>
-          {bodyDrags ? (
-            <SheetScrollContext.Provider value={scroll}>
-              <GestureDetector gesture={body}>
-                <View style={size === 'large' ? styles.large : styles.body}>
-                  {children}
-                </View>
-              </GestureDetector>
-            </SheetScrollContext.Provider>
-          ) : (
-            <SheetScrollContext.Provider value={scroll}>
-              <SheetDragContext.Provider value={body}>
-                <View style={size === 'large' ? styles.large : styles.body}>
-                  {children}
-                </View>
-              </SheetDragContext.Provider>
-            </SheetScrollContext.Provider>
-          )}
+          <SheetScrollContext.Provider value={scroll}>
+            {bodyDrags ? (
+              <GestureDetector gesture={body}>{content}</GestureDetector>
+            ) : (
+              <SheetDragContext.Provider value={body}>{content}</SheetDragContext.Provider>
+            )}
+          </SheetScrollContext.Provider>
           {actions ? (
             <View className="flex-row gap-2 pt-5">{actions}</View>
           ) : null}

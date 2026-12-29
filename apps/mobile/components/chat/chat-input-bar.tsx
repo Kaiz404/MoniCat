@@ -13,7 +13,6 @@ import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import { tid } from '@/lib/test-ids';
 
 import { HeldCapsule, MicButton, useMicHold } from './hold-to-talk';
-import { useOnInk } from './ink-card';
 import { ListeningPanel } from './listening-panel';
 
 type ChatInputBarProps = {
@@ -59,7 +58,6 @@ export function ChatInputBar({
   bottomInset,
 }: ChatInputBarProps) {
   const tokens = useThemeTokens();
-  const onInk = useOnInk();
   const canSend = input.trim().length > 0 || !!attachedImage;
   // From the hold's start until its capsule has collapsed, which outlasts the finger.
   const [holding, setHolding] = useState(false);
@@ -127,7 +125,7 @@ export function ChatInputBar({
             <IconSymbol
               name="close"
               size={20}
-              color={onInk.metaGlyph}
+              color={tokens.onInkMeta}
             />
           </Press>
           <View className="flex-1 items-center">

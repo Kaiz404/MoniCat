@@ -1,7 +1,7 @@
 import type { Observable } from '@legendapp/state';
 import type { RecurringOverrideRow } from '@repo/core';
 import type { MinorAmount } from '@repo/types';
-import { addBill, skipBill, updateBill } from '../recurring-overrides';
+import { addBill, updateBill } from '../recurring-overrides';
 
 let mockNextId = 0;
 jest.mock('expo-crypto', () => ({ randomUUID: () => `override-${++mockNextId}` }));
@@ -48,9 +48,9 @@ describe('bill writers', () => {
     recurringOverrides$.set({});
   });
 
-  it("skipBill(seriesKey, '2026-10') writes skipPeriod and leaves status unchanged", async () => {
+  it('skipping October writes skipPeriod and leaves status unchanged', async () => {
     recurringOverrides$.set({ 'row-1': row({ id: 'row-1', status: 'dismissed' }) });
-    await skipBill(netflix, '2026-10');
+    await updateBill(netflix, { skipPeriod: '2026-10' });
     expect(recurringOverrides$.peek()['row-1']).toMatchObject({
       status: 'dismissed',
       skip_period: '2026-10',

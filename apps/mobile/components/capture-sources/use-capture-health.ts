@@ -1,7 +1,6 @@
-import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { AppState } from 'react-native';
 
+import { useRefreshOnReturn } from '@/components/capture-sources/use-refresh-on-return';
 import { listGaveUp } from '@/lib/ai/processing-queue';
 import {
   readCaptureHealth,
@@ -28,18 +27,8 @@ export function useCaptureHealth(): {
     setUnreached(readUnreached());
   }, []);
 
-  useFocusEffect(refresh);
-
-  useEffect(() => {
-    const sub = AppState.addEventListener('change', (state) => {
-      if (state === 'active') refresh();
-    });
-    const stopListening = onCaptureStatusChanged(refresh);
-    return () => {
-      sub.remove();
-      stopListening();
-    };
-  }, [refresh]);
+  useRefreshOnReturn(refresh);
+  useEffect(() => onCaptureStatusChanged(refresh), [refresh]);
 
   return { health, unreached, refresh };
 }

@@ -5,10 +5,7 @@ import {
   IconSymbol,
   type IconSymbolName,
 } from '@/components/ui/icon-symbol';
-import {
-  Sheet,
-  type SheetFrameProps,
-} from '@/components/ui/sheet/sheet';
+import { Sheet, type SheetKindProps } from '@/components/ui/sheet/sheet';
 import { Text } from '@/components/ui/text';
 import { PRIVACY_POLICY_URL } from '@/constants/links';
 import { useThemeTokens } from '@/hooks/use-theme-tokens';
@@ -36,9 +33,9 @@ const POINTS: { icon: IconSymbolName; text: string }[] = [
 ];
 
 export function NotificationAccessSheet({
-  onConfirm,
+  onPick,
   ...frame
-}: SheetFrameProps & { onConfirm: () => void }) {
+}: SheetKindProps<'notificationAccess'>) {
   const tokens = useThemeTokens();
   return (
     <Sheet
@@ -60,7 +57,7 @@ export function NotificationAccessSheet({
             className="flex-1"
             pinned
             label="Open settings"
-            onPress={onConfirm}
+            onPress={() => onPick(true)}
           />
         </>
       }

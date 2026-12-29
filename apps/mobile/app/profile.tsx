@@ -1,7 +1,6 @@
 import { useValue } from '@legendapp/state/react';
 import type { User } from '@supabase/supabase-js';
 import { router } from 'expo-router';
-import { type ReactNode } from 'react';
 import { Linking, View } from 'react-native';
 import { useUniwind } from 'uniwind';
 
@@ -24,7 +23,7 @@ import {
 import { useMerchantNames } from '@/components/merchants/use-merchant-names';
 import { Button } from '@/components/ui/button';
 import { HeaderIconButton } from '@/components/ui/header-icon-button';
-import { ListCard } from '@/components/ui/list-card';
+import { ListSection } from '@/components/ui/list-card';
 import { NavRow } from '@/components/ui/nav-row';
 import { Page, PageScroll } from '@/components/ui/page';
 import { Text } from '@/components/ui/text';
@@ -61,27 +60,6 @@ function captureSourcesTint(access: Record<PhoneAccessId, AccessState>): Profile
     case 'checking':
       return 'sand';
   }
-}
-
-function Section({
-  label,
-  children,
-}: {
-  label: string;
-  children: ReactNode;
-}) {
-  return (
-    <View className="gap-2">
-      <Text
-        variant="caps"
-        className="px-1 text-muted"
-        accessibilityRole="header"
-      >
-        {label}
-      </Text>
-      <ListCard>{children}</ListCard>
-    </View>
-  );
 }
 
 /** A plain tap, not a sliding control, so the screenshot under the reveal circle never catches a control mid-slide. */
@@ -182,7 +160,10 @@ export default function ProfileScreen() {
 
         <MainCurrencyRow />
 
-        <Section label="MONEY">
+        <ListSection
+          label="MONEY"
+          gap={8}
+        >
           <ProfileRow
             testID={tid('profile', 'row', 'wallets')}
             icon="wallet"
@@ -210,14 +191,20 @@ export default function ProfileScreen() {
             chevron="right"
             onPress={() => router.push('/merchants')}
           />
-        </Section>
+        </ListSection>
 
-        <Section label="MONI">
+        <ListSection
+          label="MONI"
+          gap={8}
+        >
           <EveningSummaryRow />
           <MoniToneRow />
-        </Section>
+        </ListSection>
 
-        <Section label="APP">
+        <ListSection
+          label="APP"
+          gap={8}
+        >
           <ProfileRow
             testID={tid('profile', 'row', 'appearance')}
             icon="palette-outline"
@@ -239,9 +226,12 @@ export default function ProfileScreen() {
             chevron="down"
             onPress={() => void openReport({ kind: 'problem' })}
           />
-        </Section>
+        </ListSection>
 
-        <Section label="ON THE WEB">
+        <ListSection
+          label="ON THE WEB"
+          gap={8}
+        >
           <ProfileRow
             testID={tid('profile', 'row', 'scan-sign-in')}
             icon="qrcode-scan"
@@ -250,9 +240,12 @@ export default function ProfileScreen() {
             chevron="right"
             onPress={() => router.push('/sign-in/scan')}
           />
-        </Section>
+        </ListSection>
 
-        <Section label="PRIVACY AND DATA">
+        <ListSection
+          label="PRIVACY AND DATA"
+          gap={8}
+        >
           <ProfileRow
             testID={tid('profile', 'row', 'capture-sources')}
             icon={
@@ -292,17 +285,20 @@ export default function ProfileScreen() {
             chevron="down"
             onPress={handleDeleteAccount}
           />
-        </Section>
+        </ListSection>
 
         {__DEV__ ? (
-          <Section label="DEVELOPER">
+          <ListSection
+            label="DEVELOPER"
+            gap={8}
+          >
             <NavRow
               testID={tid('profile', 'row', 'debug')}
               icon="bug-outline"
               title="Debug panel"
               onPress={() => router.push('/debug')}
             />
-          </Section>
+          </ListSection>
         ) : null}
 
         <Button

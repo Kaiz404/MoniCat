@@ -11,6 +11,7 @@ import {
   DuplicateSheet,
   type DuplicateHit,
 } from '@/components/capture/duplicate-sheet';
+import { useBudgetProgress } from '@/components/transaction/use-budget-progress';
 import { WalletBubble } from '@/components/ui/field-bubble';
 import { LocationField } from '@/components/capture/location-field';
 import { FieldGrid } from '@/components/ui/field-grid';
@@ -38,7 +39,6 @@ import {
 } from '@/lib/capture/type-duplicate';
 import { useMainCurrency } from '@/lib/finance/main-currency';
 import {
-  budgetProgress$,
   categoriesForUser$,
   recentExpenseCategories$,
   transactions$,
@@ -48,15 +48,14 @@ import { financeProjection$ } from '@/lib/finance/projection';
 import { approve, toggleOn } from '@/lib/haptics';
 import { recordMissedTransaction } from '@/lib/notifications/capture-health';
 import { toCategoryTiles } from '@/lib/sheet/category-tiles';
-import { openSheet, type WalletOption } from '@/lib/sheet/sheet-store';
-import { ensureFinanceTimezone } from '@/lib/supabase/profile';
+import { openSheet } from '@/lib/sheet/sheet-store';
 import { getLedgerEntries } from '@/lib/supabase/proposed-transactions';
 import {
   createTransaction,
   createTransfer,
 } from '@/lib/supabase/transactions';
 import { useGuide } from '@/lib/onboarding/guide-store';
-import { tid } from '@/lib/test-ids';
+import { tid, type TestId } from '@/lib/test-ids';
 import {
   prefetchTransactionLocation,
   type EntryLocation,
@@ -97,18 +96,6 @@ const KINDS = ['expense', 'income', 'transfer'] as const;
 const first = (value: string | string[] | undefined) =>
   Array.isArray(value) ? value[0] : value;
 
-function walletOption(wallet: FinanceWallet): WalletOption {
-  return {
-    id: wallet.id,
-    name: wallet.name,
-    currency: wallet.currency,
-    type: wallet.type,
-    icon: wallet.icon,
-    color: wallet.color,
-    cardStyleId: wallet.cardStyleId,
-  };
-}
-
 export default function TypeItScreen() {
   const userId = useUserId();
   const guide = useGuide();
@@ -144,7 +131,6 @@ export default function TypeItScreen() {
   const [note, setNote] = useState(opened.note);
   const [here, setHere] = useState<EntryLocation>({ status: 'none' });
   const [place, setPlace] = useState<EntryPlace>(AUTO_PLACE);
-  const [timezone, setTimezone] = useState('UTC');
   const [saving, setSaving] = useState(false);
   const [duplicate, setDuplicate] = useState<{
     hit: DuplicateHit;
@@ -156,7 +142,7 @@ export default function TypeItScreen() {
   const allWallets = useValue(walletsForUser$(userId));
   const allCategories = useValue(categoriesForUser$(userId));
   const recentCategories = useValue(recentExpenseCategories$(userId));
-  const budgetProgress = useValue(budgetProgress$(userId, timezone));
+  const budgetProgress = useBudgetProgress(userId);
   const transactions = useValue(transactions$({ userId }));
   const aliases = useMerchantAliases(userId);
   const budgetData = useBudgetData();
@@ -201,9 +187,6 @@ export default function TypeItScreen() {
   const offer = suggestion && !note.trim() ? suggestion : null;
 
   useEffect(() => {
-    void ensureFinanceTimezone()
-      .then(setTimezone)
-      .catch(() => {});
     void prefetchTransactionLocation(setHere);
   }, []);
 
@@ -314,8 +297,7 @@ export default function TypeItScreen() {
               ? 'Paid into'
               : 'Paid with',
       wallets: wallets
-        .filter((item) => role === 'from' || (item.id !== walletId && item.currency === currency))
-        .map(walletOption),
+        .filter((item) => role === 'from' || (item.id !== walletId && item.currency === currency)),
       selectedId: role === 'to' ? toWalletId : walletId,
       emptyMessage:
         role === 'to'
@@ -502,10 +484,18 @@ export default function TypeItScreen() {
   const closeDuplicate = () =>
     setDuplicate((current) => current && { ...current, open: false });
 
-  const walletBubble = (item: FinanceWallet | null) =>
-    item ? <WalletBubble wallet={item} /> : undefined;
-  const walletName = (item: FinanceWallet | null) =>
-    item ? (compactWalletNames(allWallets)[item.id] ?? item.name) : '';
+  const walletField = (testID: TestId, label: string, picked: FinanceWallet | null, role: 'from' | 'to') => (
+    <PickerField
+      testID={testID}
+      className="flex-1"
+      label={label}
+      value={picked ? (compactWalletNames(allWallets)[picked.id] ?? picked.name) : ''}
+      spokenValue={picked?.name}
+      icon="wallet-outline"
+      leading={picked ? <WalletBubble wallet={picked} /> : undefined}
+      onPress={() => void pickWallet(role)}
+    />
+  );
 
   const dateField = (
     <PickerField
@@ -583,33 +573,11 @@ export default function TypeItScreen() {
               fields={[
                 {
                   name: 'from',
-                  node: (
-                    <PickerField
-                      testID={tid('capture', 'wallet')}
-                      className="flex-1"
-                      label="From"
-                      value={walletName(wallet)}
-                      spokenValue={wallet?.name}
-                      icon="wallet-outline"
-                      leading={walletBubble(wallet)}
-                      onPress={() => void pickWallet('from')}
-                    />
-                  ),
+                  node: walletField(tid('capture', 'wallet'), 'From', wallet, 'from'),
                 },
                 {
                   name: 'to',
-                  node: (
-                    <PickerField
-                      testID={tid('capture', 'to-wallet')}
-                      className="flex-1"
-                      label="To"
-                      value={walletName(toWallet)}
-                      spokenValue={toWallet?.name}
-                      icon="wallet-outline"
-                      leading={walletBubble(toWallet)}
-                      onPress={() => void pickWallet('to')}
-                    />
-                  ),
+                  node: walletField(tid('capture', 'to-wallet'), 'To', toWallet, 'to'),
                 },
                 { name: 'date', node: dateField },
               ]}
@@ -644,18 +612,7 @@ export default function TypeItScreen() {
                 },
                 {
                   name: 'wallet',
-                  node: (
-                    <PickerField
-                      testID={tid('capture', 'wallet')}
-                      className="flex-1"
-                      label={kind === 'income' ? 'Into' : 'Paid with'}
-                      value={walletName(wallet)}
-                      spokenValue={wallet?.name}
-                      icon="wallet-outline"
-                      leading={walletBubble(wallet)}
-                      onPress={() => void pickWallet('from')}
-                    />
-                  ),
+                  node: walletField(tid('capture', 'wallet'), kind === 'income' ? 'Into' : 'Paid with', wallet, 'from'),
                 },
                 { name: 'date', node: dateField },
                 {

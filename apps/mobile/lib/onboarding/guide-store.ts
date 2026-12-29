@@ -12,6 +12,7 @@ import {
 import { Platform } from 'react-native';
 import { z } from 'zod';
 
+import { readJson } from '@/lib/mmkv/json';
 import { onboardingMMKV } from '@/lib/mmkv/onboarding';
 import { store, transactions$, wallets$ } from '@/lib/store';
 import { getRecordValues } from '@/lib/store/helpers';
@@ -33,14 +34,7 @@ type Cached = z.infer<typeof cachedSchema>;
 const cacheKey = (userId: string) => `record.${userId}`;
 
 export function readCachedRecord(userId: string): Cached | null {
-  const raw = onboardingMMKV.getString(cacheKey(userId));
-  if (!raw) return null;
-  try {
-    const parsed = cachedSchema.safeParse(JSON.parse(raw));
-    return parsed.success ? parsed.data : null;
-  } catch {
-    return null;
-  }
+  return cachedSchema.safeParse(readJson(onboardingMMKV, cacheKey(userId), null)).data ?? null;
 }
 
 function writeCachedRecord(userId: string, cached: Cached): void {

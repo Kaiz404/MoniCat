@@ -7,14 +7,9 @@ import {
 import type { MerchantAlias } from '@repo/types';
 import { merchantAliases$ } from '@/lib/store';
 import { commit, planContext } from '@/lib/store/writes';
+import { everyRow } from './every-row';
 
-
-/** Soft-deleted rows too, so a plan revives a forgotten name rather than adding a second row. */
-function aliasRows(): MerchantAliasRow[] {
-  return Object.values((merchantAliases$.peek() ?? {}) as Record<string, MerchantAliasRow | undefined>).filter(
-    (row): row is MerchantAliasRow => row != null,
-  );
-}
+const aliasRows = () => everyRow<MerchantAliasRow>(merchantAliases$);
 
 export function listMerchantAliases(userId: string): MerchantAlias[] {
   return merchantAliasesFromRows(merchantAliases$.get() ?? {}, userId);

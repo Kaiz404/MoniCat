@@ -256,6 +256,7 @@ describe('the Added automatically digest', () => {
       currency: 'MYR',
       type: 'expense',
       category_id: FOOD,
+      transaction_date: '2026-10-14T04:41:00.000Z',
       metadata: { ai_suggested: true },
       deleted: false,
     });

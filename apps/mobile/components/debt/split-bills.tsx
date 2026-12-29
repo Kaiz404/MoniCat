@@ -1,40 +1,23 @@
 import { useValue } from '@legendapp/state/react';
-import { dateLabel, formatMoney, merchantName, personByDebt, splitForTransaction, type FinanceDebt } from '@repo/core';
+import { dateLabel, personByDebt, type FinanceDebt } from '@repo/core';
 import { ME } from '@repo/types';
 import { router } from 'expo-router';
-import { View } from 'react-native';
 
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { BillRow } from '@/components/split/bill-row';
 import { ListCard } from '@/components/ui/list-card';
-import { Press } from '@/components/ui/press';
-import { Text } from '@/components/ui/text';
-import { TintBubble } from '@/components/ui/transaction-row';
-import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import { useUserId } from '@/lib/auth/use-user-id';
 import { deviceCalendar } from '@/lib/dates/device-calendar';
 import { financeProjection$ } from '@/lib/finance/projection';
-import { categoriesForUser$ } from '@/lib/finance/selectors';
+import { liveSplitOf } from '@/lib/split/live-split';
 import { tid } from '@/lib/test-ids';
-import { resolveTransactionIcon } from '@/lib/transactions/icon';
-import { useMerchantAliases } from '@/hooks/use-user-lists';
 
 export function SplitBills({ debt }: { debt: FinanceDebt }) {
-  const tokens = useThemeTokens();
   const userId = useUserId();
-  const categories = useValue(categoriesForUser$(userId));
-  const aliases = useMerchantAliases(userId);
   const rows = useValue(() => {
     const split = debt.splitId ? financeProjection$.splitsById[debt.splitId].get() : undefined;
     const first = split?.definition.sources[0]?.transactionId;
     if (!split || !first) return [];
-    const of = splitForTransaction(
-      {
-        transactionsById: financeProjection$.transactionsById.get() ?? {},
-        splitsById: financeProjection$.splitsById.get() ?? {},
-        debtsById: financeProjection$.debtsById.get() ?? {},
-      },
-      first,
-    );
+    const of = liveSplitOf(first);
     const plan = of?.plan;
     if (!plan) return [];
     const owing = split.definition.people.filter((person) => person.key !== ME && (plan.totals[person.key] ?? 0) > 0);
@@ -49,53 +32,18 @@ export function SplitBills({ debt }: { debt: FinanceDebt }) {
   if (rows.length === 0) return null;
   return (
     <ListCard>
-      {rows.map(({ transaction, share }) => {
-        const category = categories.find((each) => each.id === transaction.categoryId) ?? null;
-        const title = merchantName(transaction.merchant, aliases) ?? transaction.description ?? category?.name ?? 'Bill';
-        const when = `Split on ${dateLabel(deviceCalendar.dayKey(transaction.transactionDate), deviceCalendar.dayKey(new Date()))}`;
-        return (
-          <Press
-            key={transaction.id}
-            testID={tid('debts', 'split-bill', transaction.id)}
-            accessibilityLabel={`${title}, ${when}, ${formatMoney(share, transaction.currency)}`}
-            onPress={() => router.push({ pathname: '/transaction/[id]', params: { id: transaction.id } })}
-            className="min-h-[66px] flex-row items-center gap-3.5 py-3 pl-[18px] pr-3"
-          >
-            <TintBubble
-              icon={resolveTransactionIcon(category?.icon, transaction.type)}
-              color={category?.color ?? null}
-            />
-            <View className="min-w-0 flex-1">
-              <Text
-                variant="rowTitle"
-                className="text-foreground"
-                numberOfLines={1}
-              >
-                {title}
-              </Text>
-              <Text
-                variant="meta"
-                className="text-muted"
-                numberOfLines={1}
-              >
-                {when}
-              </Text>
-            </View>
-            <Text
-              variant="rowTitle"
-              className="text-foreground"
-              style={{ fontVariant: ['tabular-nums'] }}
-            >
-              {formatMoney(share, transaction.currency)}
-            </Text>
-            <IconSymbol
-              name="chevron-right"
-              size={20}
-              color={tokens.muted}
-            />
-          </Press>
-        );
-      })}
+      {rows.map(({ transaction, share }) => (
+        <BillRow
+          key={transaction.id}
+          testID={tid('debts', 'split-bill', transaction.id)}
+          transaction={transaction}
+          userId={userId}
+          meta={`Split on ${dateLabel(deviceCalendar.dayKey(transaction.transactionDate), deviceCalendar.dayKey(new Date()))}`}
+          amountMinor={share}
+          untitled="Bill"
+          onPress={() => router.push({ pathname: '/transaction/[id]', params: { id: transaction.id } })}
+        />
+      ))}
     </ListCard>
   );
 }

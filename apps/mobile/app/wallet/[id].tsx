@@ -1,23 +1,19 @@
 import { useValue } from '@legendapp/state/react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef } from 'react';
-import {
-  View,
-  type ScrollViewInstance,
-} from 'react-native';
-import { useReducedMotion } from 'react-native-reanimated';
+import { View } from 'react-native';
 
 import { PagedTransactions } from '@/components/activity/paged-transactions';
 import { useNow } from '@/components/budget/use-budget';
+import { usePagedScroll } from '@/components/transaction/use-paged-scroll';
 import { useTransactionHold } from '@/components/transaction/use-transaction-hold';
 import { EmptyTile, NotFound } from '@/components/ui/empty-tile';
 import {
   Page,
   PageScroll,
-  usePageContentTop,
 } from '@/components/ui/page';
-import { Text } from '@/components/ui/text';
 import { useFieldBand } from '@/components/home/home-field';
+import { SectionHead } from '@/components/ui/section-head';
 import { WalletBand } from '@/components/wallets/wallet-band';
 import { WalletBalanceChart } from '@/components/wallets/wallet-balance-chart';
 import { WalletHero } from '@/components/wallets/wallet-hero';
@@ -34,7 +30,6 @@ import { ReviewStrip } from '@/components/wallets/wallet-sections';
 import { useUserId } from '@/lib/auth/use-user-id';
 import { useMainCurrency } from '@/lib/finance/main-currency';
 import { walletInk, walletTint } from '@repo/core';
-import { usePageNumber } from '@/lib/finance/paged';
 import {
   categoriesForUser$,
   pendingProposals$,
@@ -96,10 +91,6 @@ export default function WalletScreen() {
   const aliases = useMerchantAliases(userId);
   const now = useNow();
   const mainCurrency = useMainCurrency();
-  const scroll = useRef<ScrollViewInstance>(null);
-  const listY = useRef(0);
-  const reduceMotion = useReducedMotion();
-  const contentTop = usePageContentTop();
   const hold = useTransactionHold('wallet');
   const tokens = useThemeTokens();
   const tint = walletTint(
@@ -119,14 +110,7 @@ export default function WalletScreen() {
     ),
     'dark',
   );
-  const [page, setPage] = usePageNumber(id);
-  const turnPage = (next: number) => {
-    setPage(next);
-    scroll.current?.scrollTo({
-      y: contentTop + listY.current,
-      animated: !reduceMotion,
-    });
-  };
+  const { page, turnPage, scroll, onListLayout } = usePagedScroll(id);
   const named = useMemo(
     () => withMerchantNames(transactions, aliases),
     [transactions, aliases],
@@ -249,17 +233,9 @@ export default function WalletScreen() {
             />
             <View
               className="gap-2 pt-2"
-              onLayout={(event) => {
-                listY.current = event.nativeEvent.layout.y;
-              }}
+              onLayout={onListLayout}
             >
-              <Text
-                variant="sectionTitle"
-                className="text-foreground"
-                accessibilityRole="header"
-              >
-                Transactions
-              </Text>
+              <SectionHead title="Transactions" />
               {named.length === 0 ? (
                 <EmptyTile
                   tone="quiet"
@@ -277,24 +253,22 @@ export default function WalletScreen() {
                   }}
                 />
               ) : (
-                <>
-                  <PagedTransactions
-                    screen="wallet"
-                    transactions={named}
-                    lookups={lookups}
-                    currency={wallet.currency}
-                    now={now}
-                    page={page}
-                    onPage={turnPage}
-                    onOpen={(transaction) =>
-                      router.push({
-                        pathname: '/transaction/[id]',
-                        params: { id: transaction.id },
-                      })
-                    }
-                    holdFor={hold.holdFor}
-                  />
-                </>
+                <PagedTransactions
+                  screen="wallet"
+                  transactions={named}
+                  lookups={lookups}
+                  currency={wallet.currency}
+                  now={now}
+                  page={page}
+                  onPage={turnPage}
+                  onOpen={(transaction) =>
+                    router.push({
+                      pathname: '/transaction/[id]',
+                      params: { id: transaction.id },
+                    })
+                  }
+                  holdFor={hold.holdFor}
+                />
               )}
             </View>
           </>

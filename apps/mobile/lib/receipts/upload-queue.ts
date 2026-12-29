@@ -2,6 +2,7 @@ import { receiptPath } from '@repo/core';
 import type { ProposedTransaction } from '@repo/types';
 
 import { imageUploadMMKV } from '@/lib/mmkv/image-uploads';
+import { readJson } from '@/lib/mmkv/json';
 import { saveImageLocally, uploadReceiptImage } from '@/lib/receipts/images';
 import { transactions$ } from '@/lib/store';
 import { hasRow } from '@/lib/store/helpers';
@@ -28,13 +29,9 @@ function fromLegacy(item: LegacyProposalUpload): PendingUpload {
 const uploadKey = (item: PendingUpload) => `${item.localUri}|${item.target}|${item.id}`;
 
 function readQueue(): PendingUpload[] {
-  try {
-    const raw = imageUploadMMKV.getString(QUEUE_KEY);
-    const stored: (PendingUpload | LegacyProposalUpload)[] = raw ? JSON.parse(raw) : [];
-    return stored.map((item) => ('proposalId' in item ? fromLegacy(item) : item));
-  } catch {
-    return [];
-  }
+  return readJson<(PendingUpload | LegacyProposalUpload)[]>(imageUploadMMKV, QUEUE_KEY, []).map((item) =>
+    'proposalId' in item ? fromLegacy(item) : item,
+  );
 }
 
 function writeQueue(items: PendingUpload[]) {

@@ -331,7 +331,7 @@ function RowBubble({ row }: { row: TransactionRowData }) {
   );
 }
 
-export const BUBBLE_GLYPH = {
+const BUBBLE_GLYPH = {
   22: 14,
   24: 15,
   32: 17,
@@ -340,19 +340,16 @@ export const BUBBLE_GLYPH = {
   52: 24,
 } as const;
 
-export type TintBubbleSize = keyof typeof BUBBLE_GLYPH;
+type TintBubbleSize = keyof typeof BUBBLE_GLYPH;
 
 export function TintBubble({
   icon,
   color,
   size = 42,
-  mdi = false,
 }: {
   icon: IconSymbolName;
   color: string | null;
   size?: TintBubbleSize;
-  /** `icon` is a wallet's or a control's, not a category's (`CategoryIcon`). */
-  mdi?: boolean;
 }) {
   return (
     <View
@@ -366,7 +363,6 @@ export function TintBubble({
         icon={icon}
         on={color}
         size={BUBBLE_GLYPH[size]}
-        mdi={mdi}
       />
     </View>
   );

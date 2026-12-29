@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
-import { CategoryIcon } from '@/components/categories/category-icon';
-import type { ChipLook } from '@/components/review/picker-chip';
+import { LookBubble, type ChipLook } from '@/components/review/picker-chip';
 import { IconSymbol, type IconSymbolName } from '@/components/ui/icon-symbol';
 import { Press, PressRows } from '@/components/ui/press';
 import { Text } from '@/components/ui/text';
@@ -45,17 +44,7 @@ export function FieldRow({
       <View className="min-w-0 flex-1 flex-row items-center justify-end gap-1.5">
         {look ? (
           <>
-            <View
-              className="h-7 w-7 items-center justify-center rounded-full bg-card"
-              style={look.color ? { backgroundColor: look.color } : undefined}
-            >
-              <CategoryIcon
-                icon={look.icon}
-                on={look.color}
-                size={16}
-                mdi={look.mdi}
-              />
-            </View>
+            <LookBubble look={look} />
             <Text
               className="min-w-0 shrink text-[15px] leading-[20px] font-display-semibold text-foreground"
               numberOfLines={1}

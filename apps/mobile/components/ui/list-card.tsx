@@ -8,17 +8,15 @@ import { Text } from '@/components/ui/text';
 
 export function ListCard({
   children,
-  className,
   settles = false,
 }: {
   children: ReactNode;
-  className?: string;
   settles?: boolean;
 }) {
   const card = (
     <LayoutView
       layout={settles ? listSettle : undefined}
-      className={`overflow-hidden rounded-card bg-card ${className ?? ''}`}
+      className="overflow-hidden rounded-card bg-card"
     >
       <PressRows>{children}</PressRows>
     </LayoutView>

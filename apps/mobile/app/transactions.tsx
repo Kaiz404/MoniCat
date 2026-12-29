@@ -1,20 +1,16 @@
 import { useValue } from '@legendapp/state/react';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useMemo, useRef } from 'react';
-import {
-  View,
-  type ScrollViewInstance,
-} from 'react-native';
-import { useReducedMotion } from 'react-native-reanimated';
+import { useMemo } from 'react';
+import { View } from 'react-native';
 
 import { PagedTransactions } from '@/components/activity/paged-transactions';
+import { usePagedScroll } from '@/components/transaction/use-paged-scroll';
 import { useTransactionHold } from '@/components/transaction/use-transaction-hold';
 import { EmptyTile, NotFound } from '@/components/ui/empty-tile';
 import { HeaderIconButton } from '@/components/ui/header-icon-button';
 import {
   Page,
   PageScroll,
-  usePageContentTop,
 } from '@/components/ui/page';
 import { useUserId } from '@/lib/auth/use-user-id';
 import { deviceCalendar } from '@/lib/dates/device-calendar';
@@ -25,7 +21,6 @@ import {
   type ListParams,
   type ListScope,
 } from '@repo/core';
-import { usePageNumber } from '@/lib/finance/paged';
 import {
   categoriesForUser$,
   transactions$,
@@ -81,12 +76,8 @@ function ScopedList({
   const aliases = useMerchantAliases(userId);
   const mainCurrency = useMainCurrency();
   const now = new Date();
-  const scroll = useRef<ScrollViewInstance>(null);
-  const listY = useRef(0);
-  const reduceMotion = useReducedMotion();
-  const contentTop = usePageContentTop();
   const hold = useTransactionHold('list');
-  const [page, setPage] = usePageNumber(JSON.stringify(scope));
+  const { page, turnPage, scroll, onListLayout } = usePagedScroll(JSON.stringify(scope));
   const { rows, currency } = useMemo(
     () =>
       scopedRows(
@@ -114,13 +105,6 @@ function ScopedList({
             category.userId === userId,
         )
       : null;
-  const turnPage = (next: number) => {
-    setPage(next);
-    scroll.current?.scrollTo({
-      y: contentTop + listY.current,
-      animated: !reduceMotion,
-    });
-  };
 
   return (
     <Page
@@ -158,9 +142,7 @@ function ScopedList({
         {named.length ? (
           <View
             className="gap-3.5"
-            onLayout={(event) => {
-              listY.current = event.nativeEvent.layout.y;
-            }}
+            onLayout={onListLayout}
           >
             <PagedTransactions
               screen="list"

@@ -1,12 +1,11 @@
-import { View } from 'react-native';
-
 import { PermissionRow } from '@/components/capture-sources/permission-row';
 import { useBatteryExemption } from '@/components/capture-sources/use-battery-exemption';
 import type { AccessState } from '@/components/capture-sources/use-phone-access';
+import { RowText } from '@/components/transaction/row-text';
+import { IconBubble } from '@/components/ui/icon-bubble';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { ListSection } from '@/components/ui/list-card';
 import { Press } from '@/components/ui/press';
-import { Text } from '@/components/ui/text';
 import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import {
   askForAutostart,
@@ -47,28 +46,12 @@ export function KeepCaptureRunning() {
           accessibilityLabel="Autostart, see how to turn it on"
           className="min-h-[66px] flex-row items-center gap-3.5 py-3 pl-[18px] pr-3"
         >
-          <View className="h-[42px] w-[42px] items-center justify-center rounded-full bg-sand">
-            <IconSymbol
-              name="restart"
-              size={20}
-              color={tokens.foreground}
-            />
-          </View>
-          <View className="min-w-0 flex-1">
-            <Text
-              variant="rowTitle"
-              className="text-foreground"
-              numberOfLines={1}
-            >
-              Autostart
-            </Text>
-            <Text
-              variant="meta"
-              className="text-muted"
-            >
-              Keeps capture on after your phone restarts
-            </Text>
-          </View>
+          <IconBubble name="restart" />
+          <RowText
+            title="Autostart"
+            meta="Keeps capture on after your phone restarts"
+            metaLines={0}
+          />
           <IconSymbol
             name="chevron-right"
             size={20}

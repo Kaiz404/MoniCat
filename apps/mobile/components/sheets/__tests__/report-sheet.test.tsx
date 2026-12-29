@@ -40,7 +40,7 @@ const show = async (onSent = jest.fn()) => {
       onDismiss={jest.fn()}
       onExited={jest.fn()}
       request={{ kind: 'report', subject: { kind: 'problem' } }}
-      onSent={onSent}
+      onPick={onSent}
     />,
   );
   return onSent;

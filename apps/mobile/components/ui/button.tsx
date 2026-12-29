@@ -17,7 +17,7 @@ import {
 import { Press } from '@/components/ui/press';
 import { Text } from '@/components/ui/text';
 import { useThemeTokens } from '@/hooks/use-theme-tokens';
-import { approve, notMine } from '@/lib/haptics';
+import { approve } from '@/lib/haptics';
 import type { TestId } from '@/lib/test-ids';
 
 type ButtonVariant =
@@ -25,7 +25,6 @@ type ButtonVariant =
   | 'secondary'
   | 'tertiary'
   | 'approve'
-  | 'notMine'
   | 'destructive';
 
 type Tokens = ReturnType<typeof useThemeTokens>;
@@ -79,16 +78,6 @@ const looks: Record<ButtonVariant, Look> = {
     padding: 'px-[22px]',
     haptic: approve,
   },
-  notMine: {
-    fill: 'bg-sand',
-    pressed: 'bg-hairline',
-    text: 'text-foreground',
-    ink: (t) => t.foreground,
-    track: (t) => t.hairline,
-    tall: true,
-    padding: 'px-[22px]',
-    haptic: notMine,
-  },
   destructive: {
     fill: 'bg-destructive-fill',
     pressed: 'bg-destructive-pressed',
@@ -112,7 +101,6 @@ type ButtonProps = {
   selected?: boolean;
   /** Layout only (margins, flex, width); the variant owns colour and size. */
   className?: string;
-  accessibilityLabel?: string;
   pinned?: boolean;
   compact?: boolean;
 };
@@ -128,7 +116,6 @@ export function Button({
   disabled = false,
   selected,
   className,
-  accessibilityLabel,
   pinned = false,
   compact = false,
 }: ButtonProps) {
@@ -178,7 +165,7 @@ export function Button({
         onPress();
       }}
       disabled={inactive}
-      accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityLabel={label}
       accessibilityState={{ disabled: inactive, busy: loading, selected }}
       radius={{ rest: height / 2, pressed: 16 }}
       pressedClassName={look.pressed}

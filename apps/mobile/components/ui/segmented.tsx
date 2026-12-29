@@ -52,7 +52,6 @@ type SegmentedProps<T extends string> = {
   value: T;
   onChange: (value: T) => void;
   accessibilityLabel: string;
-  disabled?: boolean;
   size?: 'default' | 'medium' | 'compact';
   segmentWidth?: number;
 };
@@ -95,7 +94,6 @@ export function Segmented<T extends string>({
   value,
   onChange,
   accessibilityLabel,
-  disabled = false,
   size = 'default',
   segmentWidth,
 }: SegmentedProps<T>) {
@@ -205,7 +203,7 @@ export function Segmented<T extends string>({
       if (!gliding.get()) return;
       release(0);
     };
-    const enabled = !disabled && segment > 0 && options.length > 1;
+    const enabled = segment > 0 && options.length > 1;
     const slide = Gesture.Pan()
       .withTestId(`${screen}.${name}.glide`)
       .enabled(enabled)
@@ -226,7 +224,7 @@ export function Segmented<T extends string>({
     return Gesture.Race(hold, slide);
     // commit reads the latest props through a ref, so the gesture only rebuilds when its geometry does.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [disabled, segment, last, options.length, reduceMotion, screen, name]);
+  }, [segment, last, options.length, reduceMotion, screen, name]);
 
   const pill = useAnimatedStyle(() => {
     const grow = held.get() * HELD_GROWTH;
@@ -251,7 +249,7 @@ export function Segmented<T extends string>({
       <View
         accessibilityRole="radiogroup"
         accessibilityLabel={accessibilityLabel}
-        className={`${look.track} flex-row rounded-full p-1 ${disabled ? 'bg-sand-light' : 'bg-sand'}`}
+        className={`${look.track} flex-row rounded-full bg-sand p-1`}
         style={
           segmentWidth === undefined
             ? undefined
@@ -273,7 +271,7 @@ export function Segmented<T extends string>({
           pointerEvents="none"
           className={`absolute left-1 top-1 ${look.pill} rounded-full`}
           style={[
-            { backgroundColor: disabled ? tokens.hairline : tokens.primary },
+            { backgroundColor: tokens.primary },
             pill,
           ]}
         />
@@ -285,8 +283,7 @@ export function Segmented<T extends string>({
               testID={tid(screen, name, option.value)}
               accessibilityRole="radio"
               accessibilityLabel={option.label}
-              accessibilityState={{ selected, disabled }}
-              disabled={disabled}
+              accessibilityState={{ selected }}
               hitSlop={size === 'compact' ? { top: 8, bottom: 8 } : size === 'default' ? { top: 2, bottom: 2 } : undefined}
               pressedClassName="bg-transparent"
               className="flex-1 flex-row items-center justify-center gap-1.5 rounded-full"
@@ -303,7 +300,6 @@ export function Segmented<T extends string>({
                 index={optionIndex}
                 position={position}
                 labelClass={look.label}
-                disabled={disabled}
               />
             </Press>
           );
@@ -319,17 +315,15 @@ function OptionFace({
   index,
   position,
   labelClass,
-  disabled,
 }: {
   option: { label: string; icon?: IconSymbolName };
   index: number;
   position: SharedValue<number>;
   labelClass: string;
-  disabled: boolean;
 }) {
   const tokens = useThemeTokens();
-  const rest = disabled ? tokens.muted : tokens.foreground;
-  const onPill = disabled ? tokens.muted : tokens.primaryForeground;
+  const rest = tokens.foreground;
+  const onPill = tokens.primaryForeground;
   const under = useDerivedValue(() =>
     Math.max(0, 1 - Math.abs(position.get() - index)),
   );

@@ -16,7 +16,7 @@ type NotificationCandidateResult = {
   lockedWalletId: string | null;
 };
 
-function toAiWalletContext(wallet: WalletNotificationLink): AiWalletContext {
+export function toAiWalletContext(wallet: WalletNotificationLink): AiWalletContext {
   return {
     id: wallet.id,
     name: wallet.name ?? '',

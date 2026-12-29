@@ -9,6 +9,7 @@ import { Press } from '@/components/ui/press';
 import { Text } from '@/components/ui/text';
 import { deviceCalendar } from '@/lib/dates/device-calendar';
 import { formatTimeAgo } from '@/lib/dates/relative-time';
+import { legendPersistPlugin } from '@/lib/mmkv/legend-store';
 import { tid } from '@/lib/test-ids';
 import { showToast } from '@/lib/toast/toast-store';
 import { daysAgo } from '@repo/core';
@@ -72,6 +73,8 @@ export function AppVersion() {
   const restart = async () => {
     setBusy(true);
     try {
+      // No background event comes before this restart, which may be into rolled-back JS.
+      legendPersistPlugin.writeSnapshots();
       await Updates.reloadAsync();
     } catch {
       setBusy(false);

@@ -1,22 +1,13 @@
 import { Button } from '@/components/ui/button';
-import {
-  Sheet,
-  type SheetFrameProps,
-} from '@/components/ui/sheet/sheet';
+import { Sheet, type SheetKindProps } from '@/components/ui/sheet/sheet';
 import { Text } from '@/components/ui/text';
-import type { SheetRequestOf } from '@/lib/sheet/sheet-store';
 import { tid } from '@/lib/test-ids';
-
-type ConfirmSheetProps = SheetFrameProps & {
-  request: SheetRequestOf<'confirm'>;
-  onConfirm: () => void;
-};
 
 export function ConfirmSheet({
   request,
-  onConfirm,
+  onPick,
   ...frame
-}: ConfirmSheetProps) {
+}: SheetKindProps<'confirm'>) {
   return (
     <Sheet
       {...frame}
@@ -38,7 +29,7 @@ export function ConfirmSheet({
             pinned
             variant={request.destructive ? 'destructive' : 'primary'}
             label={request.confirmLabel}
-            onPress={onConfirm}
+            onPress={() => onPick(true)}
           />
         </>
       }

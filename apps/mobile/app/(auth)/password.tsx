@@ -1,12 +1,11 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useReducer, useState } from 'react';
-import { Linking, ScrollView } from 'react-native';
+import { Linking } from 'react-native';
 
-import { LoginError, LoginNotice } from '@/components/auth/login-notice';
+import { AuthPage } from '@/components/auth/auth-page';
+import { LoginError } from '@/components/auth/login-notice';
 import { PasswordField } from '@/components/auth/password-field';
 import { Button } from '@/components/ui/button';
-import { KeyboardRoom } from '@/components/ui/keyboard-room';
-import { Page, PageActions } from '@/components/ui/page';
 import { WEB_URL } from '@/constants/links';
 import { useAuth } from '@/lib/auth/auth-context';
 import { checkDetails, loginReducer, type LoginStatus } from '@/lib/auth/login-mode';
@@ -33,53 +32,38 @@ export default function PasswordScreen() {
   };
 
   return (
-    <Page
-      screen="auth"
-      kind="pushed"
+    <AuthPage
       title="Welcome back"
       subtitle={email}
+      status={status}
+      action={{
+        testID: tid('auth', 'sign-in'),
+        label: 'Sign in',
+        loadingLabel: 'Signing in…',
+        onPress: () => void submit(),
+      }}
     >
-      <ScrollView
-        className="flex-1"
-        contentContainerClassName="gap-4 px-5 pb-6 pt-2"
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-      >
-        <LoginNotice status={status} />
-        <PasswordField
-          value={password}
-          onChangeText={(value) => {
-            setPassword(value);
-            dispatch({ type: 'edited' });
-          }}
-          onSubmitEditing={() => void submit()}
-          invalid={status.kind === 'wrongDetails'}
-          editable={!busy}
-          autoFocus
-        />
-        {status.kind === 'wrongDetails' || status.kind === 'failed' ? (
-          <LoginError message={status.kind === 'failed' ? status.message : WRONG_DETAILS} />
-        ) : null}
-        <Button
-          testID={tid('auth', 'forgot-password')}
-          variant="tertiary"
-          className="self-start"
-          label="Forgot password?"
-          onPress={() => void Linking.openURL(`${WEB_URL}/login/forgot?email=${encodeURIComponent(email)}`)}
-        />
-      </ScrollView>
-      <PageActions>
-        <Button
-          testID={tid('auth', 'sign-in')}
-          className="flex-1"
-          pinned
-          label="Sign in"
-          loading={busy}
-          loadingLabel="Signing in…"
-          onPress={() => void submit()}
-        />
-      </PageActions>
-      <KeyboardRoom screen="auth" />
-    </Page>
+      <PasswordField
+        value={password}
+        onChangeText={(value) => {
+          setPassword(value);
+          dispatch({ type: 'edited' });
+        }}
+        onSubmitEditing={() => void submit()}
+        invalid={status.kind === 'wrongDetails'}
+        editable={!busy}
+        autoFocus
+      />
+      {status.kind === 'wrongDetails' || status.kind === 'failed' ? (
+        <LoginError message={status.kind === 'failed' ? status.message : WRONG_DETAILS} />
+      ) : null}
+      <Button
+        testID={tid('auth', 'forgot-password')}
+        variant="tertiary"
+        className="self-start"
+        label="Forgot password?"
+        onPress={() => void Linking.openURL(`${WEB_URL}/login/forgot?email=${encodeURIComponent(email)}`)}
+      />
+    </AuthPage>
   );
 }

@@ -6,7 +6,6 @@ import {
   planTransactionsDelete,
   planTransfer,
   toFinanceTransaction,
-  touchesWallet,
   type FinanceTransaction,
   type BalanceCorrection,
   type TransferInput,
@@ -22,30 +21,32 @@ import {
 
 type TransactionRow = StoredRow<'transactions'>;
 
-function liveTransactions(): FinanceTransaction[] {
-  return getRecordValues<TransactionRow>(transactions$).flatMap((row) => toFinanceTransaction(row) ?? []);
+const RECENT_LIMIT = 500;
+
+/** The newest `RECENT_LIMIT`, adapted only as far as that: every capture reads them, and a ledger holds thousands. */
+export async function getTransactions(): Promise<FinanceTransaction[]> {
+  const dateOf = (row: TransactionRow) => String(row.transaction_date || row.created_at || '');
+  const rows = getRecordValues<TransactionRow>(transactions$).sort((a, b) => {
+    const [left, right] = [dateOf(a), dateOf(b)];
+    return left < right ? 1 : left > right ? -1 : 0;
+  });
+  const recent: FinanceTransaction[] = [];
+  for (const row of rows) {
+    if (recent.length === RECENT_LIMIT) break;
+    const transaction = toFinanceTransaction(row);
+    if (transaction) recent.push(transaction);
+  }
+  return recent;
 }
 
-export async function getTransactions(walletId?: string, limit: number = 100) {
-  const transactions = liveTransactions().sort((a, b) =>
-    b.transactionDate.localeCompare(a.transactionDate),
-  );
-  return (
-    walletId
-      ? transactions.filter((transaction) => touchesWallet(transaction, walletId))
-      : transactions
-  ).slice(0, limit);
+/** The row a plan just inserted. */
+function inserted(id: string): FinanceTransaction {
+  return toFinanceTransaction(transactions$[id].peek() as TransactionRow)!;
 }
 
-async function getTransactionById(id: string) {
-  const row = getRecordValues<TransactionRow>(transactions$).find((item) => item.id === id);
-  return row ? toFinanceTransaction(row) : null;
-}
-
-export async function updateTransaction(id: string, data: UpdateTransaction) {
+export async function updateTransaction(id: string, data: UpdateTransaction): Promise<void> {
   const ctx = await planContext();
   commit(planTransactionEdit(id, data, ledgerView(), ctx));
-  return getTransactionById(id);
 }
 
 export type PlaceCoordsUpdate = {
@@ -73,26 +74,17 @@ export async function createTransaction(
   options?: { id?: string },
 ) {
   const ctx = await planContext();
-  const { id } = commit(planTransaction(data, source, ledgerView(), ctx, options?.id));
-  const result = await getTransactionById(id);
-  if (!result) throw new Error('Failed to create transaction');
-  return result;
+  return inserted(commit(planTransaction(data, source, ledgerView(), ctx, options?.id)).id);
 }
 
 export async function createTransfer(data: TransferInput, source: TransactionSource) {
   const ctx = await planContext();
-  const { id } = commit(planTransfer(data, source, ledgerView(), ctx));
-  const result = await getTransactionById(id);
-  if (!result) throw new Error('Failed to create transaction');
-  return result;
+  return inserted(commit(planTransfer(data, source, ledgerView(), ctx)).id);
 }
 
 export async function createBalanceCorrection(walletId: string, correction: BalanceCorrection) {
   const ctx = await planContext();
-  const { id } = commit(planBalanceCorrection(walletId, correction, ledgerView(), ctx));
-  const result = await getTransactionById(id);
-  if (!result) throw new Error('Failed to create transaction');
-  return result;
+  return inserted(commit(planBalanceCorrection(walletId, correction, ledgerView(), ctx)).id);
 }
 
 export async function deleteTransaction(id: string) {

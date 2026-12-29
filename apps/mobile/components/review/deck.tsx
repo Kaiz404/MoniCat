@@ -57,13 +57,13 @@ import {
 } from '@/components/review/review-card';
 import { SwipeBadges } from '@/components/review/swipe-badges';
 import { useSwipeLook } from '@/components/review/use-swipe-look';
+import { useBudgetProgress } from '@/components/transaction/use-budget-progress';
 import { Press } from '@/components/ui/press';
 import { Text } from '@/components/ui/text';
 import type { DuplicateMatch } from '@/lib/ai/duplicates';
 import { useUserId } from '@/lib/auth/use-user-id';
 import { useMainCurrency } from '@/lib/finance/main-currency';
 import {
-  budgetProgress$,
   categoriesForUser$,
   transactions$,
   walletsForUser$,
@@ -135,7 +135,6 @@ import {
 import { toCategoryTiles } from '@/lib/sheet/category-tiles';
 import { openSheet, type WalletOption } from '@/lib/sheet/sheet-store';
 import { listMerchantAliases } from '@/lib/supabase/merchant-aliases';
-import { ensureFinanceTimezone } from '@/lib/supabase/profile';
 import { useCapturePlaces } from '@/lib/proposals/capture-place';
 import { listAwaitingReview } from '@/lib/supabase/proposed-transactions';
 import { tid } from '@/lib/test-ids';
@@ -492,18 +491,11 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
   const ledger = useValue(transactions$({ userId }));
   const aliases = useMerchantAliases(userId);
   const memories = usePlaceMemories(userId);
-  const [timezone, setTimezone] = useState('UTC');
-  const progress = useValue(budgetProgress$(userId, timezone));
+  const progress = useBudgetProgress(userId);
   const lookups = useMemo<Lookups>(
     () => ({ wallets, categories, aliases }),
     [wallets, categories, aliases],
   );
-
-  useEffect(() => {
-    void ensureFinanceTimezone()
-      .then(setTimezone)
-      .catch(() => {});
-  }, []);
 
   const { queue, results, setLeaving, decide, remove, restore, reopen } = session;
   const history = useRecentlyReviewed();
@@ -610,15 +602,7 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
       walletChoices(
         wallets.filter((w) => w.isActive),
         mainCurrency,
-      ).map((w) => ({
-          id: w.id,
-          name: w.name,
-          currency: w.currency,
-          type: w.type,
-          icon: w.icon,
-          color: w.color,
-          cardStyleId: w.cardStyleId,
-        })),
+      ),
     [wallets, mainCurrency],
   );
 
@@ -872,11 +856,10 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
   const pair = useCallback(async () => {
     if (!top || !canDrag(cardRef.current)) return;
     const proposal = top;
-    const payment = receiptPaymentOf(proposal);
-    if (payment) {
+    const settle = async (join: () => Promise<ReviewResult>) => {
       haptics.approve();
       setLeaving(proposal.id);
-      const result = await attachReceipt(proposal, payment.id);
+      const result = await join();
       if (result.status === 'done') {
         decide(result.outcome);
         toast(result.outcome);
@@ -885,8 +868,9 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
         setLeaving(null);
         if (result.status === 'error') showToast({ text: result.message, tone: 'removed' });
       }
-      return;
-    }
+    };
+    const payment = receiptPaymentOf(proposal);
+    if (payment) return settle(() => attachReceipt(proposal, payment.id));
     if (!proposal.pairing && !duplicates[proposal.id] && proposal.type === 'transfer') {
       notATransfer(proposal);
       return;
@@ -897,18 +881,7 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
       return;
     }
     const match = duplicates[proposal.id];
-    if (!match) return;
-    haptics.approve();
-    setLeaving(proposal.id);
-    const result = await samePayment(proposal, edits[proposal.id] ?? {}, match);
-    if (result.status === 'done') {
-      decide(result.outcome);
-      toast(result.outcome);
-      remove(proposal.id);
-    } else {
-      setLeaving(null);
-      if (result.status === 'error') showToast({ text: result.message, tone: 'removed' });
-    }
+    if (match) await settle(() => samePayment(proposal, edits[proposal.id] ?? {}, match));
   }, [top, duplicates, edits, setLeaving, decide, toast, remove, receiptPaymentOf]);
 
   const onIntent = useCallback(
@@ -1035,41 +1008,6 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
   }, [top, edits, send, setEdit, pickType, pickCategory, pickWallet, pickPlace, pair, decideByAction]);
 
   if (!top) {
-    const recentlyReviewed = (
-      <RecentlyReviewed
-        groups={history}
-        onMoveBack={moveBack}
-      />
-    );
-    const homeRow = (
-      <View className="px-5 pb-3 pt-1">
-        <Press
-          testID={tid('review', 'home')}
-          onPress={() => router.dismissTo('/')}
-          accessibilityLabel="Back to Home"
-          radius={{ rest: 26, pressed: 16 }}
-          pressedClassName="bg-primary-pressed"
-          className="h-[52px] items-center justify-center bg-primary"
-        >
-          <Text className="text-[15px] leading-[21px] font-display-semibold text-primary-foreground">
-            Back to Home
-          </Text>
-        </Press>
-      </View>
-    );
-    if (!results.length) {
-      return (
-        <View className="flex-1">
-          <ScrollView contentContainerClassName="gap-section px-5 pb-8 pt-2">
-            <NothingToReview />
-            <AddedForYou />
-            {recentlyReviewed}
-            <AutoAddRules />
-          </ScrollView>
-          {homeRow}
-        </View>
-      );
-    }
     const approved = results.filter((o) => o.action === 'approve');
     const notMineCount = results.filter((o) => o.action === 'notMine').length;
     const pairedCount = results.filter((o) => o.action === 'pair' || o.action === 'attach').length;
@@ -1086,12 +1024,28 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
     return (
       <View className="flex-1">
         <ScrollView contentContainerClassName="gap-section px-5 pb-8 pt-2">
-          <CaughtUp sentence={sentence} />
+          {results.length ? <CaughtUp sentence={sentence} /> : <NothingToReview />}
           <AddedForYou />
-          {recentlyReviewed}
+          <RecentlyReviewed
+            groups={history}
+            onMoveBack={moveBack}
+          />
           <AutoAddRules />
         </ScrollView>
-        {homeRow}
+        <View className="px-5 pb-3 pt-1">
+          <Press
+            testID={tid('review', 'home')}
+            onPress={() => router.dismissTo('/')}
+            accessibilityLabel="Back to Home"
+            radius={{ rest: 26, pressed: 16 }}
+            pressedClassName="bg-primary-pressed"
+            className="h-[52px] items-center justify-center bg-primary"
+          >
+            <Text className="text-[15px] leading-[21px] font-display-semibold text-primary-foreground">
+              Back to Home
+            </Text>
+          </Press>
+        </View>
       </View>
     );
   }

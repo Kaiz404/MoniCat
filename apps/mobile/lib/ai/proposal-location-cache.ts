@@ -1,17 +1,11 @@
 import { createMMKV } from 'react-native-mmkv';
 import type { LocationSnapshot } from '@/lib/location/location-snapshot';
+import { readJson } from '@/lib/mmkv/json';
 
 const storage = createMMKV({ id: 'moni-proposal-location' });
 const KEY = 'proposal_location_snapshot_map';
 
-function readMap(): Record<string, LocationSnapshot> {
-  try {
-    const raw = storage.getString(KEY);
-    return raw ? JSON.parse(raw) : {};
-  } catch {
-    return {};
-  }
-}
+const readMap = () => readJson<Record<string, LocationSnapshot>>(storage, KEY, {});
 
 function writeMap(map: Record<string, LocationSnapshot>) {
   storage.set(KEY, JSON.stringify(map));
@@ -24,8 +18,7 @@ export function saveProposalLocationSnapshot(proposalId: string, snapshot: Locat
 }
 
 export function getProposalLocationSnapshot(proposalId: string): LocationSnapshot | null {
-  const map = readMap();
-  return map[proposalId] ?? null;
+  return readMap()[proposalId] ?? null;
 }
 
 export function clearProposalLocationSnapshot(proposalId: string) {

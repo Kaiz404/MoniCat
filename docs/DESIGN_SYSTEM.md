@@ -99,7 +99,7 @@ Use a kit component before inventing a new one. [`apps/mobile/README.md`](../app
 | Any text | `Text` (`apps/mobile/components/ui/text.tsx`) | `variant` sets family, size and line height from the type scale. Weight with `font-display-semibold` or `font-display-bold`, never `font-bold`. ESLint rejects React Native's `Text` in the app's screens and components. |
 | A full-screen page | `Page` (`apps/mobile/components/ui/page.tsx`) | One header `kind`: `home`, `tabRoot`, `pushed`, `task` or `bare`. With `headerScrolls`, `PageScroll` carries the header so it scrolls away. |
 | Anything pressable | `Press` (`apps/mobile/components/ui/press.tsx`) | The only press primitive for new controls. A fill draws only with a `rounded-*` class, `radius`, or inside `PressRows`; a row does not scale. `testID` is required. |
-| A button | `Button` (`apps/mobile/components/ui/button.tsx`) | Variants `primary`, `secondary`, `tertiary`, `approve`, `notMine`, `destructive`; `compact` inside a card; `loading` with `loadingLabel`. |
+| A button | `Button` (`apps/mobile/components/ui/button.tsx`) | Variants `primary`, `secondary`, `tertiary`, `approve`, `destructive`; `compact` inside a card; `loading` with `loadingLabel`. |
 | A header action | `HeaderIconButton` (`apps/mobile/components/ui/header-icon-button.tsx`), `HeaderMenu` (`apps/mobile/components/ui/header-menu.tsx`) | 44 circles. ⋯ only in a header. |
 | A detail page's main actions | `PageActions` (`apps/mobile/components/ui/page.tsx`) | The bar pinned under the scroll. A state change swaps what it holds in place. |
 | A list | `ListCard`, `ListSection` (`apps/mobile/components/ui/list-card.tsx`) | Paper card, no dividers; a caps label over it for sections. |

@@ -1,7 +1,6 @@
-import { useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
-import { AppState } from 'react-native';
+import { useCallback, useState } from 'react';
 
+import { useRefreshOnReturn } from '@/components/capture-sources/use-refresh-on-return';
 import { readBatteryExemption, type BatteryExemption } from '@/lib/notifications/battery';
 
 /** Read live, because the answer changes in a system dialog Moni does not see close. */
@@ -11,14 +10,7 @@ export function useBatteryExemption(): BatteryExemption | 'checking' {
     void readBatteryExemption().then(setState);
   }, []);
 
-  useFocusEffect(refresh);
-
-  useEffect(() => {
-    const sub = AppState.addEventListener('change', (next) => {
-      if (next === 'active') refresh();
-    });
-    return () => sub.remove();
-  }, [refresh]);
+  useRefreshOnReturn(refresh);
 
   return state;
 }

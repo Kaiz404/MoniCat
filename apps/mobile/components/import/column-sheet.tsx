@@ -1,7 +1,6 @@
-import { useEffect, useState } from 'react';
-import { BackHandler, StyleSheet, View } from 'react-native';
 
 import { OptionPickerSheet, type PickerOption } from '@/components/sheets/option-picker-sheet';
+import { PageSheet } from '@/components/split/page-sheet';
 
 /** Mounted by the page, as its options come from the file. */
 export function ColumnSheet({
@@ -19,34 +18,21 @@ export function ColumnSheet({
   onPick: (id: string) => void;
   onDismiss: () => void;
 }) {
-  const [mounted, setMounted] = useState(open);
-  if (open && !mounted) setMounted(true);
-
-  useEffect(() => {
-    if (!open) return;
-    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      onDismiss();
-      return true;
-    });
-    return () => subscription.remove();
-  }, [open, onDismiss]);
-
-  if (!mounted) return null;
   return (
-    <View
-      style={StyleSheet.absoluteFill}
-      pointerEvents={open ? 'auto' : 'none'}
+    <PageSheet
+      open={open}
+      onDismiss={onDismiss}
     >
-      <OptionPickerSheet
-        open={open}
-        onDismiss={onDismiss}
-        onExited={() => setMounted(false)}
-        title={title}
-        size="large"
-        options={options}
-        selectedId={selectedId}
-        onPick={onPick}
-      />
-    </View>
+      {(frame) => (
+        <OptionPickerSheet
+          {...frame}
+          title={title}
+          size="large"
+          options={options}
+          selectedId={selectedId}
+          onPick={onPick}
+        />
+      )}
+    </PageSheet>
   );
 }

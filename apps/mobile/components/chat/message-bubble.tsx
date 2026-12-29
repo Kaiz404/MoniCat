@@ -114,6 +114,21 @@ export const MessageBubble = memo(function MessageBubble(props: MessageBubblePro
 function ThreadItem({ message, asked, onQuickReply, onNoticed, open, onBudgetReply, onReport }: MessageBubbleProps) {
   const tokens = useThemeTokens();
   const report = reportableAnswer(message) ? () => onReport(message) : undefined;
+  const said = (text: string, below: ReactNode, onReportText?: () => void) => (
+    <Bubble
+      mine={false}
+      fill="bg-moni-card"
+      createdAt={message.createdAt}
+      onReport={onReportText}
+    >
+      <RevealText
+        messageId={message.id}
+        text={text}
+        color={tokens.onMoniCard}
+      />
+      {below}
+    </Bubble>
+  );
   switch (message.kind) {
     case 'user_text':
     case 'user_image':
@@ -187,64 +202,31 @@ function ThreadItem({ message, asked, onQuickReply, onNoticed, open, onBudgetRep
             </View>
           </Bubble>
         );
-      return (
-        <Bubble
-          mine={false}
-          fill="bg-moni-card"
-          createdAt={message.createdAt}
-          onReport={report}
-        >
-          <RevealText
-            messageId={message.id}
-            text={message.content}
-            color={tokens.onMoniCard}
-          />
-        </Bubble>
-      );
+      return said(message.content, null, report);
     case 'assistant_clarify':
-      return (
-        <Bubble
-          mine={false}
-          fill="bg-moni-card"
-          createdAt={message.createdAt}
-        >
-          <RevealText
-            messageId={message.id}
-            text={message.content}
-            color={tokens.onMoniCard}
-          />
-          <QuickReplyChips
-            options={message.quickReplies}
-            onSelect={(option) => onQuickReply(option, message)}
-          />
-        </Bubble>
+      return said(
+        message.content,
+        <QuickReplyChips
+          options={message.quickReplies}
+          onSelect={(option) => onQuickReply(option, message)}
+        />,
       );
     case 'assistant_budget_pick':
     case 'assistant_budget_question': {
       const labels =
         message.kind === 'assistant_budget_pick' ? budgetPickChips(message.targets).map(suggestTargetName) : message.choices;
-      return (
-        <Bubble
-          mine={false}
-          fill="bg-moni-card"
-          createdAt={message.createdAt}
-        >
-          <RevealText
-            messageId={message.id}
-            text={message.content}
-            color={tokens.onMoniCard}
+      return said(
+        message.content,
+        open && labels.length ? (
+          <ReplyChips
+            replies={labels.map((label, index) => ({
+              value: label,
+              label,
+              testID: tid('chat', 'budget', 'choice', index),
+            }))}
+            onSelect={(label) => onBudgetReply(message, label)}
           />
-          {open && labels.length ? (
-            <ReplyChips
-              replies={labels.map((label, index) => ({
-                value: label,
-                label,
-                testID: tid('chat', 'budget', 'choice', index),
-              }))}
-              onSelect={(label) => onBudgetReply(message, label)}
-            />
-          ) : null}
-        </Bubble>
+        ) : null,
       );
     }
     case 'assistant_budget_draft':

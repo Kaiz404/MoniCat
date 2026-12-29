@@ -2,6 +2,9 @@
 declare module '@/lib/store' {
   export const profilePreferences$: { peek(): { finance_timezone?: string | null } | null };
 }
+declare module '@/lib/mmkv/json' {
+  export function readJson<T>(storage: { getString(key: string): string | undefined }, key: string, fallback: T): T;
+}
 declare module '@/lib/dates/device-calendar' {
   export function deviceZone(): string;
 }

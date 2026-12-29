@@ -12,13 +12,13 @@ import { ReceiptViewer } from '@/components/capture/receipt-photo';
 import type { WindowFrame } from '@/components/capture/receipt-flight';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
+import { RowText } from '@/components/transaction/row-text';
 import {
   IconSymbol,
   type IconSymbolName,
 } from '@/components/ui/icon-symbol';
 import { ListCard } from '@/components/ui/list-card';
 import { Press } from '@/components/ui/press';
-import { Text } from '@/components/ui/text';
 import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import { OFFLINE_TRY_AGAIN } from '@/lib/network/offline';
 import {
@@ -84,24 +84,10 @@ function LinkRow({ link }: { link: DetailLink }) {
             />
           )}
         </View>
-        <View className="min-w-0 flex-1">
-          <Text
-            variant="rowTitle"
-            className="text-[15px] leading-[21px] text-foreground"
-            numberOfLines={1}
-          >
-            {link.title}
-          </Text>
-          {link.meta ? (
-            <Text
-              variant="meta"
-              className="text-muted"
-              numberOfLines={1}
-            >
-              {link.meta}
-            </Text>
-          ) : null}
-        </View>
+        <RowText
+          title={link.title}
+          meta={link.meta}
+        />
         <IconSymbol
           name={link.trailing}
           size={20}
