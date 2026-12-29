@@ -24,7 +24,7 @@ const STEPS: readonly { title: string; body: string; piece: ReactNode }[] = [
   },
   {
     title: 'Allow the install',
-    body: 'Android asks once, because the app comes from your browser.',
+    body: 'Android asks first, because the app comes from your browser. On Android 17, tap Only this time.',
     piece: (
       <>
         <b className="an-piece-text">Allow from this source</b>
@@ -34,7 +34,7 @@ const STEPS: readonly { title: string; body: string; piece: ReactNode }[] = [
   },
   {
     title: 'Turn on bank alerts',
-    body: 'If Android says Restricted setting, open App info for MoniCat and use the menu at the top right.',
+    body: 'If Android blocks it, open App info for MoniCat and use the menu at the top right.',
     piece: (
       <>
         <b className="an-piece-text">Allow restricted settings</b>
