@@ -2,7 +2,7 @@
 // A Google Play Developer Publishing API (androidpublisher v3) client for com.monicat.android with no
 // dependencies: a service account signs its own JWT, and every change is one edit that is committed.
 import { createSign } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -24,11 +24,14 @@ const USAGE = `usage: play.mjs <command>
   rollout --track <id> --fraction <f>            widen a staged rollout; 1 completes it
   halt --track <id>                              stop a staged rollout for new users
   resume --track <id>                            restart a halted rollout
+  apk --version-code <n> --out <path>            download the universal APK Play signed for that upload
   notes <text>                                   print the text trimmed as upload would send it
 Track ids: internal, alpha (the first closed track), beta, production, or a custom closed track's id.
 Key: $MONI_PLAY_KEY, default ~/.config/moni/play-service-account.json`;
 
 export class UsageError extends Error {}
+// Play makes the APKs a little after an upload, so this one is worth retrying; it exits 3.
+export class ApkNotReady extends Error {}
 
 function trackId(value, flag) {
   if (!value || value.startsWith('--')) throw new UsageError(`${flag} needs a track id`);
@@ -98,6 +101,14 @@ export function parseCommand(argv) {
     case 'resume':
       allow('track');
       return { kind, track: trackId(flags.track, '--track') };
+    case 'apk': {
+      allow('version-code', 'out');
+      const versionCode = flags['version-code'];
+      if (!/^[1-9]\d*$/.test(versionCode ?? ''))
+        throw new UsageError(`--version-code must be a positive whole number, got ${versionCode}`);
+      if (!flags.out) throw new UsageError('apk needs --out <path>');
+      return { kind, versionCode, out: flags.out };
+    }
     case 'notes':
       allow();
       return { kind, text: positional.join(' ') };
@@ -197,7 +208,7 @@ export function createPlay({
   packageName = PACKAGE,
   account = 'the service account',
 }) {
-  async function call(method, url, { json, body, contentType } = {}) {
+  async function call(method, url, { json, body, contentType, binary } = {}) {
     const headers = { authorization: `Bearer ${token}` };
     if (json !== undefined) headers['content-type'] = 'application/json';
     if (contentType) headers['content-type'] = contentType;
@@ -206,6 +217,7 @@ export function createPlay({
       headers,
       body: json !== undefined ? JSON.stringify(json) : body,
     });
+    if (res.ok && binary) return new Uint8Array(await res.arrayBuffer());
     const text = await res.text();
     let data = {};
     try {
@@ -246,6 +258,13 @@ export function createPlay({
           body: bytes,
           contentType: 'application/octet-stream',
         },
+      ),
+    listGeneratedApks: (versionCode) => call('GET', `${app}/generatedApks/${versionCode}`),
+    downloadApk: (versionCode, downloadId) =>
+      call(
+        'GET',
+        `${app}/generatedApks/${versionCode}/downloads/${encodeURIComponent(downloadId)}:download?alt=media`,
+        { binary: true },
       ),
   };
 }
@@ -361,6 +380,27 @@ export async function run(
   { play, readAab = readAabManifest, readFile = readFileSync, log = console.log },
 ) {
   switch (cmd.kind) {
+    case 'apk': {
+      const { generatedApks = [] } = await play.listGeneratedApks(cmd.versionCode);
+      const universal = generatedApks.filter((apks) => apks.generatedUniversalApk);
+      if (!universal.length)
+        throw new ApkNotReady(
+          `Play lists no universal APK for versionCode ${cmd.versionCode} yet; it makes one a little after an upload`,
+        );
+      if (universal.length > 1)
+        throw new Error(
+          `versionCode ${cmd.versionCode} has universal APKs from ${universal.length} signing keys, SHA-256 ` +
+            universal.map((apks) => apks.certificateSha256Hash).join(' and '),
+        );
+      const bytes = await play.downloadApk(
+        cmd.versionCode,
+        universal[0].generatedUniversalApk.downloadId,
+      );
+      writeFileSync(`${cmd.out}.part`, bytes);
+      renameSync(`${cmd.out}.part`, cmd.out);
+      log(`wrote ${cmd.out} (${bytes.length} bytes)`);
+      return;
+    }
     case 'notes':
       log(trimNotes(cmd.text));
       return;
@@ -450,6 +490,6 @@ async function main() {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().catch((error) => {
     console.error(`play.mjs: ${error.message}`);
-    process.exit(1);
+    process.exit(error instanceof ApkNotReady ? 3 : 1);
   });
 }

@@ -303,3 +303,8 @@ jobs:
         env:
           SUBJECT: ${{ steps.plan.outputs.subject }}
         run: scripts/release/ota.sh --no-gate --channel preview --message "$SUBJECT"
+      # Last, so its failure can't hold back the updates above.
+      - name: APK on the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/release/apk.sh

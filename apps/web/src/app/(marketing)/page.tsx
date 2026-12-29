@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Cat, Wordmark } from '@/components/brand';
 import { SupportEmail } from '@/components/marketing/fact';
+import { LandingAndroid } from '@/components/marketing/landing-android';
 import { LandingBento } from '@/components/marketing/landing-bento';
 import { LandingFaq } from '@/components/marketing/landing-faq';
 import { LandingHero } from '@/components/marketing/landing-hero';
@@ -10,7 +11,7 @@ import { LandingMap } from '@/components/marketing/landing-map';
 import { LandingPrivacy } from '@/components/marketing/landing-privacy';
 import { MdiIcon, StorePill, WEB_APP_HREF, WebButton } from '@/components/marketing/parts';
 import { SiteHeader } from '@/components/marketing/site-header';
-import { SITE_FACTS, TAGLINE, factText } from '@/lib/site-facts';
+import { ANDROID_APP, TAGLINE } from '@/lib/site-facts';
 import '@/components/marketing/landing.css';
 
 export const metadata: Metadata = {
@@ -28,6 +29,7 @@ export default function LandingPage() {
         <LandingBento />
         <LandingMap />
         <LandingPrivacy />
+        {ANDROID_APP?.from === 'site' && <LandingAndroid apk={ANDROID_APP.apk} />}
         <LandingFaq />
         <section id="get" aria-labelledby="get-h" className="lp-sec lp-get">
           <div className="lp-get-text">
@@ -36,7 +38,11 @@ export default function LandingPage() {
               <br />
               one payment.
             </h2>
-            <p className="lp-body">MoniCat is still being built. Use it in your browser today, and the Android app is coming soon.</p>
+            <p className="lp-body">
+              {ANDROID_APP
+                ? 'Use it in your browser, on your Android phone, or both.'
+                : 'MoniCat is still being built. Use it in your browser today, and the Android app is coming soon.'}
+            </p>
             <div className="lp-actions">
               <StorePill />
               <WebButton />
@@ -61,9 +67,9 @@ export default function LandingPage() {
               <Link className="lp-flink" href={WEB_APP_HREF}>
                 Open the web app
               </Link>
-              {SITE_FACTS.googlePlayUrl.confirmed ? (
-                <a className="lp-flink" href={factText('googlePlayUrl')}>
-                  Google Play
+              {ANDROID_APP ? (
+                <a className="lp-flink" href={ANDROID_APP.href}>
+                  {ANDROID_APP.from === 'play' ? 'Google Play' : 'Android app'}
                 </a>
               ) : (
                 <span className="lp-flink">Android app, coming soon</span>

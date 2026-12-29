@@ -60,7 +60,7 @@ Row 2, the edges:
 
 | Board | Defines |
 | --- | --- |
-| `W2-LandingFinal`, `W2-LandingFinalPhone` | The public landing page and its phone width. The privacy card reads "AI that keeps nothing." with no AI switch. The "monicat" wordmark sits in the header and a 234 px mark in the footer |
+| `W2-LandingFinal`, `W2-LandingFinalPhone` | The public landing page and its phone width. The privacy card reads "AI that keeps nothing." with no AI switch. The "monicat" wordmark sits in the header and a 234 px mark in the footer. Board differs: while the Play listing is unconfirmed and `androidApkUrl` is confirmed (`site-facts.ts`), **Put it on your Android phone.** sits above Questions with the APK download, the page's QR from 900 wide, and three steps that show Android's own words, and the Android buttons lead there; no board draws it |
 | `W2-Auth` | Drawn from the build: the "monicat" lockup and Welcome to MoniCat; Continue with Google and Continue with email beside sign in with your phone by QR; Welcome back asking the password; Create your account (name and password, no birth month); Reset your password; Check your email |
 | `W3-Onboarding` | Drawn from the build: the phone's guide on the real app (canvas OB5), from Start with a wallet to You're all set |
 | `W2-States` | Skeletons (first load only), inline progress, errors, 404, 500, maintenance, offline, the toast catalogue, and the Discard changes? confirm |

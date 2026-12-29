@@ -80,7 +80,7 @@ git push origin main
 2. **Deploy Supabase.** Applies new migrations in `supabase/migrations/` and redeploys the Edge Functions. Web and mobile wait for it, so they never ship ahead of their schema.
 3. **Deploy backend.** When `apps/backend` differs from the commit the live image was built from, builds it and deploys it to the Cloud Run service `moni-ai-backend` ([apps/backend/README.md](apps/backend/README.md#deploy-google-cloud-run)). The clients do not wait for it, so a backend change must keep working with the web and phone builds already out.
 4. **Deploy web.** A production deploy of the Vercel project `moni-web`, live on https://monicat.app.
-5. **Deploy mobile.** An over-the-air update to the Play build and the owner's daily app, which testers get on their second launch. When the change touches native code (a new native module, a config plugin, a native setting in `app.json`), CI instead builds, signs and releases a new version to Play's internal track, which takes about 25 minutes.
+5. **Deploy mobile.** An over-the-air update to the Play build and the owner's daily app, which testers get on their second launch. When the change touches native code (a new native module, a config plugin, a native setting in `app.json`), CI instead builds, signs and releases a new version to Play's internal track, which takes about 25 minutes. Its last step puts the newest Play build's APK on the GitHub Release that https://monicat.app links to ([docs/SETUP.md](docs/SETUP.md#apk-download)).
 
 Watch it with `gh run list -L 3` or in the repository's Actions tab. If two pushes land close together, the later run ships both. To retry a failed deploy, rerun the newest run on `main`: an older run checks out its own commit and would ship older code.
 

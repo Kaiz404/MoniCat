@@ -2,7 +2,13 @@
 // copy) and the terms, at every width in both themes, signed out; their links reachable without a
 // session; every [CONFIRM] placeholder still marked; and a signed-in visitor's way into the app.
 
+import { readFileSync } from 'node:fs';
 import { continueWithEmail, openEmailStep } from './sign-in.mjs';
+
+const SITE_FACTS = readFileSync(new URL('../../src/lib/site-facts.ts', import.meta.url), 'utf8');
+const confirmed = (name) => new RegExp(`^\\s*${name}:\\s*fact\\('([^']+)'`, 'm').exec(SITE_FACTS)?.[1] ?? null;
+/** The landing page offers the APK only while it is a confirmed fact and the Play listing isn't. */
+const APK = confirmed('googlePlayUrl') ? null : confirmed('androidApkUrl');
 
 const LEGAL = [
   { path: '/privacy', title: 'Privacy policy', lang: 'en', updated: 'Last updated' },
@@ -57,6 +63,15 @@ export async function verifySite(t) {
       check(`the landing page ${where} names no safe to spend`, safe === null, safe);
       const iphone = await p.evaluate(() => /iPhone|App Store/.test(document.body.innerText));
       check(`the landing page ${where} says nothing about the iPhone or the App Store`, !iphone);
+      const android = await p.evaluate(() => ({
+        pills: [...document.querySelectorAll('a.lp-store')].map((a) => a.getAttribute('href')),
+        download: document.querySelector('#android a.an-get')?.getAttribute('href') ?? null,
+      }));
+      check(
+        `the landing page ${where} ${APK ? 'offers the APK, and both Android buttons lead to it' : 'has no APK section'}`,
+        android.download === APK && (!APK || (android.pills.length === 2 && android.pills.every((href) => href === '/#android'))),
+        android,
+      );
       const landing = await fullPage(p, `site-landing-${size.width}-${theme}`);
       if (theme === 'light' && size.width === 1440) await pair('site-landing-1440', 'land/W2-LandingFinal.png', landing);
       if (theme === 'light' && size.width === 390) {
