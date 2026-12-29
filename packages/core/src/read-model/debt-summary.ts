@@ -1,6 +1,7 @@
 import { addMinor, subtractMinor, type CurrencyCode, type DebtStatus, type MinorAmount } from '@repo/types';
 
 import { addMonths, type Calendar, type DayKey, dayOfMonth, daysBetween, parseDayKey } from '../calendar';
+import { compareKeys, groupBy } from '../collections';
 import { debtStatus, debtTotals } from '../ledger';
 import type { FinanceDebt, FinanceDebtActivity } from './types';
 
@@ -50,7 +51,7 @@ const sum = (amounts: MinorAmount[]) => addMinor(0, ...amounts);
 export function describeDebt(debt: FinanceDebt, activities: readonly Activity[]): DebtLine | null {
   const own = activities
     .filter((activity) => activity.debtId === debt.id)
-    .sort((a, b) => a.activityDate.localeCompare(b.activityDate));
+    .sort((a, b) => compareKeys(a.activityDate, b.activityDate));
   const first = own.find((activity) => activity.kind === 'principal');
   if (!first) return null;
   const { principalMinor, repaidMinor, balanceMinor } = debtTotals(own);
@@ -79,9 +80,7 @@ export function lastDueDate(today: DayKey): DayKey {
 
 function byDueThenName(a: DebtLine, b: DebtLine): number {
   const due = (line: DebtLine) => line.debt.dueDate ?? '9999-12-31';
-  return (
-    due(a).localeCompare(due(b)) || a.debt.counterpartyName.localeCompare(b.debt.counterpartyName)
-  );
+  return compareKeys(due(a), due(b)) || a.debt.counterpartyName.localeCompare(b.debt.counterpartyName);
 }
 
 /**
@@ -95,9 +94,10 @@ export function summarizeDebts(
   currency: CurrencyCode,
   calendar: Calendar,
 ): DebtSummary {
+  const byDebt = groupBy(activities, (activity) => activity.debtId);
   const lines = debts
     .filter((debt) => debt.currency === currency)
-    .map((debt) => describeDebt(debt, activities))
+    .map((debt) => describeDebt(debt, byDebt.get(debt.id) ?? []))
     .filter((line): line is DebtLine => line !== null);
   const open = lines.filter((line) => line.state === 'open').sort(byDueThenName);
   const total = (side: DebtSide) =>
@@ -118,7 +118,7 @@ export function summarizeDebts(
     comingUp,
     closed: lines
       .filter((line) => line.state !== 'open')
-      .sort((a, b) => b.lastAt.localeCompare(a.lastAt)),
+      .sort((a, b) => compareKeys(b.lastAt, a.lastAt)),
   };
 }
 

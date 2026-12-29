@@ -1,11 +1,12 @@
 import { merchantAliasSchema } from '@repo/types';
 
+import { compareKeys } from '../collections';
 import { planned, refused, type PlanContext, type Planned, type RowInsert, type RowPatch, type RowSoftDelete, type StoredRow } from './types';
 
 /** A merchant name as stored, soft-deleted rows included, so naming a code again revives its row. */
 export type MerchantAliasRow = StoredRow<'merchant_aliases'>;
 
-const newest = (a: MerchantAliasRow, b: MerchantAliasRow) => String(b.updated_at ?? '').localeCompare(String(a.updated_at ?? ''));
+const newest = (a: MerchantAliasRow, b: MerchantAliasRow) => compareKeys(b.updated_at ?? '', a.updated_at ?? '');
 
 /**
  * Gives each code the same name: a code with a live name gets the newest of its rows renamed, a code

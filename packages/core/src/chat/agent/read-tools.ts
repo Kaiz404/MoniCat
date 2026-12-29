@@ -1,5 +1,5 @@
 import { decimalToMinor, type CurrencyCode, type MinorAmount } from '@repo/types';
-import { z } from 'zod/v4';
+import * as z from 'zod/v4';
 
 import {
   dayFromNumber,
@@ -9,6 +9,7 @@ import {
   addDays,
   type DayKey,
 } from '../../calendar';
+import { compareKeys, newestFirst } from '../../collections';
 import { dueWords, monthName, weekdayShort } from '../../glossary';
 import { pickPayday, detectRecurring } from '../../money-month/recurring';
 import { selectBillsAhead } from '../../money-month/bills';
@@ -42,6 +43,7 @@ import {
   signedMoney,
   sumMinor,
   TIME_DIMENSIONS,
+  toMinor,
   TYPE_TOTALS,
   typeTotals,
   txFilterSchema,
@@ -50,8 +52,6 @@ import {
   type DayRange,
 } from './ledger';
 import { defineTool } from './types';
-
-const toMinor = (major: number) => Math.round(major * 100);
 
 export const getContext = defineTool({
   name: 'get_context',
@@ -299,10 +299,8 @@ export const comparePeriods = defineTool({
 });
 
 const SORTS = {
-  newest: (x: FinanceTransaction, y: FinanceTransaction) =>
-    y.transactionDate.localeCompare(x.transactionDate),
-  oldest: (x: FinanceTransaction, y: FinanceTransaction) =>
-    x.transactionDate.localeCompare(y.transactionDate),
+  newest: newestFirst,
+  oldest: (x: FinanceTransaction, y: FinanceTransaction) => newestFirst(y, x),
   largest: (x: FinanceTransaction, y: FinanceTransaction) =>
     Number(y.amountMinor) - Number(x.amountMinor),
   smallest: (x: FinanceTransaction, y: FinanceTransaction) =>
@@ -503,7 +501,7 @@ function debtView(ledger: AgentLedger, line: DebtLine, withActivity: boolean) {
               const activity = ctx.projection.debtActivitiesById[id];
               return activity ? [activity] : [];
             })
-            .sort((x, y) => x.activityDate.localeCompare(y.activityDate))
+            .sort((x, y) => compareKeys(x.activityDate, y.activityDate))
             .slice(-MAX_ROWS)
             .map((activity) => ({
               date: ctx.calendar.dayKey(activity.activityDate),

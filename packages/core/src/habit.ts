@@ -188,7 +188,9 @@ export function habitGuesses({
     const at = calendar.dayNumber(row.transactionDate);
     if (at === today) loggedToday.add(key);
     if (at >= today || at < today - LOOK_BACK_DAYS) continue;
-    byMerchant.set(key, [...(byMerchant.get(key) ?? []), { day: at, row }]);
+    const seen = byMerchant.get(key);
+    if (seen) seen.push({ day: at, row });
+    else byMerchant.set(key, [{ day: at, row }]);
   }
 
   const isWorkday = (n: number) => n % 7 !== 3 && n % 7 !== 2;

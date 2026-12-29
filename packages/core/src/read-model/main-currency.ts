@@ -1,12 +1,13 @@
 import type { CurrencyCode } from '@repo/types';
 
+import { compareKeys } from '../collections';
 import type { FinanceWallet } from './types';
 
 /** What an account with no main currency stored counts in until its first wallet sets one. */
 export const FALLBACK_MAIN_CURRENCY = 'MYR' as CurrencyCode;
 
 function oldestFirst(a: FinanceWallet, b: FinanceWallet): number {
-  if (a.createdAt !== b.createdAt) return !a.createdAt ? 1 : !b.createdAt ? -1 : a.createdAt.localeCompare(b.createdAt);
+  if (a.createdAt !== b.createdAt) return !a.createdAt ? 1 : !b.createdAt ? -1 : compareKeys(a.createdAt, b.createdAt);
   return a.displayOrder - b.displayOrder;
 }
 

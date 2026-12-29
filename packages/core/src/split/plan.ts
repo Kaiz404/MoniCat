@@ -3,6 +3,9 @@ import { ME, type SplitDefinition, type SplitPlan, type SplitShares, type SplitS
 
 export type SplitRefusal = { error: string };
 
+/** Whether two typed names are one person: "Ben" and " ben ". */
+export const samePerson = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
 /**
  * Shares `total` among `weights` by size, each part rounded down to a whole `unit` (100 minor in yen, so
  * every share can be typed and repaid). What is left over goes to Me, or to the first person when Me has

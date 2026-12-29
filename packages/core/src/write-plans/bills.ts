@@ -1,6 +1,7 @@
 import { billNameSchema, minorToDecimal, type CurrencyCode, type MinorAmount } from '@repo/types';
 
 import { parseDayKey } from '../calendar';
+import { compareKeys } from '../collections';
 import { merchantKey } from '../read-model/merchants';
 import { planned, refused, type PlanContext, type Planned, type StoredPatch, type StoredRow } from './types';
 
@@ -57,7 +58,7 @@ export function planAddBill(
 
   const mine = rows
     .filter((row) => row.user_id === ctx.userId && row.series_key === seriesKey)
-    .sort((a, b) => Number(Boolean(a.deleted)) - Number(Boolean(b.deleted)) || String(b.updated_at ?? '').localeCompare(String(a.updated_at ?? '')));
+    .sort((a, b) => Number(Boolean(a.deleted)) - Number(Boolean(b.deleted)) || compareKeys(b.updated_at ?? '', a.updated_at ?? ''));
   const own = mine[0];
   if (own && !own.deleted) {
     return planned({ patch: [{ table: 'recurring_overrides', id: own.id, patch: { ...fields, updated_at: ctx.now } }] }, { seriesKey });

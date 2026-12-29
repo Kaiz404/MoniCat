@@ -58,13 +58,6 @@ type WalletMove = Pick<LedgerTransaction, 'type'> & {
   amountMinor: MinorAmount;
 };
 
-export function touchesWallet(
-  transaction: Pick<WalletMove, 'walletId' | 'transferToWalletId'>,
-  walletId: string,
-): boolean {
-  return transaction.walletId === walletId || transaction.transferToWalletId === walletId;
-}
-
 /** The signed effect of a transaction on one wallet's balance; a transfer nets out across its two ends. */
 export function walletEffect(transaction: WalletMove, walletId: string): MinorAmount {
   if (transaction.type === 'income' && transaction.walletId === walletId)
@@ -88,11 +81,11 @@ export type DebtTotals = {
 };
 
 export function debtTotals(activities: readonly LedgerDebtActivity[]): DebtTotals {
-  const of = (kind: DebtActivityKind) =>
-    addMinor(0, ...activities.filter((a) => a.kind === kind).map((a) => a.amountMinor));
-  const principalMinor = of('principal');
-  const repaidMinor = of('repayment');
-  const writtenOffMinor = of('write_off');
+  const total: Record<DebtActivityKind, number> = { principal: 0, repayment: 0, write_off: 0 };
+  for (const { kind, amountMinor } of activities) total[kind] += amountMinor;
+  const principalMinor = addMinor(total.principal);
+  const repaidMinor = addMinor(total.repayment);
+  const writtenOffMinor = addMinor(total.write_off);
   return {
     principalMinor,
     repaidMinor,

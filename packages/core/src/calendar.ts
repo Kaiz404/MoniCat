@@ -187,11 +187,20 @@ function buildCalendar(zone: string): Calendar {
     return Number.isFinite(ms) ? Math.floor((ms + offset(ms)) / DAY_MS) : NaN;
   };
 
+  // A ledger has thousands of payments on a few hundred days, and most totals ask each payment's day.
+  const keys = new Map<number, DayKey>();
+  const dayKey = (at: Instant): DayKey => {
+    const number = civilDay(at);
+    let key = keys.get(number);
+    if (key === undefined) keys.set(number, (key = dayFromNumber(number)));
+    return key;
+  };
+
   return {
     zone,
     dayNumber: civilDay,
-    dayKey: (at) => dayFromNumber(civilDay(at)),
-    monthKey: (at) => dayFromNumber(civilDay(at)).slice(0, 7),
+    dayKey,
+    monthKey: (at) => monthOf(dayKey(at)),
     startOfDay: (day) => wallTime(day, 0),
     wallTime,
   };

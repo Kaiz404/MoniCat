@@ -1,6 +1,7 @@
 import { mapFiltersSchema, type MapFilters, addMinor, type CurrencyCode, type MinorAmount, type PlaceRangeKey } from '@repo/types';
 
 import { addDays, type Calendar, dayOfMonth, daysBetween, type DayKey, monthOf, weekday } from '../calendar';
+import { compareKeys, groupBy, newestFirst } from '../collections';
 import { monthShort, shortDate } from '../glossary';
 import { countsAsSpending, spendOf } from '../ledger';
 import { filterActivity, withinRange } from './activity-filter';
@@ -166,7 +167,7 @@ export function groupPlaces(
 ): Place[] {
   const rows = transactions
     .filter((transaction): transaction is Located => located(transaction, filter))
-    .sort((a, b) => a.transactionDate.localeCompare(b.transactionDate) || a.id.localeCompare(b.id));
+    .sort((a, b) => compareKeys(a.transactionDate, b.transactionDate) || compareKeys(a.id, b.id));
 
   const matching = filter.activity
     ? new Set(withinRange(
@@ -261,11 +262,7 @@ export type PlaceRegular = {
 
 /** The merchant paid most often at a place, once it has at least two visits. */
 export function placeRegular(place: Place): PlaceRegular | null {
-  const byMerchant = new Map<string, FinanceTransaction[]>();
-  for (const transaction of place.transactions) {
-    if (!transaction.merchant) continue;
-    byMerchant.set(transaction.merchant, [...(byMerchant.get(transaction.merchant) ?? []), transaction]);
-  }
+  const byMerchant = groupBy(place.transactions, (transaction) => transaction.merchant || null);
   const [merchant, visits] =
     [...byMerchant.entries()].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))[0] ?? [];
   if (!merchant || !visits || visits.length < 2) return null;
@@ -295,7 +292,7 @@ export function unplacedExpenses(
         (transaction.locationLatitude === null || transaction.locationLongitude === null) &&
         counts(transaction, filter, calendar),
     )
-    .sort((a, b) => b.transactionDate.localeCompare(a.transactionDate) || b.id.localeCompare(a.id));
+    .sort((a, b) => newestFirst(a, b) || compareKeys(b.id, a.id));
 }
 
 /** The days a range covers; All time starts on the earliest payment at any of `places`. */

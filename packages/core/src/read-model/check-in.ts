@@ -6,7 +6,7 @@ import type { FinanceWallet } from './types';
 /** A balance the user confirmed longer ago than this is worth asking about again. */
 export const CHECK_IN_AFTER_DAYS = 30;
 /** Wallets that hold spendable money; a credit card's balance is a debt. */
-const LIQUID_TYPES = new Set(['bank', 'cash', 'debit', 'ewallet']);
+export const LIQUID_TYPES: ReadonlySet<string> = new Set(['bank', 'cash', 'debit', 'ewallet']);
 const IN_USE_DAYS = 56;
 
 export type CheckIn = {

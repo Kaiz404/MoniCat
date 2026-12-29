@@ -11,24 +11,19 @@ import {
   monthOf,
   shiftMonth,
 } from '../calendar';
+import { compareKeys, newestFirst } from '../collections';
 import { countsAsCashFlow } from '../ledger';
-import { detectRecurring, seriesKey, type FactsTransaction } from './recurring';
+import { detectSeriesIn, paymentsBySeries, seriesKey, type FactsTransaction } from './recurring';
 
 const NOON_MS = 12 * 60 * 60 * 1000;
 
+function latestOf<T extends FactsTransaction>(payments: readonly T[]): T {
+  return payments.reduce((latest, tx) => (tx.transactionDate > latest.transactionDate ? tx : latest));
+}
+
 /** Each series' latest payment, for the wallet it pays from and the category it lands in. */
-export function lastPaymentBySeries<T extends FactsTransaction>(
-  transactions: readonly T[],
-): Map<string, T> {
-  const latest = new Map<string, T>();
-  for (const tx of transactions) {
-    if (!countsAsCashFlow(tx)) continue;
-    const key = seriesKey(tx);
-    if (!key) continue;
-    const current = latest.get(key);
-    if (!current || tx.transactionDate > current.transactionDate) latest.set(key, tx);
-  }
-  return latest;
+export function lastPaymentBySeries<T extends FactsTransaction>(transactions: readonly T[]): Map<string, T> {
+  return new Map([...paymentsBySeries(transactions)].map(([key, payments]) => [key, latestOf(payments)]));
 }
 
 /** Payments that belong to a bill, newest first. */
@@ -38,7 +33,7 @@ export function billPayments<T extends FactsTransaction>(
 ): T[] {
   return transactions
     .filter((tx) => countsAsCashFlow(tx) && seriesKey(tx) === key)
-    .sort((a, b) => b.transactionDate.localeCompare(a.transactionDate));
+    .sort(newestFirst);
 }
 
 /**
@@ -52,18 +47,21 @@ export function selectUpcomingBills(
   overrides: readonly RecurringOverride[],
   calendar: Calendar,
 ): UpcomingBill[] {
+  return billsOf(now, paymentsBySeries(transactions), overrides, calendar);
+}
+
+function billsOf(
+  now: Date,
+  bySeries: ReadonlyMap<string, readonly FactsTransaction[]>,
+  overrides: readonly RecurringOverride[],
+  calendar: Calendar,
+): UpcomingBill[] {
   const todayKey = calendar.dayKey(now);
   const period = monthOf(todayKey);
   const monthStart = dayNumber(firstDayOf(period));
   const monthEnd = dayNumber(firstDayOf(shiftMonth(period, 1)));
   const inMonth = (day: number) => day >= monthStart && day < monthEnd;
   const verdicts = new Map(overrides.map((override) => [override.seriesKey, override]));
-  const latest = lastPaymentBySeries(transactions);
-  const paidThisMonth = new Set(
-    transactions
-      .filter((tx) => countsAsCashFlow(tx) && inMonth(calendar.dayNumber(tx.transactionDate)))
-      .map((tx) => seriesKey(tx)),
-  );
 
   const bill = (
     key: string,
@@ -71,7 +69,8 @@ export function selectUpcomingBills(
     paid: boolean,
   ): UpcomingBill => {
     const override = verdicts.get(key);
-    const last = latest.get(key);
+    const payments = bySeries.get(key);
+    const last = payments && latestOf(payments);
     return {
       seriesKey: key,
       name: override?.name ?? fallback.name,
@@ -87,7 +86,7 @@ export function selectUpcomingBills(
   };
 
   const bills = new Map<string, UpcomingBill>();
-  for (const series of detectRecurring(transactions, overrides, now, calendar)) {
+  for (const series of detectSeriesIn(bySeries, overrides, now, calendar)) {
     if (series.type !== 'expense') continue;
     const due = inMonth(series.nextExpectedDay);
     if (!due && !inMonth(series.lastDay)) continue;
@@ -120,14 +119,14 @@ export function selectUpcomingBills(
           currency: override.currency,
           dueDate: addMonths(todayKey, 0, override.expectedDay),
         },
-        paidThisMonth.has(override.seriesKey),
+        bySeries.get(override.seriesKey)?.some((tx) => inMonth(calendar.dayNumber(tx.transactionDate))) ?? false,
       ),
       ...(override.dueOnce ? { dueDate: override.dueOnce } : {}),
     });
   }
 
   return [...bills.values()].sort(
-    (a, b) => a.dueDate.localeCompare(b.dueDate) || a.name.localeCompare(b.name),
+    (a, b) => compareKeys(a.dueDate, b.dueDate) || a.name.localeCompare(b.name),
   );
 }
 
@@ -144,10 +143,8 @@ export function selectBillsAhead(
   const nextMonth = new Date(
     calendar.startOfDay(firstDayOf(shiftMonth(calendar.monthKey(now), 1))).getTime() + NOON_MS,
   );
-  return [
-    ...selectUpcomingBills(now, transactions, overrides, calendar),
-    ...selectUpcomingBills(nextMonth, transactions, overrides, calendar),
-  ];
+  const bySeries = paymentsBySeries(transactions);
+  return [...billsOf(now, bySeries, overrides, calendar), ...billsOf(nextMonth, bySeries, overrides, calendar)];
 }
 
 /** What a payment's page says about bills: it is one, or it can become one. */
@@ -175,13 +172,13 @@ export function paymentBill(
   if (payment.type !== 'expense' || !countsAsCashFlow(payment)) return null;
   const key = seriesKey(payment);
   if (!key) return null;
-  if (selectUpcomingBills(now, transactions, overrides, calendar).some((bill) => bill.seriesKey === key)) {
+  const bySeries = paymentsBySeries(transactions);
+  if (billsOf(now, bySeries, overrides, calendar).some((bill) => bill.seriesKey === key)) {
     const override = overrides.find((each) => each.seriesKey === key);
     return { kind: 'bill', seriesKey: key, once: !!override?.dueOnce };
   }
   const day = calendar.dayNumber(payment.transactionDate);
-  const monthApart = transactions.some((tx) => {
-    if (!countsAsCashFlow(tx) || seriesKey(tx) !== key) return false;
+  const monthApart = (bySeries.get(key) ?? []).some((tx) => {
     const gap = Math.abs(calendar.dayNumber(tx.transactionDate) - day);
     return gap >= MONTH_APART.min && gap <= MONTH_APART.max;
   });

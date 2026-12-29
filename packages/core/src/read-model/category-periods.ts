@@ -11,6 +11,7 @@ import {
   shiftMonth,
   weekday,
 } from '../calendar';
+import { compareKeys } from '../collections';
 import { monthName, monthShort, shortDate, weekdayShort } from '../glossary';
 import { countsAsSpending, spendOf } from '../ledger';
 import type { FinanceTransaction } from './types';
@@ -144,7 +145,7 @@ function biggestFirst(totals: ReadonlyMap<string | null, number>): CategoryAmoun
   return [...totals]
     .filter(([, amountMinor]) => amountMinor > 0)
     .map(([categoryId, amountMinor]) => ({ categoryId, amountMinor }))
-    .sort((a, b) => b.amountMinor - a.amountMinor || (a.categoryId ?? '').localeCompare(b.categoryId ?? ''));
+    .sort((a, b) => b.amountMinor - a.amountMinor || compareKeys(a.categoryId ?? '', b.categoryId ?? ''));
 }
 
 export function totalOf(amounts: readonly CategoryAmount[]): number {

@@ -26,76 +26,40 @@ export type TxForMetrics = LedgerTransaction & {
 };
 
 const PERIOD_DAYS = 30;
-const zero = 0 as MinorAmount;
 
-function inRange(isoDate: string, startMs: number, endMs: number): boolean {
-  const time = new Date(isoDate).getTime();
-  return time >= startMs && time < endMs;
+type Window = { rows: TxForMetrics[]; expenseMinor: MinorAmount; incomeMinor: MinorAmount };
+
+/** The income and spending from `startMs` up to `endMs`, and what each adds up to. */
+function cashFlowIn(txs: readonly TxForMetrics[], startMs: number, endMs: number): Window {
+  const rows = txs.filter((tx) => {
+    if (!countsAsCashFlow(tx)) return false;
+    const at = Date.parse(tx.transactionDate);
+    return at >= startMs && at < endMs;
+  });
+  const total = (counts: (tx: TxForMetrics) => boolean) =>
+    addMinor(rows.reduce((sum, tx) => (counts(tx) ? sum + spendOf(tx) : sum), 0));
+  return { rows, expenseMinor: total(countsAsSpending), incomeMinor: total(countsAsIncome) };
 }
 
-function sumInRange(
-  txs: readonly TxForMetrics[],
-  counts: (tx: TxForMetrics) => boolean,
-  startMs: number,
-  endMs: number,
-): MinorAmount {
-  return addMinor(
-    ...txs
-      .filter((tx) => counts(tx) && inRange(tx.transactionDate, startMs, endMs))
-      .map(spendOf),
-  );
-}
-
-function countInRange(txs: readonly TxForMetrics[], startMs: number, endMs: number): number {
-  return txs.filter((tx) => countsAsCashFlow(tx) && inRange(tx.transactionDate, startMs, endMs))
-    .length;
-}
-
-function groupExpenseBy(
-  txs: readonly TxForMetrics[],
-  startMs: number,
-  endMs: number,
-  keyFn: (tx: TxForMetrics) => string,
-): Record<string, MinorAmount> {
-  const totals: Record<string, MinorAmount> = {};
-  for (const tx of txs) {
-    if (!countsAsSpending(tx) || !inRange(tx.transactionDate, startMs, endMs)) continue;
-    const key = keyFn(tx);
-    totals[key] = addMinor(totals[key] ?? zero, spendOf(tx));
-  }
-  return totals;
-}
-
-function topEntries(
-  map: Record<string, MinorAmount>,
-  limit: number,
+/** The five names with the most spending. */
+function topSpending(
+  expenses: readonly TxForMetrics[],
+  nameOf: (tx: TxForMetrics) => string,
 ): { name: string; amount: number }[] {
-  return Object.entries(map)
-    .map(([name, amountMinor]) => ({
-      name,
-      amount: minorToNumber(amountMinor),
-    }))
+  const totals = new Map<string, number>();
+  for (const tx of expenses) totals.set(nameOf(tx), (totals.get(nameOf(tx)) ?? 0) + spendOf(tx));
+  return [...totals]
+    .map(([name, amountMinor]) => ({ name, amount: minorToNumber(amountMinor) }))
     .sort((a, b) => b.amount - a.amount)
-    .slice(0, limit);
+    .slice(0, 5);
 }
 
 function largestExpense(
-  txs: readonly TxForMetrics[],
+  expenses: readonly TxForMetrics[],
   categoryMap: Record<string, string>,
-  startMs: number,
-  endMs: number,
-): {
-  amount: number;
-  merchant: string | null;
-  category: string | null;
-  date: string;
-} | null {
-  let best: TxForMetrics | null = null;
-  for (const tx of txs) {
-    if (!countsAsSpending(tx) || !inRange(tx.transactionDate, startMs, endMs)) continue;
-    if (!best || spendOf(tx) > spendOf(best)) best = tx;
-  }
-  if (!best) return null;
+): InsightMetricSnapshot['largestExpense'] {
+  if (!expenses.length) return null;
+  const best = expenses.reduce((largest, tx) => (spendOf(tx) > spendOf(largest) ? tx : largest));
   return {
     amount: minorToNumber(spendOf(best)),
     merchant: best.merchant?.trim() || null,
@@ -119,22 +83,10 @@ export function buildInsightMetricSnapshot(
   const endMs = calendar.startOfDay(calendar.dayKey(now)).getTime() + 86400000;
   const currentStartMs = endMs - PERIOD_DAYS * 86400000;
   const priorStartMs = currentStartMs - PERIOD_DAYS * 86400000;
-  const curExp = sumInRange(transactions, countsAsSpending, currentStartMs, endMs);
-  const curInc = sumInRange(transactions, countsAsIncome, currentStartMs, endMs);
-  const priorExp = sumInRange(transactions, countsAsSpending, priorStartMs, currentStartMs);
-  const priorInc = sumInRange(transactions, countsAsIncome, priorStartMs, currentStartMs);
-  const categories = groupExpenseBy(
-    transactions,
-    currentStartMs,
-    endMs,
-    (tx) => (tx.categoryId && categoryMap[tx.categoryId]) || 'Uncategorized',
-  );
-  const merchants = groupExpenseBy(
-    transactions,
-    currentStartMs,
-    endMs,
-    (tx) => tx.merchant?.trim() || 'Unknown merchant',
-  );
+  const current = cashFlowIn(transactions, currentStartMs, endMs);
+  const prior = cashFlowIn(transactions, priorStartMs, currentStartMs);
+  const expenses = current.rows.filter(countsAsSpending);
+  const { expenseMinor: curExp, incomeMinor: curInc } = current;
   const savingsMargin =
     curInc > 0
       ? Math.round(((Number(curInc) - Number(curExp)) / Number(curInc)) * 1000) / 10
@@ -150,22 +102,22 @@ export function buildInsightMetricSnapshot(
       expenseTotal: minorToNumber(curExp),
       incomeTotal: minorToNumber(curInc),
       net: minorToNumber(subtractMinor(curInc, curExp)),
-      transactionCount: countInRange(transactions, currentStartMs, endMs),
+      transactionCount: current.rows.length,
     },
     prior: {
       startIso: new Date(priorStartMs).toISOString(),
       endIso: new Date(currentStartMs - 1).toISOString(),
-      expenseTotal: minorToNumber(priorExp),
-      incomeTotal: minorToNumber(priorInc),
-      net: minorToNumber(subtractMinor(priorInc, priorExp)),
-      transactionCount: countInRange(transactions, priorStartMs, currentStartMs),
+      expenseTotal: minorToNumber(prior.expenseMinor),
+      incomeTotal: minorToNumber(prior.incomeMinor),
+      net: minorToNumber(subtractMinor(prior.incomeMinor, prior.expenseMinor)),
+      transactionCount: prior.rows.length,
     },
-    topCategories: topEntries(categories, 5),
-    topMerchants: topEntries(merchants, 5),
-    largestExpense: largestExpense(transactions, categoryMap, currentStartMs, endMs),
+    topCategories: topSpending(expenses, (tx) => (tx.categoryId && categoryMap[tx.categoryId]) || 'Uncategorized'),
+    topMerchants: topSpending(expenses, (tx) => tx.merchant?.trim() || 'Unknown merchant'),
+    largestExpense: largestExpense(expenses, categoryMap),
     deltas: {
-      expensePctVsPrior: pctDelta(curExp, priorExp),
-      incomePctVsPrior: pctDelta(curInc, priorInc),
+      expensePctVsPrior: pctDelta(curExp, prior.expenseMinor),
+      incomePctVsPrior: pctDelta(curInc, prior.incomeMinor),
     },
     rates: {
       dailyExpense: Math.round((minorToNumber(curExp) / PERIOD_DAYS) * 100) / 100,

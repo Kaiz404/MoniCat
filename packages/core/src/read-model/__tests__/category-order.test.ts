@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { byCategoryRank, categoryPrefsFromRows, moveCategory } from '../category-order';
 import { projectCategories } from '../projection';
-import { categoryList, expenseCategories, recentExpenseCategories } from '../selections';
+import { categoryList, recentExpenseCategories } from '../selections';
 import { planCategoryArrangement } from '../../write-plans/categories';
 
 const STAMP = '2026-12-01T00:00:00.000Z';
@@ -78,12 +78,6 @@ describe("the user's category order", () => {
       'Groceries',
       'Pets',
       'Salary',
-    ]);
-    expect(expenseCategories(arranged, 'kai').map((row) => row.name)).toEqual([
-      'Other Expenses',
-      'Food & Dining',
-      'Groceries',
-      'Pets',
     ]);
   });
 

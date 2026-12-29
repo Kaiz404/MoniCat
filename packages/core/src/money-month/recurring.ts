@@ -5,6 +5,7 @@
 import type { Cadence, MinorAmount, RecurringKind, RecurringOverride } from '@repo/types';
 
 import { addMonths, type Calendar, dayFromNumber, dayNumber, dayOfMonth } from '../calendar';
+import { groupBy } from '../collections';
 import { countsAsCashFlow } from '../ledger';
 import { merchantKey } from '../read-model/merchants';
 import type { FinanceTransaction } from '../read-model/types';
@@ -142,6 +143,11 @@ function detectSeries(
   };
 }
 
+/** Income and spending by `seriesKey`, in the order given; payments with no merchant are in no series. */
+export function paymentsBySeries<T extends FactsTransaction>(transactions: readonly T[]): Map<string, T[]> {
+  return groupBy(transactions, (tx) => (countsAsCashFlow(tx) ? seriesKey(tx) : null));
+}
+
 /**
  * Active series in every currency, newest evidence first. A series needs 3 payments on a
  * weekly, biweekly or monthly cadence at a stable amount, and ends once a payment is missed.
@@ -154,27 +160,30 @@ export function detectRecurring(
   calendar: Calendar,
   categoryNames: Record<string, string> = {},
 ): RecurringSeries[] {
+  return detectSeriesIn(paymentsBySeries(transactions), overrides, now, calendar, categoryNames);
+}
+
+/** `detectRecurring` over payments already grouped by `paymentsBySeries`. */
+export function detectSeriesIn(
+  bySeries: ReadonlyMap<string, readonly FactsTransaction[]>,
+  overrides: readonly RecurringOverride[],
+  now: Date,
+  calendar: Calendar,
+  categoryNames: Record<string, string> = {},
+): RecurringSeries[] {
   const today = calendar.dayNumber(now);
-  const byKey = new Map<string, Occurrence[]>();
-  for (const tx of transactions) {
-    if (!countsAsCashFlow(tx) || new Date(tx.transactionDate) > now) continue;
-    const key = seriesKey(tx);
-    if (!key) continue;
-    const list = byKey.get(key) ?? [];
-    list.push({
-      day: calendar.dayNumber(tx.transactionDate),
-      amountMinor: Number(tx.amountMinor),
-      merchant: tx.merchant ?? '',
-      categoryId: tx.categoryId,
-    });
-    byKey.set(key, list);
-  }
   const verdicts = new Map(overrides.map((o) => [o.seriesKey, o]));
 
   const series: RecurringSeries[] = [];
-  for (const [key, occurrences] of byKey) {
+  for (const [key, payments] of bySeries) {
     const override = verdicts.get(key);
-    if (override?.status === 'dismissed') continue;
+    if (payments.length < MIN_OCCURRENCES || override?.status === 'dismissed') continue;
+    const occurrences: Occurrence[] = [];
+    for (const { transactionDate, amountMinor, merchant, categoryId } of payments) {
+      const at = Date.parse(transactionDate);
+      if (at > now.getTime()) continue;
+      occurrences.push({ day: calendar.dayNumber(at), amountMinor: Number(amountMinor), merchant: merchant ?? '', categoryId });
+    }
     const found = detectSeries(key, occurrences, override, categoryNames, today);
     if (found) series.push(found);
   }

@@ -1,6 +1,7 @@
 import { decimalToMinor, minorToDecimal } from '@repo/types';
 
 import type { Calendar } from '../calendar';
+import { compareKeys } from '../collections';
 import type { SyncedTable } from '../write-plans/types';
 import { textCell, valueCell } from './csv';
 
@@ -250,9 +251,7 @@ export function buildMoniExport(
   };
   const sorted: BackupTables = {
     ...tables,
-    transactions: [...tables.transactions].sort((a, b) =>
-      plain(a.transaction_date).localeCompare(plain(b.transaction_date)),
-    ),
+    transactions: [...tables.transactions].sort((a, b) => compareKeys(plain(a.transaction_date), plain(b.transaction_date))),
   };
   const lines = [[EXPORT_MARKER, String(EXPORT_VERSION), account, now.toISOString()].join(',')];
   for (const table of TABLE_ORDER) {

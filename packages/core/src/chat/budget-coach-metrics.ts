@@ -8,6 +8,7 @@ import {
 } from '@repo/types';
 
 import type { Calendar } from '../calendar';
+import { compareKeys } from '../collections';
 import { countsAsSpending, spendOf } from '../ledger';
 import type { TxForMetrics } from './insight-metrics';
 
@@ -54,8 +55,8 @@ export function buildBudgetCoachSnapshot(
   now: Date,
   calendar: Calendar,
 ): BudgetCoachToolSnapshot {
-  const sortedBudgets = [...budgets].sort((a, b) =>
-    `${a.currency}:${a.categoryId}`.localeCompare(`${b.currency}:${b.categoryId}`),
+  const sortedBudgets = [...budgets].sort(
+    (a, b) => compareKeys(a.currency, b.currency) || compareKeys(a.categoryId, b.categoryId),
   );
   const monthKey = calendar.monthKey(now);
   const totals: Record<string, CategoryTotals> = {};

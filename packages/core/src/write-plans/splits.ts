@@ -2,7 +2,7 @@ import { ME, minorToDecimal, type MinorAmount, type SplitDefinition, type SplitP
 
 import { debtsOfSplit } from '../read-model/splits';
 import type { FinanceDebt, FinanceTransaction } from '../read-model/types';
-import { isSplitRefusal, planSplit } from '../split/plan';
+import { isSplitRefusal, planSplit, samePerson } from '../split/plan';
 import { activitiesOfDebt, planDebt, planDebtActivityAmount, planDebtDelete, planDebtFields } from './debts';
 import {
   planned,
@@ -151,15 +151,13 @@ export function planSplitRecord(definition: SplitDefinition, view: LedgerView, c
   );
 }
 
-const nameKey = (name: string) => name.trim().toLowerCase();
-
 /** The split's debt for one person: by the name they had in the split before, else by their name now. */
 function debtOfPerson(
   debts: readonly FinanceDebt[],
   before: SplitDefinition,
   person: { key: string; name: string },
 ): FinanceDebt | undefined {
-  const named = (name: string | undefined) => (name ? debts.find((debt) => nameKey(debt.counterpartyName) === nameKey(name)) : undefined);
+  const named = (name: string | undefined) => (name ? debts.find((debt) => samePerson(debt.counterpartyName, name)) : undefined);
   return named(before.people.find((p) => p.key === person.key)?.name) ?? named(person.name);
 }
 

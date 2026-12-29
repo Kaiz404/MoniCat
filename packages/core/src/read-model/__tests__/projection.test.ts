@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { projectFinance, type RawTable } from '../projection';
+import { projectFinance, projectRows, sortedInsert, type RawTable } from '../projection';
+import { toFinanceTransaction } from '../rows';
 
 const user = '00000000-0000-4000-8000-000000000001';
 
@@ -118,5 +119,48 @@ describe('projectFinance', () => {
       'last',
       'forgiven',
     ]);
+  });
+});
+
+describe('sortedInsert', () => {
+  const dates: Record<string, string> = { a: '2026-03-12', b: '2026-03-10', c: '2026-03-10', d: '2026-03-01' };
+  const insert = (id: string, date: string) => sortedInsert(['a', 'b', 'c', 'd'], id, (each) => ({ ...dates, [id]: date })[each]!);
+
+  it('puts a new id by its date, after the others of that date', () => {
+    expect(insert('new', '2026-03-13')).toEqual(['new', 'a', 'b', 'c', 'd']);
+    expect(insert('new', '2026-03-10')).toEqual(['a', 'b', 'c', 'new', 'd']);
+    expect(insert('new', '2026-02-01')).toEqual(['a', 'b', 'c', 'd', 'new']);
+  });
+
+  it('moves an id it already holds, and leaves the list it was given alone', () => {
+    const ids = ['a', 'b', 'c', 'd'];
+    expect(sortedInsert(ids, 'a', (id) => ({ ...dates, a: '2026-03-05' })[id]!)).toEqual(['b', 'c', 'a', 'd']);
+    expect(insert('b', '2026-03-10')).toEqual(['a', 'c', 'b', 'd']);
+    expect(ids).toEqual(['a', 'b', 'c', 'd']);
+  });
+});
+
+describe('projectRows', () => {
+  it('reads only the changed rows again and keeps the others, a deleted or unreadable one dropped', () => {
+    const before = projectRows(transactions, toFinanceTransaction);
+    const changed: RawTable = {
+      ...transactions,
+      lunch: transaction('cash', '2026-03-10T04:00:00.000Z', { amount: '11.00' }),
+      rent: transaction('bank', '2026-03-01T00:00:00.000Z', { deleted: true }),
+      taxi: undefined,
+      coffee: transaction('cash', '2026-03-12T01:00:00.000Z', { amount: '99.00' }),
+    };
+    const after = projectRows(changed, toFinanceTransaction, before, new Set(['lunch', 'rent', 'taxi']));
+    expect(after.lunch!.amountMinor).toBe(1100);
+    expect(after).not.toHaveProperty('rent');
+    expect(after).not.toHaveProperty('taxi');
+    expect(after.coffee).toBe(before.coffee);
+    expect(before).toHaveProperty('rent');
+  });
+
+  it('puts a row back in its table order when its deletion is undone', () => {
+    const without = projectRows({ ...transactions, lunch: { ...transactions.lunch, deleted: true } }, toFinanceTransaction);
+    const undone = projectRows(transactions, toFinanceTransaction, without, new Set(['lunch']));
+    expect(Object.keys(undone)).toEqual(Object.keys(projectRows(transactions, toFinanceTransaction)));
   });
 });

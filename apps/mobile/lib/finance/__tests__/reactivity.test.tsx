@@ -108,9 +108,10 @@ it('renders a keyed wallet projection selector without observing an unrelated tr
   await render(<WalletCard />);
   expect(screen.getByText('Cash: 1200')).toBeTruthy();
   await act(() => {
-    financeProjection$.transactionsById.transaction_other.amountMinor.set(
-      decimalToMinor('6'),
-    );
+    financeProjection$.transactionsById.transaction_other.set((other) => ({
+      ...other,
+      amountMinor: decimalToMinor('6'),
+    }));
   });
   expect(renders).toBe(1);
 });
