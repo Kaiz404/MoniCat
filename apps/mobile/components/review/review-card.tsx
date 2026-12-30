@@ -430,7 +430,7 @@ export const ReviewCard = memo(function ReviewCard({
               accessibilityLabel="Don't ask about similar"
               radius={{ rest: 22, pressed: 16 }}
               pressedClassName="bg-hairline"
-              className="h-11 flex-row items-center gap-2 self-center bg-sand pl-2.5 pr-4"
+              className="h-11 flex-row items-center gap-2 self-start bg-sand pl-2.5 pr-4"
             >
               <AutoMark
                 size={24}

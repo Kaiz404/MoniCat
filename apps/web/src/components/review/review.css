@@ -465,7 +465,7 @@ html[data-layout='phone'] .drawer-head .icon-round {
 
 .similar-toggle {
   flex: none;
-  align-self: center;
+  align-self: flex-start;
   display: flex;
   align-items: center;
   gap: 8px;
