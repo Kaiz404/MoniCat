@@ -318,7 +318,9 @@ export function CapturePane({
           )}
           {canSimilar && (
             <button type="button" role="checkbox" className="similar-toggle press" aria-checked={similar} onClick={() => onSimilar(!similar)}>
-              <Glyph name={similar ? 'lightning-bolt' : 'lightning-bolt-outline'} size={18} />
+              <span className="auto-check">
+                <Glyph name="lightning-bolt" size={15} />
+              </span>
               <span>Don&apos;t ask about similar</span>
             </button>
           )}

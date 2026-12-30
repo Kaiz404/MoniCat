@@ -11,6 +11,7 @@ import { mapsAvailable } from '@/components/map/maps-available';
 import { CaptureMap } from '@/components/review/capture-map';
 import { FieldRow, FieldRows } from '@/components/review/field-row';
 import type { ChipLook } from '@/components/review/picker-chip';
+import { AutoMark } from '@/components/ui/auto-mark';
 import { StatusText } from '@/components/ui/status-text';
 import {
   NotificationAppIcon,
@@ -428,16 +429,15 @@ export const ReviewCard = memo(function ReviewCard({
               accessibilityState={{ checked: similar }}
               accessibilityLabel="Don't ask about similar"
               radius={{ rest: 22, pressed: 16 }}
-              pressedClassName={similar ? 'bg-transparent' : 'bg-hairline'}
-              className={`h-11 flex-row items-center justify-center gap-2 border-2 border-foreground px-4 ${similar ? 'bg-foreground' : ''}`}
+              pressedClassName="bg-hairline"
+              className="h-11 flex-row items-center gap-2 self-center bg-sand pl-2.5 pr-4"
             >
-              <IconSymbol
-                name={similar ? 'lightning-bolt' : 'lightning-bolt-outline'}
-                size={18}
-                color={similar ? tokens.canvas : tokens.foreground}
+              <AutoMark
+                size={24}
+                on={similar}
               />
               <Text
-                className={`text-[15px] leading-[20px] font-display-semibold ${similar ? 'text-canvas' : 'text-foreground'}`}
+                className="text-[14px] leading-[19px] font-display-semibold text-foreground"
                 numberOfLines={1}
               >
                 Don&apos;t ask about similar
