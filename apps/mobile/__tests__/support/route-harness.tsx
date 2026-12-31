@@ -131,7 +131,7 @@ jest.mock('@react-native-google-signin/google-signin', () => ({
   statusCodes: {},
 }));
 jest.mock('expo-notifications', () => ({
-  AndroidImportance: { HIGH: 4, DEFAULT: 3 },
+  AndroidImportance: { HIGH: 4, DEFAULT: 3, LOW: 2 },
   AndroidNotificationVisibility: { PRIVATE: 0 },
   SchedulableTriggerInputTypes: { DATE: 'date' },
   addNotificationResponseReceivedListener: () => ({
@@ -141,6 +141,7 @@ jest.mock('expo-notifications', () => ({
   cancelAllScheduledNotificationsAsync: async () => {},
   cancelScheduledNotificationAsync: async () => {},
   dismissNotificationAsync: async () => {},
+  getPresentedNotificationsAsync: async () => [],
   getAllScheduledNotificationsAsync: async () => [],
   getLastNotificationResponseAsync: async () => null,
   getLastNotificationResponse: () => null,

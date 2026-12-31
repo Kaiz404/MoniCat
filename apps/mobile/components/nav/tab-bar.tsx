@@ -88,7 +88,7 @@ export function useTabBarClearance() {
  * The row reaches up to the ring because Android drops touches outside a parent's bounds, and so
  * TalkBack reads the + third.
  */
-export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
+export function TabBar({ state, emitter, navigateToTab, waiting = 0 }: BottomTabBarProps & { waiting?: number }) {
   const insets = useSafeAreaInsets();
   const tokens = useThemeTokens();
   const keyboardUp = useKeyboardUp();
@@ -104,6 +104,8 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
     if (!tab) return null;
     const focused = state.index === index;
     const color = focused ? tokens.onTabBar : tokens.inactive;
+    // Home holds the Review block, so its tab says what the app icon's badge is about.
+    const count = tab.name === 'index' ? waiting : 0;
     return (
       <View
         key={route.key}
@@ -113,7 +115,7 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
         <Press
           testID={tid('nav', 'tab', route.name)}
           accessibilityRole="tab"
-          accessibilityLabel={tab.title}
+          accessibilityLabel={count ? `${tab.title}, ${count} to review` : tab.title}
           accessibilityState={{ selected: focused }}
           pressedScale={0.94}
           pressedClassName="bg-on-tab-bar/12"
@@ -129,11 +131,23 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
             }
           }}
         >
-          <IconSymbol
-            name={tab.icon}
-            size={24}
-            color={color}
-          />
+          <View>
+            <IconSymbol
+              name={tab.icon}
+              size={24}
+              color={color}
+            />
+            {count ? (
+              <View
+                testID={tid('nav', 'waiting')}
+                className="absolute -top-1 left-4 h-[18px] min-w-[18px] items-center justify-center rounded-full bg-block-lilac px-1"
+              >
+                <Text className="text-[11px] leading-[14px] font-display-bold text-on-pastel">
+                  {count > 99 ? '99+' : count}
+                </Text>
+              </View>
+            ) : null}
+          </View>
           <Text
             className="text-[11px] leading-[14px] font-display-semibold"
             style={{ color }}

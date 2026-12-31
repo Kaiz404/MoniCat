@@ -6,6 +6,7 @@ import {
   handleReviewNotificationTask,
   postAutoAddedNotification,
   postReviewNotification,
+  syncWaitingNotification,
 } from '../review-notification';
 
 let mockNextId = 0;
@@ -227,6 +228,39 @@ describe('review notification', () => {
     await tap('approve', { kind: 'review', proposalId: 'p1' });
     expect(ledger()).toEqual([]);
     expect(lastShown().content).toMatchObject({ title: 'Pick a wallet in MoniCat' });
+  });
+});
+
+describe("the app icon's badge", () => {
+  const shown = (proposalId: string) => ({
+    request: { identifier: `review-${proposalId}`, content: { data: { kind: 'review', proposalId } } },
+  });
+
+  it('puts a quiet count up on the way out when captures wait and none is shown', async () => {
+    await syncWaitingNotification(['p1', 'p2'], true);
+    expect(notifications.scheduleNotificationAsync).toHaveBeenCalledWith(
+      expect.objectContaining({
+        identifier: 'moni-waiting',
+        content: expect.objectContaining({ title: '2 captures to review', data: { kind: 'waiting' } }),
+        trigger: { channelId: 'moni-review-waiting' },
+      }),
+    );
+  });
+
+  it("adds no count while a capture's own notification is shown", async () => {
+    notifications.getPresentedNotificationsAsync.mockResolvedValueOnce([shown('p1')]);
+    await syncWaitingNotification(['p1'], true);
+    expect(notifications.scheduleNotificationAsync).not.toHaveBeenCalled();
+    expect(notifications.dismissNotificationAsync).toHaveBeenCalledWith('moni-waiting');
+  });
+
+  it('takes down the notification of a capture answered in the app, and the count with the last one', async () => {
+    seed();
+    notifications.getPresentedNotificationsAsync.mockResolvedValueOnce([shown('p1')]);
+    await syncWaitingNotification([], false);
+    expect(notifications.dismissNotificationAsync).toHaveBeenCalledWith('review-p1');
+    expect(notifications.dismissNotificationAsync).toHaveBeenCalledWith('moni-waiting');
+    expect(notifications.scheduleNotificationAsync).not.toHaveBeenCalled();
   });
 });
 

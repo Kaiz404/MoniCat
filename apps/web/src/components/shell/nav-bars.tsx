@@ -8,6 +8,18 @@ import { destinationOf, MAIN_NAV, SIDE_NAV } from '@/lib/nav';
 import { useOnline } from '@/components/states/connection';
 import { useShellApi } from './shell-context';
 import { MeFace } from './me-face';
+import { useLedger } from '@/lib/ledger/use-ledger';
+
+/** Home holds the Review card, so its item says how many captures wait, as the phone's Home tab does. */
+function Waiting({ item }: { item: { key: string } }) {
+  const count = useLedger().waiting.length;
+  if (item.key !== 'home' || !count) return null;
+  return (
+    <span className="nav-count num" aria-label={`${count} to review`}>
+      {count > 99 ? '99+' : count}
+    </span>
+  );
+}
 
 export function Sidebar() {
   const { user, run, hrefWithPane, pane } = useShellApi();
@@ -39,6 +51,7 @@ export function Sidebar() {
         <Link key={item.key} href={hrefWithPane(item.href)} className="navi" aria-current={current === item.key ? 'page' : undefined}>
           <Icon name={item.icon} size={22} />
           <span>{item.label}</span>
+          <Waiting item={item} />
         </Link>
       ))}
       <span className="sidebar-rule" aria-hidden="true" />
@@ -101,6 +114,7 @@ export function Rail() {
         <Link key={item.key} href={hrefWithPane(item.href)} aria-current={current === item.key ? 'page' : undefined}>
           <span className="ind">
             <Icon name={item.icon} size={22} />
+            <Waiting item={item} />
           </span>
           {item.label}
         </Link>
@@ -142,6 +156,7 @@ export function TabBar() {
     <Link key={item!.key} href={item!.href} className="tab" aria-current={current === item!.key ? 'page' : undefined}>
       <Icon name={item!.icon} size={24} />
       <span>{item!.label}</span>
+      <Waiting item={item!} />
     </Link>
   );
   return (

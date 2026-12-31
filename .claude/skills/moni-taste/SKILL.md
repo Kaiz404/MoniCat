@@ -75,7 +75,7 @@ Each rule is an imperative, the owner's words and the source. Cite a rule by its
 ## Navigation (N)
 
 - **N1.** Push a drill-down under the same tab, so Back returns. "it redirects the users to the activities page… very weird from a navigation standpoint" (#13, #50, #116)
-- **N2.** Make every count, preview and See all open its full list. "I should be able to click into that" (#50, #94, #140)
+- **N2.** Make every count, preview and See all open its full list. "I should be able to click into that" (#50, #94, #140) Lead an app icon badge to its place with a count on the tab that holds it. "when users click into the app the app should also have an indicator of where the badge is pointing at" (31 Dec)
 - **N3.** Make tappable things look tappable and lead somewhere; gestures only shortcut visible controls. (#94, #120, #211) Give a toggle that stands alone a button's shape, not an icon beside text. "it just looks like an text next to an icon. It isn't intuitive that the user can to press it" (29 Dec) Keep an optional action's button quiet, tonal and no wider than its label, never a solid fill. "the button seems to now look like a primary button… even tho it's just a secondary or tertiary option" (30 Dec)
 - **N4.** Keep AI optional, inside Moni chat, never a separate form. "Q&A sessions inside the actual Moni Chat UI instead of like this all like weird form UI" (#80, #139)
 - **N5.** Make the welcome page the one way in: Continue with Google as the main pill, email as plain text under it; Moni works out new or returning, and sign-out returns there. "we can already check whether or not the users have an account… no need for this part to fall onto the users." (#262, 14 Dec)

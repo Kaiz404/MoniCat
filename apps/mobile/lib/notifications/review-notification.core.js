@@ -7,6 +7,9 @@ const DECIDED_CATEGORY = 'moni-review-decided';
 /** Android fixes a channel's importance once created, so the heads-up first alert needs its own channel. */
 const HEADS_UP_CHANNEL = 'moni-review-first';
 const QUIET_CHANNEL = 'moni-review';
+const WAITING_IDENTIFIER = 'moni-waiting';
+/** Low: it only keeps the app icon's badge up, which Android draws from a shown notification. */
+const WAITING_CHANNEL = 'moni-review-waiting';
 const APPROVED_MS = 8000;
 /** Android tints the small icon and the actions with it. */
 const ACCENT = '#236B47';
@@ -155,6 +158,19 @@ function buildOpenAppNotification({ proposalId, merchant, amountMinor, currency,
   };
 }
 
+function buildWaitingNotification(count) {
+  return {
+    identifier: WAITING_IDENTIFIER,
+    channelId: WAITING_CHANNEL,
+    title: `${count} ${count === 1 ? 'capture' : 'captures'} to review`,
+    subtitle: null,
+    body: '',
+    categoryIdentifier: null,
+    actionIds: [],
+    data: { kind: 'waiting' },
+  };
+}
+
 function addToAutoAddedDigest(digest, item, day) {
   const items = digest && digest.day === day ? digest.items : [];
   if (items.some((kept) => kept.transactionId === item.transactionId)) return { day, items };
@@ -190,6 +206,9 @@ function buildAutoAddedDigestNotification({ digest, categoryName, budgetText }) 
 }
 
 module.exports = {
+  WAITING_IDENTIFIER,
+  WAITING_CHANNEL,
+  buildWaitingNotification,
   AUTO_ADDED_IDENTIFIER,
   AUTO_ADDED_CHANNEL,
   AUTO_ADDED_CATEGORY,

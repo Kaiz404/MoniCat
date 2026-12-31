@@ -1,3 +1,4 @@
+import { useValue } from '@legendapp/state/react';
 import { Tabs } from 'expo-router';
 import { View } from 'react-native';
 
@@ -6,16 +7,20 @@ import { EveningSync } from '@/components/habit/evening-sync';
 import { TabBar, TABS } from '@/components/nav/tab-bar';
 import { TabGuideBar } from '@/components/onboarding/guide-bar';
 import { SheetHost } from '@/components/ui/sheet/sheet-host';
+import { useAuth } from '@/lib/auth/auth-context';
+import { pendingProposals$ } from '@/lib/finance/selectors';
 import { touchedWhileMoment } from '@/lib/onboarding/guide-moment';
 
 export default function TabLayout() {
+  const { user } = useAuth();
+  const waiting = useValue(pendingProposals$(user?.id ?? null)).length;
   return (
     <View
       className="flex-1"
       onTouchEnd={touchedWhileMoment}
     >
       <Tabs
-        tabBar={(props) => <TabBar {...props} />}
+        tabBar={(props) => <TabBar {...props} waiting={waiting} />}
         screenOptions={{
           headerShown: false,
           animation: 'fade',

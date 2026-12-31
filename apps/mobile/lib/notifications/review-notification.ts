@@ -36,6 +36,9 @@ import { resolveInitialWalletId } from '@/lib/wallets/proposal-wallet';
 import { eveningDataOf, handleEveningResponse } from './evening';
 import {
   ACCENT,
+  WAITING_CHANNEL,
+  WAITING_IDENTIFIER,
+  buildWaitingNotification,
   AUTO_ADDED_ACTIONS,
   AUTO_ADDED_CATEGORY,
   AUTO_ADDED_CHANNEL,
@@ -102,6 +105,11 @@ function ensureSetup(): Promise<void> {
     await Notifications.setNotificationChannelAsync(QUIET_CHANNEL, {
       name: 'Captures to review',
       importance: Notifications.AndroidImportance.DEFAULT,
+      lockscreenVisibility: Notifications.AndroidNotificationVisibility.PRIVATE,
+    });
+    await Notifications.setNotificationChannelAsync(WAITING_CHANNEL, {
+      name: 'Waiting for review',
+      importance: Notifications.AndroidImportance.LOW,
       lockscreenVisibility: Notifications.AndroidNotificationVisibility.PRIVATE,
     });
     await Notifications.setNotificationChannelAsync(AUTO_ADDED_CHANNEL, {
@@ -205,10 +213,35 @@ export async function postReviewNotification(proposalId: string): Promise<void> 
   if (!proposal) return;
   try {
     const firstAlert = !storage.getBoolean(FIRST_SHOWN_KEY);
+    await Notifications.dismissNotificationAsync(WAITING_IDENTIFIER);
     await present(reviewPayload(proposal, firstAlert));
     if (firstAlert) storage.set(FIRST_SHOWN_KEY, true);
   } catch (error) {
     console.warn('[ReviewNotif] not posted:', error instanceof Error ? error.message : error);
+  }
+}
+
+/**
+ * Android badges the app icon only while a notification is shown. Takes down the ones for captures
+ * answered in the app, and on the way out puts one up if captures wait with none left. Never throws.
+ */
+export async function syncWaitingNotification(waiting: readonly string[], leaving: boolean): Promise<void> {
+  if (Platform.OS !== 'android') return;
+  try {
+    let shown = false;
+    for (const { request } of await Notifications.getPresentedNotificationsAsync()) {
+      const data = request.content.data as NotificationData | undefined;
+      if (data?.kind !== 'review') continue;
+      if (waiting.includes(data.proposalId)) shown = true;
+      // A row that has not loaded yet says nothing about whether it was answered.
+      else if (proposedTransactions$[data.proposalId]!.peek()) {
+        await Notifications.dismissNotificationAsync(request.identifier);
+      }
+    }
+    if (!waiting.length || shown) await Notifications.dismissNotificationAsync(WAITING_IDENTIFIER);
+    else if (leaving) await present(buildWaitingNotification(waiting.length) as Payload);
+  } catch (error) {
+    console.warn('[ReviewNotif] badge not synced:', error instanceof Error ? error.message : error);
   }
 }
 
@@ -360,6 +393,10 @@ export async function handleReviewNotificationTask(body: { data?: unknown }): Pr
   if (payload && typeof payload === 'object' && 'actionIdentifier' in payload) {
     await handleReviewNotificationResponse(payload as Notifications.NotificationResponse);
   }
+}
+
+export function isWaitingTap(response: Notifications.NotificationResponse): boolean {
+  return (response.notification.request.content.data as { kind?: string } | undefined)?.kind === 'waiting';
 }
 
 export function reviewProposalIdOf(response: Notifications.NotificationResponse): string | null {

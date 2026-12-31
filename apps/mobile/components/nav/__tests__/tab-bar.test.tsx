@@ -24,7 +24,7 @@ jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 
 const names = ['index', 'activity', 'budget', 'debts'];
 
-async function renderBar(focused: number) {
+async function renderBar(focused: number, waiting = 0) {
   const navigation = {
     emit: jest.fn(() => ({ defaultPrevented: false })),
     navigate: jest.fn(),
@@ -44,7 +44,7 @@ async function renderBar(focused: number) {
       navigation.navigate(route.name, route.params);
     },
   } as unknown as BottomTabBarProps;
-  await render(<TabBar {...props} />);
+  await render(<TabBar {...props} waiting={waiting} />);
   return navigation;
 }
 
@@ -62,6 +62,13 @@ describe('TabBar', () => {
       'Budget',
       'Debts',
     ]);
+  });
+
+  it('counts waiting captures on Home, where the Review block is', async () => {
+    await renderBar(1, 3);
+    expect(screen.getByTestId('nav.tab.index').props.accessibilityLabel).toBe('Home, 3 to review');
+    expect(screen.getByTestId('nav.waiting')).toBeTruthy();
+    expect(screen.getByTestId('nav.tab.activity').props.accessibilityLabel).toBe('Activity');
   });
 
   it('marks only the open tab selected', async () => {
