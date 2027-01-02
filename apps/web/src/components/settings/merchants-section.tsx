@@ -5,7 +5,6 @@ import {
   planForgetMerchantNames,
   planMerchantNames,
   pluralGrouped,
-  type MerchantAliasRow,
   type MerchantEntry,
   type Planned,
 } from '@repo/core';
@@ -18,8 +17,8 @@ import { Icon } from '@/components/icon';
 import { Bubble } from '@/components/ledger/glyph';
 import { Block } from '@/components/states/skeleton';
 import { commit, planContext } from '@/lib/ledger/commit';
+import { aliasRows } from '@/lib/merchant-aliases';
 import { merchantPage, type MerchantFilter } from '@/lib/merchant-names-view';
-import { moniStore } from '@/lib/moni-store';
 import { useScreenKeys } from '@/lib/screen-keys';
 import { useViewPref } from '@/lib/view-prefs';
 import { useMerchantNames } from './use-merchant-names';
@@ -38,13 +37,6 @@ const BLOCK_ROWS = [
   [88, 92, 88],
   [128, 76, 64],
 ] as const;
-
-/** Every merchant name the store holds, soft-deleted ones too, for a plan to revive rather than add. */
-function aliasRows(): MerchantAliasRow[] {
-  return Object.values((moniStore().merchantAliases$.peek() ?? {}) as Record<string, MerchantAliasRow | undefined>).filter(
-    (row): row is MerchantAliasRow => row != null,
-  );
-}
 
 export function MerchantsSection() {
   const { toName, named, ledger } = useMerchantNames();

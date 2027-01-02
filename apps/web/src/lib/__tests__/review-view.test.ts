@@ -20,15 +20,16 @@ describe('review words', () => {
   });
 
   it('names one approval by its category, counts several, and names a capture left without a wallet', () => {
-    expect(approvedText({ approved: [capture('GRAB*FOOD', 2340)], category: 'Food & Dining', ruleSaved: true, skipped: [] })).toBe(
+    expect(approvedText({ approved: [capture('GRAB*FOOD', 2340)], category: 'Food & Dining', ruleSaved: true, skipped: [], names: [] })).toBe(
       'Added to Food & Dining, similar ones will be added for you',
     );
     expect(
-      approvedText({ approved: [capture('GRAB*FOOD', 2340), capture('Jaya Grocer', 8640)], category: null, ruleSaved: false, skipped: [capture('Parking KLCC', 600)] }),
+      approvedText({ approved: [capture('GRAB*FOOD', 2340), capture('Jaya Grocer', 8640)], category: null, ruleSaved: false, skipped: [capture('Parking KLCC', 600)], names: [] }),
     ).toBe('2 approved. Parking KLCC still needs a wallet');
-    expect(approvedText({ approved: [capture(null, 600)], category: null, ruleSaved: false, skipped: [] })).toBe('Capture approved');
+    expect(approvedText({ approved: [capture(null, 600)], category: null, ruleSaved: false, skipped: [], names: [] })).toBe('Capture approved');
     expect(notMineText(1)).toBe('1 not mine');
-    expect(captureName({ merchant: '  ', description: 'Parking' })).toBe('Parking');
+    expect(captureName({ merchant: '  ', description: 'Parking' }, [])).toBe('Parking');
+    expect(captureName(capture('GRAB*1234 KL', 600), [{ rawKey: 'grab', displayName: 'Grab rides' }])).toBe('Grab rides');
   });
 
   it("says today's decisions and what Approve added to the month", () => {

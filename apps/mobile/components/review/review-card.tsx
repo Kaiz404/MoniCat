@@ -17,7 +17,7 @@ import {
   useAppIcon,
 } from '@/components/wallets/notification-source';
 import { IconSymbol, type IconSymbolName } from '@/components/ui/icon-symbol';
-import { InPlaceField, InPlaceGroup } from '@/components/ui/in-place-field';
+import { InPlaceField, InPlaceGroup, type Saved } from '@/components/ui/in-place-field';
 import { Press } from '@/components/ui/press';
 import { Text } from '@/components/ui/text';
 import { useThemeTokens } from '@/hooks/use-theme-tokens';
@@ -69,7 +69,7 @@ export type ReviewCardModel = {
 export type ReviewCardHandlers = {
   onEdit: (field: EditFieldName) => void;
   onCancelEdit: () => void;
-  onSaveMerchant: (value: string) => void;
+  onSaveMerchant: (value: string) => Promise<Saved | void>;
   onSaveAmount: (value: MinorAmount) => void;
   onPickType: () => void;
   onPickCategory: () => void;

@@ -9,8 +9,9 @@ import { Keyboard, Linking } from 'react-native';
 
 import TransactionDetailScreen from '@/app/transaction/[id]';
 import { dismissSheet, getOpenSheet } from '@/lib/sheet/sheet-store';
+import { renameMerchant } from '@/lib/supabase/merchant-aliases';
 import { updateTransaction } from '@/lib/supabase/transactions';
-import { dismissToast } from '@/lib/toast/toast-store';
+import { dismissToast, undoToast } from '@/lib/toast/toast-store';
 import { type FinanceTransaction, dateLabel } from '@repo/core';
 import { deviceCalendar } from '@/lib/dates/device-calendar';
 
@@ -45,6 +46,7 @@ let mockRaw: Record<string, unknown> = {
   metadata: { source: 'notification' },
 };
 const mockSigns: string[] = [];
+const mockPutBack = jest.fn(async () => {});
 let mockSplit: {
   splitId: string;
   splitsById: Record<string, unknown>;
@@ -92,7 +94,7 @@ jest.mock('@/lib/auth/auth-context', () => ({
 }));
 jest.mock('@/lib/supabase/merchant-aliases', () => ({
   listMerchantAliases: () => [],
-  nameMerchant: jest.fn(),
+  renameMerchant: jest.fn(async () => mockPutBack),
 }));
 jest.mock('@/lib/supabase/profile', () => ({
   ensureFinanceTimezone: () => new Promise(() => {}),
@@ -316,6 +318,18 @@ describe('Transaction detail', () => {
     expect(
       screen.queryByText('Keeps the slip with this transaction'),
     ).toBeNull();
+  });
+
+  it("names an alert's merchant everywhere, leaves the bank's text on the payment, and takes it back on Undo", async () => {
+    await render(<TransactionDetailScreen />);
+    await fireEvent.press(screen.getByTestId('txn.merchant.edit'));
+    await fireEvent.changeText(screen.getByTestId('txn.merchant.input'), 'Shell Bangsar');
+    await fireEvent.press(screen.getByTestId('txn.merchant.save'));
+    await act(async () => {});
+    expect(renameMerchant).toHaveBeenCalledWith('shell', 'Shell Bangsar', []);
+    expect(updateTransaction).not.toHaveBeenCalled();
+    await act(async () => undoToast());
+    expect(mockPutBack).toHaveBeenCalledTimes(1);
   });
 
   it('saves the typed note when the keyboard closes, with no tick to press', async () => {

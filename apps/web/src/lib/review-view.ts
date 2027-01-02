@@ -1,4 +1,4 @@
-import { formatMoney, monthName, type ReviewedProposal, sumInCurrency } from '@repo/core';
+import { formatMoney, merchantName, monthName, type ReviewedProposal, sumInCurrency } from '@repo/core';
 import type { MinorAmount } from '@repo/types';
 
 type Capture = { id: string; merchant: string | null; description: string | null; amountMinor: MinorAmount | null; currency: string };
@@ -25,8 +25,11 @@ export function oldReviewHref(view: string | null, capture: string | null): stri
   return view === 'recent' ? RECENTLY_REVIEWED_HREF : reviewHref(capture ?? undefined);
 }
 
-export function captureName(capture: Pick<Capture, 'merchant' | 'description'>): string {
-  return capture.merchant?.trim() || capture.description?.trim() || 'Capture';
+type Names = Parameters<typeof merchantName>[1];
+
+/** Under the name the user gave the merchant, when they gave one. */
+export function captureName(capture: Pick<Capture, 'merchant' | 'description'>, names: Names): string {
+  return merchantName(capture.merchant, names)?.trim() || capture.description?.trim() || 'Capture';
 }
 
 /** The header's line: what the waiting captures add up to in the main currency, or that nothing waits. */
@@ -44,16 +47,18 @@ export function approvedText({
   category,
   ruleSaved,
   skipped,
+  names,
 }: {
   approved: readonly Pick<Capture, 'merchant' | 'description'>[];
   category: string | null;
   ruleSaved: boolean;
   skipped: readonly Pick<Capture, 'merchant' | 'description'>[];
+  names: Names;
 }): string {
   const head =
-    approved.length === 1 ? (category ? `Added to ${category}` : `${captureName(approved[0]!)} approved`) : `${approved.length} approved`;
+    approved.length === 1 ? (category ? `Added to ${category}` : `${captureName(approved[0]!, names)} approved`) : `${approved.length} approved`;
   const rule = ruleSaved && approved.length === 1 ? ', similar ones will be added for you' : '';
-  const wait = skipped.length ? `. ${captureName(skipped[0]!)} still needs a wallet` : '';
+  const wait = skipped.length ? `. ${captureName(skipped[0]!, names)} still needs a wallet` : '';
   return `${head}${rule}${wait}`;
 }
 

@@ -266,8 +266,11 @@ describe('planReview', () => {
   it('saves no rule for a retyped capture or a typed capture', () => {
     expect(similarRule(capture(), { type: 'income' })).toBeNull();
     expect(similarRule(capture({ sourceType: 'image' }))).toBeNull();
-    expect(similarRule(capture(), { walletId: 'w-2', merchant: 'Grab*Food Lunch' })).toEqual({
-      merchantKey: 'grab food lunch',
+  });
+
+  it("goes by the alert's own merchant under any name the user types, so the next alert matches", () => {
+    expect(similarRule(capture(), { walletId: 'w-2', merchant: 'Lunch deliveries' })).toEqual({
+      merchantKey: 'grab food',
       sourceApp: 'com.maybank2u.life',
       walletId: 'w-2',
       categoryId: 'c-food',

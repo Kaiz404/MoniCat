@@ -11,10 +11,10 @@ import { moniStore } from '@/lib/moni-store';
 import { caughtUpLine, captureName } from '@/lib/review-view';
 import { FiledAs } from './fact';
 
-function moveBack(proposal: ReviewedProposal) {
+function moveBack(proposal: ReviewedProposal, names: Ledger['aliases']) {
   const row = (moniStore().proposedTransactions$.peek() as Record<string, StoredRow<'proposed_transactions'>> | undefined)?.[proposal.id];
   if (!row) return;
-  commit(planReopen({ ...row }, { transactionId: null, rule: null }, !row.deleted, { now: new Date().toISOString() }), `${captureName(proposal)} is back in Review`);
+  commit(planReopen({ ...row }, { transactionId: null, rule: null }, !row.deleted, { now: new Date().toISOString() }), `${captureName(proposal, names)} is back in Review`);
 }
 
 function askAgain(item: AutoAddRuleItem) {
@@ -79,7 +79,7 @@ export function RecentList({ ledger, titled = true }: { ledger: Ledger; titled?:
               <li key={proposal.id} className="recent-row" data-status={proposal.status}>
                 {notMine ? <Bubble icon="close" color={null} size={36} glyph={18} /> : <Bubble icon={category?.icon} color={category?.color} size={36} glyph={18} />}
                 <span className="inbox-text">
-                  <b>{row?.title ?? captureName(proposal)}</b>
+                  <b>{row?.title ?? captureName(proposal, ledger.aliases)}</b>
                   {notMine ? (
                     <span>Not mine, from {captureSource(proposal)}</span>
                   ) : (
@@ -97,7 +97,7 @@ export function RecentList({ ledger, titled = true }: { ledger: Ledger; titled?:
                   <span className="num meta">{when}</span>
                 </span>
                 {notMine && (
-                  <button type="button" className="btn btn-out press move-back" onClick={() => moveBack(proposal)}>
+                  <button type="button" className="btn btn-out press move-back" onClick={() => moveBack(proposal, ledger.aliases)}>
                     Move back to Review
                   </button>
                 )}

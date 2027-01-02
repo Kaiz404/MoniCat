@@ -59,7 +59,7 @@ import { toCategoryTiles } from '@/lib/sheet/category-tiles';
 import { openSheet } from '@/lib/sheet/sheet-store';
 import { transactions$ as transactionTable$ } from '@/lib/store';
 import {
-  nameMerchant,
+  renameMerchant,
 } from '@/lib/supabase/merchant-aliases';
 import {
   deleteTransaction,
@@ -290,9 +290,8 @@ function Detail({ transaction: tx }: { transaction: FinanceTransaction }) {
     if (next === title) return;
     const key = alert ? merchantKey(tx.merchant) : null;
     if (key) {
-      const previous = title;
-      await nameMerchant(key, next);
-      return { undo: () => void nameMerchant(key, previous).catch(notSaved) };
+      const putBack = await renameMerchant(key, next, aliases);
+      return { text: `${tx.merchant} is now ${next}`, undo: () => void putBack().catch(notSaved) };
     }
     return transfer
       ? update(tx.id, { description: next }, { description: tx.description })

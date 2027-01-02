@@ -167,7 +167,7 @@ function ReviewBody({
         if (kind === 'notMine') return notMineText(results.length);
         const one = ready.length === 1 ? edited(ready[0]!) : null;
         const category = one?.categoryId ? (projection.categoriesById[one.categoryId]?.name ?? null) : null;
-        return approvedText({ approved: ready, category, ruleSaved: results.some((result) => result.rule !== null), skipped });
+        return approvedText({ approved: ready, category, ruleSaved: results.some((result) => result.rule !== null), skipped, names: ledger.aliases });
       },
       (results) => {
         const at = new Date().toISOString();
@@ -329,7 +329,7 @@ function ReviewBody({
                     role="checkbox"
                     className="cbx"
                     aria-checked={selected.has(capture.id)}
-                    aria-label={`Select ${captureName(capture)}`}
+                    aria-label={`Select ${captureName(capture, ledger.aliases)}`}
                     onClick={(event) => {
                       event.stopPropagation();
                       toggle(capture.id);
@@ -339,7 +339,7 @@ function ReviewBody({
                   </button>
                   <SourceBubble capture={capture} size={40} />
                   <span className="inbox-text">
-                    <b className="inbox-name">{captureName(next)}</b>
+                    <b className="inbox-name">{captureName(next, ledger.aliases)}</b>
                     <span className="facts">
                       <FiledAs category={category} wallet={wallet} />
                     </span>

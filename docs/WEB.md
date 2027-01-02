@@ -116,6 +116,7 @@ Ignore everything on the separate MoniCat Design Archive canvas, including the r
 - A ⋯ shows only on the hovered or selected row, and right-click opens the same menu.
 - A key hint sits inside or touching the control it works (Done's Esc, the up chevron's K), never in a cluster to one side.
 - An item's detail opens in the side panel, Moni chat docks on the right and Add slides over, instead of sheets or pushed pages.
+- Renaming a bank alert's merchant, in Review or the transaction panel, names it on every payment from it, as on the phone, and Review and Home's review rows show that name.
 - Every passing message (saved, undone, failed, sent) is the one toast, bottom left, and a field shows no Saving or Saved of its own. A sent link's instructions, an offline banner and a filter's empty map stay inline, because they hold until something changes.
 - Chart tooltips follow the pointer, and a chart shows no legend and no value at rest.
 - Desktop pages scroll vertically and never squash a chart to fit the first screen.

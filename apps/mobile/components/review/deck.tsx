@@ -82,6 +82,7 @@ import {
   type FinanceTransaction,
   type RejectedProposal,
   compactWalletNames,
+  merchantKey,
   merchantName,
   type FinanceCategory,
   type FinanceWallet,
@@ -135,7 +136,7 @@ import {
 import { toCategoryTiles } from '@/lib/sheet/category-tiles';
 import { openSheet, type WalletOption } from '@/lib/sheet/sheet-store';
 import { likelySpot } from '@/lib/capture/place-search';
-import { listMerchantAliases } from '@/lib/supabase/merchant-aliases';
+import { listMerchantAliases, renameMerchant } from '@/lib/supabase/merchant-aliases';
 import { useCapturePlaces } from '@/lib/proposals/capture-place';
 import { listAwaitingReview } from '@/lib/supabase/proposed-transactions';
 import { tid } from '@/lib/test-ids';
@@ -164,7 +165,7 @@ const ignore = () => {};
 const UNDER_HANDLERS: ReviewCardHandlers = {
   onEdit: ignore,
   onCancelEdit: ignore,
-  onSaveMerchant: ignore,
+  onSaveMerchant: async () => {},
   onSaveAmount: ignore,
   onPickType: ignore,
   onPickCategory: ignore,
@@ -681,6 +682,21 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
     if (picked) setEdit(top.id, { place: picked });
   }, [top, shownPlace, capturedPlace, ledger, aliases, setEdit]);
 
+  /** An alert keeps the bank's text and its merchant takes the name, on every payment from it. */
+  const saveMerchant = useCallback(
+    async (name: string) => {
+      if (!top || name === displayName(top, edits[top.id] ?? {}, lookups)) return;
+      const key = top.sourceType === 'notification' ? merchantKey(top.merchant) : null;
+      if (!key) return setEdit(top.id, { merchant: name });
+      const putBack = await renameMerchant(key, name, lookups.aliases);
+      return {
+        text: `${top.merchant} is now ${name}`,
+        undo: () => void putBack().catch(() => showToast({ text: "Couldn't save the name.", tone: 'removed' })),
+      };
+    },
+    [top, edits, lookups, setEdit],
+  );
+
   const removePlace = useCallback(() => {
     if (!top) return;
     const { id } = top;
@@ -1005,7 +1021,7 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
     return {
       onEdit: (field: EditField) => send({ type: 'edit', field }),
       onCancelEdit: () => send({ type: 'endEdit' }),
-      onSaveMerchant: (merchant) => setEdit(top.id, { merchant }),
+      onSaveMerchant: saveMerchant,
       onSaveAmount: (amountMinor) => setEdit(top.id, { amountMinor }),
       onPickType: () => void pickType(),
       onPickCategory: () => void pickCategory(),
@@ -1022,7 +1038,7 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
       onPair: () => void pair(),
       onDecide: decideByAction,
     };
-  }, [top, edits, send, setEdit, pickType, pickCategory, pickWallet, pickPlace, removePlace, pair, decideByAction]);
+  }, [top, edits, send, setEdit, pickType, pickCategory, pickWallet, pickPlace, removePlace, saveMerchant, pair, decideByAction]);
 
   if (!top) {
     const approved = results.filter((o) => o.action === 'approve');

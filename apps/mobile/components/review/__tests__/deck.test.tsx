@@ -145,6 +145,7 @@ const store = jest.requireMock('@/lib/store') as Record<
   | 'wallets$'
   | 'transactions$'
   | 'proposedTransactions$'
+  | 'autoAddRules$'
   | 'categories$',
   Rows
 >;
@@ -1771,6 +1772,62 @@ describe('Review deck', () => {
 
     expect(screen.getByText('JAYA GROCER')).toBeTruthy();
     expect(screen.queryByText('GRAB')).toBeNull();
+  });
+
+  describe('renaming the merchant', () => {
+    const { merchantAliases$ } = jest.requireMock('@/lib/store') as { merchantAliases$: Rows };
+    const names = () =>
+      Object.values(merchantAliases$.peek())
+        .filter((row) => !row.deleted)
+        .map((row) => [row.raw_key, row.display_name]);
+    afterEach(() => merchantAliases$.set({}));
+
+    async function rename(name: string) {
+      await fireEvent.press(screen.getByTestId('review.merchant.edit'));
+      await fireEvent.changeText(screen.getByTestId('review.merchant.input'), name);
+      await fireEvent.press(screen.getByTestId('review.merchant.save'));
+      await act(async () => {});
+    }
+
+    it("names an alert's merchant everywhere, and the rule still matches the bank's next alert", async () => {
+      seed('p1', { merchant: 'FACEBK *PV4' });
+      await show(<ReviewScreen />);
+
+      await rename('Facebook Ads');
+
+      expect(screen.getByText('Facebook Ads')).toBeTruthy();
+      expect(names()).toEqual([['facebk', 'Facebook Ads']]);
+      await decide('approve');
+      expect(ledger()).toEqual([expect.objectContaining({ merchant: 'FACEBK *PV4' })]);
+      expect(Object.values(store.autoAddRules$.peek())).toEqual([
+        expect.objectContaining({ merchant_key: 'facebk' }),
+      ]);
+    });
+
+    it('goes back to the old name on Undo, and to the code when there was none', async () => {
+      seed('p1', { merchant: 'FACEBK *PV4' });
+      await show(<ReviewScreen />);
+
+      await rename('Facebook Ads');
+      await rename('Meta');
+      await act(async () => undoToast());
+      expect(names()).toEqual([['facebk', 'Facebook Ads']]);
+
+      await act(() => merchantAliases$.set({}));
+      await rename('Meta');
+      await act(async () => undoToast());
+      expect(names()).toEqual([]);
+      expect(screen.getByText('FACEBK *PV4')).toBeTruthy();
+    });
+
+    it('changes only this payment for a capture the user typed', async () => {
+      seed('p1', { source_type: 'text', source_app: null });
+      await show(<ReviewScreen />);
+      await rename('Lunch');
+      expect(names()).toEqual([]);
+      await decide('approve');
+      expect(ledger()).toEqual([expect.objectContaining({ merchant: 'Lunch' })]);
+    });
   });
 
   it('edits the amount in place, and Approve writes the edited amount', async () => {

@@ -19,7 +19,7 @@ import { rowWhen } from '@/lib/ledger/format';
 import type { Ledger } from '@/lib/ledger/use-ledger';
 import { useOnline } from '@/components/states/connection';
 import { Block } from '@/components/states/skeleton';
-import { RECENTLY_REVIEWED_HREF, reviewHref } from '@/lib/review-view';
+import { captureName, RECENTLY_REVIEWED_HREF, reviewHref } from '@/lib/review-view';
 
 const SHOWN = 3;
 
@@ -28,7 +28,7 @@ function waitingTotal(captures: readonly FinanceProposal[], currency: string): s
 }
 
 export function ReviewCard({ ledger }: { ledger: Ledger }) {
-  const { waiting, transactions, projection, walletNames, currency, calendar, now, wallets, userId } = ledger;
+  const { waiting, transactions, projection, walletNames, currency, calendar, now, wallets, userId, aliases } = ledger;
   const usual = usualCaptures(waiting, transactions);
   const online = useOnline();
   // With the drawer already open, the card's links change what it shows instead of stacking history.
@@ -39,7 +39,7 @@ export function ReviewCard({ ledger }: { ledger: Ledger }) {
     const ctx = planContext(userId);
     const view = reviewView(projection);
     commit(combine(captures.map((capture) => planReview(capture, { kind: 'approve' }, view, ctx))), (results) =>
-      results.length === 1 ? `${captures[0]!.merchant ?? 'Capture'} approved` : `${results.length} approved`,
+      results.length === 1 ? `${captureName(captures[0]!, aliases)} approved` : `${results.length} approved`,
     );
   };
   const pickWallet = (capture: FinanceProposal, walletId: string) => {
@@ -76,7 +76,7 @@ export function ReviewCard({ ledger }: { ledger: Ledger }) {
       <ul className="review-list" data-only="sidebar rail rail-one-column" hidden={!online}>
         {waiting.slice(0, SHOWN).map((capture) => {
           const category = capture.categoryId ? projection.categoriesById[capture.categoryId] : undefined;
-          const merchant = capture.merchant ?? capture.description ?? 'Capture';
+          const merchant = captureName(capture, aliases);
           const at = capture.transactionDate ?? capture.createdAt;
           return (
             <li key={capture.id} className="review-row" data-block="review-row">
@@ -124,7 +124,7 @@ export function ReviewCard({ ledger }: { ledger: Ledger }) {
         left.some((capture) => !capture.walletId) && (
           <span className="review-note motion-rise" data-only="sidebar rail rail-one-column" data-block="review-foot">
             <Glyph name="information-outline" size={18} />
-            {left.find((capture) => !capture.walletId)!.merchant ?? 'A capture'} needs a wallet before it can go in.
+            {captureName(left.find((capture) => !capture.walletId)!, aliases)} needs a wallet before it can go in.
           </span>
         )
       )}

@@ -36,6 +36,7 @@ import { splitByChat } from '@/lib/chat-agent';
 import { categoryChoices, suggestedCategories } from '@/lib/category-pick';
 import { splittable } from '@/lib/split';
 import { commit, planContext } from '@/lib/ledger/commit';
+import { nameAlertMerchant } from '@/lib/merchant-aliases';
 import { SOURCE_ICONS, SOURCE_LABELS, rowAmount, sourceOf } from '@/lib/ledger/format';
 import type { Ledger } from '@/lib/ledger/use-ledger';
 
@@ -101,8 +102,11 @@ export function DetailPane({
     setEditing(kind);
   };
   const commitDraft = () => {
-    if (editing === 'merchant' && draft.trim()) save({ merchant: draft.trim() }, 'Name saved');
-    else if (editing === 'amount') {
+    if (editing === 'merchant') {
+      const typed = draft.trim();
+      if (!typed || typed === row.title || (source === 'notification' && nameAlertMerchant(userId, transaction.merchant, typed))) return setEditing(null);
+      save({ merchant: typed }, 'Name saved');
+    } else if (editing === 'amount') {
       if (draft === amountDraft(transaction.amountMinor, transaction.currency)) return setEditing(null);
       const minor = parseTypedAmount(draft, transaction.currency);
       if (minor !== null) save({ amountMinor: minor }, 'Amount saved');

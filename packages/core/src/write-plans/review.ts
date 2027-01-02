@@ -261,11 +261,12 @@ export type SimilarRule = { merchantKey: string; sourceApp: string; walletId: st
 /**
  * The rule "Don't ask about similar" saves: this app's alerts from this merchant go straight to this
  * category and wallet. Only a bank alert with a merchant, a wallet and a category makes one, and never
- * a retyped capture: a rule has no type, so it would file the next alert under the misread one.
+ * a retyped capture: a rule has no type, so it would file the next alert under the misread one. It goes
+ * by the merchant as the alert wrote it, because the next alert writes it that way whatever it is renamed.
  */
 export function similarRule(proposal: ProposedTransaction, edits: ReviewEdits = {}): SimilarRule | null {
   const next = editedProposal(proposal, edits);
-  const key = merchantKey(next.merchant);
+  const key = merchantKey(proposal.merchant);
   if (edits.type !== undefined || next.sourceType !== 'notification' || !next.sourceApp || !key) return null;
   if (!next.walletId || !next.categoryId || next.type === 'transfer') return null;
   return { merchantKey: key, sourceApp: next.sourceApp, walletId: next.walletId, categoryId: next.categoryId };
