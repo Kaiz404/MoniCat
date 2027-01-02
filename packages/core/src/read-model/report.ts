@@ -15,7 +15,7 @@ import { newestFirst } from '../collections';
 import { formatMoney, monthShort } from '../glossary';
 import { countsAsSpending, spendOf } from '../ledger';
 import { monthRange } from './activity-filter';
-import { merchantName, topMerchants, type MerchantSpend } from './merchants';
+import { merchantGroups, merchantName, topMerchants, type MerchantSpend } from './merchants';
 import type { FinanceCategory, FinanceTransaction } from './types';
 
 type Aliases = readonly Pick<MerchantAlias, 'rawKey' | 'displayName'>[];
@@ -129,17 +129,20 @@ function byCategory(transactions: readonly FinanceTransaction[]): Map<string | n
   return totals;
 }
 
-function isInScope(transaction: FinanceTransaction, scope: SpendingScope, calendar: Calendar): boolean {
+function inScope(scope: SpendingScope, aliases: Aliases, calendar: Calendar): (transaction: FinanceTransaction) => boolean {
   switch (scope.kind) {
     case 'category':
-      return transaction.categoryId === scope.categoryId;
-    case 'merchant':
-      return (
-        (transaction.merchant ?? transaction.description) === scope.name &&
-        (scope.categoryId === undefined || transaction.categoryId === scope.categoryId)
-      );
+      return (transaction) => transaction.categoryId === scope.categoryId;
+    case 'merchant': {
+      const groups = merchantGroups(aliases);
+      const group = groups.named(scope.name);
+      return ({ merchant, description, categoryId }) => {
+        const text = merchant ?? description;
+        return !!text && groups.of(text) === group && (scope.categoryId === undefined || categoryId === scope.categoryId);
+      };
+    }
     case 'day':
-      return dayOf(transaction, calendar) === scope.day;
+      return (transaction) => dayOf(transaction, calendar) === scope.day;
   }
 }
 
@@ -156,8 +159,8 @@ export function spendingRows(
 ): FinanceTransaction[] {
   return transactions
     .filter((transaction) => countsAsSpending(transaction) && calendar.monthKey(transaction.transactionDate) === month)
+    .filter(inScope(scope, aliases, calendar))
     .map((transaction) => withName(transaction, aliases))
-    .filter((transaction) => isInScope(transaction, scope, calendar))
     .sort(newestFirst);
 }
 
@@ -185,17 +188,6 @@ function withName(transaction: FinanceTransaction, aliases: Aliases): FinanceTra
     : transaction;
 }
 
-function namedMonthSpend(
-  transactions: readonly FinanceTransaction[],
-  month: MonthKey,
-  currency: CurrencyCode,
-  aliases: Aliases,
-  calendar: Calendar,
-  categoryId?: string,
-): FinanceTransaction[] {
-  return monthSpend(transactions, month, currency, calendar, categoryId).map((transaction) => withName(transaction, aliases));
-}
-
 /** Every merchant a month's spending went to, all of it or one category's, biggest first, with the category of its newest payment. */
 export function monthMerchants(
   input: Pick<
@@ -203,20 +195,16 @@ export function monthMerchants(
     'month' | 'currency' | 'transactions' | 'categories' | 'aliases' | 'calendar'
   > & { categoryId?: string },
 ): ReportMerchant[] {
-  const current = namedMonthSpend(
+  const current = monthSpend(
     input.transactions,
     input.month,
     input.currency,
-    input.aliases,
     input.calendar,
     input.categoryId,
   );
   const categoriesById = new Map(input.categories.map((category) => [category.id, category]));
-  return topMerchants(current, Infinity).merchants.map((merchant) => {
-    const newest = current.find(
-      (transaction) => (transaction.merchant ?? transaction.description) === merchant.name,
-    );
-    const category = newest?.categoryId ? categoriesById.get(newest.categoryId) : undefined;
+  return topMerchants(current, input.aliases, Infinity).merchants.map((merchant) => {
+    const category = merchant.categoryId ? categoriesById.get(merchant.categoryId) : undefined;
     return { ...merchant, icon: category?.icon ?? null, color: category?.color ?? null };
   });
 }
@@ -307,8 +295,8 @@ export function readSpendingParams(
 }
 
 export function buildReport(input: ReportInput): Report {
-  const { month, currency, transactions, aliases, calendar } = input;
-  const current = namedMonthSpend(transactions, month, currency, aliases, calendar);
+  const { month, currency, transactions, calendar } = input;
+  const current = monthSpend(transactions, month, currency, calendar);
 
   const categoriesById = new Map(input.categories.map((category) => [category.id, category]));
   const categories = [...byCategory(current)]

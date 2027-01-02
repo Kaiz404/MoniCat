@@ -151,7 +151,7 @@ The store, writes and the new-table checklist are in [`.cursor/rules/mobile-expo
 
 - `components/budget/use-budget.ts` reads the rows into `moneyLedger`, and `buildMoneyMonth` (`@repo/core`) turns a month into spending, even pace, bills still due, what is left (D1) and every sentence the screens show.
 - The Month card is `CategoryRing` (`components/budget/category-ring.tsx`), laid out by `ringSegments`. Edit budgets (`app/budget/edit.tsx`) draws on the same ring. The monthly total is `preferences.monthly_budget`; without one the caps add up to it.
-- By category and Top merchants come from `buildReport` (`packages/core/src/read-model/report.ts`), whose rows add up to the total.
+- By category and Top merchants come from `buildReport` (`packages/core/src/read-model/report.ts`), whose rows add up to the total. A merchant is one row whatever reference the bank puts in its code (`merchantGroups` in `read-model/merchants.ts`); every list or count of one merchant's payments asks `merchantGroups`, never the exact text.
 - Ask Moni to suggest opens `/chat?suggest=…`; `lib/ai/chat/budget-ask.ts` asks the questions and `components/chat/budget-draft-card.tsx` sets the amount.
 - Bills come from `selectUpcomingBills` (`@repo/core`). The bill page (`app/bill/[seriesKey].tsx`) and New bill (`app/bill/new.tsx`) write through `lib/supabase/recurring-overrides.ts`.
 - Bill reminders: `syncBillReminders` (`lib/notifications/bill-reminder.ts`) makes the phone's scheduled notifications match the plan, rerun by `components/budget/bill-reminder-sync.tsx` in the tabs layout. Each bill keeps its soonest reminder still ahead, at 9:00 am the day before.

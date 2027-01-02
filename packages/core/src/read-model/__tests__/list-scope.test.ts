@@ -57,11 +57,16 @@ const rows = [
   row('grab-1', '2026-10-03T08:00:00+08:00', { merchant: 'GRAB' }),
   row('grab-2', '2026-10-09T08:00:00+08:00', { merchant: 'Grab' }),
   row('grab-sep', '2026-09-09T08:00:00+08:00', { merchant: 'Grab' }),
+  row('ads-1', '2026-10-04T08:00:00+08:00', { merchant: 'FACEBK *PVMLWLSXD4' }),
+  row('ads-2', '2026-10-05T08:00:00+08:00', { merchant: 'FACEBK *9XK2LQ81A4' }),
+  row('ads-typed', '2026-10-06T08:00:00+08:00', { merchant: 'facebook' }),
   row('grab-refund', '2026-10-10T08:00:00+08:00', { merchant: 'Grab', type: 'income' }),
 ];
 
+const ALIASES = [{ rawKey: 'facebk', displayName: 'Facebook' }];
+
 const ids = (scope: ListScope, calendar: Calendar = KL) =>
-  scopedRows(scope, rows, 'MYR', NOW, calendar).rows.map((item) => item.id);
+  scopedRows(scope, rows, ALIASES, 'MYR', NOW, calendar).rows.map((item) => item.id);
 
 describe('list scope params', () => {
   it.each<ListScope>([
@@ -97,6 +102,15 @@ describe('scopedRows', () => {
     expect(
       ids({ kind: 'merchant', merchant: 'Grab', type: 'expense', currency: 'MYR', month: '2026-10' }),
     ).toEqual(['grab-2', 'grab-1']);
+  });
+
+  it('keeps every code of a named merchant, and the payment typed under its name', () => {
+    for (const merchant of ['Facebook', 'FACEBK *PVMLWLSXD4'])
+      expect(ids({ kind: 'merchant', merchant, type: 'expense', currency: 'MYR', month: '2026-10' })).toEqual([
+        'ads-typed',
+        'ads-2',
+        'ads-1',
+      ]);
   });
 
   it('lists nothing for a place or bill that is gone', () => {

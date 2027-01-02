@@ -1,8 +1,9 @@
-import { transactionTypeSchema, type TransactionType } from '@repo/types';
+import { transactionTypeSchema, type MerchantAlias, type TransactionType } from '@repo/types';
 
 import { type Calendar, isMonthKey, type MonthKey } from '../calendar';
 import { newestFirst } from '../collections';
 import { billPayments } from '../money-month/bills';
+import { merchantGroups } from './merchants';
 import { groupPlaces, placeRange, readMapFilters } from './places';
 import type { FinanceTransaction } from './types';
 
@@ -100,6 +101,7 @@ export function inCategory(
 export function scopedRows(
   scope: ListScope,
   transactions: readonly FinanceTransaction[],
+  aliases: readonly Pick<MerchantAlias, 'rawKey' | 'displayName'>[],
   mainCurrency: string,
   now: Date,
   calendar: Calendar,
@@ -110,12 +112,14 @@ export function scopedRows(
       return { rows, currency: rows[0]?.currency ?? mainCurrency };
     }
     case 'merchant': {
-      const key = scope.merchant.toLowerCase();
+      const groups = merchantGroups(aliases);
+      const group = groups.named(scope.merchant);
       return {
         rows: transactions
           .filter(
             (row) =>
-              row.merchant?.toLowerCase() === key &&
+              row.merchant !== null &&
+              groups.of(row.merchant) === group &&
               row.type === scope.type &&
               calendar.monthKey(row.transactionDate) === scope.month,
           )

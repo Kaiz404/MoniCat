@@ -86,11 +86,11 @@ describe('your share', () => {
   });
 
   it('counts your share in the merchant list, the category breakdown and the biggest payment', () => {
-    expect(topMerchants(transactions, 5).merchants).toEqual([
-      { name: 'Kopi', payments: 2, spentMinor: 6200, walletId: 'maybank' },
-      { name: 'Kedai Laut', payments: 1, spentMinor: 4660, walletId: 'maybank' },
+    expect(topMerchants(transactions, [], 5).merchants).toEqual([
+      { name: 'Kopi', payments: 2, spentMinor: 6200, walletId: 'maybank', categoryId: 'food' },
+      { name: 'Kedai Laut', payments: 1, spentMinor: 4660, walletId: 'maybank', categoryId: 'food' },
     ]);
-    expect(categoryBreakdown(transactions, KL, 1)).toEqual({
+    expect(categoryBreakdown(transactions, [], KL, 1)).toEqual({
       daysWithSpending: 2,
       payments: 3,
       perPaymentMinor: 3620,

@@ -86,12 +86,12 @@ export default function CategoryBudgetScreen() {
   const proposals = useValue(pendingProposals$(data.userId));
 
   const spend = useMemo(
-    () =>
-      withMerchantNames(
-        monthSpend(data.transactions, month, currency, deviceCalendar, params.categoryId),
-        data.aliases,
-      ),
-    [data.transactions, data.aliases, month, currency, params.categoryId],
+    () => monthSpend(data.transactions, month, currency, deviceCalendar, params.categoryId),
+    [data.transactions, month, currency, params.categoryId],
+  );
+  const latestRows = useMemo(
+    () => withMerchantNames(spend.slice(0, SHOWN_ROWS), data.aliases),
+    [spend, data.aliases],
   );
   const { toName } = useMerchantNames();
   const { series, chartSeries } = useMemo(() => {
@@ -103,8 +103,8 @@ export default function CategoryBudgetScreen() {
   }, [spend, month, now]);
   const spentMinor = series[series.length - 1] ?? (0 as MinorAmount);
   const { merchants, count: merchantCount } = useMemo(
-    () => topMerchants(spend, 3),
-    [spend],
+    () => topMerchants(spend, data.aliases, 3),
+    [spend, data.aliases],
   );
   const pending = proposals.filter(
     (proposal) =>
@@ -405,7 +405,7 @@ export default function CategoryBudgetScreen() {
                   }
                 />
               ))}
-              {spend.slice(0, SHOWN_ROWS).map((transaction) => (
+              {latestRows.map((transaction) => (
                 <TransactionRow
                   key={transaction.id}
                   testID={tid(

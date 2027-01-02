@@ -83,11 +83,12 @@ function ScopedList({
       scopedRows(
         scope,
         all,
+        aliases,
         mainCurrency,
         new Date(),
         deviceCalendar,
       ),
-    [scope, all, mainCurrency],
+    [scope, all, aliases, mainCurrency],
   );
   const named = useMemo(
     () => withMerchantNames(rows, aliases),

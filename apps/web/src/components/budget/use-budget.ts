@@ -50,10 +50,11 @@ export function useBudget(source: Ledger, requested: string | null, setup: boole
         )
         .sort((a, b) => b.transactionDate.localeCompare(a.transactionDate));
     const categoryDetail = (categoryId: string) => {
-      const payments = monthSpend(categoryId).map((payment) => ({ ...payment, merchant: merchantName(payment.merchant, aliases) }));
+      const raw = monthSpend(categoryId);
+      const payments = raw.map((payment) => ({ ...payment, merchant: merchantName(payment.merchant, aliases) }));
       return {
-        breakdown: categoryBreakdown(payments, calendar, Infinity),
-        merchants: topMerchants(payments, Infinity).merchants,
+        breakdown: categoryBreakdown(raw, aliases, calendar, Infinity),
+        merchants: topMerchants(raw, aliases, Infinity).merchants,
         monthDays: money.throughDay,
         biggest: biggestPayment(payments, calendar),
       };

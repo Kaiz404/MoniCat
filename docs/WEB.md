@@ -121,7 +121,7 @@ Ignore everything on the separate MoniCat Design Archive canvas, including the r
 - Chart tooltips follow the pointer, and a chart shows no legend and no value at rest.
 - Desktop pages scroll vertically and never squash a chart to fit the first screen.
 - The seams resize: the side panel's left edge (leaving at least 520 of the page), Moni chat's (up to half the window) and the Activity table's column edges drag wider or narrower, take the arrow keys when focused, reset on a double click or Enter, and are remembered per browser. A long name in a side panel's title wraps to two lines before it truncates, with the full text on hover in the table.
-- Budget's category pane (`W3-BudgetCategory`) adds By merchant and By wallet, from `categoryBreakdown`, `topMerchants` and `category-figures.ts` in `@repo/core`. The portrait web shows the six months and By merchant; By wallet is for landscape.
+- Budget's category pane (`W3-BudgetCategory`) adds By merchant and By wallet, from `categoryBreakdown`, `topMerchants` and `category-figures.ts` in `@repo/core`; both merchant lists add up every code of one merchant (`merchantGroups`). The portrait web shows the six months and By merchant; By wallet is for landscape.
 - All wallets adds a This month column, what is in your wallets beside what is owed on cards, and Download CSV. A wallet adds Open in Activity and edits its amount in place.
 - Moni the cat on the web only breathes, blinks and hops (`Cat`'s `alive` and `hop`, CSS over `catLiveSvg`). The ear twitch, coin toss, peek, finger-following eyes and tap reactions stay on the phone, where touch drives them.
 

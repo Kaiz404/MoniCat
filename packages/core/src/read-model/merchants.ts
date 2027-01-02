@@ -18,12 +18,20 @@ export function merchantKey(merchant: string | null): string | null {
   return key;
 }
 
+/** A processor's letters-only reference, like the "PVMLWLSX" of "FACEBK *PVMLWLSX": no name that long has at most one vowel. */
+const LETTER_REFERENCE = /^(?=[a-z]{8,}$)[^aeiouy]*[aeiouy]?[^aeiouy]*$/i;
+
+/** The merchant before a star that a reference follows; null when the star joins two parts of a name. */
+function beforeReference(text: string): string | null {
+  const star = text.indexOf('*');
+  if (star <= 0) return null;
+  const next = text.slice(star + 1).trim().split(/\s+/)[0] ?? '';
+  return /\d/.test(next) || LETTER_REFERENCE.test(next) ? text.slice(0, star) : null;
+}
+
 function readMerchantKey(merchant: string): string | null {
   const text = merchant.toLowerCase();
-  const star = text.indexOf('*');
-  const afterStar = star < 0 ? '' : (text.slice(star + 1).trim().split(/\s+/)[0] ?? '');
-  const name = star > 0 && /\d/.test(afterStar) ? text.slice(0, star) : text.replace(/\*/g, ' ');
-  const key = name
+  const key = (beforeReference(text) ?? text.replace(/\*/g, ' '))
     .split(/\s+/)
     .filter((token) => !/\d/.test(token))
     .join(' ')
@@ -33,49 +41,114 @@ function readMerchantKey(merchant: string): string | null {
   return key || null;
 }
 
+/** "GRAB*1234 KL" reads "GRAB" and "7-ELEVEN 2201" reads "7-ELEVEN": a short number stays, as in "99 SPEEDMART". */
+function withoutReferences(raw: string): string {
+  const reference = (token: string) =>
+    /\d\D*\d\D*\d/.test(token) || (/\d\D*\d/.test(token) && /[a-z]/i.test(token) && !/[a-z]{4}/i.test(token));
+  const tokens = (beforeReference(raw) ?? raw).trim().split(/\s+/);
+  return tokens.filter((token, index) => index === 0 || !reference(token)).join(' ') || raw;
+}
+
+const plain = (name: string) => name.trim().toLowerCase();
+
+/** A name the user typed keeps its short number: "Tower 1" and "Tower 2" are two merchants, "TOWER 1123" is a code. */
+function hasOwnNumber(text: string): boolean {
+  return (
+    /\d/.test(text) &&
+    /[a-z]/.test(text) &&
+    !text.includes('*') &&
+    text.split(/\s+/).every((token) => !/\d/.test(token) || /^\d{1,2}$/.test(token))
+  );
+}
+
+type Aliases = readonly Pick<MerchantAlias, 'rawKey' | 'displayName'>[];
+
+export type MerchantGroups = {
+  /** The merchant a payment's own text belongs to: one id for every code of it. */
+  of: (text: string) => string;
+  /** The merchant a list row's name stands for, as a link carries it. */
+  named: (name: string) => string;
+};
+
+/**
+ * Tells which payments went to one merchant. Codes the user gave one name are one merchant, and so
+ * is a payment typed under that name; codes with no name are one merchant when only their
+ * references differ. Two names the user gave stay two, even when only a number tells them apart.
+ */
+export function merchantGroups(aliases: Aliases): MerchantGroups {
+  const nameByKey = new Map(aliases.map((alias) => [alias.rawKey, alias.displayName]));
+  const given = new Set(aliases.map((alias) => plain(alias.displayName)));
+  const byName = (name: string) => (/\d/.test(name) ? plain(name) : (merchantKey(name) ?? plain(name)));
+  const byText = (text: string) => {
+    if (given.has(plain(text)) || hasOwnNumber(text)) return byName(text);
+    return merchantKey(text) ?? plain(withoutReferences(text));
+  };
+  const byKey = (text: string) => {
+    const name = nameByKey.get(merchantKey(text) ?? '');
+    return name === undefined ? null : byName(name);
+  };
+  return {
+    of: (text) => byKey(text) ?? byText(text),
+    named: (name) => (given.has(plain(name)) ? byName(name) : (byKey(name) ?? byText(name))),
+  };
+}
+
 export function merchantName(
   raw: string | null,
-  aliases: readonly Pick<MerchantAlias, 'rawKey' | 'displayName'>[],
+  aliases: Aliases,
 ): string | null {
   const key = merchantKey(raw);
   return (key && aliases.find((alias) => alias.rawKey === key)?.displayName) || raw;
 }
 
 export type MerchantSpend = {
+  /** The user's name for it, else the bank's text, less its references once several codes add up. */
   name: string;
   payments: number;
   spentMinor: MinorAmount;
   /** The wallet most of these payments came from. */
   walletId: string;
+  /** The category of its newest payment. */
+  categoryId: string | null;
 };
 
-/** The biggest merchants among some spending, by total. */
+/** The biggest merchants among some spending, by total. Pass the payments under the bank's own text. */
 export function topMerchants(
   transactions: readonly FinanceTransaction[],
+  aliases: Aliases,
   limit: number,
 ): { merchants: MerchantSpend[]; count: number } {
-  const byName = new Map<string, MerchantSpend & { wallets: Map<string, number> }>();
+  const groups = merchantGroups(aliases);
+  const byGroup = new Map<
+    string,
+    { newest: FinanceTransaction; names: Set<string>; payments: number; spentMinor: number; wallets: Map<string, number> }
+  >();
   for (const transaction of transactions) {
-    const name = transaction.merchant ?? transaction.description;
-    if (!name) continue;
-    const entry = byName.get(name) ?? {
-      name,
-      payments: 0,
-      spentMinor: 0 as MinorAmount,
-      walletId: transaction.walletId,
-      wallets: new Map<string, number>(),
-    };
+    const text = transaction.merchant ?? transaction.description;
+    if (!text) continue;
+    const group = groups.of(text);
+    let entry = byGroup.get(group);
+    if (!entry)
+      byGroup.set(group, (entry = { newest: transaction, names: new Set(), payments: 0, spentMinor: 0, wallets: new Map() }));
+    if (transaction.transactionDate > entry.newest.transactionDate) entry.newest = transaction;
+    entry.names.add(merchantName(text, aliases) ?? text);
     entry.payments += 1;
-    entry.spentMinor = (entry.spentMinor + Number(spendOf(transaction))) as MinorAmount;
+    entry.spentMinor += Number(spendOf(transaction));
     entry.wallets.set(transaction.walletId, (entry.wallets.get(transaction.walletId) ?? 0) + 1);
-    byName.set(name, entry);
   }
-  const merchants = [...byName.values()]
-    .sort((a, b) => b.spentMinor - a.spentMinor || a.name.localeCompare(b.name))
-    .map(({ wallets, ...merchant }) => ({
-      ...merchant,
-      walletId: [...wallets.entries()].sort((a, b) => b[1] - a[1])[0]![0],
-    }));
+  const merchants = [...byGroup.values()]
+    .map(({ newest, names, payments, spentMinor, wallets }): MerchantSpend => {
+      const text = (newest.merchant ?? newest.description)!;
+      const name = merchantName(text, aliases)!;
+      return {
+        name: names.size === 1 || name !== text ? name : withoutReferences(text),
+        payments,
+        spentMinor: spentMinor as MinorAmount,
+        walletId: topWallet(wallets)!,
+        categoryId: newest.categoryId,
+      };
+    })
+    .sort((a, b) => b.spentMinor - a.spentMinor || a.name.localeCompare(b.name));
   return { merchants: merchants.slice(0, limit), count: merchants.length };
 }
 
@@ -142,7 +215,7 @@ function topWallet(wallets: Map<string, number>): string | null {
  */
 export function merchantNameList(
   payments: readonly MerchantPayment[],
-  aliases: readonly Pick<MerchantAlias, 'rawKey' | 'displayName'>[],
+  aliases: Aliases,
   walletNames: Record<string, string>,
 ): { toName: MerchantEntry[]; named: MerchantEntry[] } {
   const tallies = new Map<string, Tally>();

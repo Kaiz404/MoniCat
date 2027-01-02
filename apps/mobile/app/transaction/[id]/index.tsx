@@ -77,6 +77,7 @@ import { resolveTransactionIcon } from '@/lib/transactions/icon';
 import {
   canSplitBill,
   listParams,
+  merchantGroups,
   merchantKey,
   merchantName,
   groupPlaces,
@@ -247,15 +248,17 @@ function Detail({ transaction: tx }: { transaction: FinanceTransaction }) {
   const sameMerchant = useMemo(() => {
     if (!tx.merchant || transfer) return [];
     const month = deviceCalendar.monthKey(tx.transactionDate);
-    const key = tx.merchant.toLowerCase();
+    const groups = merchantGroups(aliases);
+    const group = groups.of(tx.merchant);
     return all.filter(
       (row) =>
-        row.merchant?.toLowerCase() === key &&
+        row.merchant !== null &&
+        groups.of(row.merchant) === group &&
         row.currency === tx.currency &&
         row.type === tx.type &&
         deviceCalendar.monthKey(row.transactionDate) === month,
     );
-  }, [all, tx, transfer]);
+  }, [all, tx, transfer, aliases]);
   const place = useMemo(
     () =>
       tx.locationLatitude === null
@@ -504,7 +507,7 @@ function Detail({ transaction: tx }: { transaction: FinanceTransaction }) {
                 pathname: '/transactions',
                 params: listParams(title, {
                   kind: 'merchant',
-                  merchant: tx.merchant ?? title,
+                  merchant: merchantName(tx.merchant, aliases) ?? title,
                   type: tx.type,
                   currency: tx.currency,
                   month: deviceCalendar.monthKey(tx.transactionDate),

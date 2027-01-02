@@ -185,7 +185,7 @@ describe('spendingRows', () => {
       [2, 10000],
     ]);
     expect(grab.map((row) => row.merchant)).toEqual(['Grab ride', 'Grab ride']);
-    expect(rows({ kind: 'merchant', name: 'GRAB*1234 KL' })).toEqual([]);
+    expect(shown(rows({ kind: 'merchant', name: 'GRAB*1234 KL' }))).toEqual(shown(grab));
   });
 
   it('finds a merchant named only by its description', () => {

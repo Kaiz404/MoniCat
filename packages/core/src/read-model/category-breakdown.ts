@@ -1,4 +1,4 @@
-import type { MinorAmount } from '@repo/types';
+import type { MerchantAlias, MinorAmount } from '@repo/types';
 
 import type { Calendar } from '../calendar';
 import { compareKeys } from '../collections';
@@ -21,11 +21,12 @@ export type CategoryBreakdown = {
 };
 
 /**
- * The split of a category's payments for one month. Pass them under the user's merchant names;
- * `merchantLimit` merchants show by name and the rest fold into `otherMinor`.
+ * The split of a category's payments for one month: `merchantLimit` merchants show by name and the
+ * rest fold into `otherMinor`.
  */
 export function categoryBreakdown(
   payments: readonly FinanceTransaction[],
+  aliases: readonly Pick<MerchantAlias, 'rawKey' | 'displayName'>[],
   calendar: Calendar,
   merchantLimit: number,
 ): CategoryBreakdown {
@@ -38,7 +39,7 @@ export function categoryBreakdown(
     wallets.set(payment.walletId, (wallets.get(payment.walletId) ?? 0) + amount);
     total += amount;
   }
-  const merchants = topMerchants(payments, merchantLimit).merchants.map((merchant) => ({
+  const merchants = topMerchants(payments, aliases, merchantLimit).merchants.map((merchant) => ({
     key: merchant.name,
     spentMinor: merchant.spentMinor,
   }));

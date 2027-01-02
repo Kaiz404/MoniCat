@@ -54,7 +54,7 @@ describe('categoryBreakdown', () => {
   ];
 
   it('splits payments by merchant and wallet, folding the smaller merchants into the rest', () => {
-    expect(categoryBreakdown(october, KL, 2)).toEqual({
+    expect(categoryBreakdown(october, [], KL, 2)).toEqual({
       daysWithSpending: 3,
       payments: 5,
       perPaymentMinor: 1080,
@@ -72,11 +72,11 @@ describe('categoryBreakdown', () => {
 
   it('counts the days with spending in the zone it is given', () => {
     const overKlMidnight = [spend('2026-10-18T15:30:00.000Z', 500), spend('2026-10-18T16:30:00.000Z', 500)];
-    expect(categoryBreakdown(overKlMidnight, KL, 3).daysWithSpending).toBe(2);
-    expect(categoryBreakdown(overKlMidnight, LONDON, 3).daysWithSpending).toBe(1);
+    expect(categoryBreakdown(overKlMidnight, [], KL, 3).daysWithSpending).toBe(2);
+    expect(categoryBreakdown(overKlMidnight, [], LONDON, 3).daysWithSpending).toBe(1);
   });
 
   it('has no average payment with no payments', () => {
-    expect(categoryBreakdown([], KL, 3)).toMatchObject({ payments: 0, perPaymentMinor: null, otherMinor: 0, wallets: [] });
+    expect(categoryBreakdown([], [], KL, 3)).toMatchObject({ payments: 0, perPaymentMinor: null, otherMinor: 0, wallets: [] });
   });
 });
