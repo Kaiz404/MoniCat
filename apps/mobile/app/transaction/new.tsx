@@ -388,6 +388,7 @@ export default function TypeItScreen() {
         currency: wallet.currency,
         amountMinor: amount.minor,
         merchant: note.trim() || null,
+        categoryId: category?.id ?? null,
         at: transactionDate,
       },
       await getLedgerEntries(),

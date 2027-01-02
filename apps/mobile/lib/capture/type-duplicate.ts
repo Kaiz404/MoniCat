@@ -6,14 +6,24 @@ import { deviceCalendar } from '@/lib/dates/device-calendar';
 
 const TYPED_DUPLICATE_WINDOW_MS = 3 * 24 * 60 * 60 * 1000;
 
-/** With no shop typed, only the same wallet counts, so a bare RM12 does not match every RM12. */
+const dayOf = (entry: LedgerEntry) => deviceCalendar.dayKey(new Date(entry.at));
+
+/**
+ * With no shop typed, only the same wallet, day and category count, so a bare RM10 of transport is
+ * not the RM10 lunch of the day before. A row with no category yet could be any.
+ */
 export function findTypedDuplicate(
   draft: LedgerEntry,
   existing: readonly LedgerEntry[],
 ): LedgerEntry | null {
   const pool = draft.merchant
     ? existing
-    : existing.filter((entry) => entry.walletId === draft.walletId);
+    : existing.filter(
+        (entry) =>
+          entry.walletId === draft.walletId &&
+          dayOf(entry) === dayOf(draft) &&
+          (!entry.categoryId || !draft.categoryId || entry.categoryId === draft.categoryId),
+      );
   const match = findDuplicate(draft, pool, {
     samePurchaseWindowMs: TYPED_DUPLICATE_WINDOW_MS,
   });

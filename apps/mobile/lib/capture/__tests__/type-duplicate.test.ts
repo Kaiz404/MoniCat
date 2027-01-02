@@ -39,13 +39,15 @@ describe('typed duplicate', () => {
     ).toBeNull();
   });
 
-  it('with no shop typed, matches only the same wallet', () => {
-    const bare = { ...draft, merchant: null };
+  it('with no shop typed, matches only the same wallet, day and category', () => {
+    const bare = { ...draft, merchant: null, categoryId: 'transport' };
+    const today = { ...grab, at: hoursAgo(2), categoryId: 'transport' };
 
-    expect(findTypedDuplicate(bare, [grab])?.id).toBe('grab');
-    expect(
-      findTypedDuplicate(bare, [{ ...grab, walletId: 'cash' }]),
-    ).toBeNull();
+    expect(findTypedDuplicate(bare, [today])?.id).toBe('grab');
+    expect(findTypedDuplicate(bare, [{ ...today, categoryId: null }])?.id).toBe('grab');
+    expect(findTypedDuplicate(bare, [{ ...today, categoryId: 'food' }])).toBeNull();
+    expect(findTypedDuplicate(bare, [{ ...today, at: hoursAgo(26) }])).toBeNull();
+    expect(findTypedDuplicate(bare, [{ ...today, walletId: 'cash' }])).toBeNull();
   });
 
   it('words a waiting notification capture as the board does', () => {

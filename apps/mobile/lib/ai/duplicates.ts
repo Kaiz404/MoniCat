@@ -22,6 +22,7 @@ export type LedgerEntry = {
   currency: string;
   amountMinor: number | null;
   merchant: string | null;
+  categoryId?: string | null;
   at: string;
   fromAlert?: boolean;
   /** `alertKey` of the notification it came from. */
