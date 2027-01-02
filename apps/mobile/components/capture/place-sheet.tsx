@@ -312,12 +312,13 @@ export function PlaceSheet({
       ? { ...request.start, shop: null, naming: false }
       : null,
   );
+  const opensAt = request.start ?? request.near ?? null;
   const initialRegion = useMemo(
-    () => (request.start ? regionAt(request.start) : FALLBACK_REGION),
-    [request.start],
+    () => (opensAt ? regionAt(opensAt) : FALLBACK_REGION),
+    [opensAt],
   );
 
-  const centre: LatLng | null = spot ?? request.start;
+  const centre: LatLng | null = spot ?? opensAt;
   const searching = query.trim().length > 0;
   const own = useMemo(
     () => searchPastPlaces(query, request.past),

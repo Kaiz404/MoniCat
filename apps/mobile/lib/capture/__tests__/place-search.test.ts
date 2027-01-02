@@ -1,6 +1,6 @@
 import type { CurrencyCode } from '@repo/types';
 
-import { nearPlaces, searchPastPlaces, searchRows } from '@/lib/capture/place-search';
+import { likelySpot, nearPlaces, searchPastPlaces, searchRows } from '@/lib/capture/place-search';
 import type { FinanceTransaction } from '@repo/core';
 import { expense } from '@/lib/wallets/__tests__/balance-fixture';
 
@@ -184,5 +184,20 @@ describe('the search list', () => {
         }),
       ),
     ).toEqual(['own', 'google:p2']);
+  });
+});
+
+describe('where a map opens for a payment with no place', () => {
+  it('is the last place paid at this merchant, whatever its reference', () => {
+    expect(likelySpot('MAMAK CORNER 7781', rows)).toEqual({ latitude: MONT_KIARA, longitude: LNG });
+  });
+
+  it('is the last place paid anywhere for a new merchant or none', () => {
+    expect(likelySpot('Somewhere new', rows)).toEqual({ latitude: BANGSAR, longitude: LNG });
+    expect(likelySpot(null, rows)).toEqual({ latitude: BANGSAR, longitude: LNG });
+  });
+
+  it('is nowhere before any payment has a place', () => {
+    expect(likelySpot('Mamak Ali', [])).toBeNull();
   });
 });

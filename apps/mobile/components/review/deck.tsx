@@ -134,6 +134,7 @@ import {
 } from '@/lib/proposals/review-card-state';
 import { toCategoryTiles } from '@/lib/sheet/category-tiles';
 import { openSheet, type WalletOption } from '@/lib/sheet/sheet-store';
+import { likelySpot } from '@/lib/capture/place-search';
 import { listMerchantAliases } from '@/lib/supabase/merchant-aliases';
 import { useCapturePlaces } from '@/lib/proposals/capture-place';
 import { listAwaitingReview } from '@/lib/supabase/proposed-transactions';
@@ -170,6 +171,7 @@ const UNDER_HANDLERS: ReviewCardHandlers = {
   onPickWallet: ignore,
   onPickDestination: ignore,
   onPickPlace: ignore,
+  onRemovePlace: ignore,
   onToggleSimilar: ignore,
   onPair: ignore,
   onDecide: ignore,
@@ -574,7 +576,7 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
     () => Object.fromEntries(Object.entries(edits).map(([id, own]) => [id, own.place])),
     [edits],
   );
-  const placeOf = useCapturePlaces([top, under], picks, memories);
+  const { shownPlace, capturedPlace } = useCapturePlaces([top, under], picks, memories);
 
   const ledgerById = useMemo(
     () => ({ transactionsById: Object.fromEntries(ledger.map((row: FinanceTransaction) => [row.id, row])) }),
@@ -672,11 +674,24 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
     if (!top) return;
     const picked = await openSheet({
       kind: 'place',
-      start: placeOf(top)?.saved ?? null,
+      start: (shownPlace(top) ?? capturedPlace(top))?.saved ?? null,
+      near: likelySpot(top.merchant, ledger),
       past: { transactions: ledger, currency: top.currency, aliases },
     });
     if (picked) setEdit(top.id, { place: picked });
-  }, [top, placeOf, ledger, aliases, setEdit]);
+  }, [top, shownPlace, capturedPlace, ledger, aliases, setEdit]);
+
+  const removePlace = useCallback(() => {
+    if (!top) return;
+    const { id } = top;
+    const before = edits[id]?.place;
+    setEdit(id, { place: { kind: 'off' } });
+    showToast({
+      text: 'Location removed',
+      icon: 'map-marker-off-outline',
+      undo: () => setEdit(id, { place: before }),
+    });
+  }, [top, edits, setEdit]);
 
   const pickType = useCallback(async () => {
     if (!top) return;
@@ -787,7 +802,8 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
         sourceLabel: captureSourceLabel(proposal),
         time: captureTime(capturedAt),
         ago: daysAgo(deviceCalendar.dayKey(capturedAt), deviceCalendar.dayKey(new Date())),
-        place: placeOf(proposal),
+        place: shownPlace(proposal),
+        placeRemoved: own.place?.kind === 'off',
         status: reviewStatus({
           hasWallet: !!walletId,
           paired: !!proposal.pairing,
@@ -814,7 +830,7 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
             : null,
       };
     },
-    [edits, categories, duplicates, wallets, lookups, ledger, placeOf, receiptPaymentOf],
+    [edits, categories, duplicates, wallets, lookups, ledger, shownPlace, receiptPaymentOf],
   );
   const model = useMemo(() => (top ? modelOf(top) : null), [top, modelOf]);
   const underModel = useMemo(() => (under ? modelOf(under) : null), [under, modelOf]);
@@ -834,7 +850,7 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
       const own = edits[proposal.id] ?? {};
       let result: ReviewResult;
       if (decision === 'approve') {
-        result = await approve(proposal, { ...own, walletId: walletIdOf(proposal, own, wallets), similar: keepsSimilar }, placeOf(proposal));
+        result = await approve(proposal, { ...own, walletId: walletIdOf(proposal, own, wallets), similar: keepsSimilar }, shownPlace(proposal));
       } else {
         result = await notMine(proposal);
       }
@@ -850,7 +866,7 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
       snapBack();
       if (result.status === 'needsInput') void pickWallet(result.field);
     },
-    [top, edits, wallets, placeOf, keepsSimilar, setLeaving, send, decide, toast, finishExit, snapBack, pickWallet],
+    [top, edits, wallets, shownPlace, keepsSimilar, setLeaving, send, decide, toast, finishExit, snapBack, pickWallet],
   );
 
   const pair = useCallback(async () => {
@@ -996,6 +1012,7 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
       onPickWallet: () => void pickWallet('wallet'),
       onPickDestination: () => void pickWallet('destination'),
       onPickPlace: () => void pickPlace(),
+      onRemovePlace: removePlace,
       onToggleSimilar: () => {
         const next = edits[top.id]?.similar === false;
         if (next) haptics.toggleOn();
@@ -1005,7 +1022,7 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
       onPair: () => void pair(),
       onDecide: decideByAction,
     };
-  }, [top, edits, send, setEdit, pickType, pickCategory, pickWallet, pickPlace, pair, decideByAction]);
+  }, [top, edits, send, setEdit, pickType, pickCategory, pickWallet, pickPlace, removePlace, pair, decideByAction]);
 
   if (!top) {
     const approved = results.filter((o) => o.action === 'approve');

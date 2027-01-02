@@ -47,6 +47,7 @@ function memoryFor(proposal: ProposedTransaction, spot: LocationSnapshot, memori
   return rememberedPlace(memories, { spot, merchantKey: merchantKey(proposal.merchant) });
 }
 
+/** `shownPlace` is the card's place, its pick applied; `capturedPlace` is the one it came with. */
 export function useCapturePlaces(
   shown: readonly (ProposedTransaction | undefined)[],
   picks: Readonly<Record<string, PlacePick | undefined>>,
@@ -86,13 +87,8 @@ export function useCapturePlaces(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ids, memories]);
 
-  return useCallback(
+  const capturedPlace = useCallback(
     (proposal: ProposedTransaction): CapturePlace | null => {
-      const pick = picks[proposal.id];
-      if (pick?.kind === 'off') return null;
-      if (pick?.kind === 'chosen') {
-        return placeOf(pick.place, capturePlaceLine(pick.place, null)!, 'picked');
-      }
       const snapshot = getProposalLocationSnapshot(proposal.id);
       if (!snapshot) return null;
       const memory = memoryFor(proposal, snapshot, memories);
@@ -108,6 +104,17 @@ export function useCapturePlaces(
         'spot',
       );
     },
-    [picks, memories, named, fetched],
+    [memories, named, fetched],
   );
+
+  const shownPlace = useCallback(
+    (proposal: ProposedTransaction): CapturePlace | null => {
+      const pick = picks[proposal.id];
+      if (pick?.kind === 'off') return null;
+      return pick ? placeOf(pick.place, capturePlaceLine(pick.place, null)!, 'picked') : capturedPlace(proposal);
+    },
+    [picks, capturedPlace],
+  );
+
+  return { capturedPlace, shownPlace };
 }

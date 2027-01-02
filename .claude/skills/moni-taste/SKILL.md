@@ -50,6 +50,8 @@ Each rule is an imperative, the owner's words and the source. Cite a rule by its
 
 - **L21.** Draw a section head's link as plain words with no fill, and open a map card with no press animation. "I don't want the entire card to like animate when I tap… it should just be a text, like same as the recents button" (28 Dec)
 
+- **L22.** Keep a card's header when its content is missing: say what's missing there and offer to add it, and give taking it off one quick button beside the one that changes it. "if a location isn't recorded for a transaction, we shouldn't just collapse the map off the card" (2 Jan)
+
 ## Inputs (I)
 
 - **I1.** Give each kind of field one style; a group shares shape, width and height, and every value one size, never shrunk to fit. "Please keep everything consistent and equal width." (#84, #100; `FL-Fields` D, 11 Dec 2026: the category takes its own row)

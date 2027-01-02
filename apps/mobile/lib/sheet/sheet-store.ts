@@ -10,7 +10,7 @@ import type { PastPlaceInput } from '@/lib/capture/place-search';
 import type { LocationRoute } from '@/lib/location/background-location';
 import type { SettingsGuide } from '@/lib/notifications/battery';
 import type { PermissionKind } from '@/lib/permissions/ask-for-permission';
-import type { ActivityKind, ActivityRange } from '@repo/core';
+import type { ActivityKind, ActivityRange, LatLng } from '@repo/core';
 import type { TransactionLocationSnapshot } from '@/lib/transactions/prefetch-location';
 export type CategoryTile = {
   id: string;
@@ -131,7 +131,12 @@ type Sheets = {
     result: string;
   };
   place: {
-    request: { start: TransactionLocationSnapshot | null; past: PastPlaceInput };
+    request: {
+      start: TransactionLocationSnapshot | null;
+      /** With no `start`, where the map opens. Nothing is picked there. */
+      near?: LatLng | null;
+      past: PastPlaceInput;
+    };
     result: PlacePick;
   };
   balance: {

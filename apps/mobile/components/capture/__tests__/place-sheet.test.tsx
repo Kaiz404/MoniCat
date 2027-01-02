@@ -161,6 +161,20 @@ describe('the place sheet', () => {
     });
   });
 
+  it('lists places near the last payment with nothing picked when the payment has no place', async () => {
+    await render(<SheetHost />);
+    await act(() => {
+      answer = openSheet({ kind: 'place', start: null, near: START, past: PAST });
+    });
+    await act(async () => {});
+
+    expect(screen.getByTestId('sheet.place.name').props.children).toBe('Move the map or search');
+    expect(screen.getByTestId('sheet.place.confirm')).toBeDisabled();
+    await fireEvent.press(screen.getByLabelText('Mamak Ali, 120 m, 1 visit'));
+    await fireEvent.press(screen.getByTestId('sheet.place.confirm'));
+    await expect(answer).resolves.toMatchObject({ kind: 'chosen', shop: 'Mamak Ali' });
+  });
+
   it('selects a Google place, shows it on the map, and saves it on Confirm, hiding a 0 m distance', async () => {
     await openPlaceSheet();
     await type('jaya');

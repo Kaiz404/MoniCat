@@ -35,7 +35,7 @@ import {
   undoToast,
   useToast,
 } from '@/lib/toast/toast-store';
-import { financeWallet } from '@/lib/wallets/__tests__/balance-fixture';
+import { expense, financeWallet } from '@/lib/wallets/__tests__/balance-fixture';
 import { deviceCalendar } from '@/lib/dates/device-calendar';
 import {
   clearProposalLocationSnapshot,
@@ -834,12 +834,13 @@ describe('Review deck', () => {
       );
     });
 
-    it('has no place line for a capture without a place', async () => {
+    it('says No location captured in the map\'s place for a capture without one', async () => {
       seed('p1');
       await show(<ReviewScreen />);
 
       expect(screen.queryByTestId('review.place')).toBeNull();
       expect(screen.queryByTestId('review.map', { includeHiddenElements: true })).toBeNull();
+      expect(screen.getByTestId('review.add-place')).toHaveTextContent('No location capturedAdd place');
     });
 
     describe('picking the place', () => {
@@ -912,6 +913,73 @@ describe('Review deck', () => {
             place_id: 'ChIJpelita',
           }),
         ]);
+      });
+
+      it('takes the place off in one tap, and Undo brings it back', async () => {
+        saveProposalLocationSnapshot('p1', spot('Jaya Grocer, Jalan Ampang, Kuala Lumpur, Wilayah Persekutuan'));
+        seed('p1');
+        await show(<ReviewScreen />);
+        const height = () => StyleSheet.flatten(screen.getByTestId('review.body').props.style).height;
+        const before = height();
+
+        await fireEvent.press(screen.getByTestId('review.remove-place'));
+
+        expect(getOpenSheet()).toBeNull();
+        expect(screen.queryByTestId('review.map', { includeHiddenElements: true })).toBeNull();
+        expect(screen.getByTestId('review.add-place')).toHaveTextContent('No locationAdd place');
+        expect(height()).toBe(before);
+
+        await act(async () => undoToast());
+        expect(screen.getByTestId('review.place')).toHaveTextContent('Jaya Grocer, Kuala Lumpur');
+
+        await fireEvent.press(screen.getByTestId('review.remove-place'));
+        await decide('approve');
+        expect(ledger()[0]).toMatchObject({ location_latitude: null, location_longitude: null, location_name: null });
+      });
+
+      it('opens at the capture\'s own spot again after the place was taken off', async () => {
+        saveProposalLocationSnapshot('p1', spot('Jaya Grocer, Jalan Ampang, Kuala Lumpur, Wilayah Persekutuan'));
+        seed('p1');
+        await show(<ReviewScreen />);
+        await fireEvent.press(screen.getByTestId('review.remove-place'));
+
+        await fireEvent.press(screen.getByTestId('review.add-place'));
+
+        const sheet = getOpenSheet();
+        expect(sheet?.kind === 'place' && sheet.request.start).toMatchObject({ latitude: 3.1579, longitude: 101.7123 });
+        await act(async () => dismissSheet());
+      });
+
+      it('adds a place to a capture that came without one, and saves it on Approve', async () => {
+        financeProjection$.transactionsById.set({
+          t1: expense('t1', '2026-10-01T04:00:00.000Z', {
+            userId: 'user-1',
+            merchant: 'GRAB*77',
+            locationLatitude: 3.2,
+            locationLongitude: 101.6,
+            locationName: 'Mamak Ali',
+          }),
+        });
+        seed('p1');
+        await show(<ReviewScreen />);
+
+        await fireEvent.press(screen.getByTestId('review.add-place'));
+        const sheet = getOpenSheet();
+        if (sheet?.kind !== 'place') throw new Error('Add place opens the place sheet');
+        expect(sheet.request).toMatchObject({ start: null, near: { latitude: 3.2, longitude: 101.6 } });
+        await act(async () => sheet.settle({ kind: 'chosen', place: PELITA, shop: 'Nasi Kandar Pelita' }));
+
+        expect(screen.getByTestId('review.map')).toBeOnTheScreen();
+        expect(screen.getByTestId('review.place')).toHaveTextContent('Nasi Kandar Pelita');
+        await decide('approve');
+        await act(async () => {});
+        expect(ledger()[0]).toMatchObject({
+          merchant: 'GRAB',
+          location_latitude: 3.1585,
+          location_longitude: 101.7175,
+          place_id: 'ChIJpelita',
+        });
+        expect(memories()).toEqual([]);
       });
 
       it('saves no place after No place, and the line and map go', async () => {
@@ -1217,12 +1285,13 @@ describe('Review deck', () => {
       screen.getByTestId('review.summary').props
         .accessibilityActions as { name: string; label: string }[];
 
-    it('offers a screen reader the two decisions, with the amount on Approve', async () => {
+    it('offers a screen reader the two decisions, with the amount on Approve, and Add place', async () => {
       seed('p1');
       await show(<ReviewScreen />);
       expect(actions()).toEqual([
         { name: 'approve', label: 'Approve −RM12.00' },
         { name: 'notMine', label: 'Not mine. Nothing gets added' },
+        { name: 'place', label: 'Add place' },
       ]);
     });
 

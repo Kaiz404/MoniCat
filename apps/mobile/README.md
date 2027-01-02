@@ -200,7 +200,7 @@ The store, writes and the new-table checklist are in [`.cursor/rules/mobile-expo
 - `lib/proposals/review-card-state.ts` is the card's state reducer, the swipe rule and `cardFit`.
 - Approve and Not mine stamp the row and keep it; `pruneReviewHistoryDaily` (`lib/proposals/review-history.ts`) soft-deletes rows reviewed over 90 days ago (D6).
 - `useReviewSession` keeps a decided card in `queue` until it has flown out; counts read `waiting`, which leaves it out.
-- Each card's place is `useCapturePlaces` (`lib/proposals/capture-place.ts`): the pick on the card, else a `place_memories` match, else the phone's snapshot, which stays until the capture is deleted so Undo brings the map back. The card's map (`components/review/capture-map.tsx`) keeps its own gestures: the deck's pan fails on a touch that starts inside it.
+- Each card's place is `shownPlace` from `useCapturePlaces` (`lib/proposals/capture-place.ts`): the pick on the card, else a `place_memories` match, else the phone's snapshot, which stays until the capture is deleted so Undo brings the map back. `components/review/capture-map.tsx` draws the card's header: the still map with its remove button, or No location with Add place. Where the sheet opens for a card with no place is `likelySpot` (`lib/capture/place-search.ts`).
 
 ### Android notifications and capture health
 

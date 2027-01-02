@@ -126,6 +126,24 @@ export function nearPlaces(centre: LatLng | null, input: PastPlaceInput): PlaceO
     });
 }
 
+/** Where a map opens for a payment with no place: the last one at this merchant, else the last one anywhere. */
+export function likelySpot(
+  merchant: string | null,
+  transactions: readonly FinanceTransaction[],
+): LatLng | null {
+  const key = merchantKey(merchant);
+  let latest: FinanceTransaction | null = null;
+  let latestHere: FinanceTransaction | null = null;
+  for (const row of transactions) {
+    if (row.locationLatitude === null || row.locationLongitude === null) continue;
+    if (!latest || row.transactionDate > latest.transactionDate) latest = row;
+    if (!key || merchantKey(row.merchant) !== key) continue;
+    if (!latestHere || row.transactionDate > latestHere.transactionDate) latestHere = row;
+  }
+  const spot = latestHere ?? latest;
+  return spot && { latitude: spot.locationLatitude!, longitude: spot.locationLongitude! };
+}
+
 export type PlaceRow =
   | { kind: 'own'; option: PlaceOption }
   | { kind: 'google'; prediction: PlacePrediction }

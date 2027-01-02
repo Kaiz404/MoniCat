@@ -1,5 +1,5 @@
 import type { MinorAmount, ProposedTransaction, TransactionType } from '@repo/types';
-import { memo, useState } from 'react';
+import { memo } from 'react';
 import {
   useWindowDimensions,
   View,
@@ -7,8 +7,7 @@ import {
 } from 'react-native';
 
 import { MoniGlyph } from '@/components/brand/mascot';
-import { mapsAvailable } from '@/components/map/maps-available';
-import { CaptureMap } from '@/components/review/capture-map';
+import { CaptureMap, NoLocation } from '@/components/review/capture-map';
 import { FieldRow, FieldRows } from '@/components/review/field-row';
 import type { ChipLook } from '@/components/review/picker-chip';
 import { AutoMark } from '@/components/ui/auto-mark';
@@ -47,6 +46,8 @@ export type ReviewCardModel = {
   time: string;
   ago: string | null;
   place: CapturePlace | null;
+  /** The user took the place off, so the card doesn't say none was captured. */
+  placeRemoved: boolean;
   status: ReviewStatus | null;
   merchant: string;
   amountMinor: MinorAmount;
@@ -75,6 +76,7 @@ export type ReviewCardHandlers = {
   onPickWallet: () => void;
   onPickDestination: () => void;
   onPickPlace: () => void;
+  onRemovePlace: () => void;
   onToggleSimilar: () => void;
   onPair: () => void;
   onDecide: (decision: ReviewDecision) => void;
@@ -136,7 +138,6 @@ export function reviewCardFit(model: ReviewCardModel, height: number, fontScale:
   return cardFit(
     {
       place: !!model.place,
-      map: !!model.place && mapsAvailable(),
       evidence: !!model.evidence,
       pair: !!model.pair,
       similar: model.similar !== null,
@@ -170,8 +171,6 @@ export const ReviewCard = memo(function ReviewCard({
   const typeLabel = TRANSACTION_TYPE_COPY[direction].label;
   const amountText = formatSignedMoney(direction, model.amountMinor, proposal.currency);
   const transfer = model.type === 'transfer';
-  const [hasMap] = useState(mapsAvailable);
-  const mapped = hasMap ? model.place : null;
   const fit = reviewCardFit(model, height, fontScale);
   const evidence = fit.evidenceLines > 0 ? model.evidence : null;
   const attach = model.pair?.kind === 'attach';
@@ -184,7 +183,9 @@ export const ReviewCard = memo(function ReviewCard({
       ]
     : [];
   // The summary reads as one element, so the place row inside it is reached as an action too.
-  const actions = canDecide && model.place ? [...decisions, { name: 'place', label: 'Change place' }] : decisions;
+  const actions = canDecide
+    ? [...decisions, { name: 'place', label: model.place ? 'Change place' : 'Add place' }]
+    : decisions;
   const onDecisionAction = ({ nativeEvent }: AccessibilityActionEvent) => {
     if (nativeEvent.actionName === 'place') return handlers.onPickPlace();
     const decision = decisions.find((d) => d.name === nativeEvent.actionName);
@@ -197,14 +198,23 @@ export const ReviewCard = memo(function ReviewCard({
       className="gap-3 overflow-hidden rounded-card bg-card p-[18px]"
       style={{ height }}
     >
-      {mapped ? (
+      {fit.headerHeight > 0 ? (
         <View className="-mx-[18px] -mt-[18px]">
-          <CaptureMap
-            place={mapped}
-            category={transfer ? null : model.category}
-            height={fit.mapHeight}
-            onPress={interactive && canDecide ? handlers.onPickPlace : null}
-          />
+          {model.place ? (
+            <CaptureMap
+              place={model.place}
+              category={transfer ? null : model.category}
+              height={fit.headerHeight}
+              onPress={interactive && canDecide ? handlers.onPickPlace : null}
+              onRemove={interactive && canDecide ? handlers.onRemovePlace : null}
+            />
+          ) : (
+            <NoLocation
+              removed={model.placeRemoved}
+              height={fit.headerHeight}
+              onAdd={interactive && canDecide ? handlers.onPickPlace : null}
+            />
+          )}
         </View>
       ) : null}
       <View

@@ -189,21 +189,22 @@ export const MAP_DELTA = 0.006;
 
 type CardParts = {
   place: boolean;
-  map: boolean;
   evidence: boolean;
   pair: boolean;
   similar: boolean;
   ago?: boolean;
 };
 
-/** `mapHeight` is 0 with no map. */
-type CardFit = { evidenceLines: number; similar: boolean; mapHeight: number };
+/** `headerHeight` is the band across the top: the map, or the No location header, 0 when that has no room. */
+type CardFit = { evidenceLines: number; similar: boolean; headerHeight: number };
 
-type FooterFit = Omit<CardFit, 'mapHeight'>;
+type FooterFit = Omit<CardFit, 'headerHeight'>;
 
 const MAP_MIN = 88;
-const MAP_MAX = 160;
 const MAP_FLOOR = 48;
+const NO_PLACE_MIN = 56;
+const HEADER_MAX = 160;
+const PLACE_LINE = 18;
 
 /** Fullest first. The evidence gives way first, and the similar toggle only after it. */
 const CARD_FITS: FooterFit[] = [
@@ -214,14 +215,14 @@ const CARD_FITS: FooterFit[] = [
 ];
 
 /** Mirrors the Review card's layout in px at the phone's font scale. */
-function heightNeeded(parts: CardParts, fit: FooterFit, fontScale: number): number {
+function heightNeeded(parts: CardParts, fit: FooterFit, fontScale: number, headerHeight: number): number {
   const gap = 12;
   const footerGap = 6;
   const padding = 36;
-  const source = ((parts.place ? 56 : 38) + (parts.ago ? 16 : 0)) * fontScale;
+  const source = (38 + (parts.place ? PLACE_LINE : 0) + (parts.ago ? 16 : 0)) * fontScale;
   const middle = 52 + 50 * fontScale;
   const rows = 3 * 48 + 2;
-  const map = parts.map ? MAP_MIN + gap - padding / 2 : 0;
+  const header = headerHeight ? headerHeight + gap - padding / 2 : 0;
   const footer = [
     parts.evidence ? fit.evidenceLines * 18 * fontScale : 0,
     parts.pair ? 40 : 0,
@@ -230,19 +231,27 @@ function heightNeeded(parts: CardParts, fit: FooterFit, fontScale: number): numb
   const footerHeight = footer.length
     ? gap + footer.reduce((sum, part) => sum + part, 0) + (footer.length - 1) * footerGap
     : 0;
-  return padding + source + gap + middle + gap + rows + map + footerHeight;
+  return padding + source + gap + middle + gap + rows + header + footerHeight;
 }
 
-/** The fullest fit that its height holds, so nothing is ever clipped. */
+/**
+ * The fullest fit that its height holds, so nothing is ever clipped. With no place the header is the
+ * height the map would have, so taking a place off moves nothing, and it goes before the checkbox does.
+ */
 export function cardFit(parts: CardParts, height: number, fontScale: number): CardFit {
-  const fit =
-    CARD_FITS.find((candidate) => heightNeeded(parts, candidate, fontScale) <= height) ??
+  const fitUnder = (header: number) =>
+    CARD_FITS.find((candidate) => heightNeeded(parts, candidate, fontScale, header) <= height) ??
     CARD_FITS[CARD_FITS.length - 1];
-  const spare = height - heightNeeded(parts, fit, fontScale);
-  return {
-    ...fit,
-    mapHeight: parts.map ? Math.min(MAP_MAX, Math.max(MAP_FLOOR, MAP_MIN + spare)) : 0,
-  };
+  const headerMin = parts.place ? MAP_MIN : NO_PLACE_MIN;
+  const fit = fitUnder(headerMin);
+  const spare = height - heightNeeded(parts, fit, fontScale, headerMin);
+  if (parts.place) {
+    return { ...fit, headerHeight: Math.min(HEADER_MAX, Math.max(MAP_FLOOR, MAP_MIN + spare)) };
+  }
+  const bare = fitUnder(0);
+  if (spare < 0 || fit.similar !== bare.similar) return { ...bare, headerHeight: 0 };
+  const asMap = NO_PLACE_MIN + spare - PLACE_LINE * fontScale;
+  return { ...fit, headerHeight: Math.min(HEADER_MAX, Math.max(NO_PLACE_MIN, asMap)) };
 }
 
 export type ReviewCardState =

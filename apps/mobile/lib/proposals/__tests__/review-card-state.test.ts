@@ -324,65 +324,55 @@ describe('cardHeightFor', () => {
 });
 
 describe('cardFit', () => {
-  const FULLEST = { place: false, map: false, evidence: true, pair: true, similar: true };
-  const ALERT = { place: false, map: false, evidence: false, pair: false, similar: true };
-  const DUPLICATE = { place: false, map: false, evidence: true, pair: true, similar: false };
+  const ALERT = { place: true, evidence: false, pair: false, similar: true };
+  const FULLEST = { place: true, evidence: true, pair: true, similar: true };
+  const BARE = { ...ALERT, place: false };
 
-  it.each([
-    ['the 560 card', FULLEST, 560, 1, { evidenceLines: 2, similar: true, mapHeight: 0 }],
-    ['the 560 card', ALERT, 560, 1, { evidenceLines: 2, similar: true, mapHeight: 0 }],
-    ['a 360x640 deck', FULLEST, 422, 1, { evidenceLines: 0, similar: false, mapHeight: 0 }],
-    ['a 360x640 deck', DUPLICATE, 422, 1, { evidenceLines: 1, similar: true, mapHeight: 0 }],
-    ['large text', FULLEST, 560, 1.3, { evidenceLines: 2, similar: true, mapHeight: 0 }],
-  ])('on %s gives way in order: %j at %i, scale %d', (_name, parts, height, scale, fit) => {
-    expect(cardFit(parts, height, scale)).toEqual(fit);
+  it('gives the map all the spare height, up to its largest', () => {
+    expect(cardFit(ALERT, 560, 1)).toEqual({ evidenceLines: 2, similar: true, headerHeight: 146 });
+    expect(cardFit(ALERT, 680, 1)).toEqual({ evidenceLines: 2, similar: true, headerHeight: 160 });
+    expect(cardFit(ALERT, 900, 1)).toEqual({ evidenceLines: 2, similar: true, headerHeight: 160 });
   });
 
-  describe('with a map of the spot', () => {
-    const MAPPED = { ...ALERT, place: true, map: true };
-
-    it('gives the map all the spare height, up to its largest', () => {
-      expect(cardFit(MAPPED, 560, 1)).toEqual({ evidenceLines: 2, similar: true, mapHeight: 146 });
-      expect(cardFit(MAPPED, 680, 1)).toEqual({ evidenceLines: 2, similar: true, mapHeight: 160 });
-      expect(cardFit(MAPPED, 900, 1)).toEqual({ evidenceLines: 2, similar: true, mapHeight: 160 });
+  it('fits a band of map across the top of a bank-card shaped card 345 wide', () => {
+    expect(cardHeightFor(345, 600)).toBe(547);
+    expect(cardFit({ ...ALERT, ago: true }, 547, 1)).toEqual({
+      evidenceLines: 2,
+      similar: true,
+      headerHeight: 117,
     });
+  });
 
-    it('fits a band of map across the top of a bank-card shaped card 345 wide', () => {
-      expect(cardHeightFor(345, 600)).toBe(547);
-      expect(cardFit({ ...MAPPED, ago: true }, 547, 1)).toEqual({
-        evidenceLines: 2,
-        similar: true,
-        mapHeight: 117,
-      });
+  it("keeps the checkbox on the owner's phone", () => {
+    expect(cardFit({ ...ALERT, ago: true }, 540, 1)).toEqual({
+      evidenceLines: 2,
+      similar: true,
+      headerHeight: 110,
     });
+  });
 
-    it("keeps the checkbox on the owner's phone", () => {
-      expect(cardFit({ ...MAPPED, ago: true }, 540, 1)).toEqual({
-        evidenceLines: 2,
-        similar: true,
-        mapHeight: 110,
-      });
-    });
+  it.each([547, 560, 680])('gives a card %i tall with no place the same header height as the map', (height) => {
+    expect(cardFit(BARE, height, 1)).toEqual(cardFit(ALERT, height, 1));
+  });
 
-    it('drops the evidence before the checkbox when even the smallest map does not fit', () => {
-      expect(cardFit({ ...FULLEST, map: true }, 534, 1)).toEqual({
-        evidenceLines: 0,
-        similar: true,
-        mapHeight: 92,
-      });
-    });
+  it('drops the evidence before the checkbox when even the smallest map does not fit', () => {
+    expect(cardFit(FULLEST, 552, 1)).toEqual({ evidenceLines: 0, similar: true, headerHeight: 92 });
+  });
 
-    it('shrinks the map on a 360 by 640 phone, where even the smallest map leaves no room', () => {
-      expect(cardFit({ ...ALERT, map: true }, 422, 1)).toEqual({
-        evidenceLines: 0,
-        similar: false,
-        mapHeight: 82,
-      });
+  it('gives up the No location header before the checkbox on a 360 by 640 phone', () => {
+    expect(cardFit(BARE, 422, 1)).toEqual({ evidenceLines: 2, similar: true, headerHeight: 0 });
+    expect(cardFit({ ...FULLEST, place: false }, 422, 1)).toEqual({
+      evidenceLines: 0,
+      similar: false,
+      headerHeight: 0,
     });
+  });
+
+  it('shrinks the map on a 360 by 640 phone, where even the smallest map leaves no room', () => {
+    expect(cardFit(ALERT, 422, 1)).toEqual({ evidenceLines: 0, similar: false, headerHeight: 64 });
   });
 
   it('keeps the plainest fit on a deck too short for anything', () => {
-    expect(cardFit(FULLEST, 100, 1)).toEqual({ evidenceLines: 0, similar: false, mapHeight: 0 });
+    expect(cardFit(FULLEST, 100, 1)).toEqual({ evidenceLines: 0, similar: false, headerHeight: 48 });
   });
 });
-

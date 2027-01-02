@@ -1,0 +1,52 @@
+# A seeded capture has no place, so its card says No location captured. Add place puts a map on the
+# card, and the button beside the map's own takes it off again in one tap.
+# Needs a pending capture first in the queue. It decides nothing, so the seed stays as it was.
+# Uses the mock Places client, so it needs a build with EXPO_PUBLIC_AI_API_URL unset (the
+# e2e default; not --real-ai).
+# Run: scripts/device/run-flows.sh .maestro/flows/review/place.yaml
+appId: com.monicat.android.e2e
+name: Add and remove a place on the Review card
+tags:
+  - r1
+  - seed-full
+---
+- runFlow: ../../subflows/launch.yaml
+- openLink: moni-e2e://review
+- extendedWaitUntil:
+    visible:
+      id: review.card
+    timeout: 10000
+- assertVisible: No location captured
+- takeScreenshot: review-no-location
+
+- tapOn:
+    id: review.add-place
+- assertVisible: Choose a place
+- tapOn:
+    id: sheet.place.search
+- inputText: village
+- extendedWaitUntil:
+    visible:
+      id: sheet.place.result.mock-village-park
+    timeout: 5000
+- tapOn:
+    id: sheet.place.result.mock-village-park
+- extendedWaitUntil:
+    visible:
+      id: sheet.place.name
+      text: Village Park Restaurant
+    timeout: 5000
+- tapOn:
+    id: sheet.place.confirm
+- extendedWaitUntil:
+    visible:
+      id: review.map
+    timeout: 5000
+- takeScreenshot: review-place-added
+
+- tapOn:
+    id: review.remove-place
+- assertVisible: Location removed
+- assertVisible:
+    id: review.add-place
+- takeScreenshot: review-place-removed
