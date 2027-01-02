@@ -1,5 +1,5 @@
 import { useValue } from '@legendapp/state/react';
-import { formatMoney, merchantName, type FinanceTransaction } from '@repo/core';
+import { formatMoney, paymentName, type FinanceTransaction } from '@repo/core';
 import { View } from 'react-native';
 
 import { RowText } from '@/components/transaction/row-text';
@@ -24,7 +24,7 @@ function useBillLook(transaction: FinanceTransaction, userId: string | null) {
   const aliases = useMerchantAliases(userId);
   const category = categories.find((each) => each.id === transaction.categoryId) ?? null;
   return {
-    name: merchantName(transaction.merchant, aliases) ?? transaction.description ?? category?.name,
+    name: paymentName(transaction, aliases) ?? category?.name,
     bubble: (
       <TintBubble
         icon={resolveTransactionIcon(category?.icon, transaction.type)}

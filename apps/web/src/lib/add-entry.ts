@@ -1,5 +1,6 @@
 import {
   amountDraft,
+  ownTitle,
   planTransaction,
   planTransfer,
   refused,
@@ -29,7 +30,9 @@ export type AddForm = {
   /** The exact time Moni read, kept while the day stays the one Moni picked. */
   at: string | null;
   location: string;
-  /** Shop or note: the merchant of an expense or income, the description of a transfer. */
+  /** Who an expense or income was with. */
+  merchant: string | null;
+  /** What it was for: the payment's own name, or a transfer's description. */
   note: string;
   /** Why Moni filled the fields as it did; null for a form the user typed. */
   evidence: string | null;
@@ -44,6 +47,7 @@ export const EMPTY_ADD_FORM: AddForm = {
   day: null,
   at: null,
   location: '',
+  merchant: null,
   note: '',
   evidence: null,
 };
@@ -64,7 +68,8 @@ export function formFromDraft(draft: ReadDraft, currency: string, calendar: Cale
     day: calendar.dayKey(draft.transactionDate),
     at: draft.transactionDate,
     location: '',
-    note: draft.merchant,
+    merchant: draft.kind === 'transfer' ? null : draft.merchant.trim() || null,
+    note: draft.kind === 'transfer' ? draft.merchant : '',
     evidence: draft.evidence,
   };
 }
@@ -105,12 +110,14 @@ export function planAdd(
       ctx,
     );
   }
+  const title = ownTitle({ title: note, merchant: form.merchant });
   const parsed = createTransactionSchema.safeParse({
     walletId: form.walletId,
     amountMinor,
     type: form.kind,
     categoryId: form.categoryId,
-    merchant: note,
+    merchant: form.merchant,
+    ...(title ? { metadata: { title } } : {}),
     locationName: form.location.trim() || null,
     transactionDate,
   });

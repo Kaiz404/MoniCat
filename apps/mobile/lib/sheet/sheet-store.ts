@@ -10,7 +10,7 @@ import type { PastPlaceInput } from '@/lib/capture/place-search';
 import type { LocationRoute } from '@/lib/location/background-location';
 import type { SettingsGuide } from '@/lib/notifications/battery';
 import type { PermissionKind } from '@/lib/permissions/ask-for-permission';
-import type { ActivityKind, ActivityRange, LatLng } from '@repo/core';
+import type { ActivityKind, ActivityRange, LatLng, MerchantChoice } from '@repo/core';
 import type { TransactionLocationSnapshot } from '@/lib/transactions/prefetch-location';
 export type CategoryTile = {
   id: string;
@@ -129,6 +129,17 @@ type Sheets = {
   person: {
     request: { title: string; people: string[]; selected: string };
     result: string;
+  };
+  /** Resolves to the name picked, null for none. */
+  merchant: {
+    request: {
+      type: 'expense' | 'income';
+      choices: readonly MerchantChoice[];
+      selectedId: string | null;
+      /** The bank's code, when its alerts can all take the name; `on` is where the switch starts. */
+      always: { code: string; on: boolean } | null;
+    };
+    result: { name: string | null; always: boolean };
   };
   place: {
     request: {

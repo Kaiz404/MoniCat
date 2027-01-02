@@ -22,9 +22,9 @@ Preconditions:
 - The `full` seed, so the MYR wallets and categories exist.
 
 - **Open the chooser.** Run `run-flows.sh --sha <key> .maestro/flows/smoke/chooser.yaml`. It taps `nav.plus`, checks `nav.chooser.type`, `nav.chooser.scan`, `nav.chooser.say`, and `nav.chooser.ask`, and closes with `nav.chooser.close`.
-- **Type and save an expense.** Run `run-flows.sh --sha <key> .maestro/flows/capture/type-it.yaml`. It types RM12.50 with `capture.key.1`, `capture.key.2`, `capture.key.point`, `capture.key.5`, and `capture.key.0`, types the note `Tesco` into `capture.note`, and taps `capture.submit`. Activity shows a Tesco row on top.
+- **Type and save an expense.** Run `run-flows.sh --sha <key> .maestro/flows/capture/type-it.yaml`. It types RM12.50 with `capture.key.1`, `capture.key.2`, `capture.key.point`, `capture.key.5`, and `capture.key.0`, picks the merchant `Tesco` through `capture.merchant` and `sheet.merchant.search`, and taps `capture.submit`. Activity shows a Tesco row on top.
 - **Second view of the write.** Run `node apps/mobile/scripts/e2e/seed.mjs --query latest-transaction`. It prints `"amount": 12.5`, `"type": "expense"`, and `"metadata": { "source": "manual" }` once the app has synced.
-- **Duplicate warning.** Run `run-flows.sh --sha <key> .maestro/flows/capture/type-duplicate.yaml`, which types RM23.40 with the note GRAB*FOOD. That matches the pending GRAB*FOOD capture, so "Looks like a duplicate" opens with `capture.duplicate.review` and `capture.duplicate.add-anyway`.
+- **Duplicate warning.** Run `run-flows.sh --sha <key> .maestro/flows/capture/type-duplicate.yaml`, which types RM23.40 with GRAB*FOOD in What for (`capture.note`). That matches the pending GRAB*FOOD capture, so "Looks like a duplicate" opens with `capture.duplicate.review` and `capture.duplicate.add-anyway`.
 - **Proof.** Pair `c1-l2-pair.png` with `V2A-CaptureType` and `c1-l8-origin.png` with `V2A-Activity`.
 
 ## Gotchas

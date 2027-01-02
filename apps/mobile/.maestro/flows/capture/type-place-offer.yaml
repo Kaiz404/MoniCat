@@ -31,9 +31,6 @@ tags:
 - assertNotVisible:
     id: capture.location.accept
 - assertVisible: Food & Dining
-# Not assertNotVisible "Optional": Maestro also matches an input's hint, and the note keeps it once filled.
-- assertVisible:
-    id: capture.note
-    text: Mamak Ali
+- assertVisible: Merchant, Mamak Ali.*
 - takeScreenshot: y4-place-offer-used
 - pressKey: Back

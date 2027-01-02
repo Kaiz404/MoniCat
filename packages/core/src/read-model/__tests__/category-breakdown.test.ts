@@ -34,6 +34,7 @@ function spend(when: string, minor: number, over: Partial<FinanceTransaction> = 
     locationName: null,
     placeId: null,
     placeCoordsAt: null,
+    title: null,
     autoAdded: false,
     balanceCorrection: false,
     receiptImageUrl: null,

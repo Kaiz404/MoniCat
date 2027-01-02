@@ -64,6 +64,9 @@ import { resolveTransactionIcon } from '@/lib/transactions/icon';
 import { proposalRow } from '@/lib/transactions/row';
 import {
   guessCategory,
+  MERCHANT_COPY,
+  merchantLabel,
+  ownTitle,
   transactionRow,
   compactWalletNames,
   type FinanceWallet,
@@ -73,6 +76,8 @@ import {
   walletChoices,
 } from '@repo/core';
 import { pickNewCategory } from '@/lib/categories/new-category';
+import { pickMerchant } from '@/lib/merchants/pick-merchant';
+import { TITLE_MAX } from '@/lib/transactions/title';
 import { pickDate as pickNativeDate } from '@/lib/sheet/pick-date';
 import { resolveDefaultWalletId } from '@/lib/wallets/default-wallet';
 import { deviceCalendar } from '@/lib/dates/device-calendar';
@@ -108,7 +113,7 @@ export default function TypeItScreen() {
     /** Set by a missed-transaction report, which also prefills what the alert said. */
     missedFrom?: string | string[];
     amount?: string | string[];
-    note?: string | string[];
+    merchant?: string | string[];
     date?: string | string[];
   }>();
   const paramType = first(params.type);
@@ -117,7 +122,8 @@ export default function TypeItScreen() {
     kind: (paramType === 'income' ? 'income' : 'expense') as Kind,
     typed: first(params.amount) ?? '',
     date: first(params.date) ?? deviceCalendar.dayKey(new Date()),
-    note: first(params.note) ?? '',
+    merchant: first(params.merchant) ?? null,
+    note: '',
   }));
   const [kind, setKind] = useState<Kind>(opened.kind);
   const [typed, setTyped] = useState(opened.typed);
@@ -128,6 +134,8 @@ export default function TypeItScreen() {
   const [walletId, setWalletId] = useState<string | null>(null);
   const [toWalletId, setToWalletId] = useState<string | null>(null);
   const [date, setDate] = useState(opened.date);
+  const [merchant, setMerchant] = useState<string | null>(opened.merchant);
+  /** What it was for: an entry's own name, or a transfer's description. */
   const [note, setNote] = useState(opened.note);
   const [here, setHere] = useState<EntryLocation>({ status: 'none' });
   const [place, setPlace] = useState<EntryPlace>(AUTO_PLACE);
@@ -184,7 +192,7 @@ export default function TypeItScreen() {
           aliases,
         })
     : null;
-  const offer = suggestion && !note.trim() ? suggestion : null;
+  const offer = suggestion && !merchant ? suggestion : null;
 
   useEffect(() => {
     void prefetchTransactionLocation(setHere);
@@ -215,6 +223,7 @@ export default function TypeItScreen() {
         kind,
         typed,
         date,
+        merchant,
         note,
         walletId: walletId ?? openedWalletId,
         toWalletId,
@@ -325,7 +334,7 @@ export default function TypeItScreen() {
         kind === 'transfer'
           ? []
           : guessCategory(
-              { type: kind, merchant: note.trim() || null, text: null, sourceApp: null, categoryHint: null },
+              { type: kind, merchant: merchant ?? (note.trim() || null), text: note.trim() || null, sourceApp: null, categoryHint: null },
               transactions,
               categories,
             ).suggestions,
@@ -351,15 +360,26 @@ export default function TypeItScreen() {
       past: { transactions, currency, aliases },
     });
     if (!picked) return;
-    const next = applyPlacePick(picked, note);
+    const next = applyPlacePick(picked, merchant ?? '');
     setPlace(next.place);
-    setNote(next.note);
+    setMerchant(next.note || null);
+  };
+
+  const chooseMerchant = async () => {
+    const picked = await pickMerchant({
+      type: kind === 'income' ? 'income' : 'expense',
+      merchant,
+      alert: null,
+      transactions,
+      aliases,
+    });
+    if (picked) setMerchant(picked.name);
   };
 
   const acceptOffer = () => {
     if (!offer || !spot) return;
     toggleOn();
-    setNote(offer.merchant);
+    setMerchant(offer.merchant);
     if (offer.categoryId) setCategoryId(offer.categoryId);
     setPlace({ kind: 'here', name: offer.merchant });
   };
@@ -387,7 +407,7 @@ export default function TypeItScreen() {
         walletId: wallet.id,
         currency: wallet.currency,
         amountMinor: amount.minor,
-        merchant: note.trim() || null,
+        merchant: merchant ?? (note.trim() || null),
         categoryId: category?.id ?? null,
         at: transactionDate,
       },
@@ -449,14 +469,16 @@ export default function TypeItScreen() {
           'manual',
         );
       } else {
+        const title = ownTitle({ title: note, merchant });
         const parsed = createTransactionSchema.safeParse({
           walletId: wallet.id,
           amountMinor: amount.minor,
           type: kind,
           categoryId: category?.id ?? null,
-          merchant: note.trim() || null,
+          merchant,
+          ...(title ? { metadata: { title } } : {}),
           transactionDate,
-          ...locationColumns({ place, here, phoneAllowed }, note),
+          ...locationColumns({ place, here, phoneAllowed }, merchant ?? note),
         });
         if (!parsed.success) {
           Alert.alert(
@@ -509,13 +531,26 @@ export default function TypeItScreen() {
     />
   );
 
+  const merchantField = (
+    <PickerField
+      testID={tid('capture', 'merchant')}
+      className="flex-1"
+      label={MERCHANT_COPY[kind === 'income' ? 'income' : 'expense'].label}
+      value={merchant ? merchantLabel(merchant, aliases) : ''}
+      placeholder="Optional"
+      icon="storefront-outline"
+      onPress={() => void chooseMerchant()}
+    />
+  );
+
   const noteField = (
     <TextTile
       testID={tid('capture', 'note')}
-      label="Shop or note"
+      label="What for"
       icon="pencil-outline"
       autoCapitalize="words"
       placeholder="Optional"
+      maxLength={TITLE_MAX}
       value={note}
       onChangeText={setNote}
     />
@@ -589,6 +624,7 @@ export default function TypeItScreen() {
           <>
             <FieldGrid
               fields={[
+                { name: 'merchant', node: merchantField },
                 {
                   name: 'category',
                   node: (

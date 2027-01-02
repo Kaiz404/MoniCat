@@ -48,6 +48,7 @@ function row(
     locationName: null,
     placeId: null,
     placeCoordsAt: null,
+    title: null,
     autoAdded: false,
     balanceCorrection: false,
     createdAt: date.toISOString(),
@@ -101,6 +102,7 @@ describe('filterActivity', () => {
     const rows = [lunch, tesco];
     expect(ids(filterActivity(rows, { ...all, query: 'food & dining' }))).toEqual(['lunch']);
     expect(ids(filterActivity(rows, { ...all, query: 'mei' }))).toEqual(['lunch']);
+    expect(ids(filterActivity([{ ...rows[0]!, title: 'Team treat' }], { ...all, query: 'treat' }))).toHaveLength(1);
     expect(ids(filterActivity(rows, { ...all, query: 'RM18.9' }))).toEqual(['lunch']);
     expect(ids(filterActivity(rows, { ...all, query: '8.90' }))).toEqual([]);
   });

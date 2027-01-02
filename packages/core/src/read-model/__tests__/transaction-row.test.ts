@@ -37,6 +37,12 @@ describe('transactionRow', () => {
     });
   });
 
+  it("leads with the user's own name and keeps the merchant beside it", () => {
+    expect(transactionRow(row({ title: 'Supper with Ben' }), lookups)).toMatchObject({ title: 'Supper with Ben', merchant: 'Mamak Ali' });
+    expect(transactionRow(row({ title: 'MAMAK ALI' }), lookups)).toMatchObject({ title: 'MAMAK ALI', merchant: null });
+    expect(transactionRow(row({ title: 'Supper', merchant: null }), lookups)).toMatchObject({ title: 'Supper', merchant: null });
+  });
+
   it('reads a transfer by its description, on a Sand bubble, with both wallets', () => {
     expect(
       transactionRow(row({ type: 'transfer', merchant: null, categoryId: null, description: "Touch 'n Go reload", transferToWalletId: 'tng', autoAdded: true }), lookups),
@@ -49,6 +55,7 @@ describe('transactionRow', () => {
     ).toEqual({
       id: 't',
       title: 'Transfer',
+      merchant: null,
       date: '2026-10-14T00:05:00.000Z',
       amountMinor: 1320,
       billMinor: null,

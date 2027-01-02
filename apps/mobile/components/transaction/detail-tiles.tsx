@@ -81,7 +81,7 @@ function DetailTile({ tile }: { tile: Tile }) {
   );
 }
 
-export function DetailTiles({ tiles }: { tiles: [Tile, Tile, Tile, Tile] }) {
+export function DetailTiles({ tiles }: { tiles: Tile[] }) {
   return (
     <View className="gap-2">
       <FieldGrid fields={tiles.map((tile) => ({ name: tile.name, node: <DetailTile tile={tile} /> }))} />

@@ -1,10 +1,10 @@
 import type { MerchantAlias, SplitDefinition, SplitSource } from '@repo/types';
 
 import { formatMoney } from '../glossary';
-import { merchantName } from '../read-model/merchants';
+import { paymentName } from '../read-model/merchants';
 import { receiptDetails } from '../receipts';
 
-type Bill = { merchant: string | null; amountMinor: number | string; currency: string; metadata?: Record<string, unknown> | null };
+type Bill = { title?: string | null; merchant: string | null; amountMinor: number | string; currency: string; metadata?: Record<string, unknown> | null };
 
 /**
  * The split drafts still open in the thread, one line each, appended to the message the agent reads
@@ -37,7 +37,7 @@ function billLine(
     keys.length === definition.people.length && definition.people.every((person) => keys.includes(person.key))
       ? 'everyone'
       : keys.map((key) => definition.people.find((person) => person.key === key)?.name ?? key).join(', ');
-  const name = (bill && merchantName(bill.merchant, aliases)) || 'A bill';
+  const name = (bill && paymentName({ title: bill.title ?? null, merchant: bill.merchant, description: null }, aliases)) || 'A bill';
   const head = `${name}${bill ? ` ${money(Number(bill.amountMinor))}` : ''} (id ${source.transactionId})`;
   switch (source.method) {
     case 'evenly':

@@ -17,7 +17,7 @@ import {
   withOpenedDay,
   type HabitGuess,
   sumInCurrency,
-  merchantName,
+  paymentName,
 } from '@repo/core';
 import { HABIT_DAYS_KEPT } from '@repo/types';
 import Link from 'next/link';
@@ -184,7 +184,7 @@ function Caught({ ledger, today }: { ledger: Ledger; today: string }) {
   const auto = transactions.filter((row) => row.autoAdded && calendar.dayKey(row.createdAt) === today);
   const waitingMinor = sumInCurrency(waiting, currency);
   const rows = [
-    ...auto.map((row) => ({ id: row.id, name: merchantName(row.merchant, aliases) ?? row.description ?? 'Transaction', categoryId: row.categoryId, walletId: row.walletId, amountMinor: row.amountMinor, currency: row.currency, auto: true })),
+    ...auto.map((row) => ({ id: row.id, name: paymentName(row, aliases) ?? 'Transaction', categoryId: row.categoryId, walletId: row.walletId, amountMinor: row.amountMinor, currency: row.currency, auto: true })),
     ...waiting.map((each) => ({ id: each.id, name: captureName(each, aliases), categoryId: each.categoryId, walletId: each.walletId, amountMinor: each.amountMinor ?? 0, currency: each.currency, auto: false })),
   ].slice(0, CAUGHT_SHOWN);
 

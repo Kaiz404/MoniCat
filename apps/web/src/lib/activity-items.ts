@@ -20,6 +20,7 @@ export function activityItems(ledger: Ledger): ActivityEntry[] {
       at: transaction.transactionDate,
       day: calendar.dayKey(transaction.transactionDate),
       title: row.title,
+      merchant: row.merchant,
       kind: transaction.type,
       categoryId: transaction.categoryId,
       category: row.category,

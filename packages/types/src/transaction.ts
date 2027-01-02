@@ -60,6 +60,8 @@ export const receiptDetailsSchema = z.object({
 export type ReceiptLine = z.infer<typeof receiptLineSchema>;
 export type ReceiptDetails = z.infer<typeof receiptDetailsSchema>;
 
+export const transactionTitleSchema = z.string().trim().min(1).max(100);
+
 export const transactionMetadataSchema = z
   .object({
     ai_suggested: z.boolean().optional(),
@@ -68,6 +70,8 @@ export const transactionMetadataSchema = z
     source: transactionSourceSchema.optional(),
     /** A wallet balance fix; always paired with analysisExcluded. */
     kind: z.literal('balance_correction').optional(),
+    /** The user's own name for this one payment, shown over its merchant. */
+    title: transactionTitleSchema.optional(),
     alert: transactionAlertSchema.optional(),
     receipt: receiptDetailsSchema.optional(),
   })
@@ -152,6 +156,8 @@ export const createTransactionSchema = z
 
 export const updateTransactionSchema = z
   .object({
+    /** Null goes back to showing the merchant. */
+    title: transactionTitleSchema.optional().nullable(),
     walletId: z.string().uuid().optional(),
     amountMinor: positiveMinorAmountSchema.optional(),
     type: transactionTypeSchema.optional(),

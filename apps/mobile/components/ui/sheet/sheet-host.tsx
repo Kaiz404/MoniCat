@@ -11,6 +11,7 @@ import { BalanceSheet } from '@/components/sheets/balance-sheet';
 import { CategoriesSheet, CategoryPickerSheet } from '@/components/sheets/category-picker-sheet';
 import { ConfirmSheet } from '@/components/sheets/confirm-sheet';
 import { GridPickerSheet } from '@/components/sheets/grid-picker-sheet';
+import { MerchantSheet } from '@/components/sheets/merchant-sheet';
 import { NotificationAccessSheet } from '@/components/sheets/notification-access-sheet';
 import { PermissionSheet } from '@/components/sheets/permission-sheet';
 import { ReportSheet } from '@/components/sheets/report-sheet';
@@ -55,6 +56,7 @@ const SHEETS: { [K in SheetKind]: ComponentType<SheetKindProps<K>> } = {
   chooser: CaptureChooserSheet,
   activityRange: RangeSheet,
   person: PersonSheet,
+  merchant: MerchantSheet,
   place: PlaceSheet,
   balance: BalanceSheet,
   notificationAccess: NotificationAccessSheet,

@@ -1,4 +1,4 @@
-import { formatMoney, isSplitRefusal, merchantName, planSplit, receiptDetails, type FinanceTransaction } from '@repo/core';
+import { formatMoney, isSplitRefusal, paymentName, planSplit, receiptDetails, type FinanceTransaction } from '@repo/core';
 import { ME, type MerchantAlias, type SplitDefinition, type SplitShares } from '@repo/types';
 
 type Aliases = readonly Pick<MerchantAlias, 'rawKey' | 'displayName'>[];
@@ -33,7 +33,7 @@ export type SplitCardView = {
 };
 
 function billName(tx: FinanceTransaction, aliases: Aliases): string {
-  return merchantName(tx.merchant, aliases) ?? tx.description ?? 'No merchant';
+  return paymentName(tx, aliases) ?? 'No merchant';
 }
 
 export function splitBill(tx: FinanceTransaction, aliases: Aliases): SplitBill {

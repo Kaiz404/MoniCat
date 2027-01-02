@@ -101,6 +101,109 @@ export function merchantName(
   return (key && aliases.find((alias) => alias.rawKey === key)?.displayName) || raw;
 }
 
+/** The user's own name for one payment; null when it only repeats the merchant. */
+export function ownTitle(transaction: Pick<FinanceTransaction, 'title' | 'merchant'>): string | null {
+  const title = transaction.title?.trim();
+  return title && title !== transaction.merchant?.trim() ? title : null;
+}
+
+/** Whether two names read the same, apart from capitals and spacing. */
+export function sameName(a: string, b: string): boolean {
+  return plain(a) === plain(b);
+}
+
+/** What one payment is called: the user's own name for it, else its merchant's, else what was read with it. */
+export function paymentName(
+  transaction: Pick<FinanceTransaction, 'title' | 'merchant' | 'description'>,
+  aliases: Aliases,
+): string | null {
+  const merchant = merchantName(transaction.merchant, aliases);
+  return ownTitle({ title: transaction.title, merchant }) ?? merchant ?? transaction.description;
+}
+
+/** The merchant as its picker and row show it: the user's name, else the bank's code without its references. */
+export function merchantLabel(raw: string, aliases: Aliases): string {
+  const name = merchantName(raw, aliases)!;
+  return name === raw ? withoutReferences(raw) : name;
+}
+
+/** What the merchant row and its picker say, by which way the money went. */
+export const MERCHANT_COPY = {
+  expense: { label: 'Merchant', ask: 'Who did you pay?', search: 'Search or add a merchant', create: 'New merchant' },
+  income: { label: 'Paid by', ask: 'Who paid you?', search: 'Search or add a name', create: 'New name' },
+} as const;
+
+/** Whether the bank wrote this merchant, rather than the user having picked it for this one payment. */
+export function bankWroteMerchant(merchant: string, alertText: string | null | undefined): boolean {
+  if (!alertText) return looksLikeCode(merchant);
+  const bare = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+  return bare(alertText).includes(bare(merchant));
+}
+
+export type MerchantChoice = {
+  /** The merchant's group (`merchantGroups`). */
+  id: string;
+  name: string;
+  payments: number;
+  /** The category of its newest payment. */
+  categoryId: string | null;
+};
+
+/**
+ * Every merchant the user has paid or been paid by, and every one they named, for a payment to pick
+ * from. The ones with the most payments of `type` lead. `merchant` is the payment's own, which is in
+ * the list even when this is its first payment, and is `chosen`.
+ */
+export function merchantChoices(
+  transactions: readonly FinanceTransaction[],
+  aliases: Aliases,
+  type: 'expense' | 'income',
+  merchant: string | null = null,
+): { choices: MerchantChoice[]; chosen: string | null } {
+  const groups = merchantGroups(aliases);
+  const byGroup = new Map<string, { newest: FinanceTransaction; payments: number; ofType: number }>();
+  for (const transaction of transactions) {
+    if (!transaction.merchant || transaction.type === 'transfer' || transaction.balanceCorrection) continue;
+    const group = groups.of(transaction.merchant);
+    let entry = byGroup.get(group);
+    if (!entry) byGroup.set(group, (entry = { newest: transaction, payments: 0, ofType: 0 }));
+    if (transaction.transactionDate > entry.newest.transactionDate) entry.newest = transaction;
+    entry.payments += 1;
+    if (transaction.type === type) entry.ofType += 1;
+  }
+  const paid = [...byGroup].map(([id, { newest, payments, ofType }]) => ({
+    id,
+    name: merchantLabel(newest.merchant!, aliases),
+    payments,
+    categoryId: newest.categoryId,
+    ofType,
+  }));
+  const unpaid = new Map(
+    aliases
+      .map(({ displayName: name }) => ({ id: groups.named(name), name, payments: 0, categoryId: null, ofType: 0 }))
+      .filter(({ id }) => !byGroup.has(id))
+      .map((choice) => [choice.id, choice]),
+  );
+  const chosen = merchant?.trim() ? groups.of(merchant) : null;
+  if (chosen !== null && !byGroup.has(chosen) && !unpaid.has(chosen))
+    unpaid.set(chosen, { id: chosen, name: merchantLabel(merchant!, aliases), payments: 0, categoryId: null, ofType: 0 });
+  const choices = [...paid, ...unpaid.values()]
+    .sort((a, b) => b.ofType - a.ofType || b.payments - a.payments || a.name.localeCompare(b.name))
+    .map(({ id, name, payments, categoryId }) => ({ id, name, payments, categoryId }));
+  return { choices, chosen };
+}
+
+/** A picker's rows for what was typed, and the name it could add: null while blank or already a merchant. */
+export function searchMerchants(choices: readonly MerchantChoice[], query: string): { shown: MerchantChoice[]; add: string | null } {
+  const typed = query.trim();
+  if (!typed) return { shown: [...choices], add: null };
+  const wanted = plain(typed);
+  return {
+    shown: choices.filter((choice) => plain(choice.name).includes(wanted)),
+    add: choices.some((choice) => plain(choice.name) === wanted) ? null : typed,
+  };
+}
+
 export type MerchantSpend = {
   /** The user's name for it, else the bank's text, less its references once several codes add up. */
   name: string;

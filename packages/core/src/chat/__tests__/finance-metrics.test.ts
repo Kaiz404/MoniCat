@@ -179,6 +179,7 @@ describe('Moni chat and Budget agree on spending', () => {
     locationName: null,
     placeId: null,
     placeCoordsAt: null,
+    title: null,
     autoAdded: false,
     balanceCorrection: false,
     createdAt: kl(2026, 9, day, 12).toISOString(),

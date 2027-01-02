@@ -1,11 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import type { FinanceTransaction } from '../types';
 import {
+  bankWroteMerchant,
   guessMerchantName,
+  merchantChoices,
   merchantGroups,
   merchantKey,
+  merchantLabel,
   merchantName,
   merchantNameList,
+  paymentName,
+  searchMerchants,
   topMerchants,
   type MerchantPayment,
 } from '../merchants';
@@ -191,5 +196,108 @@ describe('guessMerchantName', () => {
   it('title-cases a readable key and gives up on short codes', () => {
     expect(guessMerchantName('grab food')).toBe('Grab Food');
     expect(guessMerchantName('mbb ct pj')).toBeNull();
+  });
+});
+
+describe('paymentName', () => {
+  const payment = (title: string | null, merchant: string | null, description: string | null = null) =>
+    paymentName({ title, merchant, description }, aliases);
+
+  it("leads with the user's own name for the payment", () => {
+    expect(payment('Lunch with the team', 'GRAB*1234 KL')).toBe('Lunch with the team');
+    expect(payment('Lunch', null)).toBe('Lunch');
+  });
+
+  it('falls back to the merchant, then to what was read with it', () => {
+    expect(payment(null, 'GRAB*1234 KL', 'Ride')).toBe('Grab');
+    expect(payment(' ', null, 'Ride')).toBe('Ride');
+    expect(payment(null, null)).toBe(null);
+  });
+
+  it('is the merchant when the own name only repeats it', () => {
+    expect(payment('Grab', 'GRAB*1234 KL')).toBe('Grab');
+    expect(payment('GrabFood', 'GRAB*1234 KL')).toBe('GrabFood');
+  });
+});
+
+describe('merchantLabel', () => {
+  it("is the user's name, or the code without its references", () => {
+    expect(merchantLabel('GRAB*1234 KL', aliases)).toBe('Grab');
+    expect(merchantLabel('FACEBK *PVMLWLSX', aliases)).toBe('FACEBK');
+  });
+});
+
+describe('bankWroteMerchant', () => {
+  it('reads the merchant back from the alert', () => {
+    expect(bankWroteMerchant('GRAB*1234 KL', 'You spent RM12.00 at GRAB *1234  KL.')).toBe(true);
+    expect(bankWroteMerchant('Google Ads', 'You spent RM12.00 at FACEBK *PVMLWLSX.')).toBe(false);
+  });
+
+  it('goes by how it is written when the alert was not kept', () => {
+    expect(bankWroteMerchant('FACEBK *PVMLWLSX', null)).toBe(true);
+    expect(bankWroteMerchant('Google Ads', undefined)).toBe(false);
+  });
+});
+
+describe('merchantChoices', () => {
+  const paid = (merchant: string | null, day: string, over: Partial<FinanceTransaction> = {}) =>
+    ({ merchant, type: 'expense', categoryId: 'food', transactionDate: `2026-10-${day}`, balanceCorrection: false, ...over }) as FinanceTransaction;
+  const named = [...aliases, { rawKey: 'meta ads', displayName: 'Facebook' }];
+
+  it('adds a merchant’s codes up, newest category first, and ends with names that have no payments', () => {
+    expect(
+      merchantChoices(
+        [
+          paid('GRAB*1234 KL', '01'),
+          paid('Grab', '03', { categoryId: 'ride' }),
+          paid('KEDAI ABC', '02'),
+          paid('Employer', '02', { type: 'income', categoryId: null }),
+        ],
+        named,
+        'expense',
+      ).choices,
+    ).toEqual([
+      { id: 'grab', name: 'Grab', payments: 2, categoryId: 'ride' },
+      { id: 'kedai abc', name: 'KEDAI ABC', payments: 1, categoryId: 'food' },
+      { id: 'employer', name: 'Employer', payments: 1, categoryId: null },
+      { id: 'facebook', name: 'Facebook', payments: 0, categoryId: null },
+    ]);
+  });
+
+  it('leads with who pays the user when it is money in', () => {
+    const rows = [paid('Cafe', '01'), paid('Cafe', '02'), paid('Employer', '02', { type: 'income' })];
+    expect(merchantChoices(rows, [], 'income').choices.map((choice) => choice.name)).toEqual(['Employer', 'Cafe']);
+  });
+
+  it('leaves out transfers, balance corrections and payments with no merchant', () => {
+    expect(
+      merchantChoices(
+        [paid('Maybank', '01', { type: 'transfer' }), paid('Fix', '01', { balanceCorrection: true }), paid(null, '01')],
+        [],
+        'expense',
+      ),
+    ).toEqual({ choices: [], chosen: null });
+  });
+
+  it("holds the payment's own merchant, even on its first payment", () => {
+    expect(merchantChoices([paid('GRAB*1234 KL', '01')], aliases, 'expense', 'GRAB*777 KL').chosen).toBe('grab');
+    expect(merchantChoices([], [], 'expense', 'FACEBK *PVMLWLSX')).toEqual({
+      choices: [{ id: 'facebk', name: 'FACEBK', payments: 0, categoryId: null }],
+      chosen: 'facebk',
+    });
+  });
+});
+
+describe('searchMerchants', () => {
+  const choices = ['Grab', 'Grab Food', 'Facebook'].map((name) => ({ id: name, name, payments: 1, categoryId: null }));
+
+  it('shows every merchant and adds nothing until something is typed', () => {
+    expect(searchMerchants(choices, '  ')).toEqual({ shown: choices, add: null });
+  });
+
+  it('offers a name no merchant has, and never a second one of the same name', () => {
+    expect(searchMerchants(choices, ' gra ')).toEqual({ shown: choices.slice(0, 2), add: 'gra' });
+    expect(searchMerchants(choices, 'grab')).toEqual({ shown: choices.slice(0, 2), add: null });
+    expect(searchMerchants(choices, 'Shopee')).toEqual({ shown: [], add: 'Shopee' });
   });
 });

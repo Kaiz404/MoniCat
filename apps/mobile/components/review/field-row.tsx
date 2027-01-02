@@ -22,6 +22,7 @@ export function FieldRow({
   look,
   empty = { label: 'Pick a wallet', icon: 'wallet-outline' },
   accessibilityLabel,
+  height,
   onPress,
 }: {
   testID: TestId;
@@ -29,6 +30,7 @@ export function FieldRow({
   look: ChipLook | null;
   empty?: { label: string; icon: IconSymbolName };
   accessibilityLabel: string;
+  height: number;
   onPress: () => void;
 }) {
   const tokens = useThemeTokens();
@@ -38,7 +40,8 @@ export function FieldRow({
       onPress={onPress}
       accessibilityLabel={accessibilityLabel}
       pressedClassName="bg-hairline"
-      className="h-12 flex-row items-center gap-3 bg-sand-light px-3"
+      className="flex-row items-center gap-3 bg-sand-light px-3"
+      style={{ height }}
     >
       <Text className="text-[14px] leading-[19px] text-ink-2">{label}</Text>
       <View className="min-w-0 flex-1 flex-row items-center justify-end gap-1.5">

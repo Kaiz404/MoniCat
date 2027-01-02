@@ -32,6 +32,7 @@ function payment(id: string, when: string, minor: number): FinanceTransaction {
     locationName: null,
     placeId: null,
     placeCoordsAt: null,
+    title: null,
     autoAdded: false,
     balanceCorrection: false,
     receiptImageUrl: null,

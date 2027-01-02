@@ -5,11 +5,14 @@ type GridField = { name: string; node: ReactNode };
 
 type FieldRow<T> = readonly [T] | readonly [T, T];
 
+/** Names a user picks or types can be long, so they get a full row. */
+const WIDE: ReadonlySet<string> = new Set(['category', 'merchant']);
+
 export function fieldRows<T extends { name: string }>(fields: readonly T[]): FieldRow<T>[] {
   const rows: FieldRow<T>[] = [];
   let half: T | null = null;
   for (const field of fields) {
-    const wide = field.name === 'category';
+    const wide = WIDE.has(field.name);
     if (half && !wide) {
       rows.push([half, field]);
       half = null;

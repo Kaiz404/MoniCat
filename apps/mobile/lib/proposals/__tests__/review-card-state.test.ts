@@ -1,6 +1,7 @@
 import {
   armedDecision,
   cardFit,
+  isLongPlace,
   cardHeightFor,
   idle,
   nextSelection,
@@ -324,14 +325,14 @@ describe('cardHeightFor', () => {
 });
 
 describe('cardFit', () => {
-  const ALERT = { place: true, evidence: false, pair: false, similar: true };
-  const FULLEST = { place: true, evidence: true, pair: true, similar: true };
+  const ALERT = { place: true, evidence: false, pair: false, similar: true, merchant: false };
+  const FULLEST = { place: true, evidence: true, pair: true, similar: true, merchant: false };
   const BARE = { ...ALERT, place: false };
 
   it('gives the map all the spare height, up to its largest', () => {
-    expect(cardFit(ALERT, 560, 1)).toEqual({ evidenceLines: 2, similar: true, headerHeight: 146 });
-    expect(cardFit(ALERT, 680, 1)).toEqual({ evidenceLines: 2, similar: true, headerHeight: 160 });
-    expect(cardFit(ALERT, 900, 1)).toEqual({ evidenceLines: 2, similar: true, headerHeight: 160 });
+    expect(cardFit(ALERT, 560, 1)).toEqual({ evidenceLines: 2, similar: true, merchant: false, headerHeight: 146 });
+    expect(cardFit(ALERT, 680, 1)).toEqual({ evidenceLines: 2, similar: true, merchant: false, headerHeight: 160 });
+    expect(cardFit(ALERT, 900, 1)).toEqual({ evidenceLines: 2, similar: true, merchant: false, headerHeight: 160 });
   });
 
   it('fits a band of map across the top of a bank-card shaped card 345 wide', () => {
@@ -339,6 +340,7 @@ describe('cardFit', () => {
     expect(cardFit({ ...ALERT, ago: true }, 547, 1)).toEqual({
       evidenceLines: 2,
       similar: true,
+      merchant: false,
       headerHeight: 117,
     });
   });
@@ -347,6 +349,7 @@ describe('cardFit', () => {
     expect(cardFit({ ...ALERT, ago: true }, 540, 1)).toEqual({
       evidenceLines: 2,
       similar: true,
+      merchant: false,
       headerHeight: 110,
     });
   });
@@ -356,23 +359,57 @@ describe('cardFit', () => {
   });
 
   it('drops the evidence before the checkbox when even the smallest map does not fit', () => {
-    expect(cardFit(FULLEST, 552, 1)).toEqual({ evidenceLines: 0, similar: true, headerHeight: 92 });
+    expect(cardFit(FULLEST, 552, 1)).toEqual({ evidenceLines: 0, similar: true, merchant: false, headerHeight: 92 });
   });
 
   it('gives up the No location header before the checkbox on a 360 by 640 phone', () => {
-    expect(cardFit(BARE, 422, 1)).toEqual({ evidenceLines: 2, similar: true, headerHeight: 0 });
+    expect(cardFit(BARE, 422, 1)).toEqual({ evidenceLines: 2, similar: true, merchant: false, headerHeight: 0 });
     expect(cardFit({ ...FULLEST, place: false }, 422, 1)).toEqual({
       evidenceLines: 0,
       similar: false,
+      merchant: false,
       headerHeight: 0,
     });
   });
 
   it('shrinks the map on a 360 by 640 phone, where even the smallest map leaves no room', () => {
-    expect(cardFit(ALERT, 422, 1)).toEqual({ evidenceLines: 0, similar: false, headerHeight: 64 });
+    expect(cardFit(ALERT, 422, 1)).toEqual({ evidenceLines: 0, similar: false, merchant: false, headerHeight: 64 });
+  });
+
+  it('takes the second line of a long place from the map', () => {
+    expect(isLongPlace('Jalan Mawar 7, Kuala Lumpur')).toBe(false);
+    expect(isLongPlace('Restoran Nasi Kandar Pelita, Kuala Lumpur')).toBe(true);
+    expect(cardFit({ ...ALERT, longPlace: true }, 560, 1)).toEqual({ ...cardFit(ALERT, 560, 1), headerHeight: 128 });
+  });
+
+  const PAYMENT = { ...ALERT, merchant: true };
+
+  it('takes the room for the Merchant row from the map', () => {
+    expect(cardFit({ ...PAYMENT, ago: true }, 540, 1)).toEqual({ evidenceLines: 2, similar: true, merchant: true, headerHeight: 77 });
+    expect(cardFit({ ...PAYMENT, place: false }, 560, 1)).toEqual(cardFit(PAYMENT, 560, 1));
+    expect(cardFit(PAYMENT, 900, 1).headerHeight).toBe(160);
+  });
+
+  it('leaves the Merchant row out before it costs the header, the evidence or the checkbox', () => {
+    expect(cardFit(PAYMENT, 422, 1)).toEqual(cardFit(ALERT, 422, 1));
+    expect(cardFit({ ...PAYMENT, place: false }, 422, 1)).toEqual(cardFit(BARE, 422, 1));
+    for (const parts of [PAYMENT, { ...FULLEST, merchant: true }, { ...FULLEST, place: false, merchant: true }]) {
+      for (let height = 400; height <= 700; height += 1) {
+        for (const fontScale of [1, 1.3]) {
+          const without = cardFit({ ...parts, merchant: false }, height, fontScale);
+          const fit = cardFit(parts, height, fontScale);
+          expect({ height, similar: fit.similar, evidence: fit.evidenceLines > 0, header: fit.headerHeight > 0 }).toEqual({
+            height,
+            similar: without.similar,
+            evidence: without.evidenceLines > 0,
+            header: without.headerHeight > 0,
+          });
+        }
+      }
+    }
   });
 
   it('keeps the plainest fit on a deck too short for anything', () => {
-    expect(cardFit(FULLEST, 100, 1)).toEqual({ evidenceLines: 0, similar: false, headerHeight: 48 });
+    expect(cardFit(FULLEST, 100, 1)).toEqual({ evidenceLines: 0, similar: false, merchant: false, headerHeight: 48 });
   });
 });

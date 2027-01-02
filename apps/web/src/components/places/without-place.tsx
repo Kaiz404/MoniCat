@@ -1,6 +1,6 @@
 'use client';
 
-import { formatMoney, merchantName, planAddPlace, plural, type FinanceTransaction, type Place } from '@repo/core';
+import { formatMoney, paymentName, planAddPlace, plural, type FinanceTransaction, type Place } from '@repo/core';
 import type { MinorAmount } from '@repo/types';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -56,7 +56,7 @@ export function WithoutPlace({ ledger, loose, everywhere, picked, onPicked, choo
             {loose.map((transaction) => {
               const category = projectionCategory(ledger, transaction.categoryId);
               const on = ticked.includes(transaction.id);
-              const name = merchantName(transaction.merchant, ledger.aliases) ?? transaction.description ?? category?.name ?? 'Expense';
+              const name = paymentName(transaction, ledger.aliases) ?? category?.name ?? 'Expense';
               return (
                 <li key={transaction.id} className="without-row" data-block="without-row" aria-selected={on} data-transaction={transaction.id}>
                   <button type="button" role="checkbox" className="tick" aria-checked={on} aria-label={name} onClick={() => toggle(transaction.id)}>

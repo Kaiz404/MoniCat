@@ -29,6 +29,7 @@ const mockRow: FinanceTransaction = {
   linkedTransactionId: null,
   description: null,
   merchant: 'SHELL',
+  title: null,
   notes: null,
   transactionDate: new Date(2026, 10, 16, 20, 48).toISOString(),
   locationLatitude: null,
@@ -320,16 +321,54 @@ describe('Transaction detail', () => {
     ).toBeNull();
   });
 
+  const pickMerchant = async (result: { name: string | null; always: boolean }) => {
+    await fireEvent.press(screen.getByTestId('txn.tile.merchant'));
+    const sheet = getOpenSheet();
+    if (sheet?.kind !== 'merchant') throw new Error('The merchant sheet is not open');
+    await act(async () => sheet.settle(result));
+    return sheet.request;
+  };
+
+  it('names this payment alone, and an emptied name goes back to the merchant', async () => {
+    await render(<TransactionDetailScreen />);
+    await fireEvent.press(screen.getByTestId('txn.name.edit'));
+    await fireEvent.changeText(screen.getByTestId('txn.name.input'), 'Road trip fuel');
+    await fireEvent.press(screen.getByTestId('txn.name.save'));
+    await act(async () => {});
+    expect(renameMerchant).not.toHaveBeenCalled();
+    expect(updateTransaction).toHaveBeenCalledWith('t1', { title: 'Road trip fuel' });
+    await act(async () => undoToast());
+    expect(updateTransaction).toHaveBeenLastCalledWith('t1', { title: null });
+  });
+
+  it("writes nothing when the name only repeats the merchant's", async () => {
+    await render(<TransactionDetailScreen />);
+    await fireEvent.press(screen.getByTestId('txn.name.edit'));
+    await fireEvent.changeText(screen.getByTestId('txn.name.input'), '');
+    await fireEvent.press(screen.getByTestId('txn.name.save'));
+    await act(async () => {});
+    expect(updateTransaction).not.toHaveBeenCalled();
+  });
+
   it("names an alert's merchant everywhere, leaves the bank's text on the payment, and takes it back on Undo", async () => {
     await render(<TransactionDetailScreen />);
-    await fireEvent.press(screen.getByTestId('txn.merchant.edit'));
-    await fireEvent.changeText(screen.getByTestId('txn.merchant.input'), 'Shell Bangsar');
-    await fireEvent.press(screen.getByTestId('txn.merchant.save'));
-    await act(async () => {});
+    expect(await pickMerchant({ name: 'Shell Bangsar', always: true })).toMatchObject({
+      selectedId: 'shell',
+      always: { code: 'SHELL' },
+    });
     expect(renameMerchant).toHaveBeenCalledWith('shell', 'Shell Bangsar', []);
     expect(updateTransaction).not.toHaveBeenCalled();
     await act(async () => undoToast());
     expect(mockPutBack).toHaveBeenCalledTimes(1);
+  });
+
+  it('changes the merchant of this payment alone', async () => {
+    await render(<TransactionDetailScreen />);
+    await pickMerchant({ name: 'Petronas', always: false });
+    expect(renameMerchant).not.toHaveBeenCalled();
+    expect(updateTransaction).toHaveBeenCalledWith('t1', { merchant: 'Petronas' });
+    await act(async () => undoToast());
+    expect(updateTransaction).toHaveBeenLastCalledWith('t1', { merchant: 'SHELL' });
   });
 
   it('saves the typed note when the keyboard closes, with no tick to press', async () => {

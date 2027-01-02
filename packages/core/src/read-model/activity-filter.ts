@@ -53,6 +53,7 @@ function matchesQuery(
   categoryNames: ActivityFilter['categoryNames'],
 ): boolean {
   const text = [
+    transaction.title,
     transaction.merchant,
     transaction.description,
     transaction.notes,
@@ -67,7 +68,7 @@ function matchesQuery(
 }
 
 /**
- * The rows Activity shows, newest first: the currency (when given), wallet, category and kind filters, then a case-insensitive match on merchant, description, note, category name, or the start of
+ * The rows Activity shows, newest first: the currency (when given), wallet, category and kind filters, then a case-insensitive match on the payment's own name, merchant, description, note, category name, or the start of
  * the amount.
  */
 export function filterActivity(

@@ -148,6 +148,7 @@ export function ledgerBuilder(opts: {
         transferToWalletId: o.transferToWalletId ?? null,
         linkedTransactionId: null,
         description: o.description ?? null,
+        title: null,
         merchant,
         notes: o.notes ?? null,
         transactionDate: at(day),

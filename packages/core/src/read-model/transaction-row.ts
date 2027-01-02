@@ -3,6 +3,7 @@ import type { CurrencyCode, MinorAmount } from '@repo/types';
 import { formatMoney } from '../glossary';
 import { spendOf } from '../ledger';
 import { BALANCE_CORRECTION_TITLE } from '../write-plans/balance-correction';
+import { ownTitle, sameName } from './merchants';
 import type { FinanceTransaction } from './types';
 
 const ACCOUNT_KIND = /[\s\-–—·:,]+(?:savings?|current|account|acct|e[\s-]?wallet|wallet)$/i;
@@ -42,6 +43,8 @@ export type RowLookups = {
 export type TransactionRow = {
   id: string;
   title: string;
+  /** Who was paid, when the title is the user's own name for the payment; null when the title says it. */
+  merchant: string | null;
   date: string;
   /** What the row says the user spent: their share of a split bill, else the whole amount. */
   amountMinor: MinorAmount;
@@ -61,10 +64,13 @@ export type TransactionRow = {
 
 export function transactionRow(transaction: FinanceTransaction, { categoriesById, walletNames }: RowLookups): TransactionRow {
   const category = transaction.categoryId ? categoriesById[transaction.categoryId] : undefined;
+  const title = ownTitle(transaction);
+  const { merchant } = transaction;
   const split = transaction.type === 'expense' && transaction.myShareMinor != null;
   const base = {
     id: transaction.id,
-    title: transaction.merchant ?? transaction.description ?? category?.name ?? 'Transaction',
+    title: title ?? transaction.merchant ?? transaction.description ?? category?.name ?? 'Transaction',
+    merchant: title && merchant && !sameName(title, merchant) ? merchant : null,
     date: transaction.transactionDate,
     amountMinor: spendOf(transaction),
     billMinor: split ? transaction.amountMinor : null,
@@ -81,6 +87,7 @@ export function transactionRow(transaction: FinanceTransaction, { categoriesById
       ...base,
       kind: 'transfer',
       title: transaction.description ?? 'Transfer',
+      merchant: null,
       color: null,
       category: null,
       toWallet: walletNames[transaction.transferToWalletId ?? ''] ?? 'Wallet',
@@ -91,6 +98,7 @@ export function transactionRow(transaction: FinanceTransaction, { categoriesById
       kind: transaction.type,
       toWallet: null,
       title: BALANCE_CORRECTION_TITLE,
+      merchant: null,
       icon: 'scale-balance',
       color: LEMON,
       category: 'Not in budgets',

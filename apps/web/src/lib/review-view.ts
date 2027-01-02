@@ -1,7 +1,7 @@
-import { formatMoney, merchantName, monthName, type ReviewedProposal, sumInCurrency } from '@repo/core';
+import { formatMoney, paymentName, monthName, type ReviewedProposal, sumInCurrency } from '@repo/core';
 import type { MinorAmount } from '@repo/types';
 
-type Capture = { id: string; merchant: string | null; description: string | null; amountMinor: MinorAmount | null; currency: string };
+type Capture = { id: string; title?: string | null; merchant: string | null; description: string | null; amountMinor: MinorAmount | null; currency: string };
 
 /**
  * What Home's Review drawer shows (#104), from `?review=`: one capture at a time, every waiting capture
@@ -25,11 +25,11 @@ export function oldReviewHref(view: string | null, capture: string | null): stri
   return view === 'recent' ? RECENTLY_REVIEWED_HREF : reviewHref(capture ?? undefined);
 }
 
-type Names = Parameters<typeof merchantName>[1];
+type Names = Parameters<typeof paymentName>[1];
 
-/** Under the name the user gave the merchant, when they gave one. */
-export function captureName(capture: Pick<Capture, 'merchant' | 'description'>, names: Names): string {
-  return merchantName(capture.merchant, names)?.trim() || capture.description?.trim() || 'Capture';
+/** The name the user gave this payment, when they gave one, else its merchant's. */
+export function captureName({ title = null, merchant, description }: Pick<Capture, 'title' | 'merchant' | 'description'>, names: Names): string {
+  return paymentName({ title, merchant: merchant?.trim() || null, description }, names)?.trim() || 'Capture';
 }
 
 /** The header's line: what the waiting captures add up to in the main currency, or that nothing waits. */
@@ -49,10 +49,10 @@ export function approvedText({
   skipped,
   names,
 }: {
-  approved: readonly Pick<Capture, 'merchant' | 'description'>[];
+  approved: readonly Pick<Capture, 'title' | 'merchant' | 'description'>[];
   category: string | null;
   ruleSaved: boolean;
-  skipped: readonly Pick<Capture, 'merchant' | 'description'>[];
+  skipped: readonly Pick<Capture, 'title' | 'merchant' | 'description'>[];
   names: Names;
 }): string {
   const head =

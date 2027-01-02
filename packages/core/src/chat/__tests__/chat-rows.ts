@@ -49,6 +49,7 @@ export function spend(
     locationName: null,
     placeId: null,
     placeCoordsAt: null,
+    title: null,
     autoAdded: false,
     balanceCorrection: false,
     receiptImageUrl: null,

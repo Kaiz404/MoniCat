@@ -242,6 +242,17 @@ describe('planTransactionEdit', () => {
     });
   });
 
+  it('names one payment beside everything else its metadata holds, and takes the name off again', () => {
+    const withAlert = { source: 'notification', alert: { text: 'You spent RM12.00' } };
+    const edited = (title: string | null, metadata: Record<string, unknown>) => {
+      const plan = planTransactionEdit('t1', { title }, { ...ledger, transactionsById: { t1: transaction('t1', 'maybank', { metadata }) } }, context());
+      return plan.kind === 'writes' ? plan.writes.patch[0]!.patch : plan;
+    };
+    expect(edited(' Launch week ads ', withAlert)).toEqual({ updated_at: NOW, metadata: { ...withAlert, title: 'Launch week ads' } });
+    expect(edited(null, { ...withAlert, title: 'Launch week ads' })).toEqual({ updated_at: NOW, metadata: withAlert });
+    expect(edited('', withAlert)).toMatchObject({ kind: 'error' });
+  });
+
   it('refuses a debt’s cash mirror', () => {
     expect(planTransactionEdit('mirror', { amountMinor: minor(990) }, ledger, context())).toEqual({
       kind: 'error',

@@ -36,7 +36,7 @@ tags:
     id: budget.key.1
 - back
 
-# Type it: Shop or note.
+# Type it: What for.
 - tapOn:
     id: nav.plus
 - tapOn:

@@ -4,7 +4,7 @@ export type MissedTransactionParams = {
   missedFrom: string;
   walletId?: string;
   amount?: string;
-  note?: string;
+  merchant?: string;
   date?: string;
   type?: 'income';
 };

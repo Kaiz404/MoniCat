@@ -33,6 +33,7 @@ function spend(when: string, minor: number, categoryId: string | null, over: Par
     locationName: null,
     placeId: null,
     placeCoordsAt: null,
+    title: null,
     autoAdded: false,
     balanceCorrection: false,
     receiptImageUrl: null,

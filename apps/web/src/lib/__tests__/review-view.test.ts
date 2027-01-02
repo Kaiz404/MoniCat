@@ -30,6 +30,7 @@ describe('review words', () => {
     expect(notMineText(1)).toBe('1 not mine');
     expect(captureName({ merchant: '  ', description: 'Parking' }, [])).toBe('Parking');
     expect(captureName(capture('GRAB*1234 KL', 600), [{ rawKey: 'grab', displayName: 'Grab rides' }])).toBe('Grab rides');
+    expect(captureName({ ...capture('GRAB*1234 KL', 600), title: 'Airport run' }, [{ rawKey: 'grab', displayName: 'Grab rides' }])).toBe('Airport run');
   });
 
   it("says today's decisions and what Approve added to the month", () => {

@@ -60,7 +60,8 @@ describe('formFromDraft', () => {
       day: '2026-10-13',
       at: '2026-10-13T04:00:00.000Z',
       location: '',
-      note: 'Mamak Ali',
+      merchant: 'Mamak Ali',
+      note: '',
       evidence: "You didn't say a wallet. Moni picked Cash.",
     });
   });
@@ -81,7 +82,7 @@ describe('addedAt', () => {
 describe('planAdd', () => {
   it('writes a typed expense as Manual, with its shop and place', () => {
     const plan = planAdd(
-      { ...EMPTY_ADD_FORM, amount: '12.50', walletId: CASH, categoryId: FOOD, note: ' Mamak Ali ', location: 'SS2' },
+      { ...EMPTY_ADD_FORM, amount: '12.50', walletId: CASH, categoryId: FOOD, merchant: 'Mamak Ali', note: ' Lunch ', location: 'SS2' },
       view,
       calendar,
       ctx,
@@ -97,8 +98,14 @@ describe('planAdd', () => {
       merchant: 'Mamak Ali',
       location_name: 'SS2',
       transaction_date: '2026-10-14T06:30:00.000Z',
-      metadata: { source: 'manual' },
+      metadata: { source: 'manual', title: 'Lunch' },
     });
+  });
+
+  it('saves no name that only repeats the merchant', () => {
+    const plan = planAdd({ ...EMPTY_ADD_FORM, amount: '5', walletId: CASH, merchant: 'Mamak Ali', note: 'Mamak Ali' }, view, calendar, ctx, now);
+    expect(plan.kind === 'writes' && plan.writes.insert[0]?.row).toMatchObject({ merchant: 'Mamak Ali', metadata: { source: 'manual' } });
+    expect(plan.kind === 'writes' && plan.writes.insert[0]?.row).not.toHaveProperty('metadata.title');
   });
 
   it('sources a form Moni filled to Moni', () => {

@@ -39,6 +39,7 @@ function row(
     locationName: null,
     placeId: null,
     placeCoordsAt: null,
+    title: null,
     autoAdded: false,
     balanceCorrection: false,
     createdAt: new Date(date).toISOString(),

@@ -149,6 +149,8 @@ export function planCaptureWallet(
  */
 export type ReviewEdits = {
   amountMinor?: MinorAmount;
+  /** The user's own name for this payment; null shows its merchant. A transfer has none. */
+  title?: string | null;
   merchant?: string;
   categoryId?: string | null;
   walletId?: string | null;
@@ -312,6 +314,7 @@ function approve(
   if (!next.amountMinor || next.amountMinor <= 0) return refused('Enter an amount above zero.');
   // The alert is the bank's own words, so it is read from the capture before any edit.
   const alert = captureAlert(proposal, proposal.id);
+  const title = next.type === 'transfer' ? undefined : decision.edits?.title?.trim();
   const row = planTransaction(
     {
       walletId: next.walletId,
@@ -326,6 +329,7 @@ function approve(
         ? placeColumns(decision.place.saved, { phone: decision.place.phone, note: decision.place.saved.name ?? '' })
         : {}),
       metadata: {
+        ...(title ? { title } : {}),
         ...(alert ? { alert } : {}),
         ...(next.pairing ? { pairing: next.pairing } : {}),
         ...(next.receipt ? { receipt: next.receipt } : {}),

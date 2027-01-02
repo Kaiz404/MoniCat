@@ -172,7 +172,7 @@ The store, writes and the new-table checklist are in [`.cursor/rules/mobile-expo
 
 ### Transaction detail (`app/transaction/[id]/index.tsx`)
 
-- Edits go through `updateTransaction` with an Undo that writes the old values back. A notification row's name saves a merchant name for every payment from that raw merchant (`nameMerchant`).
+- Edits go through `updateTransaction` with an Undo that writes the old values back. The pencil saves the payment's own name (`metadata.title`). Merchant opens `MerchantSheet` through `lib/merchants/pick-merchant.ts`: for a bank alert, Always saves a merchant name for every payment from that raw merchant (`nameEverywhere`); otherwise only this payment's `merchant` changes.
 - **Add a receipt photo** uploads with `uploadReceiptImage` and reads it at once (`lib/receipts/read-receipt.ts`). **Receipt photo** opens through a signed link (`lib/receipts/photo.ts`).
 - **Make it a bill** opens New bill filled from the payment (`billDueFrom`); the links card offers it when `paymentBill` (`@repo/core`) says the payment looks like a bill.
 

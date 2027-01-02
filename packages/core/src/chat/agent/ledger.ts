@@ -421,6 +421,7 @@ export function rowView(ledger: AgentLedger, tx: FinanceTransaction) {
     weekday: weekdayShort(ledger.dayOf(tx)),
     type: tx.type,
     amount: formatSignedMoney(tx.type, Number(tx.amountMinor), tx.currency),
+    ...(tx.title ? { name: clip(tx.title, 60) } : {}),
     merchant: ledger.merchantOf(tx),
     category: ledger.categoryOf(tx),
     wallet: ledger.walletNames[tx.walletId] ?? 'Unknown wallet',

@@ -193,6 +193,10 @@ async function show(ui: React.ReactElement) {
   }
 }
 
+/** A card's title; the same words can stand in its Merchant row. */
+const cardNamed = (name: string, options?: { includeHiddenElements: boolean }) =>
+  screen.getByLabelText(`${name}. Edit name`, options);
+
 /** The way a screen reader decides: the card's own accessibility actions. */
 async function decide(actionName: 'approve' | 'notMine') {
   await act(async () =>
@@ -363,7 +367,7 @@ describe('Review deck', () => {
 
     expect(screen.getByText('Transfer')).toBeTruthy();
     expect(screen.getByText('RM12.00')).toBeTruthy();
-    expect(screen.queryByTestId('review.merchant.edit')).toBeNull();
+    expect(screen.queryByTestId('review.name.edit')).toBeNull();
     expect(screen.queryByTestId('review.category')).toBeNull();
     expect(screen.getByTestId('review.destination')).toBeTruthy();
 
@@ -388,7 +392,7 @@ describe('Review deck', () => {
     });
     await show(<ReviewScreen />);
 
-    expect(screen.getByText('GRAB')).toBeTruthy();
+    expect(cardNamed('GRAB')).toBeTruthy();
     expect(screen.getByText('Maybank alert')).toBeTruthy();
     expect(screen.getByText('1 of 2')).toBeTruthy();
     expect(
@@ -406,7 +410,7 @@ describe('Review deck', () => {
         wallet_id: MAYBANK,
       }),
     ]);
-    expect(screen.getByText('JAYA GROCER')).toBeTruthy();
+    expect(cardNamed('JAYA GROCER')).toBeTruthy();
     expect(screen.getByText('2 of 2')).toBeTruthy();
 
     await decide('notMine');
@@ -527,7 +531,7 @@ describe('Review deck', () => {
 
       await act(async () => undoToast());
 
-      expect(screen.getByText('GRAB')).toBeTruthy();
+      expect(cardNamed('GRAB')).toBeTruthy();
       expect(store.proposedTransactions$.peek().p1).toMatchObject({
         status: 'pending',
         deleted: false,
@@ -697,7 +701,7 @@ describe('Review deck', () => {
         merchant: 'ALI BIN ABU',
         status: 'pending',
       });
-      expect(screen.getByText('ALI BIN ABU')).toBeTruthy();
+      expect(cardNamed('ALI BIN ABU')).toBeTruthy();
       expect(ledger()).toEqual([]);
     });
   });
@@ -712,7 +716,7 @@ describe('Review deck', () => {
     await act(async () => undoToast());
 
     expect(ledger()).toEqual([]);
-    expect(screen.getByText('GRAB')).toBeTruthy();
+    expect(cardNamed('GRAB')).toBeTruthy();
     expect(screen.getByText('1 of 1')).toBeTruthy();
   });
 
@@ -730,7 +734,7 @@ describe('Review deck', () => {
       expect(store.proposedTransactions$.p1.status.peek()).toBe(
         status,
       );
-      expect(screen.getByText('JAYA GROCER')).toBeTruthy();
+      expect(cardNamed('JAYA GROCER')).toBeTruthy();
       expect(screen.queryByText('GRAB')).toBeNull();
 
       await act(async () => undoToast());
@@ -738,12 +742,12 @@ describe('Review deck', () => {
       expect(store.proposedTransactions$.p1.status.peek()).toBe(
         'pending',
       );
-      expect(screen.getByText('GRAB')).toBeTruthy();
+      expect(cardNamed('GRAB')).toBeTruthy();
       expect(screen.queryByText('JAYA GROCER')).toBeNull();
       expect(screen.getByText('1 of 2')).toBeTruthy();
 
       await decide('notMine');
-      expect(screen.getByText('JAYA GROCER')).toBeTruthy();
+      expect(cardNamed('JAYA GROCER')).toBeTruthy();
       expect(screen.getByText('2 of 2')).toBeTruthy();
     },
   );
@@ -889,7 +893,7 @@ describe('Review deck', () => {
         await pickPlace({ kind: 'chosen', place: PELITA, shop: 'Nasi Kandar Pelita' });
 
         expect(screen.getByTestId('review.place')).toHaveTextContent('Nasi Kandar Pelita');
-        expect(screen.getByText('GRAB')).toBeTruthy();
+        expect(cardNamed('GRAB')).toBeTruthy();
 
         await decide('approve');
         await act(async () => {});
@@ -1175,7 +1179,7 @@ describe('Review deck', () => {
       seed('p2', SECOND);
       await show(<ReviewScreen />);
 
-      expect(screen.getByText('JAYA GROCER', hidden)).toBeTruthy();
+      expect(cardNamed('JAYA GROCER', hidden)).toBeTruthy();
       expect(screen.getByText('−RM86.40', hidden)).toBeTruthy();
       expect(screen.queryByText('JAYA GROCER')).toBeNull();
     });
@@ -1184,11 +1188,11 @@ describe('Review deck', () => {
       seed('p1');
       seed('p2', SECOND);
       await show(<ReviewScreen />);
-      const waiting = screen.getByText('JAYA GROCER', hidden);
+      const waiting = cardNamed('JAYA GROCER', hidden);
 
       await decide('approve');
 
-      expect(screen.getByText('JAYA GROCER')).toBe(waiting);
+      expect(cardNamed('JAYA GROCER')).toBe(waiting);
     });
 
     it('already carries its duplicate warning before it comes on top', async () => {
@@ -1224,12 +1228,12 @@ describe('Review deck', () => {
       seed('p2', SECOND);
       await show(<ReviewScreen />);
       await decide('approve');
-      const shown = screen.getByText('JAYA GROCER');
+      const shown = cardNamed('JAYA GROCER');
 
       await act(async () => undoToast());
 
-      expect(screen.getByText('GRAB')).toBeTruthy();
-      expect(screen.getByText('JAYA GROCER', hidden)).toBe(shown);
+      expect(cardNamed('GRAB')).toBeTruthy();
+      expect(cardNamed('JAYA GROCER', hidden)).toBe(shown);
       expect(screen.queryByText('JAYA GROCER')).toBeNull();
     });
 
@@ -1465,7 +1469,7 @@ describe('Review deck', () => {
         expect(ledger()).toEqual([
           expect.objectContaining({ merchant: 'GRAB' }),
         ]);
-        expect(screen.getByText('JAYA GROCER')).toBeTruthy();
+        expect(cardNamed('JAYA GROCER')).toBeTruthy();
         expect(handlersOn()).toEqual([onP2]);
 
         const [onP3] = [...native.keys()].filter(
@@ -1478,7 +1482,7 @@ describe('Review deck', () => {
         expect(store.proposedTransactions$.peek().p2).toMatchObject({
           status: 'rejected',
         });
-        expect(screen.getByText('KEDAI ABC')).toBeTruthy();
+        expect(cardNamed('KEDAI ABC')).toBeTruthy();
         expect(handlersOn()).toEqual([onP3]);
 
         await swipe(100, 250, 'p3');
@@ -1499,7 +1503,7 @@ describe('Review deck', () => {
         await swipe(100, 250, 'p1');
         await settle();
 
-        expect(screen.getByText('JAYA GROCER')).toBeTruthy();
+        expect(cardNamed('JAYA GROCER')).toBeTruthy();
         expect(Object.fromEntries(mockCardMounts)).toEqual({
           p1: 1,
           p2: 1,
@@ -1522,7 +1526,7 @@ describe('Review deck', () => {
       await showSettled();
       await swipe(40, 31);
       expect(ledger()).toEqual([]);
-      expect(screen.getByText('GRAB')).toBeTruthy();
+      expect(cardNamed('GRAB')).toBeTruthy();
     });
 
     it('a swipe right with no wallet asks for one and writes nothing', async () => {
@@ -1770,33 +1774,80 @@ describe('Review deck', () => {
     mockParams = { id: 'p2' };
     await show(<ReviewScreen />);
 
-    expect(screen.getByText('JAYA GROCER')).toBeTruthy();
+    expect(cardNamed('JAYA GROCER')).toBeTruthy();
     expect(screen.queryByText('GRAB')).toBeNull();
   });
 
-  describe('renaming the merchant', () => {
+  describe("the payment's name and its merchant", () => {
     const { merchantAliases$ } = jest.requireMock('@/lib/store') as { merchantAliases$: Rows };
     const names = () =>
       Object.values(merchantAliases$.peek())
         .filter((row) => !row.deleted)
         .map((row) => [row.raw_key, row.display_name]);
+    const title = () => screen.getByTestId('review.name.edit').props.accessibilityLabel;
+    const merchantRow = () => screen.getByTestId('review.merchant').props.accessibilityLabel;
     afterEach(() => merchantAliases$.set({}));
 
     async function rename(name: string) {
-      await fireEvent.press(screen.getByTestId('review.merchant.edit'));
-      await fireEvent.changeText(screen.getByTestId('review.merchant.input'), name);
-      await fireEvent.press(screen.getByTestId('review.merchant.save'));
+      await fireEvent.press(screen.getByTestId('review.name.edit'));
+      await fireEvent.changeText(screen.getByTestId('review.name.input'), name);
+      await fireEvent.press(screen.getByTestId('review.name.save'));
       await act(async () => {});
     }
 
-    it("names an alert's merchant everywhere, and the rule still matches the bank's next alert", async () => {
+    async function pick(result: { name: string | null; always: boolean }) {
+      await fireEvent.press(screen.getByTestId('review.merchant'));
+      const sheet = getOpenSheet();
+      if (sheet?.kind !== 'merchant') throw new Error('The merchant sheet is not open');
+      await act(async () => sheet.settle(result));
+      return sheet.request;
+    }
+
+    it('names this payment alone, under the merchant it still has', async () => {
       seed('p1', { merchant: 'FACEBK *PV4' });
       await show(<ReviewScreen />);
 
-      await rename('Facebook Ads');
+      await rename('Launch week ads');
 
-      expect(screen.getByText('Facebook Ads')).toBeTruthy();
-      expect(names()).toEqual([['facebk', 'Facebook Ads']]);
+      expect(title()).toBe('Launch week ads. Edit name');
+      expect(merchantRow()).toBe('Merchant FACEBK. Change');
+      expect(names()).toEqual([]);
+      await decide('approve');
+      expect(ledger()).toEqual([
+        expect.objectContaining({
+          merchant: 'FACEBK *PV4',
+          metadata: expect.objectContaining({ title: 'Launch week ads' }),
+        }),
+      ]);
+    });
+
+    it('goes back to the merchant when the name is emptied or only repeats it', async () => {
+      seed('p1', { merchant: 'FACEBK *PV4' });
+      await show(<ReviewScreen />);
+
+      await rename('Launch week ads');
+      await rename('');
+      expect(title()).toBe('FACEBK *PV4. Edit name');
+
+      await rename('Launch week ads');
+      await rename('FACEBK *PV4');
+      await decide('approve');
+      expect((ledger()[0]!.metadata as Record<string, unknown>).title).toBeUndefined();
+    });
+
+    it("names every alert from a merchant, and the rule still matches the bank's next one", async () => {
+      seed('p1', { merchant: 'FACEBK *PV4' });
+      await show(<ReviewScreen />);
+
+      expect(await pick({ name: 'Facebook', always: true })).toMatchObject({
+        type: 'expense',
+        selectedId: 'facebk',
+        always: { code: 'FACEBK', on: true },
+      });
+
+      expect(merchantRow()).toBe('Merchant Facebook. Change');
+      expect(title()).toBe('Facebook. Edit name');
+      expect(names()).toEqual([['facebk', 'Facebook']]);
       await decide('approve');
       expect(ledger()).toEqual([expect.objectContaining({ merchant: 'FACEBK *PV4' })]);
       expect(Object.values(store.autoAddRules$.peek())).toEqual([
@@ -1804,29 +1855,52 @@ describe('Review deck', () => {
       ]);
     });
 
-    it('goes back to the old name on Undo, and to the code when there was none', async () => {
+    it('takes the name back on Undo, and the last one if there was one', async () => {
       seed('p1', { merchant: 'FACEBK *PV4' });
       await show(<ReviewScreen />);
 
-      await rename('Facebook Ads');
-      await rename('Meta');
+      await pick({ name: 'Facebook', always: true });
+      await pick({ name: 'Meta', always: true });
       await act(async () => undoToast());
-      expect(names()).toEqual([['facebk', 'Facebook Ads']]);
+      expect(names()).toEqual([['facebk', 'Facebook']]);
 
       await act(() => merchantAliases$.set({}));
-      await rename('Meta');
+      await pick({ name: 'Meta', always: true });
       await act(async () => undoToast());
       expect(names()).toEqual([]);
-      expect(screen.getByText('FACEBK *PV4')).toBeTruthy();
+      expect(merchantRow()).toBe('Merchant FACEBK. Change');
     });
 
-    it('changes only this payment for a capture the user typed', async () => {
-      seed('p1', { source_type: 'text', source_app: null });
+    it('changes the merchant of one alert, and the rule still goes by what the bank wrote', async () => {
+      seed('p1', { merchant: 'FACEBK *PV4' });
       await show(<ReviewScreen />);
-      await rename('Lunch');
+
+      await pick({ name: 'Google', always: false });
+
+      expect(merchantRow()).toBe('Merchant Google. Change');
       expect(names()).toEqual([]);
       await decide('approve');
-      expect(ledger()).toEqual([expect.objectContaining({ merchant: 'Lunch' })]);
+      expect(ledger()).toEqual([expect.objectContaining({ merchant: 'Google' })]);
+      expect(Object.values(store.autoAddRules$.peek())).toEqual([
+        expect.objectContaining({ merchant_key: 'facebk' }),
+      ]);
+    });
+
+    it('asks nothing about alerts for a capture the user typed', async () => {
+      seed('p1', { source_type: 'text', source_app: null });
+      await show(<ReviewScreen />);
+      expect((await pick({ name: 'Foodpanda', always: false })).always).toBeNull();
+      await decide('approve');
+      expect(names()).toEqual([]);
+      expect(ledger()).toEqual([expect.objectContaining({ merchant: 'Foodpanda' })]);
+    });
+
+    it('keeps the merchant when the sheet is closed', async () => {
+      seed('p1');
+      await show(<ReviewScreen />);
+      await fireEvent.press(screen.getByTestId('review.merchant'));
+      await act(async () => getOpenSheet()?.settle(null));
+      expect(merchantRow()).toBe('Merchant GRAB. Change');
     });
   });
 
@@ -1971,7 +2045,7 @@ describe('Recently reviewed', () => {
       status: 'pending',
       reviewed_at: null,
     });
-    expect(screen.getByText('JAYA GROCER')).toBeTruthy();
+    expect(cardNamed('JAYA GROCER')).toBeTruthy();
     expect(screen.getByText('2 of 2')).toBeTruthy();
     expect(screen.getByText('Moved back to review')).toBeTruthy();
   });
@@ -2085,7 +2159,7 @@ describe('Recently reviewed', () => {
     });
     await show(<ReviewScreen />);
 
-    expect(screen.getByText('GRAB')).toBeTruthy();
+    expect(cardNamed('GRAB')).toBeTruthy();
     expect(screen.queryByText('KEDAI ABC')).toBeNull();
 
     await act(
@@ -2106,7 +2180,7 @@ describe('Recently reviewed', () => {
       nativeEvent: { layout: { width: 390, height: 640 } },
     });
 
-    expect(screen.getByText('KEDAI ABC')).toBeTruthy();
+    expect(cardNamed('KEDAI ABC')).toBeTruthy();
     expect(screen.getByText('1 of 2')).toBeTruthy();
     expect(screen.queryByText('1 recent review')).toBeNull();
   });

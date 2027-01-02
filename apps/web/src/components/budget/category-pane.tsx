@@ -10,6 +10,7 @@ import {
   monthShort,
   type FinanceProposal,
   type FinanceTransaction,
+  paymentName,
 } from '@repo/core';
 import { legacyColor } from '@repo/types';
 import Link from 'next/link';
@@ -204,7 +205,7 @@ function PaneRows({
             <Link key={row.payment.id} href={`/activity/${row.payment.id}`} className="pane-row">
               <Bubble icon={line.icon} color={line.color} size={30} glyph={16} />
               <span className="row-text">
-                <b>{row.payment.merchant ?? row.payment.description ?? line.name}</b>
+                <b>{paymentName(row.payment, []) ?? line.name}</b>
                 <span>
                   {dayLabel(calendar.dayKey(row.payment.transactionDate), today)}, {walletNames[row.payment.walletId] ?? 'Wallet'}
                 </span>

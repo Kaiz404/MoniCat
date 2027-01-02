@@ -36,6 +36,6 @@ describe('a split bill on Activity', () => {
     const items = activityItems(ledger);
     expect(items.map((item) => item.amountMinor)).toEqual([9320]);
     expect(deleteWords(items, 'MYR').line).toBe("December's spending goes down by RM93.20. You can undo it from the toast.");
-    expect(activityCsv(items).split('\n')[1]).toBe('2026-12-05,Kedai Laut,,Maybank,Manual,-93.2,MYR');
+    expect(activityCsv(items).split('\n')[1]).toBe('2026-12-05,Kedai Laut,,,Maybank,Manual,-93.2,MYR');
   });
 });

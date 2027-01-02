@@ -141,6 +141,14 @@ async function pickInSheet(pick: PlacePick) {
   return sheet.request.start;
 }
 
+async function nameMerchant(name: string) {
+  await fireEvent.press(screen.getByTestId('capture.merchant'));
+  const sheet = getOpenSheet();
+  if (sheet?.kind !== 'merchant')
+    throw new Error('the merchant sheet did not open');
+  await act(async () => sheet.settle({ name, always: false }));
+}
+
 const OWN = { source: 'own', placeId: null } as const;
 const SHOP = {
   latitude: 3.1301,
@@ -175,6 +183,47 @@ beforeEach(() => {
       region: 'Wilayah Persekutuan',
     },
   ] as Location.LocationGeocodedAddress[]);
+});
+
+describe('Type it, Merchant and What for', () => {
+  const whatFor = (text: string) =>
+    fireEvent.changeText(screen.getByTestId('capture.note'), text);
+
+  it('saves the merchant, and what it was for as the name of the payment', async () => {
+    await openPage();
+    await nameMerchant('Mamak Ali');
+    await whatFor(' Lunch with the team ');
+    expect(await addExpense()).toMatchObject({
+      merchant: 'Mamak Ali',
+      metadata: { title: 'Lunch with the team' },
+    });
+  });
+
+  it('saves either one alone', async () => {
+    await openPage();
+    await whatFor('Lunch');
+    expect(await addExpense()).toMatchObject({
+      merchant: null,
+      metadata: { title: 'Lunch' },
+    });
+  });
+
+  it('saves no name that only repeats the merchant', async () => {
+    await openPage();
+    await nameMerchant('Mamak Ali');
+    await whatFor('Mamak Ali');
+    const saved = await addExpense();
+    expect(saved.merchant).toBe('Mamak Ali');
+    expect(saved.metadata).toBeUndefined();
+  });
+
+  it('asks who paid for income, and nothing for a transfer', async () => {
+    await openPage();
+    await fireEvent.press(screen.getByText('Income'));
+    expect(screen.getByLabelText('Paid by, not chosen')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Transfer'));
+    expect(screen.queryByTestId('capture.merchant')).toBeNull();
+  });
 });
 
 describe('Type it location', () => {
@@ -214,16 +263,14 @@ describe('Type it location', () => {
     expect(saved.locationName ?? null).toBeNull();
   });
 
-  it('saves a shop picked on the map and fills an empty Shop or note', async () => {
+  it('saves a shop picked on the map and fills an empty Merchant', async () => {
     await openPage();
     await pickInSheet({
       kind: 'chosen',
       place: SHOP,
       shop: 'Mamak Ali',
     });
-    expect(screen.getByTestId('capture.note').props.value).toBe(
-      'Mamak Ali',
-    );
+    expect(screen.getByLabelText('Merchant, Mamak Ali')).toBeTruthy();
     expect(await addExpense()).toMatchObject({
       merchant: 'Mamak Ali',
       locationLatitude: 3.1301,
@@ -232,12 +279,9 @@ describe('Type it location', () => {
     });
   });
 
-  it('keeps what the user typed when the pick is a street', async () => {
+  it('keeps the merchant when the pick is a street', async () => {
     await openPage();
-    await fireEvent.changeText(
-      screen.getByTestId('capture.note'),
-      'Teh tarik',
-    );
+    await nameMerchant('Teh tarik');
     await pickInSheet({
       kind: 'chosen',
       place: { ...SHOP, name: 'Jalan Telawi 5' },
@@ -250,7 +294,7 @@ describe('Type it location', () => {
     });
   });
 
-  it('saves a Google place under the Shop or note, at the phone when the phone is there', async () => {
+  it('saves a Google place under the Merchant, at the phone when the phone is there', async () => {
     await openPage();
     await pickInSheet({
       kind: 'chosen',
@@ -269,10 +313,7 @@ describe('Type it location', () => {
     expect(
       screen.getByLabelText('Location, Jaya Grocer'),
     ).toBeTruthy();
-    await fireEvent.changeText(
-      screen.getByTestId('capture.note'),
-      'Jaya Grocer veg',
-    );
+    await nameMerchant('Jaya Grocer veg');
     expect(await addExpense()).toMatchObject({
       merchant: 'Jaya Grocer veg',
       locationLatitude: 3.13,
@@ -455,7 +496,7 @@ describe('Type it place offer', () => {
   it('fills nothing until it is accepted', async () => {
     await openPage();
     expect(offered()).toBe(true);
-    expect(screen.getByTestId('capture.note').props.value).toBe('');
+    expect(screen.getByLabelText('Merchant, not chosen')).toBeTruthy();
     const saved = await addExpense();
     expect(saved.merchant).toBeNull();
     expect(saved.categoryId).not.toBe(FOOD);
@@ -467,9 +508,7 @@ describe('Type it place offer', () => {
   it('fills the shop, category and place on the check, then goes away', async () => {
     await openPage();
     await fireEvent.press(screen.getByTestId(ACCEPT));
-    expect(screen.getByTestId('capture.note').props.value).toBe(
-      'Mamak Ali',
-    );
+    expect(screen.getByLabelText('Merchant, Mamak Ali')).toBeTruthy();
     expect(offered()).toBe(false);
     expect(screen.getByLabelText('Location, Mamak Ali')).toBeTruthy();
     expect(await addExpense()).toMatchObject({
@@ -481,12 +520,9 @@ describe('Type it place offer', () => {
     });
   });
 
-  it('gives way once the user types a shop', async () => {
+  it('gives way once the user picks a merchant', async () => {
     await openPage();
-    await fireEvent.changeText(
-      screen.getByTestId('capture.note'),
-      'Kopitiam',
-    );
+    await nameMerchant('Kopitiam');
     expect(offered()).toBe(false);
     expect((await addExpense()).merchant).toBe('Kopitiam');
   });

@@ -22,6 +22,7 @@ const item = (id: string, over: Partial<ActivityItem>): ActivityItem => ({
   at: `${over.day ?? '2026-10-14'}T04:00:00.000Z`,
   day: '2026-10-14',
   title: id,
+  merchant: null,
   kind: 'expense',
   categoryId: 'food',
   currency: 'MYR',
@@ -190,18 +191,28 @@ describe('deleteWords', () => {
   });
 });
 
+describe('a payment with its own name', () => {
+  it('is found by its name and by who was paid', () => {
+    const named = [item('Launch week', { merchant: 'Facebook' }), item('Shell', {})];
+    expect(titles(selectActivity(named, { ...DEFAULT_QUERY, q: 'facebook' }, october))).toEqual(['Launch week']);
+    expect(titles(selectActivity(named, { ...DEFAULT_QUERY, q: 'launch' }, october))).toEqual(['Launch week']);
+  });
+});
+
 describe('activityCsv', () => {
   it('writes spending as a negative amount and keeps a merchant from running as a formula', () => {
     expect(
       activityCsv([
-        { day: '2026-10-14', title: '=cmd|calc', category: 'Food, drinks', wallet: 'Maybank', source: 'notification', kind: 'expense', amountMinor: 1250, currency: 'MYR' },
-        { day: '2026-10-13', title: '@Salary', category: null, wallet: '-Cash', source: 'manual', kind: 'income', amountMinor: 500000, currency: 'USD' },
+        { day: '2026-10-14', title: '=cmd|calc', merchant: null, category: 'Food, drinks', wallet: 'Maybank', source: 'notification', kind: 'expense', amountMinor: 1250, currency: 'MYR' },
+        { day: '2026-10-13', title: '@Salary', merchant: null, category: null, wallet: '-Cash', source: 'manual', kind: 'income', amountMinor: 500000, currency: 'USD' },
+        { day: '2026-10-12', title: 'Launch week', merchant: 'Mamak Ali', category: null, wallet: 'Cash', source: 'manual', kind: 'expense', amountMinor: 900, currency: 'MYR' },
       ]),
     ).toBe(
       [
-        'Date,Merchant,Category,Wallet,Source,Amount,Currency',
-        `2026-10-14,'=cmd|calc,"Food, drinks",Maybank,Notification,-12.5,MYR`,
-        "2026-10-13,'@Salary,,'-Cash,Manual,5000,USD",
+        'Date,Merchant,Name,Category,Wallet,Source,Amount,Currency',
+        `2026-10-14,'=cmd|calc,,"Food, drinks",Maybank,Notification,-12.5,MYR`,
+        "2026-10-13,'@Salary,,,'-Cash,Manual,5000,USD",
+        '2026-10-12,Mamak Ali,Launch week,,Cash,Manual,-9,MYR',
       ].join('\n'),
     );
   });

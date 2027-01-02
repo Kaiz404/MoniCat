@@ -38,12 +38,12 @@ tags:
 - assertNotVisible: '−RM18.20'
 
 - tapOn:
-    id: txn.merchant.edit
+    id: txn.name.edit
 - eraseText: 40
 - inputText: Not this name
 - hideKeyboard
 - assertNotVisible:
-    id: txn.merchant.input
+    id: txn.name.input
 - assertNotVisible: Not this name
 - takeScreenshot: a2-name-cancelled
 

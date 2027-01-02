@@ -58,9 +58,7 @@ import {
 import { toCategoryTiles } from '@/lib/sheet/category-tiles';
 import { openSheet } from '@/lib/sheet/sheet-store';
 import { transactions$ as transactionTable$ } from '@/lib/store';
-import {
-  renameMerchant,
-} from '@/lib/supabase/merchant-aliases';
+import { nameEverywhere, pickMerchant } from '@/lib/merchants/pick-merchant';
 import {
   deleteTransaction,
   updateTransaction,
@@ -74,12 +72,16 @@ import { showToast } from '@/lib/toast/toast-store';
 import { captureSourceLabel } from '@/lib/proposals/capture-source';
 import { transactionAlert, transactionPairing } from '@/lib/transactions/alert';
 import { resolveTransactionIcon } from '@/lib/transactions/icon';
+import { TITLE_MAX } from '@/lib/transactions/title';
 import {
   canSplitBill,
   listParams,
+  bankWroteMerchant,
+  MERCHANT_COPY,
   merchantGroups,
-  merchantKey,
+  merchantLabel,
   merchantName,
+  paymentName,
   groupPlaces,
   placeLabel,
   type FinanceTransaction,
@@ -224,14 +226,13 @@ function Detail({ transaction: tx }: { transaction: FinanceTransaction }) {
   const counted = transactionPairing(raw?.metadata)?.absorbed ?? null;
   const bankAlert = transactionAlert(raw?.metadata);
   const correction = tx.balanceCorrection;
+  const merchant = tx.merchant && merchantLabel(tx.merchant, aliases);
+  const unnamed = paymentName({ ...tx, title: null }, aliases) ?? category?.name ?? 'Transaction';
   const title = correction
     ? BALANCE_CORRECTION_TITLE
     : transfer
     ? (tx.description ?? 'Transfer')
-    : (merchantName(tx.merchant, aliases) ??
-      tx.description ??
-      category?.name ??
-      'Transaction');
+    : (paymentName(tx, aliases) ?? unnamed);
   const sign = moneySign(tx.type);
   const thisMonth =
     deviceCalendar.monthKey(tx.transactionDate) ===
@@ -289,16 +290,37 @@ function Detail({ transaction: tx }: { transaction: FinanceTransaction }) {
   const walletOptions = (exclude?: string | null) =>
     walletChoices(wallets, mainCurrency, { lockedTo: transfer || tx.splitId ? tx.currency : null, exclude });
 
+  /** A name that only repeats the merchant, or an emptied field, goes back to showing the merchant. */
   const saveName = async (next: string): Promise<Saved | void> => {
     if (next === title) return;
-    const key = alert ? merchantKey(tx.merchant) : null;
-    if (key) {
-      const putBack = await renameMerchant(key, next, aliases);
-      return { text: `${tx.merchant} is now ${next}`, undo: () => void putBack().catch(notSaved) };
+    if (transfer) return update(tx.id, { description: next || null }, { description: tx.description });
+    const own = next && next !== unnamed ? next : null;
+    if (own !== tx.title) return update(tx.id, { title: own }, { title: tx.title });
+  };
+
+  const chooseMerchant = async () => {
+    const picked = await pickMerchant({
+      type: tx.type === 'income' ? 'income' : 'expense',
+      merchant: tx.merchant,
+      alert:
+        alert && tx.merchant
+          ? { raw: tx.merchant, always: bankWroteMerchant(tx.merchant, bankAlert?.text) }
+          : null,
+      transactions: all,
+      aliases,
+    });
+    if (!picked) return;
+    if (!picked.always || !tx.merchant || !picked.name) {
+      if (picked.name !== merchant)
+        saveWithUndo(tx.id, MERCHANT_COPY[tx.type === 'income' ? 'income' : 'expense'].label, { merchant: picked.name }, { merchant: tx.merchant });
+      return;
     }
-    return transfer
-      ? update(tx.id, { description: next }, { description: tx.description })
-      : update(tx.id, { merchant: next }, { merchant: tx.merchant });
+    try {
+      const saved = await nameEverywhere(tx.merchant, picked.name, aliases);
+      if (saved) showToast(saved);
+    } catch (error) {
+      notSaved(error);
+    }
   };
 
   const pickCategory = async () => {
@@ -404,7 +426,20 @@ function Detail({ transaction: tx }: { transaction: FinanceTransaction }) {
     bubble: picked ? <WalletBubble wallet={picked} /> : undefined,
     action: { kind: 'pick', onPress: () => void pickWallet(role) },
   });
-  const tiles: [Tile, Tile, Tile, Tile] = [
+  const tiles: Tile[] = [
+    ...(transfer || correction
+      ? []
+      : [
+          {
+            name: 'merchant',
+            label: MERCHANT_COPY[tx.type === 'income' ? 'income' : 'expense'].label,
+            value: merchant ?? 'Choose',
+            bubble: merchant ? (
+              <TintBubble size={32} icon="storefront-outline" color={category?.color ?? null} />
+            ) : undefined,
+            action: { kind: 'pick', onPress: () => void chooseMerchant() },
+          } satisfies Tile,
+        ]),
     transfer
       ? walletTile('from', 'From', wallet, 'from')
       : correction
@@ -492,7 +527,7 @@ function Detail({ transaction: tx }: { transaction: FinanceTransaction }) {
       ? [
           {
             name: 'same-merchant',
-            title: `${title}, ${sameMerchant.length} times ${thisMonth ? 'this month' : `in ${new Date(tx.transactionDate).toLocaleDateString('en-US', { month: 'long' })}`}`,
+            title: `${merchant}, ${sameMerchant.length} times ${thisMonth ? 'this month' : `in ${new Date(tx.transactionDate).toLocaleDateString('en-US', { month: 'long' })}`}`,
             meta: `${formatMoney(
               sameMerchant.reduce(
                 (sum, row) => sum + Number(row.amountMinor),
@@ -505,7 +540,7 @@ function Detail({ transaction: tx }: { transaction: FinanceTransaction }) {
             onPress: () =>
               router.push({
                 pathname: '/transactions',
-                params: listParams(title, {
+                params: listParams(merchant ?? title, {
                   kind: 'merchant',
                   merchant: merchantName(tx.merchant, aliases) ?? title,
                   type: tx.type,
@@ -592,12 +627,11 @@ function Detail({ transaction: tx }: { transaction: FinanceTransaction }) {
               )
             ) : (
               <InPlaceField
-                testID={tid('txn', 'merchant')}
+                testID={tid('txn', 'name')}
                 label="Name"
                 kind="text"
-                required
                 value={title}
-                maxLength={40}
+                maxLength={TITLE_MAX}
                 onSave={saveName}
               >
                 {({ editable, editor }) =>

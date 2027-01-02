@@ -44,6 +44,7 @@ function spend(at: string, ringgit: number, categoryId: string | null, over: Par
     locationName: null,
     placeId: null,
     placeCoordsAt: null,
+    title: null,
     autoAdded: false,
     balanceCorrection: false,
     createdAt: at,

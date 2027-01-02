@@ -146,6 +146,7 @@ export function toFinanceTransaction(row: RawRow): FinanceTransaction | null {
     linkedTransactionId: nullableString(row.linked_transaction_id),
     description: nullableString(row.description),
     merchant: nullableString(row.merchant),
+    title: nullableString(metadata.title),
     notes: nullableString(row.notes),
     transactionDate,
     locationLatitude: numberValue(row.location_latitude),

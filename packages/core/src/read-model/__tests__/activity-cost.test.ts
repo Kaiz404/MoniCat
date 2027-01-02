@@ -38,6 +38,7 @@ const rows: FinanceTransaction[] = Array.from({ length: COUNT }, (_, index) => {
     locationName: null,
     placeId: null,
     placeCoordsAt: null,
+    title: null,
     autoAdded: false,
     balanceCorrection: false,
     createdAt: at,

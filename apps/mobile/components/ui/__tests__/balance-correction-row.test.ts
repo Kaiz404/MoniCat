@@ -44,3 +44,18 @@ describe('rowMeta for a row titled by its category', () => {
     expect([row.title, rowMeta(row, 'category')]).toEqual(['Food & Dining', 'Maybank']);
   });
 });
+
+describe("rowMeta for a payment with the user's own name", () => {
+  const meta = (over: object, lead: 'category' | 'date') =>
+    rowMeta(transactionRow(expense('t1', '2026-10-14T06:06:00.000Z', { amountMinor: decimalToMinor('12.00'), ...over }), lookups), lead);
+
+  it('says who was paid, in place of the category and after the date', () => {
+    expect(meta({ title: 'Launch week ads', merchant: 'Facebook' }, 'category')).toBe('Facebook, Maybank');
+    expect(meta({ title: 'Launch week ads', merchant: 'Facebook' }, 'date')).toMatch(/^[^,]+, Facebook, Maybank$/);
+  });
+
+  it('says nothing more when the title is the merchant, or there is none', () => {
+    expect(meta({ title: null, merchant: 'Facebook' }, 'date')).not.toContain('Facebook');
+    expect(meta({ title: 'Lunch', merchant: null }, 'category')).toBe('No category, Maybank');
+  });
+});

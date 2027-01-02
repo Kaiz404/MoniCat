@@ -120,6 +120,8 @@ export type ActivityItem = {
   /** Local day. */
   day: string;
   title: string;
+  /** Who was paid, when the title is the user's own name for the payment. */
+  merchant: string | null;
   kind: 'expense' | 'income' | 'transfer';
   categoryId: string | null;
   category: string | null;
@@ -175,7 +177,7 @@ function matches(item: ActivityItem, filters: ActivityFilters, words: readonly {
   if (filters.min !== null && amount < filters.min) return false;
   if (filters.max !== null && amount > filters.max) return false;
   if (words.length) {
-    const text = [item.title, item.category, item.notes].filter(Boolean).join(' ').toLowerCase();
+    const text = [item.title, item.merchant, item.category, item.notes].filter(Boolean).join(' ').toLowerCase();
     const money = amount.toFixed(2);
     if (!words.some((word) => text.includes(word.text) || money.startsWith(word.money))) return false;
   }
@@ -284,13 +286,14 @@ export function deleteWords(
   };
 }
 
-export function activityCsv(rows: readonly Pick<ActivityItem, 'day' | 'title' | 'category' | 'wallet' | 'source' | 'kind' | 'amountMinor' | 'currency'>[]): string {
+export function activityCsv(rows: readonly Pick<ActivityItem, 'day' | 'title' | 'merchant' | 'category' | 'wallet' | 'source' | 'kind' | 'amountMinor' | 'currency'>[]): string {
   return [
-    'Date,Merchant,Category,Wallet,Source,Amount,Currency',
+    'Date,Merchant,Name,Category,Wallet,Source,Amount,Currency',
     ...rows.map((item) =>
       [
         textCell(item.day),
-        textCell(item.title),
+        textCell(item.merchant ?? item.title),
+        textCell(item.merchant && item.title),
         textCell(item.category),
         textCell(item.wallet),
         textCell(SOURCE_LABELS[item.source]),

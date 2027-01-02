@@ -1,4 +1,4 @@
-import { merchantKey, planMerchantNames, type MerchantAliasRow } from '@repo/core';
+import { merchantKey, merchantLabel, planMerchantNames, type MerchantAliasRow } from '@repo/core';
 import { commit, planContext } from '@/lib/ledger/commit';
 import { moniStore } from '@/lib/moni-store';
 
@@ -13,6 +13,6 @@ export function aliasRows(): MerchantAliasRow[] {
 export function nameAlertMerchant(userId: string, raw: string | null, name: string): boolean {
   const key = merchantKey(raw);
   if (!key) return false;
-  commit(planMerchantNames(aliasRows(), [key], name, planContext(userId)), `${raw} is now ${name}`);
+  commit(planMerchantNames(aliasRows(), [key], name, planContext(userId)), `${merchantLabel(raw!, [])} is now ${name}`);
   return true;
 }

@@ -13,24 +13,29 @@ import { Press } from '@/components/ui/press';
 import { Text } from '@/components/ui/text';
 import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import type { CapturePlace } from '@/lib/proposals/capture-place';
-import { MAP_DELTA } from '@/lib/proposals/review-card-state';
+import { MAP_DELTA, MAP_PIN_MIN } from '@/lib/proposals/review-card-state';
 import { tid } from '@/lib/test-ids';
 import { resolveTransactionIcon } from '@/lib/transactions/icon';
 
 const BUBBLE = 30;
 const DOT = 12;
 const DOT_GAP = 6;
-/** From the pin's top to the middle of its dot, which sits on the map's centre. */
-const PIN_TO_DOT = BUBBLE + DOT_GAP + DOT / 2;
 
-function Pin({ category }: { category: ChipLook | null }) {
+/** The bubble closes up to its dot on a short map, and only the dot shows on the shortest. */
+function pinOf(height: number) {
+  const bubble = height >= MAP_PIN_MIN;
+  const gap = bubble ? Math.min(DOT_GAP, height / 2 - BUBBLE - DOT / 2) : 0;
+  return { bubble, gap, toDot: (bubble ? BUBBLE + gap : 0) + DOT / 2 };
+}
+
+function Pin({ category, bubble, gap }: { category: ChipLook | null; bubble: boolean; gap: number }) {
   const tokens = useThemeTokens();
   return (
     <View
       className="items-center"
-      style={{ gap: DOT_GAP }}
+      style={{ gap }}
     >
-      {category ? (
+      {!bubble ? null : category ? (
         <View className="rounded-full bg-primary p-[3px]">
           <PinBubble
             look={{ ...category, icon: resolveTransactionIcon(category.icon, 'expense') }}
@@ -76,6 +81,7 @@ export function CaptureMap({
   const dark = useUniwind().theme === 'dark';
   const [hasMap] = useState(mapsAvailable);
   const { latitude, longitude } = place;
+  const pin = pinOf(height);
   return (
     <View
       className="bg-sand"
@@ -111,9 +117,13 @@ export function CaptureMap({
           ) : null}
           <View
             className="absolute left-0 right-0 items-center"
-            style={{ top: height / 2 - PIN_TO_DOT }}
+            style={{ top: height / 2 - pin.toDot }}
           >
-            <Pin category={category} />
+            <Pin
+              category={category}
+              bubble={pin.bubble}
+              gap={pin.gap}
+            />
           </View>
           <View className="absolute bottom-2.5 right-2.5 h-9 w-9 items-center justify-center rounded-full bg-card">
             <IconSymbol

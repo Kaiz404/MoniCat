@@ -2,7 +2,7 @@ import { projectedPosition } from '@repo/design';
 import type { ReviewField, ReviewResult } from '@/lib/proposals/review-actions';
 
 export type ReviewDecision = 'approve' | 'notMine';
-export type EditField = 'merchant' | 'amount';
+export type EditField = 'name' | 'amount';
 
 export type SwipeSide = 'right' | 'left';
 
@@ -189,22 +189,41 @@ export const MAP_DELTA = 0.006;
 
 type CardParts = {
   place: boolean;
+  longPlace?: boolean;
   evidence: boolean;
   pair: boolean;
   similar: boolean;
+  /** A transfer has none. */
+  merchant: boolean;
   ago?: boolean;
 };
 
 /** `headerHeight` is the band across the top: the map, or the No location header, 0 when that has no room. */
-type CardFit = { evidenceLines: number; similar: boolean; headerHeight: number };
+type CardFit = FooterFit & { merchant: boolean; headerHeight: number };
 
-type FooterFit = Omit<CardFit, 'headerHeight'>;
+type FooterFit = { evidenceLines: number; similar: boolean };
 
+/** Under this the map's pin is its dot alone. */
+export const MAP_PIN_MIN = 72;
 const MAP_MIN = 88;
 const MAP_FLOOR = 48;
 const NO_PLACE_MIN = 56;
 const HEADER_MAX = 160;
 const PLACE_LINE = 18;
+/** About what one line of the source row holds on a narrow phone; a longer place wraps rather than being cut. */
+const PLACE_LINE_CHARS = 34;
+
+export function isLongPlace(line: string): boolean {
+  return line.length > PLACE_LINE_CHARS;
+}
+
+const ROW = 48;
+/** With the Merchant row there are four, so each is a little shorter. */
+const ROW_OF_FOUR = 44;
+
+export function rowHeight(merchant: boolean): number {
+  return merchant ? ROW_OF_FOUR : ROW;
+}
 
 /** Fullest first. The evidence gives way first, and the similar toggle only after it. */
 const CARD_FITS: FooterFit[] = [
@@ -215,13 +234,13 @@ const CARD_FITS: FooterFit[] = [
 ];
 
 /** Mirrors the Review card's layout in px at the phone's font scale. */
-function heightNeeded(parts: CardParts, fit: FooterFit, fontScale: number, headerHeight: number): number {
+function heightNeeded(parts: CardParts, fit: FooterFit, fontScale: number, headerHeight: number, merchant = false): number {
   const gap = 12;
   const footerGap = 6;
   const padding = 36;
-  const source = (38 + (parts.place ? PLACE_LINE : 0) + (parts.ago ? 16 : 0)) * fontScale;
+  const source = (38 + (parts.place ? PLACE_LINE : 0) + (parts.longPlace ? PLACE_LINE : 0) + (parts.ago ? 16 : 0)) * fontScale;
   const middle = 52 + 50 * fontScale;
-  const rows = 3 * 48 + 2;
+  const rows = merchant ? 4 * ROW_OF_FOUR + 3 : 3 * ROW + 2;
   const header = headerHeight ? headerHeight + gap - padding / 2 : 0;
   const footer = [
     parts.evidence ? fit.evidenceLines * 18 * fontScale : 0,
@@ -238,7 +257,7 @@ function heightNeeded(parts: CardParts, fit: FooterFit, fontScale: number, heade
  * The fullest fit that its height holds, so nothing is ever clipped. With no place the header is the
  * height the map would have, so taking a place off moves nothing, and it goes before the checkbox does.
  */
-export function cardFit(parts: CardParts, height: number, fontScale: number): CardFit {
+function fitWithoutMerchant(parts: CardParts, height: number, fontScale: number): Omit<CardFit, 'merchant'> {
   const fitUnder = (header: number) =>
     CARD_FITS.find((candidate) => heightNeeded(parts, candidate, fontScale, header) <= height) ??
     CARD_FITS[CARD_FITS.length - 1];
@@ -252,6 +271,25 @@ export function cardFit(parts: CardParts, height: number, fontScale: number): Ca
   if (spare < 0 || fit.similar !== bare.similar) return { ...bare, headerHeight: 0 };
   const asMap = NO_PLACE_MIN + spare - PLACE_LINE * fontScale;
   return { ...fit, headerHeight: Math.min(HEADER_MAX, Math.max(NO_PLACE_MIN, asMap)) };
+}
+
+/**
+ * The Merchant row takes its room from the header and the evidence's second line, and never costs the
+ * card the header, the evidence or the checkbox: the transaction's own page has the row too.
+ */
+export function cardFit(parts: CardParts, height: number, fontScale: number): CardFit {
+  const bare = fitWithoutMerchant(parts, height, fontScale);
+  if (!parts.merchant) return { ...bare, merchant: false };
+  const headerMin = !bare.headerHeight ? 0 : parts.place ? MAP_FLOOR : NO_PLACE_MIN;
+  const lines = bare.evidenceLines === 2 ? [2, 1] : [bare.evidenceLines];
+  for (const evidenceLines of lines) {
+    const fit = { evidenceLines, similar: bare.similar };
+    const spare = height - heightNeeded(parts, fit, fontScale, headerMin, true);
+    if (spare < 0) continue;
+    const asMap = headerMin + spare - (parts.place ? 0 : PLACE_LINE * fontScale);
+    return { ...fit, merchant: true, headerHeight: headerMin && Math.min(HEADER_MAX, Math.max(headerMin, asMap)) };
+  }
+  return { ...bare, merchant: false };
 }
 
 export type ReviewCardState =

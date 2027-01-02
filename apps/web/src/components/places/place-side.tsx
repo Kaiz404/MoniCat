@@ -1,6 +1,6 @@
 'use client';
 
-import { formatMoney, merchantName, placeByDay, placesTotal, sharePercent, type Place } from '@repo/core';
+import { formatMoney, paymentName, placeByDay, placesTotal, sharePercent, type Place } from '@repo/core';
 import { legacyColor, type MinorAmount } from '@repo/types';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
@@ -253,7 +253,7 @@ function PlacePane({ ledger, data, place, categoryWords }: { ledger: Ledger; dat
               <li key={transaction.id}>
                 <Link href={`/activity/${transaction.id}`} className="pay-row">
                   <Bubble icon={category?.icon} color={category?.color ?? null} size={26} glyph={15} />
-                  <span className="pay-name">{merchantName(transaction.merchant, ledger.aliases) ?? transaction.description ?? category?.name ?? 'Payment'}</span>
+                  <span className="pay-name">{paymentName(transaction, ledger.aliases) ?? category?.name ?? 'Payment'}</span>
                   <span className="meta pay-meta">
                     {rowDay(transaction.transactionDate, now, calendar)}, {ledger.walletNames[transaction.walletId] ?? 'Wallet'}
                   </span>

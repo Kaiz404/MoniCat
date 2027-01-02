@@ -165,6 +165,13 @@ export function planTransactionEdit(
   if (p.locationName !== undefined) patch.location_name = p.locationName;
   if (p.placeId !== undefined) patch.place_id = p.placeId;
   if (p.placeCoordsAt !== undefined) patch.place_coords_at = p.placeCoordsAt;
+  if (p.title !== undefined) {
+    if (!row) return refused('Transaction not found');
+    const metadata = { ...row.metadata };
+    if (p.title === null) delete metadata.title;
+    else metadata.title = p.title;
+    patch.metadata = metadata;
+  }
   if (p.walletId !== undefined) {
     const wallet = view.walletsById[p.walletId];
     if (!wallet) return refused('Wallet not found');

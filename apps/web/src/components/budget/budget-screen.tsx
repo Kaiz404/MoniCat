@@ -697,7 +697,7 @@ function CalendarCard({ data, ledger }: { data: BudgetData; ledger: Ledger }) {
           <div className="card budget-cal-rows">
             {rows.slice(0, DAY_ROWS).map((transaction) => {
               const row = transactionRow(transaction, lookup);
-              return <TxnRow key={row.id} row={row} href={`/activity/${row.id}`} meta={`${row.category ?? 'No category'}, ${row.wallet}`} />;
+              return <TxnRow key={row.id} row={row} href={`/activity/${row.id}`} meta={`${row.merchant ?? row.category ?? 'No category'}, ${row.wallet}`} />;
             })}
             {rows.length > DAY_ROWS && (
               <Link href={`/activity?from=${tile.day}&to=${tile.day}&type=expense`} className="see-all press budget-cal-all">

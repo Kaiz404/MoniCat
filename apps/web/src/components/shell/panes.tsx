@@ -1,6 +1,6 @@
 'use client';
 
-import { dateLabel, draftFromExtraction, extractDateContext, fitTypedAmount, parseTypedAmount, walletChoices, type FinanceWallet } from '@repo/core';
+import { dateLabel, MERCHANT_COPY, draftFromExtraction, extractDateContext, fitTypedAmount, parseTypedAmount, walletChoices, type FinanceWallet } from '@repo/core';
 import { useValue } from '@legendapp/state/react';
 import { useState, type ComponentProps, type ReactNode } from 'react';
 import { AmountInput } from '@/components/controls/amount-input';
@@ -9,6 +9,7 @@ import { NewCategoryDialog, newCategoryAction } from '@/components/categories/ne
 import { Select, type SelectOption } from '@/components/controls/select';
 import { Icon } from '@/components/icon';
 import { Bubble, Glyph } from '@/components/ledger/glyph';
+import { MerchantField } from '@/components/merchants/merchant-field';
 import { useOnline } from '@/components/states/connection';
 import { ADD_COPY, editForm, formFromDraft, planAdd, type AddForm, type AddKind, type AddMode } from '@/lib/add-entry';
 import { webAiClient } from '@/lib/ai';
@@ -116,7 +117,7 @@ function TypeIt({ ledger }: { ledger: Ledger }) {
   const categories = categoryChoices(ledger, categoryType);
   const category = categories.find((each) => each.id === form.categoryId) ?? null;
   const suggested =
-    form.kind === 'transfer' || category ? [] : suggestedCategories(ledger, { type: form.kind, merchant: form.note.trim() || null, text: null, sourceApp: null, categoryHint: null });
+    form.kind === 'transfer' || category ? [] : suggestedCategories(ledger, { type: form.kind, merchant: form.merchant ?? (form.note.trim() || null), text: form.note.trim() || null, sourceApp: null, categoryHint: null });
   const today = ledger.calendar.dayKey(ledger.now);
   const day = form.day ?? today;
   const copy = ADD_COPY[form.kind];
@@ -183,6 +184,22 @@ function TypeIt({ ledger }: { ledger: Ledger }) {
         </p>
       )}
       <dl className="add-fields">
+        {form.kind !== 'transfer' && (
+          <div className="add-field">
+            <dt>{MERCHANT_COPY[categoryType].label}</dt>
+            <dd>
+              <MerchantField ledger={ledger} type={categoryType} merchant={form.merchant} className="add-pick press" onThis={(merchant) => setForm({ merchant })}>
+                {(name, color) => (
+                  <>
+                    <Bubble mdi icon="storefront-outline" color={color} size={26} glyph={15} />
+                    <span>{name ?? 'Add'}</span>
+                    <Icon name="chevron-down" size={18} />
+                  </>
+                )}
+              </MerchantField>
+            </dd>
+          </div>
+        )}
         {form.kind !== 'transfer' && (
           <div className="add-field">
             <dt>Category</dt>
@@ -261,10 +278,10 @@ function TypeIt({ ledger }: { ledger: Ledger }) {
         )}
         <div className="add-field">
           <dt>
-            <label htmlFor="add-note">Shop or note</label>
+            <label htmlFor="add-note">What for</label>
           </dt>
           <dd>
-            <input id="add-note" className="add-text" placeholder={form.kind === 'transfer' ? 'What it was for' : 'Mamak Ali'} value={form.note} onChange={(event) => setForm({ note: event.target.value })} />
+            <input id="add-note" className="add-text" placeholder="Optional" maxLength={100} value={form.note} onChange={(event) => setForm({ note: event.target.value })} />
           </dd>
         </div>
       </dl>

@@ -82,8 +82,8 @@ import {
   type FinanceTransaction,
   type RejectedProposal,
   compactWalletNames,
-  merchantKey,
-  merchantName,
+  merchantLabel,
+  paymentName,
   type FinanceCategory,
   type FinanceWallet,
   dateLabel,
@@ -136,7 +136,8 @@ import {
 import { toCategoryTiles } from '@/lib/sheet/category-tiles';
 import { openSheet, type WalletOption } from '@/lib/sheet/sheet-store';
 import { likelySpot } from '@/lib/capture/place-search';
-import { listMerchantAliases, renameMerchant } from '@/lib/supabase/merchant-aliases';
+import { nameEverywhere, pickMerchant } from '@/lib/merchants/pick-merchant';
+import { listMerchantAliases } from '@/lib/supabase/merchant-aliases';
 import { useCapturePlaces } from '@/lib/proposals/capture-place';
 import { listAwaitingReview } from '@/lib/supabase/proposed-transactions';
 import { tid } from '@/lib/test-ids';
@@ -165,7 +166,8 @@ const ignore = () => {};
 const UNDER_HANDLERS: ReviewCardHandlers = {
   onEdit: ignore,
   onCancelEdit: ignore,
-  onSaveMerchant: async () => {},
+  onSaveName: ignore,
+  onPickMerchant: ignore,
   onSaveAmount: ignore,
   onPickType: ignore,
   onPickCategory: ignore,
@@ -336,11 +338,16 @@ function pairOffer(duplicate: DuplicateMatch): NonNullable<ReviewCardModel['pair
     : { kind: 'same-payment', label: 'Same payment', hint: 'Approve keeps both.' };
 }
 
+/** Who was paid: the merchant the user picked for this payment alone, else as the capture has it. */
+function merchantOf(proposal: ProposedTransaction, edits: ReviewEdits): string | null {
+  return edits.merchant === undefined ? proposal.merchant : edits.merchant || null;
+}
+
 function displayName(proposal: ProposedTransaction, edits: ReviewEdits, lookups: Lookups) {
-  if (edits.merchant !== undefined) return edits.merchant;
+  const { title = null } = edits;
+  const merchant = merchantOf(proposal, edits);
   return (
-    merchantName(proposal.merchant, lookups.aliases) ??
-    proposal.description ??
+    paymentName({ title, merchant, description: proposal.description }, lookups.aliases) ??
     (reviewType(proposal, edits) === 'transfer' ? 'Transfer' : 'Capture')
   );
 }
@@ -664,7 +671,7 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
         mainCurrency,
       ),
       selectedId: selected,
-      suggestedIds: guessCategory(captureClues({ ...top, type: kind }), ledger, categories).suggestions,
+      suggestedIds: guessCategory(captureClues({ ...top, merchant: merchantOf(top, edits[top.id] ?? {}), type: kind }), ledger, categories).suggestions,
       onCreate: () =>
         void pickNewCategory(kind).then((created) => created && setEdit(top.id, { categoryId: created })),
     });
@@ -682,20 +689,50 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
     if (picked) setEdit(top.id, { place: picked });
   }, [top, shownPlace, capturedPlace, ledger, aliases, setEdit]);
 
-  /** An alert keeps the bank's text and its merchant takes the name, on every payment from it. */
-  const saveMerchant = useCallback(
-    async (name: string) => {
-      if (!top || name === displayName(top, edits[top.id] ?? {}, lookups)) return;
-      const key = top.sourceType === 'notification' ? merchantKey(top.merchant) : null;
-      if (!key) return setEdit(top.id, { merchant: name });
-      const putBack = await renameMerchant(key, name, lookups.aliases);
-      return {
-        text: `${top.merchant} is now ${name}`,
-        undo: () => void putBack().catch(() => showToast({ text: "Couldn't save the name.", tone: 'removed' })),
-      };
+  /** A name that only repeats the merchant, or an emptied field, goes back to showing the merchant. */
+  const saveName = useCallback(
+    (name: string) => {
+      if (!top) return;
+      const own = edits[top.id] ?? {};
+      const unnamed = displayName(top, { ...own, title: null }, lookups);
+      setEdit(top.id, { title: name && name !== unnamed ? name : null });
     },
     [top, edits, lookups, setEdit],
   );
+
+  const chooseMerchant = useCallback(async () => {
+    if (!top) return;
+    const { id } = top;
+    const before = edits[id]?.merchant;
+    const raw = top.sourceType === 'notification' ? top.merchant : null;
+    const picked = await pickMerchant({
+      type: reviewType(top, edits[id] ?? {}) === 'income' ? 'income' : 'expense',
+      merchant: merchantOf(top, edits[id] ?? {}),
+      alert: raw === null ? null : { raw, always: before === undefined },
+      transactions: ledger,
+      aliases: lookups.aliases,
+    });
+    if (!picked) return;
+    if (!picked.always || raw === null || !picked.name) {
+      const current = merchantOf(top, edits[id] ?? {});
+      if (picked.name !== (current && merchantLabel(current, lookups.aliases))) setEdit(id, { merchant: picked.name ?? '' });
+      return;
+    }
+    try {
+      const saved = await nameEverywhere(raw, picked.name, lookups.aliases);
+      setEdit(id, { merchant: undefined });
+      if (!saved) return;
+      showToast({
+        ...saved,
+        undo: () => {
+          saved.undo();
+          setEdit(id, { merchant: before });
+        },
+      });
+    } catch (error) {
+      showToast({ text: error instanceof Error ? error.message : "Couldn't save the name.", tone: 'removed' });
+    }
+  }, [top, edits, ledger, lookups, setEdit]);
 
   const removePlace = useCallback(() => {
     if (!top) return;
@@ -776,7 +813,7 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
   );
 
   const toast = useCallback(
-    (outcome: ReviewOutcome) => {
+    (outcome: ReviewOutcome, title?: string | null) => {
       const undoIt = () => {
         void undo(outcome).then(() => bringBack(outcome));
       };
@@ -785,7 +822,7 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
       } else if (outcome.action === 'attach') {
         showToast({ text: 'Receipt added', icon: 'receipt-text-outline', undo: undoIt });
       } else if (outcome.action === 'approve') {
-        const name = displayName(outcome.proposal, {}, lookups);
+        const name = displayName(outcome.proposal, { title }, lookups);
         const amount = formatSignedMoney(
           outcome.proposal.type === 'income' ? 'income' : outcome.proposal.type === 'transfer' ? 'transfer' : 'expense',
           outcome.proposal.amountMinor ?? 0,
@@ -812,6 +849,7 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
         own.transferToWalletId !== undefined ? own.transferToWalletId : proposal.transferToWalletId;
       const capturedAt = proposal.notificationReceivedAt ?? proposal.createdAt;
       const payment = receiptPaymentOf(proposal);
+      const merchant = merchantOf(proposal, own);
       return {
         proposal: proposal,
         type,
@@ -825,11 +863,12 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
           paired: !!proposal.pairing,
           maybeDuplicate: !!duplicate,
           timesFiled: timesFiled(
-            { type, currency: proposal.currency, merchant: own.merchant ?? proposal.merchant },
+            { type, currency: proposal.currency, merchant },
             ledger,
           ),
         }),
-        merchant: displayName(proposal, own, lookups),
+        name: displayName(proposal, own, lookups),
+        merchant: merchant && merchantLabel(merchant, lookups.aliases),
         amountMinor,
         category: category ? { name: category.name, icon: category.icon, color: category.color } : null,
         wallet: walletLook(wallets, walletId),
@@ -873,7 +912,7 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
       send({ type: 'result', result });
       if (result.status === 'done') {
         decide(result.outcome);
-        toast(result.outcome);
+        toast(result.outcome, own.title);
         finishExit('done');
         return;
       }
@@ -1021,8 +1060,9 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
     return {
       onEdit: (field: EditField) => send({ type: 'edit', field }),
       onCancelEdit: () => send({ type: 'endEdit' }),
-      onSaveMerchant: saveMerchant,
+      onSaveName: saveName,
       onSaveAmount: (amountMinor) => setEdit(top.id, { amountMinor }),
+      onPickMerchant: () => void chooseMerchant(),
       onPickType: () => void pickType(),
       onPickCategory: () => void pickCategory(),
       onPickWallet: () => void pickWallet('wallet'),
@@ -1038,7 +1078,7 @@ export function ReviewDeck({ session }: { session: ReviewSession }) {
       onPair: () => void pair(),
       onDecide: decideByAction,
     };
-  }, [top, edits, send, setEdit, pickType, pickCategory, pickWallet, pickPlace, removePlace, saveMerchant, pair, decideByAction]);
+  }, [top, edits, send, setEdit, pickType, pickCategory, pickWallet, pickPlace, removePlace, saveName, chooseMerchant, pair, decideByAction]);
 
   if (!top) {
     const approved = results.filter((o) => o.action === 'approve');

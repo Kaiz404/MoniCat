@@ -931,13 +931,23 @@ try {
   await amount.fill('12.50');
   await addPane.getByRole('combobox', { name: /^Category: / }).click();
   await addPane.getByRole('option').first().click();
-  await addPane.getByLabel('Shop or note').fill('Verify Kopitiam');
+  const merchantButton = addPane.getByRole('button', { name: /^Merchant: / });
+  await merchantButton.click();
+  const merchantSearch = addPane.getByRole('combobox', { name: 'Search or add a merchant' });
+  await merchantSearch.fill('Verify Kedai');
+  await shot(d, 'add-merchant-1440');
+  await merchantSearch.press('Enter');
+  check('Merchant takes a new name and hands the focus back', await addPane.getByRole('button', { name: 'Merchant: Verify Kedai' }).evaluate((el) => el === document.activeElement).catch(() => false));
+  await merchantButton.click();
+  await d.keyboard.press('Escape');
+  check('Esc closes the merchant list and keeps Add open', !(await merchantSearch.isVisible()) && (await addPane.isVisible()));
+  await addPane.getByLabel('What for').fill('Verify Kopitiam');
   await shot(d, 'add-type-1440');
   const composingEnter = (el) => el.dispatchEvent(new el.ownerDocument.defaultView.KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', isComposing: true, bubbles: true, cancelable: true }));
-  await addPane.getByLabel('Shop or note').evaluate(composingEnter);
+  await addPane.getByLabel('What for').evaluate(composingEnter);
   await d.waitForTimeout(400);
   check('Enter that ends an IME composition in Type it adds nothing', (await addPane.isVisible()) && !(await d.getByRole('status').filter({ hasText: 'Expense added' }).isVisible()));
-  await addPane.getByLabel('Shop or note').press('Enter');
+  await addPane.getByLabel('What for').press('Enter');
   const added = d.getByRole('status').filter({ hasText: 'Expense added' });
   await added.waitFor({ timeout: 5000 }).catch(() => {});
   check('Enter adds the expense, closes Add and offers Undo', (await added.getByRole('button', { name: 'Undo' }).isVisible().catch(() => false)) && !(await addPane.isVisible()));
@@ -950,7 +960,7 @@ try {
   // Off the screen is not off the server: the soft delete syncs after the toast, so wait for the row.
   let liveKopitiam = [];
   for (let tries = 0; tries < 20; tries++) {
-    liveKopitiam = await rest('transactions?merchant=eq.Verify%20Kopitiam&deleted=eq.false&select=id');
+    liveKopitiam = await rest('transactions?metadata->>title=eq.Verify%20Kopitiam&deleted=eq.false&select=id');
     if (liveKopitiam.length === 0) break;
     await d.waitForTimeout(500);
   }
@@ -976,7 +986,7 @@ try {
   await amount.waitFor({ timeout: 10_000 }).catch(() => {});
   check(
     'Ask Moni reads the sentence into Type it for the user to check',
-    (await amount.inputValue().catch(() => '')) === '8.40' && (await addPane.getByLabel('Shop or note').inputValue().catch(() => '')) === 'Mamak Ali',
+    (await amount.inputValue().catch(() => '')) === '8.40' && (await addPane.getByRole('button', { name: 'Merchant: Mamak Ali' }).isVisible()),
   );
   await d.waitForTimeout(400);
   await shot(d, 'add-ask-filled-1440');
@@ -997,7 +1007,7 @@ try {
   await addPane.locator('.add-choice').first().waitFor({ timeout: 5000 }).catch(() => {});
   const reopened = await addPane.locator('.add-choice').count();
   await d.keyboard.press('t');
-  check('closed without adding, Add opens again on the chooser and Type it is empty', reopened === 2 && (await amount.inputValue().catch(() => 'missing')) === '' && (await addPane.getByLabel('Shop or note').inputValue().catch(() => 'missing')) === '');
+  check('closed without adding, Add opens again on the chooser and Type it is empty', reopened === 2 && (await amount.inputValue().catch(() => 'missing')) === '' && (await addPane.getByLabel('What for').inputValue().catch(() => 'missing')) === '');
   await d.unroute('**/v1/extract/text');
   await d.route('**/v1/extract/text', async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 2000));
@@ -1012,7 +1022,7 @@ try {
   await addPane.getByRole('radio', { name: 'Type it' }).click();
   await amount.fill('3.00');
   await d.waitForTimeout(3000);
-  check("a read that lands after the user switched to Type it leaves what they typed", (await amount.inputValue().catch(() => '')) === '3.00' && (await addPane.getByLabel('Shop or note').inputValue().catch(() => '')) === '');
+  check("a read that lands after the user switched to Type it leaves what they typed", (await amount.inputValue().catch(() => '')) === '3.00' && (await addPane.getByLabel('What for').inputValue().catch(() => '')) === '');
   await d.keyboard.press('Escape');
   await addCtx.close();
   }

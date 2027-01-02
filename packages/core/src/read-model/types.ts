@@ -41,6 +41,8 @@ export type FinanceTransaction = {
   linkedTransactionId: string | null;
   description: string | null;
   merchant: string | null;
+  /** The user's own name for this payment (metadata.title), shown over its merchant. */
+  title: string | null;
   notes: string | null;
   transactionDate: string;
   locationLatitude: number | null;

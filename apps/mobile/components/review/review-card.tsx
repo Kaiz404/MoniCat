@@ -17,23 +17,26 @@ import {
   useAppIcon,
 } from '@/components/wallets/notification-source';
 import { IconSymbol, type IconSymbolName } from '@/components/ui/icon-symbol';
-import { InPlaceField, InPlaceGroup, type Saved } from '@/components/ui/in-place-field';
+import { InPlaceField, InPlaceGroup } from '@/components/ui/in-place-field';
 import { Press } from '@/components/ui/press';
 import { Text } from '@/components/ui/text';
 import { useThemeTokens } from '@/hooks/use-theme-tokens';
 import type { CapturePlace } from '@/lib/proposals/capture-place';
 import {
   cardFit,
+  isLongPlace,
+  rowHeight,
   type EditField as EditFieldName,
   type ReviewDecision,
 } from '@/lib/proposals/review-card-state';
-import type { ReviewStatus } from '@repo/core';
+import { MERCHANT_COPY, type ReviewStatus } from '@repo/core';
+import { TITLE_MAX } from '@/lib/transactions/title';
 import { tid } from '@/lib/test-ids';
 import { resolveTransactionIcon } from '@/lib/transactions/icon';
 import { TRANSACTION_TYPE_COPY } from '@/lib/transactions/type-change';
 import { formatSignedMoney } from '@repo/core';
 
-const FIELD = { merchant: tid('review', 'merchant'), amount: tid('review', 'amount') } as const;
+const FIELD = { name: tid('review', 'name'), amount: tid('review', 'amount') } as const;
 
 /** A wallet row shows the compact name; the screen reader hears the full one (`XA-Review`). */
 export type WalletLook = ChipLook & { fullName: string };
@@ -49,7 +52,9 @@ export type ReviewCardModel = {
   /** The user took the place off, so the card doesn't say none was captured. */
   placeRemoved: boolean;
   status: ReviewStatus | null;
-  merchant: string;
+  /** The user's own name for the payment, else its merchant's. */
+  name: string;
+  merchant: string | null;
   amountMinor: MinorAmount;
   category: ChipLook | null;
   wallet: WalletLook | null;
@@ -69,8 +74,9 @@ export type ReviewCardModel = {
 export type ReviewCardHandlers = {
   onEdit: (field: EditFieldName) => void;
   onCancelEdit: () => void;
-  onSaveMerchant: (value: string) => Promise<Saved | void>;
+  onSaveName: (value: string) => void;
   onSaveAmount: (value: MinorAmount) => void;
+  onPickMerchant: () => void;
   onPickType: () => void;
   onPickCategory: () => void;
   onPickWallet: () => void;
@@ -138,9 +144,11 @@ export function reviewCardFit(model: ReviewCardModel, height: number, fontScale:
   return cardFit(
     {
       place: !!model.place,
+      longPlace: !!model.place && isLongPlace(model.place.line),
       evidence: !!model.evidence,
       pair: !!model.pair,
       similar: model.similar !== null,
+      merchant: model.type !== 'transfer',
       ago: !!model.ago,
     },
     height,
@@ -175,6 +183,7 @@ export const ReviewCard = memo(function ReviewCard({
   const evidence = fit.evidenceLines > 0 ? model.evidence : null;
   const attach = model.pair?.kind === 'attach';
   const similar = fit.similar ? model.similar : null;
+  const merchantRow = !transfer && fit.merchant ? MERCHANT_COPY[direction === 'income' ? 'income' : 'expense'].label : null;
   // A screen reader can't swipe, so the swipe's two decisions are this row's actions.
   const decisions: { name: ReviewDecision; label: string }[] = canDecide
     ? [
@@ -222,7 +231,7 @@ export const ReviewCard = memo(function ReviewCard({
         className="flex-row items-center gap-2.5"
         accessible
         accessibilityLabel={[
-          `${model.merchant}, ${amountText}, from ${model.sourceLabel}, ${model.time}${model.ago ? `, ${model.ago}` : ''}`,
+          `${model.name}, ${amountText}, from ${model.sourceLabel}, ${model.time}${model.ago ? `, ${model.ago}` : ''}`,
           ...(model.place ? [`At ${model.place.line}`] : []),
           ...(model.status ? [model.status.label] : []),
         ].join('. ')}
@@ -231,53 +240,59 @@ export const ReviewCard = memo(function ReviewCard({
       >
         <SourceIcon proposal={proposal} />
         <View className="min-w-0 flex-1">
-          <Text
-            className="text-[15px] leading-[20px] font-display-semibold text-foreground"
-            numberOfLines={1}
-          >
-            {model.sourceLabel}
-          </Text>
-          <Text
-            variant="meta"
-            className="text-muted"
-            numberOfLines={model.ago ? 2 : 1}
-          >
-            {model.time}
-            {model.ago ? (
-              <Text className="font-display-semibold text-ink-2">{`, ${model.ago}`}</Text>
-            ) : null}
-          </Text>
-          {model.place ? (
-            <View className="flex-row items-center gap-1">
-              <IconSymbol
-                name="map-marker-outline"
-                size={14}
-                color={tokens.muted}
+          <View className="flex-row items-center gap-2.5">
+            <View className="min-w-0 flex-1">
+              <Text
+                className="text-[15px] leading-[20px] font-display-semibold text-foreground"
+                numberOfLines={1}
+              >
+                {model.sourceLabel}
+              </Text>
+              <Text
+                variant="meta"
+                className="text-muted"
+                numberOfLines={model.ago ? 2 : 1}
+              >
+                {model.time}
+                {model.ago ? (
+                  <Text className="font-display-semibold text-ink-2">{`, ${model.ago}`}</Text>
+                ) : null}
+              </Text>
+            </View>
+            {model.status ? (
+              <StatusText
+                tone={model.status.tone}
+                label={model.status.label}
               />
+            ) : null}
+          </View>
+          {model.place ? (
+            <View className="flex-row gap-1">
+              <View className="h-[18px] justify-center">
+                <IconSymbol
+                  name="map-marker-outline"
+                  size={14}
+                  color={tokens.muted}
+                />
+              </View>
               <Text
                 testID={tid('review', 'place')}
                 variant="meta"
                 className="min-w-0 flex-1 text-muted"
-                numberOfLines={1}
+                numberOfLines={isLongPlace(model.place.line) ? 2 : 1}
               >
                 {model.place.line}
               </Text>
             </View>
           ) : null}
         </View>
-        {model.status ? (
-          <StatusText
-            tone={model.status.tone}
-            label={model.status.label}
-          />
-        ) : null}
       </View>
 
       <View className="min-h-0 flex-1 justify-center">
         <InPlaceGroup
           editing={editing ? FIELD[editing] : null}
           onEditingChange={(id) => {
-            const field = id === FIELD.merchant ? 'merchant' : id === FIELD.amount ? 'amount' : null;
+            const field = id === FIELD.name ? 'name' : id === FIELD.amount ? 'amount' : null;
             if (field) handlers.onEdit(field);
             else handlers.onCancelEdit();
           }}
@@ -285,12 +300,12 @@ export const ReviewCard = memo(function ReviewCard({
           <View>
             {transfer ? null : (
               <InPlaceField
-                testID={tid('review', 'merchant')}
-                label="Merchant name"
+                testID={tid('review', 'name')}
+                label="Name"
                 kind="text"
-                required
-                value={model.merchant}
-                onSave={handlers.onSaveMerchant}
+                value={model.name}
+                maxLength={TITLE_MAX}
+                onSave={handlers.onSaveName}
               >
                 {({ editable, editor }) =>
                   editor ?? (
@@ -301,9 +316,9 @@ export const ReviewCard = memo(function ReviewCard({
                           className="text-foreground"
                           numberOfLines={1}
                         >
-                          {model.merchant}
+                          {model.name}
                         </Text>,
-                        { accessibilityLabel: `Merchant ${model.merchant}. Edit name` },
+                        { accessibilityLabel: `${model.name}. Edit name` },
                       )}
                     </View>
                   )
@@ -339,6 +354,21 @@ export const ReviewCard = memo(function ReviewCard({
       </View>
 
       <FieldRows>
+        {merchantRow ? (
+          <FieldRow
+            testID={tid('review', 'merchant')}
+            label={merchantRow}
+            look={{
+              name: model.merchant ?? 'Add',
+              icon: 'storefront-outline',
+              mdi: true,
+              color: model.merchant ? (model.category?.color ?? null) : null,
+            }}
+            accessibilityLabel={`${merchantRow} ${model.merchant ?? 'none'}. Change`}
+            height={rowHeight(fit.merchant)}
+            onPress={handlers.onPickMerchant}
+          />
+        ) : null}
         <FieldRow
           testID={tid('review', 'type')}
           label="Type"
@@ -349,6 +379,7 @@ export const ReviewCard = memo(function ReviewCard({
             color: null,
           }}
           accessibilityLabel={`Type ${typeLabel}. Change type`}
+          height={rowHeight(fit.merchant)}
           onPress={handlers.onPickType}
         />
         {transfer ? null : (
@@ -358,6 +389,7 @@ export const ReviewCard = memo(function ReviewCard({
             look={model.category}
             empty={{ label: 'Pick a category', icon: 'shape-outline' }}
             accessibilityLabel={`Category ${model.category?.name ?? 'none'}. Change category`}
+            height={rowHeight(fit.merchant)}
             onPress={handlers.onPickCategory}
           />
         )}
@@ -366,6 +398,7 @@ export const ReviewCard = memo(function ReviewCard({
           label="Wallet"
           look={model.wallet}
           accessibilityLabel={model.wallet ? `Wallet ${model.wallet.fullName}. Change wallet` : 'Pick a wallet'}
+          height={rowHeight(fit.merchant)}
           onPress={handlers.onPickWallet}
         />
         {transfer ? (
@@ -378,6 +411,7 @@ export const ReviewCard = memo(function ReviewCard({
                 ? `Moves to ${model.destination.fullName}. Change wallet`
                 : 'Pick a wallet'
             }
+            height={rowHeight(fit.merchant)}
             onPress={handlers.onPickDestination}
           />
         ) : null}

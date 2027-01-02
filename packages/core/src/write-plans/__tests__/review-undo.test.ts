@@ -16,6 +16,7 @@ import {
   similarRule,
   timesFiled,
   usualCaptures,
+  type ReviewEdits,
 } from '../review';
 import { planTransactionsDelete, planTransactionsEdit } from '../transactions';
 import type { PlanContext, StoredRow } from '../types';
@@ -232,6 +233,17 @@ describe('planReview', () => {
     expect(before72.kind === 'writes' && before72.writes.insert[0]!.row).toMatchObject({ receipt_image_url: 'user-1/p-1.jpg' });
     const uploading = planReview(capture({ sourceType: 'image', sourceImageUri: 'file:///receipts/p-1.jpg' }), approve, view, ctx());
     expect(uploading.kind === 'writes' && uploading.writes.insert[0]!.row).toMatchObject({ receipt_image_url: null });
+  });
+
+  it("saves the user's own name for the payment beside its merchant, and none on a transfer", () => {
+    const metadataOf = (edits: ReviewEdits) => {
+      const plan = planReview(capture(), { kind: 'approve', edits }, view, ctx());
+      const row = plan.kind === 'writes' ? plan.writes.insert.find((each) => each.table === 'transactions')?.row : null;
+      return row as { merchant: string | null; metadata: { title?: string } };
+    };
+    expect(metadataOf({ title: ' Supper ' })).toMatchObject({ merchant: capture().merchant, metadata: { title: 'Supper' } });
+    expect(metadataOf({ title: null }).metadata).not.toHaveProperty('title');
+    expect(metadataOf({ title: 'Supper', type: 'transfer', transferToWalletId: 'w-2' }).metadata).not.toHaveProperty('title');
   });
 
   it("Don't ask about similar saves a rule for the app and merchant, or updates the live one", () => {

@@ -2,9 +2,13 @@
 
 import {
   amountDraft,
+  BALANCE_CORRECTION_TITLE,
+  bankWroteMerchant,
   dateLabel,
   formatMoney,
   itemsLabel,
+  MERCHANT_COPY,
+  merchantName,
   planTransactionEdit,
   receiptDetails,
   receiptPath,
@@ -27,6 +31,7 @@ import { Block } from '@/components/states/skeleton';
 import { FromTo } from '@/components/ledger/from-to';
 import { Bubble, Glyph } from '@/components/ledger/glyph';
 import { PaneTop } from '@/components/ledger/pane-top';
+import { MerchantField } from '@/components/merchants/merchant-field';
 import { ReceiptRow } from '@/components/receipt/receipt-row';
 import { ReceiptUpload } from '@/components/receipt/receipt-upload';
 import { openSplit, SplitChoice } from '@/components/split';
@@ -36,7 +41,6 @@ import { splitByChat } from '@/lib/chat-agent';
 import { categoryChoices, suggestedCategories } from '@/lib/category-pick';
 import { splittable } from '@/lib/split';
 import { commit, planContext } from '@/lib/ledger/commit';
-import { nameAlertMerchant } from '@/lib/merchant-aliases';
 import { SOURCE_ICONS, SOURCE_LABELS, rowAmount, sourceOf } from '@/lib/ledger/format';
 import type { Ledger } from '@/lib/ledger/use-ledger';
 
@@ -59,7 +63,7 @@ export function DetailPane({
   onChanged: (changed: boolean) => void;
 }) {
   const { projection, walletNames, calendar, now, userId, wallets } = ledger;
-  const [editing, setEditing] = useState<'merchant' | 'amount' | 'note' | null>(null);
+  const [editing, setEditing] = useState<'name' | 'amount' | 'note' | null>(null);
   const [draft, setDraft] = useState('');
   const [openedDraft, setOpenedDraft] = useState('');
   const changed = editing !== null && draft !== openedDraft;
@@ -91,21 +95,27 @@ export function DetailPane({
     commit(planTransactionEdit(transaction.id, data, projection, planContext(userId)), done);
   };
   const kind = transaction.type === 'income' ? 'income' : 'expense';
+  const transfer = transaction.type === 'transfer';
+  const correction = row.title === BALANCE_CORRECTION_TITLE && transaction.balanceCorrection;
+  const named = !linked && !correction;
   const categories = categoryChoices(ledger, kind);
   const suggested = transaction.categoryId
     ? []
     : suggestedCategories(ledger, { type: transaction.type, merchant: transaction.merchant, text: transaction.description, sourceApp: null, categoryHint: null });
 
-  const inPlace = (kind: 'merchant' | 'amount', initial: string) => {
+  const inPlace = (kind: 'name' | 'amount', initial: string) => {
     setDraft(initial);
     setOpenedDraft(initial);
     setEditing(kind);
   };
   const commitDraft = () => {
-    if (editing === 'merchant') {
+    if (editing === 'name') {
       const typed = draft.trim();
-      if (!typed || typed === row.title || (source === 'notification' && nameAlertMerchant(userId, transaction.merchant, typed))) return setEditing(null);
-      save({ merchant: typed }, 'Name saved');
+      if (typed === row.title) return setEditing(null);
+      if (transfer) return save({ description: typed || null }, 'Name saved');
+      const title = typed && typed !== rowOf(ledger, { ...transaction, title: null }).title ? typed : null;
+      if (title === transaction.title) return setEditing(null);
+      save({ title }, 'Name saved');
     } else if (editing === 'amount') {
       if (draft === amountDraft(transaction.amountMinor, transaction.currency)) return setEditing(null);
       const minor = parseTypedAmount(draft, transaction.currency);
@@ -137,15 +147,15 @@ export function DetailPane({
         <div className="pane-title-row" data-block="pane-title-row">
           <Bubble icon={row.icon} color={row.color} size={48} glyph={22} auto={transaction.autoAdded} />
           <div className="pane-titles">
-            {editing === 'merchant' ? (
-              editor('Merchant name', 'in-place-name')
+            {editing === 'name' ? (
+              editor('Name', 'in-place-name')
             ) : (
               <span className="pane-name-line">
-                <span className="pane-name" onClick={() => !linked && inPlace('merchant', row.title)}>
+                <span className="pane-name" onClick={() => named && inPlace('name', row.title)}>
                   {row.title}
                 </span>
-                {!linked && (
-                  <button type="button" className="pencil press" aria-label="Edit merchant name" onClick={() => inPlace('merchant', row.title)}>
+                {named && (
+                  <button type="button" className="pencil press" aria-label="Edit name" onClick={() => inPlace('name', row.title)}>
                     <Glyph name="pencil-outline" size={16} />
                   </button>
                 )}
@@ -154,7 +164,7 @@ export function DetailPane({
             <span className="meta">
               {dateLabel(calendar.dayKey(transaction.transactionDate), calendar.dayKey(now))} at {clockTime(transaction.transactionDate, calendar)}
               {transaction.autoAdded ? ', added automatically' : ''}
-              {transaction.merchant && row.title !== transaction.merchant ? `, alert says ${transaction.merchant}` : ''}
+              {transaction.merchant && merchantName(transaction.merchant, ledger.aliases) !== transaction.merchant ? `, alert says ${transaction.merchant}` : ''}
             </span>
           </div>
         </div>
@@ -174,6 +184,33 @@ export function DetailPane({
         )}
         {myShare && <span className="meta pane-share">Your share of {formatMoney(transaction.amountMinor, transaction.currency)}</span>}
         <dl className="pane-fields">
+          {!transfer && named && (
+            <div className="pane-field" data-block="pane-field">
+              <dt>{MERCHANT_COPY[kind].label}</dt>
+              <dd>
+                <MerchantField
+                  ledger={ledger}
+                  type={kind}
+                  merchant={transaction.merchant}
+                  alert={
+                    source === 'notification' && transaction.merchant
+                      ? { raw: transaction.merchant, always: bankWroteMerchant(transaction.merchant, alert?.text) }
+                      : null
+                  }
+                  className="field-chip press"
+                  onThis={(merchant) => save({ merchant }, `${MERCHANT_COPY[kind].label} saved`)}
+                >
+                  {(name) => (
+                    <>
+                      <Bubble mdi icon="storefront-outline" color={name ? row.color : null} size={26} glyph={15} />
+                      <span className="select-value">{name ?? 'Add'}</span>
+                      <Icon name="chevron-down" size={18} />
+                    </>
+                  )}
+                </MerchantField>
+              </dd>
+            </div>
+          )}
           {transaction.type !== 'transfer' && (
             <div className="pane-field" data-block="pane-field">
               <dt>Category</dt>
@@ -390,7 +427,7 @@ export function DetailPane({
   );
 }
 
-const PANE_FIELDS = ['Category', 'Wallet', 'Type', 'Date', 'Place', 'Source'] as const;
+const PANE_FIELDS = ['Merchant', 'Category', 'Wallet', 'Type', 'Date', 'Place', 'Source'] as const;
 
 export function DetailPaneLoading({ onClose }: { onClose: () => void }) {
   return (

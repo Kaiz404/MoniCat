@@ -8,7 +8,9 @@ import {
   editedProposal,
   formatMoney,
   formatSignedMoney,
+  MERCHANT_COPY,
   merchantHistory,
+  merchantLabel,
   receiptMatchText,
   retypeEdits,
   similarMatches,
@@ -27,12 +29,12 @@ import { InPlace } from '@/components/controls/in-place';
 import { Select, type SelectAction, type SelectOption } from '@/components/controls/select';
 import { Icon } from '@/components/icon';
 import { Bubble, Glyph } from '@/components/ledger/glyph';
+import { MerchantField } from '@/components/merchants/merchant-field';
 import { ReceiptPhotoButton } from '@/components/receipt/receipt-row';
 import { categoryChoices, suggestedCategories } from '@/lib/category-pick';
 import { captureSource } from '@/lib/ledger/format';
 import type { Ledger } from '@/lib/ledger/use-ledger';
 import { useReceiptPhoto } from '@/lib/receipt-photo';
-import { nameAlertMerchant } from '@/lib/merchant-aliases';
 import { captureName } from '@/lib/review-view';
 import { FiledAs, StatusPill } from './fact';
 import { SourceBubble } from './source-bubble';
@@ -84,7 +86,7 @@ export function CapturePane({
   onAttach: () => void;
 }) {
   const { projection, calendar, now, wallets } = ledger;
-  const [editing, setEditing] = useState<'merchant' | 'amount' | null>(null);
+  const [editing, setEditing] = useState<'name' | 'amount' | null>(null);
   const [draft, setDraft] = useState('');
   const [creating, setCreating] = useState(false);
   const photo = useReceiptPhoto(capture.sourceType === 'image' ? capture.sourceImageUri : null);
@@ -94,7 +96,10 @@ export function CapturePane({
   }, [capture.id]);
 
   const next = editedProposal(capture, edits);
-  const name = captureName(next, ledger.aliases);
+  const unnamed = captureName(next, ledger.aliases);
+  const name = captureName({ ...next, title: edits.title }, ledger.aliases);
+  const merchant = next.merchant ? merchantLabel(next.merchant, ledger.aliases) : unnamed;
+  const alertMerchant = capture.merchant ? merchantLabel(capture.merchant, ledger.aliases) : unnamed;
   const type = next.type ?? 'expense';
   const category = next.categoryId ? projection.categoriesById[next.categoryId] : undefined;
   const wallet = next.walletId ? projection.walletsById[next.walletId] : undefined;
@@ -123,14 +128,14 @@ export function CapturePane({
   const set = (patch: ReviewEdits) => {
     onEdits({ ...edits, ...patch });
   };
-  const startEdit = (kind: 'merchant' | 'amount') => {
-    setDraft(kind === 'merchant' ? name : amountDraft(next.amountMinor ?? 0, capture.currency));
+  const startEdit = (kind: 'name' | 'amount') => {
+    setDraft(kind === 'name' ? name : amountDraft(next.amountMinor ?? 0, capture.currency));
     setEditing(kind);
   };
   const saveEdit = () => {
-    if (editing === 'merchant' && draft.trim() && draft.trim() !== name) {
+    if (editing === 'name') {
       const typed = draft.trim();
-      if (capture.sourceType !== 'notification' || !nameAlertMerchant(ledger.userId, capture.merchant, typed)) set({ merchant: typed });
+      if (typed !== name) set({ title: typed && typed !== unnamed ? typed : null });
     }
     if (editing === 'amount' && draft !== amountDraft(next.amountMinor ?? 0, capture.currency)) {
       const minor = parseTypedAmount(draft, capture.currency);
@@ -233,14 +238,16 @@ export function CapturePane({
 
         <section aria-label="Proposed transaction" className="capture-proposal">
           <div className="capture-titles">
-            {editing === 'merchant' ? (
-              editor('Merchant name', 'capture-merchant-edit')
+            {editing === 'name' ? (
+              editor('Name', 'capture-merchant-edit')
             ) : (
               <span className="capture-merchant">
                 <span>{name}</span>
-                <button type="button" className="pen press" aria-label="Edit merchant name" onClick={() => startEdit('merchant')}>
-                  <Glyph name="pencil-outline" size={16} />
-                </button>
+                {type !== 'transfer' && (
+                  <button type="button" className="pen press" aria-label="Edit name" onClick={() => startEdit('name')}>
+                    <Glyph name="pencil-outline" size={16} />
+                  </button>
+                )}
               </span>
             )}
             {editing === 'amount' ? (
@@ -257,6 +264,28 @@ export function CapturePane({
             )}
           </div>
           <div className="capture-fields">
+            {type !== 'transfer' && (
+              <div className="capture-field">
+                <MerchantField
+                  ledger={ledger}
+                  type={kind}
+                  merchant={next.merchant}
+                  alert={capture.sourceType === 'notification' && capture.merchant ? { raw: capture.merchant, always: edits.merchant === undefined } : null}
+                  className="capture-field-btn press"
+                  onThis={(picked) => set({ merchant: picked ?? '' })}
+                  onEvery={() => set({ merchant: undefined })}
+                >
+                  {(picked, color) => (
+                    <>
+                      <span className="capture-field-label">{MERCHANT_COPY[kind].label}</span>
+                      <Bubble mdi icon="storefront-outline" color={picked ? (category?.color ?? color) : null} size={28} glyph={15} />
+                      <span className="capture-field-value">{picked ?? 'Add'}</span>
+                      <Icon name="chevron-down" size={20} />
+                    </>
+                  )}
+                </MerchantField>
+              </div>
+            )}
             {row(
               'Type',
               null,
@@ -332,7 +361,7 @@ export function CapturePane({
           {rule ? (
             <div className="rule-preview rise" aria-label="Rule preview">
               <p className="rule-line">
-                {capture.notificationTitle ?? 'Bank'} alerts from {name} <Glyph name="arrow-right" size={15} />{' '}
+                {capture.notificationTitle ?? 'Bank'} alerts from {alertMerchant} <Glyph name="arrow-right" size={15} />{' '}
                 <span className="facts rule-into">{filedAs(next.categoryId, next.walletId)}</span>
               </p>
               <div className="rule-head">
@@ -362,7 +391,7 @@ export function CapturePane({
                   ))}
                 </ul>
               ) : (
-                <p className="rule-none">No other {name} alerts this month.</p>
+                <p className="rule-none">No other {alertMerchant} alerts this month.</p>
               )}
               <span className="caps rule-next-cap">Next time</span>
               <div className="rule-next">
@@ -380,7 +409,7 @@ export function CapturePane({
             history.length > 0 && (
               <div className="capture-history rise">
                 <div className="rule-head">
-                  <span className="caps">{name.toUpperCase()} this month</span>
+                  <span className="caps">{merchant.toUpperCase()} this month</span>
                   <span className="num rule-meta">
                     {history.length} {history.length === 1 ? 'time' : 'times'}, {formatMoney(sum(history), capture.currency)} in total
                   </span>

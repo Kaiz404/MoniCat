@@ -416,8 +416,8 @@ export async function verifyReview(t) {
   const r = await rctx.newPage();
   await r.goto(`${base}/home?review=deck&capture=${pending[1].id}`);
   await ready(r);
-  await r.getByRole('button', { name: 'Edit merchant name' }).click();
-  const field = r.getByLabel('Merchant name');
+  await r.getByRole('button', { name: 'Edit name' }).click();
+  const field = r.getByLabel('Name', { exact: true });
   await field.fill('Jaya Grocer Bangs');
   await field.evaluate((el) => {
     el.dataset.marker = 'kept';
